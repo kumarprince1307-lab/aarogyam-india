@@ -51,8 +51,17 @@
     return tokens.includes(currentToken);
   }
 
-  function isAdminTestingBypassActive() {
+  function isAdminTestingBypassActive(mobile, currentDevToken, vaultRow) {
     try {
+      // STRICT SECURITY: Bypass switch applies EXCLUSIVELY to authorized admin phone on authorized admin device!
+      const mob = mobile || getCleanUserMobile();
+      if (!isAdminPhone(mob)) return false; // Non-admin users NEVER bypass!
+      
+      const dev = currentDevToken || getClientDeviceToken();
+      if (vaultRow && vaultRow.device_token && !isDeviceAuthorized(vaultRow.device_token, dev)) {
+        return false; // Unauthorized device attempting to spoof admin phone -> NEVER bypass!
+      }
+
       if (localStorage.getItem('AI_ADMIN_TEST_BYPASS') === 'false') return false;
       if (localStorage.getItem('AI_ADMIN_TEST_BYPASS') === 'true') return true;
       if (sessionStorage.getItem('AI_CLOUD_BYPASS') === 'true') return true;
@@ -78,10 +87,12 @@
 
   function isConcealNeeded() {
     if (isPassbook) return false;
-    if (isAdminTestingBypassActive()) return false;
     const mobile = getCleanUserMobile();
     if (!mobile) return true; // Unauthenticated -> conceal immediately until mandatory login
+    if (isAdminTestingBypassActive()) return false;
     if (isSessionUnlocked(mobile)) return false; // Already verified in this tab session -> instant view
+    const secActive = localStorage.getItem('AI_TEAM_SECURITY_ACTIVE_' + mobile);
+    if (secActive === 'false') return false;
     return true; // Session not yet unlocked -> conceal immediately to eliminate all visual flash
   }
 
@@ -990,9 +1001,17 @@
       return;
     }
 
-    // A2. Cloud Admin Testing Bypass Check (Zero-Egress: single 30-byte query cached per tab session)
+    // A. Check Login Status FIRST & FOREMOST (Mandatory Login Gate)
+    const mobile = getCleanUserMobile();
+    if (!mobile) {
+      console.warn('🛡️ [Team Security]: No authenticated mobile found. Mandatory login enforced.');
+      renderMandatoryLoginScreen();
+      return;
+    }
+
+    // A2. Cloud Admin Testing Bypass Check (Cached for admin sessions)
     try {
-      if (sessionStorage.getItem('AI_CLOUD_BYPASS') === null) {
+      if (isAdminPhone(mobile) && sessionStorage.getItem('AI_CLOUD_BYPASS') === null) {
         const bypassRes = await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?phone=eq.${SUPPORT_PHONE}&select=is_bypass_active`, {
           cache: 'no-store',
           headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
@@ -1005,20 +1024,6 @@
         }
       }
     } catch (_) { }
-
-    if (isAdminTestingBypassActive()) {
-      console.log('🧪 [Team Security]: Cloud Admin Testing Bypass is ON. Unlocking instantly for testing.');
-      finishUnlock();
-      return;
-    }
-
-    // B. Check Login Status
-    const mobile = getCleanUserMobile();
-    if (!mobile) {
-      console.warn('🛡️ [Team Security]: No authenticated mobile found. Mandatory login enforced.');
-      renderMandatoryLoginScreen();
-      return;
-    }
 
     // Fast-path Lockout Check from LocalStorage (Instant block even before network returns)
     try {
@@ -1052,32 +1057,44 @@
       const vaultRow = await fetchVaultRecord(mobile);
       const currentDeviceToken = getClientDeviceToken();
 
-      // 1. Admin Testing Bypass Check (Toggle Switch in Admin Panel)
-      if (isAdminTestingBypassActive()) {
-        console.log('🛡️ [Team Security]: Admin Testing Bypass is ON. Unlocking instantly for testing.');
+      // 1. Admin Testing Bypass Check (Toggle Switch in Admin Panel - Authorized Admin Hardware Only!)
+      if (isAdminTestingBypassActive(mobile, currentDeviceToken, vaultRow)) {
+        console.log('🛡️ [Team Security]: Admin Testing Bypass is ON on authorized admin hardware. Unlocking.');
         finishUnlock();
         return;
       }
 
-      // 2. Optional Security Check for Regular Users
+      // 2. MANAS PIN Rule: Smart Opt-In Security (No Coercion, User-Choice First)
       const hasSecuritySetup = vaultRow && vaultRow.pin_code && vaultRow.pin_code !== 'RESET';
       if (!hasSecuritySetup) {
-        try {
-          localStorage.removeItem('AI_TEAM_SECURITY_ACTIVE_' + mobile);
-        } catch (_) { }
-
-        // Anti-Hijack: Admin numbers must always be protected
-        if (isAdminPhone(mobile)) {
-          console.warn('🛡️ [Team Security]: Admin phone detected without PIN. Enforcing PIN setup.');
-          renderPinPrompt(mobile, vaultRow, () => {
-            console.log('🛡️ [Team Security]: Admin PIN setup complete.');
-          });
+        if (sessionStorage.getItem('AI_OPTIN_DISMISSED') === 'true') {
+          console.log('🛡️ [Team Security]: User previously dismissed optional PIN setup. Unlocking.');
+          finishUnlock();
           return;
         }
 
-        // Regular users: Free unhindered access if security not opted-in
-        console.log('🛡️ [Team Security]: Optional security inactive for this user. Instant access granted.');
-        finishUnlock();
+        console.log('🛡️ [Team Security]: No PIN setup yet. Showing Smart Opt-In Security Dialog.');
+        showOptInPrompt(
+          () => {
+            // User chose YES: Enforce 4-digit PIN setup
+            renderPinPrompt(mobile, vaultRow, () => {
+              console.log('🛡️ [Team Security]: PIN creation complete.');
+              try {
+                localStorage.setItem('AI_TEAM_SECURITY_ACTIVE_' + mobile, 'true');
+              } catch (_) { }
+              finishUnlock();
+            });
+          },
+          () => {
+            // User chose NO (Later / Skip): Do NOT coerce, allow normal access
+            console.log('🛡️ [Team Security]: User chose to skip PIN setup for now.');
+            try {
+              sessionStorage.setItem('AI_OPTIN_DISMISSED', 'true');
+              localStorage.setItem('AI_TEAM_SECURITY_ACTIVE_' + mobile, 'false');
+            } catch (_) { }
+            finishUnlock();
+          }
+        );
         return;
       }
 

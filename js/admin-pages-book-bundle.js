@@ -1590,6 +1590,9 @@ function renderReviewsList() {
 
   container.innerHTML = _currentReviews.map((r, i) => `
     <div style="background:#020617; border:1px solid #334155; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <input type="text" placeholder="किसान का नाम व पता" value="${escapeHtml(r.name || '')}" onchange="window.updateReviewItem(${i}, 'name', this.value)" class="admin-input" style="flex:2; font-size:0.82rem; font-weight:700;" />
+        <select onchange="window.updateReviewItem(${i}, 'rating', Number(this.value))" class="admin-select" style="width:100px; font-size:0.8rem;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <input type="text" placeholder="किसान का नाम व पता" value="${escapeHtml(r.name || '')}" onchange="window.updateReviewItem(${i}, 'name', this.value)" class="admin-input" style="flex:2; min-width:140px; font-size:0.82rem; font-weight:700;" />
         <input type="text" placeholder="पुस्तक बैज (जैसे: [🥭 आम गाइड])" value="${escapeHtml(r.bookTitle || (r.bookId && r.bookId !== 'ALL' ? r.bookId : '🏆 सम्पूर्ण कॉम्बो'))}" onchange="window.updateReviewItem(${i}, 'bookTitle', this.value)" class="admin-input" style="width:140px; font-size:0.75rem; font-weight:700; color:#38bdf8; background:#0f172a; border-color:#0284c7;" title="समीक्षा पर दिखने वाला पुस्तक टैग/बैज" />
@@ -1627,6 +1630,8 @@ function renderFaqsList() {
 
   container.innerHTML = _currentFaqs.map((f, i) => `
     <div style="background:#020617; border:1px solid #334155; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <input type="text" placeholder="प्रश्न (जैसे: क्या किताबें तुरंत मिलेंगी?)" value="${escapeHtml(f.q || '')}" onchange="window.updateFaqItem(${i}, 'q', this.value)" class="admin-input" style="flex:1; font-size:0.82rem; font-weight:700;" />
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <input type="text" placeholder="प्रश्न (जैसे: क्या किताबें तुरंत मिलेंगी?)" value="${escapeHtml(f.q || '')}" onchange="window.updateFaqItem(${i}, 'q', this.value)" class="admin-input" style="flex:2; min-width:160px; font-size:0.82rem; font-weight:700;" />
         <input type="text" placeholder="विषय/पुस्तक बैज (वैकल्पिक)" value="${escapeHtml(f.bookTitle || (f.bookId && f.bookId !== 'ALL' ? f.bookId : ''))}" onchange="window.updateFaqItem(${i}, 'bookTitle', this.value)" class="admin-input" style="width:130px; font-size:0.75rem; font-weight:700; color:#38bdf8; background:#0f172a; border-color:#0284c7;" title="प्रश्न का विषय या पुस्तक बैज" />
@@ -1770,6 +1775,18 @@ async function autoImportReviews() {
 
   bookIds.forEach(bId => {
     const lp = _allLandingPages.find(p => (p.id || '').toUpperCase() === bId);
+    if (lp && Array.isArray(lp.reviews)) {
+      lp.reviews.forEach(r => {
+        if (!imported.some(x => x.name === r.name)) {
+          imported.push({
+            name: r.name || 'किसान साथी',
+            rating: Number(r.rating || 5),
+            text: r.text || r.comment || '',
+            bookId: bId
+          });
+        }
+      });
+    }
     const cb = _catalogBooks.find(b => (b.id || '').toUpperCase() === bId);
     const bName = cb?.heading || cb?.name || lp?.hero?.title || bId;
     const cleanTag = bName.replace(/मास्टर गाइड|सम्पूर्ण गाइड|गाइड/gi, '').trim();
@@ -1803,12 +1820,15 @@ async function autoImportReviews() {
 
   if (imported.length === 0) {
     imported = [
+      { name: "राजेश पाटीदार (उज्जैन)", rating: 5, text: "सोयाबीन और धान में कीटों की पहचान बहुत आसान हो गई। पैसे वसूल संग्रह!", bookId: "BK001" },
+      { name: "महेश बिश्नोई (सिरसा)", rating: 5, text: "स्प्रे का सही समय पता चलने से लागत आधी हो गई।", bookId: "BK002" },
       { name: "राजेश पाटीदार (उज्जैन)", rating: 5, text: "सभी पुस्तकें बहुत ही उपयोगी और वैज्ञानिक हैं। कीटों व रोगों की पहचान आसान हो गई।", bookId: "ALL", bookTitle: "🏆 सम्पूर्ण कॉम्बो" }
     ];
   }
 
   _currentReviews = imported;
   renderReviewsList();
+  showToast(`✅ ${imported.length} समीक्षाएं सफलतापूर्वक लोड हुईं!`, 'success');
   showToast(`✅ ${imported.length} समीक्षाएं (किताबों के बैज सहित) लोड हुईं!`, 'success');
 }
 
@@ -1840,6 +1860,17 @@ async function autoImportFaqs() {
 
   bookIds.forEach(bId => {
     const lp = _allLandingPages.find(p => (p.id || '').toUpperCase() === bId);
+    if (lp && Array.isArray(lp.faq)) {
+      lp.faq.forEach(f => {
+        if (!imported.some(x => x.q === (f.q || f.question))) {
+          imported.push({
+            q: f.q || f.question || '',
+            a: f.a || f.answer || '',
+            bookId: bId
+          });
+        }
+      });
+    }
     const cb = _catalogBooks.find(b => (b.id || '').toUpperCase() === bId);
     const bName = cb?.heading || cb?.name || lp?.hero?.title || bId;
     const cleanTag = bName.replace(/मास्टर गाइड|सम्पूर्ण गाइड|गाइड/gi, '').trim();
@@ -1873,6 +1904,8 @@ async function autoImportFaqs() {
 
   if (imported.length === 0) {
     imported = [
+      { q: "क्या पेमेंट के बाद सभी पुस्तकें तुरंत मिलेंगी?", a: "जी हाँ! पेमेंट सफल होते ही सभी पुस्तकें तुरंत आपकी 'मेरी लाइब्रेरी' में स्वतः अनलॉक हो जाती हैं।", bookId: "ALL" },
+      { q: "क्या मैं इन्हें बिना इंटरनेट के भी पढ़ सकता हूँ?", a: "बिल्कुल! एक बार खोलने के बाद पुस्तकें आपके फोन में सुरक्षित सेव हो जाती हैं।", bookId: "ALL" },
       { q: "क्या पेमेंट के बाद सभी पुस्तकें तुरंत मिलेंगी?", a: "जी हाँ! पेमेंट सफल होते ही सभी पुस्तकें तुरंत आपकी 'मेरी लाइब्रेरी' में स्वतः अनलॉक हो जाती हैं।", bookId: "ALL", bookTitle: "🏆 सम्पूर्ण कॉम्बो" },
       { q: "क्या मैं इन्हें बिना इंटरनेट के भी पढ़ सकता हूँ?", a: "बिल्कुल! एक बार खोलने के बाद पुस्तकें आपके फोन में सुरक्षित सेव हो जाती हैं।", bookId: "ALL", bookTitle: "🏆 सम्पूर्ण कॉम्बो" }
     ];
@@ -1880,6 +1913,7 @@ async function autoImportFaqs() {
 
   _currentFaqs = imported;
   renderFaqsList();
+  showToast(`✅ ${imported.length} FAQs सफलतापूर्वक लोड हुए!`, 'success');
   showToast(`✅ ${imported.length} FAQs (कॉम्बो व शामिल पुस्तकों सहित) लोड हुए!`, 'success');
 }
 

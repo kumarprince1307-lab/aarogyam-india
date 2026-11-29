@@ -662,6 +662,11 @@ function logoutUser() {
     localStorage.removeItem('purchases');
     localStorage.removeItem('aim_user_name');
     localStorage.removeItem('aim_user_mobile');
+    localStorage.removeItem('user_mobile');
+    localStorage.removeItem('mobile');
+    localStorage.removeItem('UCAS_USER');
+    localStorage.removeItem('aarogyam_user_profile');
+    localStorage.removeItem('aarogyam_auth_user');
     localStorage.removeItem('aim_ns_sponsor_phone');
     localStorage.removeItem('aim_ns_sponsor_name');
     localStorage.removeItem('aarogyam_upline_phone');
