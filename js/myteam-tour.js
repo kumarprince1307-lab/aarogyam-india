@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  const TOUR_STORAGE_KEY = 'AAROGYAM_MYTEAM_TOUR_V26';
+  const TOUR_STORAGE_KEY = 'AAROGYAM_MYTEAM_TOUR_V28';
 
   // 1. Detect active sub-page
   function getPageType() {

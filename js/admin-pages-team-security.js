@@ -237,6 +237,35 @@ async function loadVaultData() {
             updated_at: new Date().toISOString()
           })
         });
+      } catch (_) { }
+    }
+
+    // Auto-seed co-admin 7049294111 if missing
+    const hasAdmin2 = Array.isArray(allVaultRecords) && allVaultRecords.some(r => r.phone === '7049294111');
+    if (!hasAdmin2) {
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?on_conflict=phone`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=representation'
+          },
+          body: JSON.stringify({
+            phone: '7049294111',
+            pin_code: '7974',
+            device_token: null,
+            attempts: 0,
+            locked_until: null,
+            updated_at: new Date().toISOString()
+          })
+        });
+      } catch (_) { }
+    }
+
+    if (!hasAdmin || !hasAdmin2) {
+      try {
         const r2 = await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?select=*&order=created_at.desc`, {
           cache: 'no-store',
           headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
@@ -252,27 +281,25 @@ async function loadVaultData() {
       sessionStorage.setItem('AI_CLOUD_BYPASS', adminRec.is_bypass_active ? 'true' : 'false');
     }
 
-    renderAdminTable(adminRec);
+    renderAdminTable(allVaultRecords);
     renderVaultTable(allVaultRecords);
   } catch (err) {
     if (loading) loading.innerHTML = `<div style="color:#ef4444;">डेटा लोड करने में त्रुटि: ${err.message}</div>`;
   }
 }
 
-function renderAdminTable(r) {
+function renderAdminTable(records) {
   const tbody = document.getElementById('adminVaultTableBody');
   if (!tbody) return;
-  if (!r) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#94a3b8; padding:16px;">एडमिन रिकॉर्ड उपलब्ध नहीं है।</td></tr>';
-    return;
-  }
+  const list = Array.isArray(records) ? records : (allVaultRecords || []);
 
-  const isLocked = r.locked_until && new Date(r.locked_until).getTime() > Date.now();
+  const rec7974 = list.find(r => r.phone === '7974422572') || { phone: '7974422572', pin_code: '7974', attempts: 0 };
+  const rec7049 = list.find(r => r.phone === '7049294111') || { phone: '7049294111', pin_code: '7974', attempts: 0 };
 
-  let devBadges = '<span style="color:#64748b;">कोई डिवाइस लॉक नहीं</span>';
-  if (r.device_token) {
+  function buildDevBadges(r) {
+    if (!r.device_token) return '<span style="color:#64748b; font-size:0.80rem;">कोई डिवाइस लॉक नहीं</span>';
     const tokens = r.device_token.split(',').map(t => t.trim()).filter(Boolean);
-    devBadges = tokens.map((t, idx) => {
+    return tokens.map((t, idx) => {
       const isLap = idx === 0;
       const icon = isLap ? '💻' : '📱';
       const label = isLap ? 'Laptop / PC' : 'Mobile Phone';
@@ -280,14 +307,18 @@ function renderAdminTable(r) {
     }).join('');
   }
 
+  const isLocked7974 = rec7974.locked_until && new Date(rec7974.locked_until).getTime() > Date.now();
+  const isLocked7049 = rec7049.locked_until && new Date(rec7049.locked_until).getTime() > Date.now();
+
   const passMasked = adminPassRevealed
-    ? `<span style="font-family:monospace; color:#4ade80; font-weight:900; background:#0f172a; padding:4px 8px; border-radius:6px; font-size:0.95rem;">${r.admin_password || 'ai2345'}</span>`
+    ? `<span style="font-family:monospace; color:#4ade80; font-weight:900; background:#0f172a; padding:4px 8px; border-radius:6px; font-size:0.95rem;">${rec7974.admin_password || 'ai2345'}</span>`
     : `<span style="font-family:monospace; color:#38bdf8; background:#0f172a; padding:4px 8px; border-radius:6px;">••••••••</span>`;
 
   tbody.innerHTML = `
-    <tr style="background:rgba(234, 179, 8, 0.06); border-bottom:1px solid #334155;">
+    <!-- ROW 1: MASTER ADMIN 7974422572 -->
+    <tr style="background:rgba(234, 179, 8, 0.08); border-bottom:1px solid #334155;">
       <td style="padding:10px;">
-        <strong style="font-family:monospace; font-size:1.05rem; color:#facc15; background:#0f172a; padding:4px 8px; border-radius:6px;">${r.admin_username || 'Admin007'}</strong>
+        <strong style="font-family:monospace; font-size:1.05rem; color:#facc15; background:#0f172a; padding:4px 8px; border-radius:6px;">${rec7974.admin_username || 'Admin007'}</strong>
       </td>
       <td style="padding:10px; white-space:nowrap;">
         ${passMasked}
@@ -296,33 +327,72 @@ function renderAdminTable(r) {
         </button>
       </td>
       <td style="padding:10px;">
-        <strong style="color:#fff; font-size:0.95rem;">+91 7974422572</strong> <span style="font-size:0.72rem; color:#facc15; font-weight:800; background:rgba(234,179,8,0.2); padding:1px 6px; border-radius:4px;">मुख्य</span><br>
-        <strong style="color:#cbd5e1; font-size:0.88rem;">+91 7049294111</strong> <span style="font-size:0.72rem; color:#94a3b8;">सेकेंडरी</span>
+        <strong style="color:#fff; font-size:0.95rem;">+91 7974422572</strong>
+        <span style="font-size:0.72rem; color:#facc15; font-weight:800; background:rgba(234,179,8,0.2); padding:1px 6px; border-radius:4px; margin-left:4px;">मुख्य एडमिन</span>
       </td>
       <td style="padding:10px;">
-        <span style="font-family:monospace; font-size:1.15rem; font-weight:900; color:#38bdf8; background:#0f172a; padding:3px 8px; border-radius:6px; letter-spacing:2px;">${(r.pin_code && r.pin_code !== 'RESET') ? r.pin_code : '7974'}</span>
+        <span style="font-family:monospace; font-size:1.15rem; font-weight:900; color:#38bdf8; background:#0f172a; padding:3px 8px; border-radius:6px; letter-spacing:2px;">${(rec7974.pin_code && rec7974.pin_code !== 'RESET') ? rec7974.pin_code : '7974'}</span>
       </td>
       <td style="padding:10px;">
-        ${devBadges}
+        ${buildDevBadges(rec7974)}
       </td>
       <td style="padding:10px;">
-        <span style="font-weight:800; color:${r.attempts > 0 ? '#f87171' : '#4ade80'};">${r.attempts || 0} / 3</span>
+        <span style="font-weight:800; color:${rec7974.attempts > 0 ? '#f87171' : '#4ade80'};">${rec7974.attempts || 0} / 3</span>
       </td>
       <td style="padding:10px;">
-        ${isLocked ? '<span style="background:rgba(239,68,68,0.15); color:#f87171; border:1px solid #ef4444; border-radius:12px; padding:2px 8px; font-size:0.75rem; font-weight:800;">⛔ 15-Min लॉक</span>' : '<span style="background:rgba(34,197,94,0.15); color:#4ade80; border:1px solid #22c55e; border-radius:12px; padding:2px 8px; font-size:0.75rem; font-weight:800;">🟢 सामान्य</span>'}
+        ${isLocked7974 ? '<span style="background:rgba(239,68,68,0.15); color:#f87171; border:1px solid #ef4444; border-radius:12px; padding:2px 8px; font-size:0.75rem; font-weight:800;">⛔ 15-Min लॉक</span>' : '<span style="background:rgba(34,197,94,0.15); color:#4ade80; border:1px solid #22c55e; border-radius:12px; padding:2px 8px; font-size:0.75rem; font-weight:800;">🟢 सामान्य</span>'}
       </td>
       <td style="padding:10px; white-space:nowrap;">
         <button type="button" class="admin-button small-button" style="background:#f59e0b; color:#fff; border:none; border-radius:6px; font-size:0.75rem; font-weight:800; padding:4px 8px; cursor:pointer; margin-right:4px;" onclick="window.actEditAdminCredentials()" title="यूजरनेम व पासवर्ड बदलें">
           ✏️ ID/पासवर्ड
         </button>
-        <button type="button" class="admin-button small-button" style="background:#6366f1; color:#fff; border:none; border-radius:6px; font-size:0.75rem; font-weight:800; padding:4px 8px; cursor:pointer; margin-right:4px;" onclick="window.actSetCustomPin('${r.phone}')" title="मास्टर पिन बदलें">
+        <button type="button" class="admin-button small-button" style="background:#6366f1; color:#fff; border:none; border-radius:6px; font-size:0.75rem; font-weight:800; padding:4px 8px; cursor:pointer; margin-right:4px;" onclick="window.actSetCustomPin('7974422572')" title="7974422572 का पिन बदलें">
           ✏️ PIN बदलें
         </button>
-        <button type="button" class="admin-button small-button" style="background:#3b82f6; color:#fff; border:none; border-radius:6px; font-size:0.75rem; font-weight:800; padding:4px 8px; cursor:pointer; margin-right:4px;" onclick="window.actUnbindDevice('${r.phone}')" title="डिवाइस टोकन खाली करें ताकि नए लैपटॉप/फोन पर तुरंत खुल सके">
+        <button type="button" class="admin-button small-button" style="background:#3b82f6; color:#fff; border:none; border-radius:6px; font-size:0.75rem; font-weight:800; padding:4px 8px; cursor:pointer; margin-right:4px;" onclick="window.actUnbindDevice('7974422572')" title="डिवाइस टोकन खाली करें ताकि नए लैपटॉप/फोन पर तुरंत खुल सके">
           📱 डिवाइस रीसेट
         </button>
-        ${(r.attempts > 0 || isLocked) ? `
-          <button type="button" class="admin-button small-button" style="background:#10b981; color:#fff; border:none; border-radius:6px; font-size:0.75rem; font-weight:800; padding:4px 8px; cursor:pointer;" onclick="window.actUnlockStrikes('${r.phone}')" title="गलत प्रयास 0 करें">
+        ${(rec7974.attempts > 0 || isLocked7974) ? `
+          <button type="button" class="admin-button small-button" style="background:#10b981; color:#fff; border:none; border-radius:6px; font-size:0.75rem; font-weight:800; padding:4px 8px; cursor:pointer; margin-right:4px;" onclick="window.actUnlockStrikes('7974422572')" title="गलत प्रयास 0 करें">
+            ⏳ अनलॉक
+          </button>
+        ` : ''}
+      </td>
+    </tr>
+
+    <!-- ROW 2: CO-ADMIN / MOBILE 7049294111 -->
+    <tr style="background:rgba(59, 130, 246, 0.08); border-bottom:1px solid #334155;">
+      <td style="padding:10px;">
+        <span style="font-family:monospace; font-size:0.92rem; color:#94a3b8; background:#0f172a; padding:4px 8px; border-radius:6px;">मास्टर मोबाइल</span>
+      </td>
+      <td style="padding:10px; color:#64748b; font-size:0.80rem;">
+        (मोबाइल एक्सेस)
+      </td>
+      <td style="padding:10px;">
+        <strong style="color:#fff; font-size:0.95rem;">+91 7049294111</strong>
+        <span style="font-size:0.72rem; color:#60a5fa; font-weight:800; background:rgba(59,130,246,0.2); padding:1px 6px; border-radius:4px; margin-left:4px;">सह-एडमिन</span>
+      </td>
+      <td style="padding:10px;">
+        <span style="font-family:monospace; font-size:1.15rem; font-weight:900; color:#4ade80; background:#0f172a; padding:3px 8px; border-radius:6px; letter-spacing:2px;">${(rec7049.pin_code && rec7049.pin_code !== 'RESET') ? rec7049.pin_code : '7974'}</span>
+      </td>
+      <td style="padding:10px;">
+        ${buildDevBadges(rec7049)}
+      </td>
+      <td style="padding:10px;">
+        <span style="font-weight:800; color:${rec7049.attempts > 0 ? '#f87171' : '#4ade80'};">${rec7049.attempts || 0} / 3</span>
+      </td>
+      <td style="padding:10px;">
+        ${isLocked7049 ? '<span style="background:rgba(239,68,68,0.15); color:#f87171; border:1px solid #ef4444; border-radius:12px; padding:2px 8px; font-size:0.75rem; font-weight:800;">⛔ 15-Min लॉक</span>' : '<span style="background:rgba(34,197,94,0.15); color:#4ade80; border:1px solid #22c55e; border-radius:12px; padding:2px 8px; font-size:0.75rem; font-weight:800;">🟢 सामान्य</span>'}
+      </td>
+      <td style="padding:10px; white-space:nowrap;">
+        <button type="button" class="admin-button small-button" style="background:#6366f1; color:#fff; border:none; border-radius:6px; font-size:0.75rem; font-weight:800; padding:4px 8px; cursor:pointer; margin-right:4px;" onclick="window.actSetCustomPin('7049294111')" title="7049294111 का पिन बदलें">
+          ✏️ PIN बदलें
+        </button>
+        <button type="button" class="admin-button small-button" style="background:#3b82f6; color:#fff; border:none; border-radius:6px; font-size:0.75rem; font-weight:800; padding:4px 8px; cursor:pointer; margin-right:4px;" onclick="window.actUnbindDevice('7049294111')" title="7049294111 का डिवाइस टोकन खाली करें ताकि नए फोन पर तुरंत खुल सके">
+          📱 डिवाइस रीसेट
+        </button>
+        ${(rec7049.attempts > 0 || isLocked7049) ? `
+          <button type="button" class="admin-button small-button" style="background:#10b981; color:#fff; border:none; border-radius:6px; font-size:0.75rem; font-weight:800; padding:4px 8px; cursor:pointer; margin-right:4px;" onclick="window.actUnlockStrikes('7049294111')" title="गलत प्रयास 0 करें">
             ⏳ अनलॉक
           </button>
         ` : ''}
@@ -333,8 +403,7 @@ function renderAdminTable(r) {
 
 window.actToggleAdminPass = function() {
   adminPassRevealed = !adminPassRevealed;
-  const adminRec = (allVaultRecords || []).find(r => r.phone === '7974422572') || (allVaultRecords || []).find(r => r.admin_username);
-  if (adminRec) renderAdminTable(adminRec);
+  renderAdminTable(allVaultRecords);
 };
 
 window.actEditAdminCredentials = async function() {
