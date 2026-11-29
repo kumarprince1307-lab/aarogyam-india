@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  const TOUR_STORAGE_KEY = 'AAROGYAM_MYTEAM_TOUR_V21';
+  const TOUR_STORAGE_KEY = 'AAROGYAM_MYTEAM_TOUR_V25';
 
   // 1. Detect active sub-page
   function getPageType() {
@@ -146,28 +146,39 @@
     ],
     dairy: [
       {
-        target: '#autoshipRadarCard, .smart-form-card:first-of-type',
-        title: '🎁 6-महीने ऑटोशिप रडार',
-        desc: 'लगातार 5 महीने उत्पाद लेने वाले किसानों का रिकॉर्ड — 6वें महीने उन्हें 100% मुफ़्त लॉयल्टी उपहार मिलता है!',
-        badge: 'कदम 1 / 4'
+        target: '#btnOpenMonthlyTargetModal, button[onclick*="openRadarTargetModal"]',
+        title: '🎯 1. मासिक लक्ष्य व तारीख सीमा',
+        desc: 'यहाँ से महीने का कुल टर्नओवर लक्ष्य (₹), कॉल्स, WhatsApp और बहीखाता वसूली का मास्टर टारगेट तय करें।',
+        audioText: 'कदम एक: मासिक लक्ष्य व तारीख सीमा। सबसे पहले मासिक लक्ष्य सेट करें बटन दबाकर महीने का कुल टर्नओवर लक्ष्य, कॉल्स संख्या और बहीखाता वसूली टारगेट तय करें। यही आपके पूरे महीने का मुख्य मिशन है।',
+        badge: 'कदम 1 / 5'
       },
       {
-        target: '#dailyExpenseCard, .smart-form-card:nth-of-type(2), #pocketExpenseForm',
-        title: '⛽ दैनिक फील्ड खर्च व पेट्रोल ट्रैकर',
-        desc: 'फील्ड में होने वाले पेट्रोल, बस किराया और नाश्ते का खर्च यहाँ दर्ज करें ताकि आपकी शुद्ध मासिक बचत साफ दिखे।',
-        badge: 'कदम 2 / 4'
+        target: '#acRadarSpeedometerCard, #acRadarSpeedometerContainer svg, #acRadarSpeedometerContainer',
+        title: '⚡ 2. स्पीडोमीटर कॉकपिट व 3 ज़ोन',
+        desc: 'यह लाइव सुई आपकी सेल्स और वसूली की रफ्तार दिखाती है — 0-100% हरा ज़ोन, 101-120% नारंगी सुपर अचीवर, और 120%+ डायमंड ब्लैक!',
+        audioText: 'कदम दो: स्पीडोमीटर कॉकपिट व 3 परफॉर्मेंस ज़ोन। बीच का स्पीडोमीटर आपकी लाइव प्रगति दिखाता है। शून्य से सौ प्रतिशत तक हरा ज़ोन, एक सौ एक से एक सौ बीस प्रतिशत तक नारंगी सुपर अचीवर ज़ोन और एक सौ बीस प्रतिशत के ऊपर ब्लैक डायमंड क्लब है।',
+        badge: 'कदम 2 / 5'
       },
       {
-        target: '#btnSaveExpense, button[type="submit"]',
-        title: '💾 प्रविष्टि सुरक्षित करें',
-        desc: '1-क्लिक में खर्च सुरक्षित करें और क्लाउड पर हमेशा के लिए रिकॉर्ड रखें।',
-        badge: 'कदम 3 / 4'
+        target: '#acRadarAllocationGrid, #acRadarSpeedometerContainer',
+        title: '📊 3. टारगेट आवंटन व गैप (Gap) विश्लेषण',
+        desc: 'मास्टर टारगेट में से जितना टारगेट टीम व किसानों पर चढ़ा है वो दिखता है। बाकी बचे आवंटन गैप को नए साथियों पर टारगेट तय करके ₹0 करें!',
+        audioText: 'कदम तीन: संपर्कों पर टारगेट आवंटन व गैप खत्म करना। यहाँ कुल मास्टर लक्ष्य में से किसानों और टीम साथियों पर चढ़ा हुआ टारगेट दिखता है। जब आप डायरी में साथियों पर व्यक्तिगत लक्ष्य तय करते हैं, तो बाकी आवंटन गैप शून्य हो जाता है।',
+        badge: 'कदम 3 / 5'
       },
       {
-        target: '#myTeamQuickNavGrid, .smart-hub-nav-grid',
-        title: '🚀 क्विक नेविगेशन ग्रिड',
-        desc: 'यहाँ से 1-क्लिक में सरल किसान एंट्री, बहीखाता (उधारी-जमा), 1-टैप फॉलो-अप में जाएँ।',
-        badge: 'कदम 4 / 4'
+        target: '#acRadarSubMetersGrid, #acRadarSpeedometerContainer',
+        title: '📈 4. 5-बिंदु दैनिक व मासिक सब-मीटर',
+        desc: 'सेल्स, टीम, आज की कॉल्स, आज के WhatsApp और बहीखाता वसूली — जैसे ही आप काम करेंगे, यह 5 मीटर खुद ब खुद आगे बढ़ेंगे!',
+        audioText: 'कदम चार: पांच-बिंदु दैनिक व मासिक सब-मीटर। सेल्स, टीम जॉइनिंग, आज की कॉल्स, आज के व्हाट्सएप और बहीखाता वसूली के पांच अलग-अलग मीटर हैं। जैसे ही आप फील्ड में कॉल या मैसेज करते हैं, यह मीटर खुद ब खुद आगे बढ़ते हैं।',
+        badge: 'कदम 4 / 5'
+      },
+      {
+        target: '#acAutoshipLoyaltySection, #autoshipTrackerCardsList',
+        title: '🎁 5. Auto Consumer (AC) 6-माह मुफ़्त गिफ्ट',
+        desc: 'लगातार 5 महीने उत्पाद लेने वाले किसानों का रिकॉर्ड — 6वें महीने उन्हें कंपनी की ओर से 100% मुफ़्त उपहार व दवा का लाभ मिलता है!',
+        audioText: 'कदम पांच: ऑटो कंज्यूमर यानी एसी छह-माह मुफ़्त गिफ्ट स्कीम। जो भी किसान या ग्राहक आपसे लगातार पांच महीने तक उत्पाद खरीदता है, उसे छठवें महीने कंपनी की ओर से सौ प्रतिशत मुफ़्त उपहार या दवा का लाभ मिलता है।',
+        badge: 'कदम 5 / 5'
       }
     ]
   };
@@ -413,6 +424,21 @@
     rafTrackId = requestAnimationFrame(tick);
   }
 
+  function speakTourStep(step) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const textToSpeak = step.audioText || `${step.title}। ${step.desc}`;
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      utterance.lang = 'hi-IN';
+      utterance.rate = 0.95;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const hiVoice = voices.find(v => v.lang && (v.lang.includes('hi') || v.lang.includes('HI')));
+      if (hiVoice) utterance.voice = hiVoice;
+      window.speechSynthesis.speak(utterance);
+    } catch (_) {}
+  }
+
   function renderCurrentStep() {
     if (!isTourActive || currentStepIdx >= activeSteps.length) {
       endTour();
@@ -434,7 +460,10 @@
     tourBoxEl.innerHTML = `
       <div class="m-tour-hdr">
         <span class="m-tour-badge">${step.badge || `कदम ${currentStepIdx + 1} / ${activeSteps.length}`}</span>
-        <button class="m-tour-close" onclick="window.closeMyTeamTour()" title="टूर बंद करें">&times;</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="m-tour-audio-btn" onclick="window.speakMyTeamTourCurrent()" title="ऑडियो दोबारा सुनें" style="background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; border-radius:50%; width:28px; height:28px; cursor:pointer; font-size:0.85rem; display:inline-flex; align-items:center; justify-content:center; padding:0; line-height:1;">🔊</button>
+          <button class="m-tour-close" onclick="window.closeMyTeamTour()" title="टूर बंद करें">&times;</button>
+        </div>
       </div>
       <div class="m-tour-title">${step.title}</div>
       <div class="m-tour-desc">${step.desc}</div>
@@ -443,6 +472,9 @@
         <button class="m-tour-btn-next" onclick="window.nextMyTeamTourStep()">${isLast ? '✓ समझ गया, शुरू करें' : 'आगे बढ़ें →'}</button>
       </div>
     `;
+
+    // Speak audio for current step in Hindi
+    speakTourStep(step);
 
     // Start RAF glued tracking
     startRafLoop(targetEl);
@@ -509,6 +541,9 @@
 
   function endTour() {
     isTourActive = false;
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
     if (rafTrackId) cancelAnimationFrame(rafTrackId);
 
     if (backdropEl) backdropEl.style.display = 'none';
@@ -526,6 +561,11 @@
   window.nextMyTeamTourStep = nextStep;
   window.prevMyTeamTourStep = prevStep;
   window.closeMyTeamTour = endTour;
+  window.speakMyTeamTourCurrent = function () {
+    if (activeSteps && activeSteps[currentStepIdx]) {
+      speakTourStep(activeSteps[currentStepIdx]);
+    }
+  };
 
   // Auto-run on first visit after page load
   window.addEventListener('DOMContentLoaded', () => {

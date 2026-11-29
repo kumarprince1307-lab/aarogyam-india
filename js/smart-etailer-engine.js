@@ -3725,7 +3725,7 @@ ${link}
         </div>
 
         <!-- Speedometer Gauge Graphic Card -->
-        <div style="background:#ffffff; border:2px solid #000000; border-radius:14px; padding:18px 12px; margin-bottom:14px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,0.06);">
+        <div id="acRadarSpeedometerCard" style="background:#ffffff; border:2px solid #000000; border-radius:14px; padding:18px 12px; margin-bottom:14px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,0.06);">
           <div style="max-width:280px; margin:0 auto; position:relative;">
             <!-- SVG Semi-circle Speedometer -->
             <svg viewBox="0 0 240 140" style="width:100%; height:auto; overflow:visible;">
@@ -3762,7 +3762,7 @@ ${link}
         </div>
 
         <!-- Target Allocation & Gap Analysis Cards -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:12px;">
+        <div id="acRadarAllocationGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:12px;">
           <div style="background:#ffffff; border:2px solid #7e22ce; border-radius:10px; padding:10px; text-align:center;">
             <div style="font-size:0.74rem; color:#7e22ce; font-weight:800;">🎯 मास्टर टारगेट</div>
             <div style="font-size:1.20rem; font-weight:900; color:#7e22ce; margin-top:2px;">₹${masterTarget.toLocaleString('hi-IN')}</div>
@@ -3791,7 +3791,7 @@ ${link}
         <div style="font-size:0.86rem; font-weight:900; color:#0f172a; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
           <span>⚡ 5-बिंदु दैनिक व मासिक प्रोग्रेस सब-मीटर:</span>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px;">
+        <div id="acRadarSubMetersGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px;">
           <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px;">
             <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:900; color:#0f172a; margin-bottom:4px;">
               <span>💰 सेल्स</span>
