@@ -610,10 +610,9 @@
         <div>
           <h3
             style="font-size:1.25rem; margin:0; font-weight:900; color:#60a5fa !important; display:flex; align-items:center; gap:8px;">
-            <span>📖</span> <span style="color:#60a5fa !important;">मेरी डायरी गाइड व 8-लेवल सिस्टम</span>
+            <span>📋</span> <span style="color:#60a5fa !important;">To-Do कार्य-डायरी व दैनिक एक्शन गाइड</span>
           </h3>
-          <span style="font-size:0.78rem; color:#94a3b8 !important; font-weight:600;">वीडियो देखें या ऑडियो सुनें — 100%
-            सरल हिंदी में</span>
+          <span style="font-size:0.78rem; color:#94a3b8 !important; font-weight:600;">3 मास्टर बॉक्स: उधारी वसूली, आज के कॉल्स और रिमार्क पासबुक को समझें</span>
         </div>
         <button type="button" class="btn-close-guide" onclick="window.AarogyamETailer.closeTutorialModal()"
           title="गाइड बंद करें"
@@ -624,41 +623,39 @@
       <div
         style="background:linear-gradient(135deg, #1d4ed8, #2563eb) !important; color:#ffffff !important; padding:14px 16px; border-radius:12px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border:1px solid #3b82f6;">
         <div>
-          <strong style="font-size:0.95rem; display:block; color:#ffffff !important; font-weight:900;">🎙️ मास्टर ऑडियो
-            गाइड (3 मिनट में समझें)</strong>
-          <span style="font-size:0.78rem; color:#dbeafe !important; font-weight:600;">AI वॉयस द्वारा पूरे पेज और 8-लेवल
-            फील्ड खाता की संपूर्ण जानकारी</span>
+          <strong style="font-size:0.95rem; display:block; color:#ffffff !important; font-weight:900;">🎙️ To-Do मास्टर ऑडियो गाइड (2 मिनट में समझें)</strong>
+          <span style="font-size:0.78rem; color:#dbeafe !important; font-weight:600;">3 मास्टर बॉक्स, 15-15 नाम पेजिंग और WhatsApp रिमाइंडर का पूरा हिसाब</span>
         </div>
         <div style="display:flex; gap:8px;">
           <button type="button" id="btnMasterAudioPlayToggle"
             style="background:#ffffff !important; color:#1d4ed8 !important; font-weight:900 !important; padding:8px 18px !important; border-radius:30px !important; font-size:0.86rem !important; border:none !important; cursor:pointer !important; display:inline-flex !important; align-items:center !important; gap:6px !important; box-shadow:0 3px 12px rgba(0,0,0,0.25) !important;"
             onclick="window.AarogyamETailer.playTutorialMasterAudio();">
             <span id="masterAudioPlayIcon" style="color:#1d4ed8 !important; font-weight:900 !important;">▶️</span>
-            <span id="masterAudioPlayText" style="color:#1d4ed8 !important; font-weight:900 !important;">मास्टर ऑडियो
-              सुनें</span>
+            <span id="masterAudioPlayText" style="color:#1d4ed8 !important; font-weight:900 !important;">मास्टर ऑडियो सुनें</span>
           </button>
         </div>
       </div>
 
       <!-- Multi-Video Tabs Switcher (Real Active Video Embeds) -->
       <div style="margin-bottom:12px;">
-        <div style="font-size:0.82rem; font-weight:900; color:#38bdf8 !important; margin-bottom:8px;">
-          📹 वीडियो ट्यूटोरियल चुनें:
+        <div style="font-size:0.82rem; font-weight:900; color:#38bdf8 !important; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+          <span>📹 वीडियो ट्यूटोरियल चुनें:</span>
+          <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">(फुल HD व मोबाइल सपोर्टेड)</span>
         </div>
-        <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;">
+        <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; -webkit-overflow-scrolling:touch; scrollbar-width:thin;">
           <button type="button" class="btn-tutorial-video-tab active"
             onclick="window.AarogyamETailer.switchTutorialVideo('https://www.youtube-nocookie.com/embed/EbdpqfJDN4c?enablejsapi=1', this)"
-            style="background:#2563eb !important; color:#ffffff !important; border:1.5px solid #60a5fa !important; padding:7px 14px; border-radius:8px; font-size:0.78rem; font-weight:900; cursor:pointer; white-space:nowrap; text-shadow:none !important;">
+            style="flex-shrink:0 !important; background:#2563eb !important; color:#ffffff !important; border:1.5px solid #60a5fa !important; padding:8px 14px; border-radius:8px; font-size:0.78rem; font-weight:900; cursor:pointer; white-space:nowrap; text-shadow:none !important;">
             📹 1. 30-सेकंड डायरी एंट्री
           </button>
           <button type="button" class="btn-tutorial-video-tab"
             onclick="window.AarogyamETailer.switchTutorialVideo('https://www.youtube-nocookie.com/embed/bvCuBEuyg48?enablejsapi=1', this)"
-            style="background:#1e293b !important; color:#cbd5e1 !important; border:1px solid #334155 !important; padding:7px 14px; border-radius:8px; font-size:0.78rem; font-weight:900; cursor:pointer; white-space:nowrap; text-shadow:none !important;">
+            style="flex-shrink:0 !important; background:#1e293b !important; color:#cbd5e1 !important; border:1px solid #334155 !important; padding:8px 14px; border-radius:8px; font-size:0.78rem; font-weight:900; cursor:pointer; white-space:nowrap; text-shadow:none !important;">
             📹 2. खाता बुक व उधारी हिसाब
           </button>
           <button type="button" class="btn-tutorial-video-tab"
             onclick="window.AarogyamETailer.switchTutorialVideo('https://www.youtube-nocookie.com/embed/mHRWuIRq604?enablejsapi=1', this)"
-            style="background:#1e293b !important; color:#cbd5e1 !important; border:1px solid #334155 !important; padding:7px 14px; border-radius:8px; font-size:0.78rem; font-weight:900; cursor:pointer; white-space:nowrap; text-shadow:none !important;">
+            style="flex-shrink:0 !important; background:#1e293b !important; color:#cbd5e1 !important; border:1px solid #334155 !important; padding:8px 14px; border-radius:8px; font-size:0.78rem; font-weight:900; cursor:pointer; white-space:nowrap; text-shadow:none !important;">
             📹 3. 1-टैप WhatsApp फॉलो-अप
           </button>
         </div>
@@ -666,7 +663,7 @@
 
       <!-- Video Player Embed -->
       <div
-        style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:12px; margin-bottom:16px; background:#000; border:1.5px solid #1e3a8a;">
+        style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:12px; margin-bottom:16px; background:#000; border:1.5px solid #1e3a8a; box-shadow:0 4px 16px rgba(0,0,0,0.6);">
         <iframe id="tutorialVideoIframe" src="https://www.youtube-nocookie.com/embed/EbdpqfJDN4c?enablejsapi=1"
           style="position:absolute; top:0; left:0; width:100%; height:100%; border:none;" allowfullscreen></iframe>
       </div>
