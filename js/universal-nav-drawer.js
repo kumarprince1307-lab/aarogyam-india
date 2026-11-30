@@ -2016,6 +2016,136 @@
       tourScript.async = true;
       document.body.appendChild(tourScript);
     }
+    initInstantPageNavigationEngine();
+  }
+
+  // -------------------------------------------------------------
+  // HIGH-SPEED ZERO-LAG NAVIGATION & INSTANT PREFETCH ENGINE
+  // -------------------------------------------------------------
+  function showUniversalNavProgress() {
+    let bar = document.getElementById('universal-nav-progress-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'universal-nav-progress-bar';
+      document.body.appendChild(bar);
+    }
+    bar.className = 'active';
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        if (bar && bar.classList.contains('active')) {
+          bar.className = 'jump';
+        }
+      }, 80);
+    });
+  }
+
+  function finishUniversalNavProgress() {
+    const bar = document.getElementById('universal-nav-progress-bar');
+    if (bar) {
+      bar.className = 'finish';
+      setTimeout(() => {
+        if (bar) bar.className = '';
+      }, 400);
+    }
+  }
+
+  function initInstantPageNavigationEngine() {
+    // 1. Speculation Rules for Chromium / Android Chrome PWA (Prerender + Prefetch core routes)
+    try {
+      if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        if (!document.getElementById('universal-speculation-rules')) {
+          const specScript = document.createElement('script');
+          specScript.id = 'universal-speculation-rules';
+          specScript.type = 'speculationrules';
+          specScript.textContent = JSON.stringify({
+            prerender: [
+              {
+                source: 'list',
+                urls: [
+                  '/index.html',
+                  '/aarogyam-sakhi.html',
+                  '/pages/myteam.html',
+                  '/ucas/index.html',
+                  '/ebooks/my-library.html',
+                  '/categories/health.html',
+                  '/tube.html'
+                ],
+                eagerness: 'moderate'
+              }
+            ],
+            prefetch: [
+              {
+                source: 'list',
+                urls: [
+                  '/ebooks/book-landing.html',
+                  '/ebooks/ebook.html',
+                  '/weather.html',
+                  '/mandi.html',
+                  '/bundle.html'
+                ],
+                eagerness: 'moderate'
+              }
+            ]
+          });
+          document.head.appendChild(specScript);
+        }
+      }
+    } catch (e) { }
+
+    // 2. Touchstart & Pointerenter Smart Prefetcher (Prefetch on finger touch before click)
+    const prefetchedUrls = new Set();
+    function prefetchNavigationUrl(urlStr) {
+      if (!urlStr || urlStr.startsWith('#') || urlStr.startsWith('javascript:') || urlStr.startsWith('tel:') || urlStr.startsWith('mailto:') || urlStr.startsWith('whatsapp:')) return;
+      try {
+        const u = new URL(urlStr, window.location.origin);
+        if (u.origin !== window.location.origin) return;
+        const targetPath = u.pathname;
+        if (targetPath === window.location.pathname || prefetchedUrls.has(targetPath)) return;
+        prefetchedUrls.add(targetPath);
+
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = u.href;
+        link.as = 'document';
+        document.head.appendChild(link);
+      } catch (e) { }
+    }
+
+    // Passive touchstart / pointerenter listener for links
+    document.addEventListener('touchstart', (e) => {
+      const a = e.target.closest('a[href]');
+      if (a && a.href) prefetchNavigationUrl(a.href);
+    }, { passive: true });
+
+    document.addEventListener('pointerenter', (e) => {
+      const a = e.target.closest('a[href]');
+      if (a && a.href) prefetchNavigationUrl(a.href);
+    }, { passive: true });
+
+    // 3. Instant Visual Feedback & Micro-Haptics on Navigation Clicks
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('.u-nav-tab, .drawer-nav-item-btn, .drawer-sub-link-item, .sakhi-floating-pill, .header-menu-btn, .header-nav-link');
+      if (!a || !a.href) return;
+
+      try {
+        const target = new URL(a.href, window.location.origin);
+        if (target.origin === window.location.origin && target.pathname !== window.location.pathname) {
+          // Subtle haptic response on Android devices
+          if ('vibrate' in navigator) {
+            try { navigator.vibrate(10); } catch (err) { }
+          }
+          if (a.classList.contains('u-nav-tab')) {
+            document.querySelectorAll('.universal-mobile-bottom-nav .u-nav-tab').forEach(t => t.classList.remove('nav-tab-jumping'));
+            a.classList.add('nav-tab-jumping');
+          }
+          showUniversalNavProgress();
+        }
+      } catch (err) { }
+    });
+
+    // Reset progress bar on back-forward cache or page show
+    window.addEventListener('pageshow', finishUniversalNavProgress);
+    window.addEventListener('load', finishUniversalNavProgress);
   }
 
   if (document.readyState === 'loading') {

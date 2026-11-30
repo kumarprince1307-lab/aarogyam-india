@@ -1706,3 +1706,63 @@ body.ai-tour-in-progress .universal-sticky-dock-bar {
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+/* ==========================================================================
+   HIGH-SPEED INSTANT NAVIGATION FEEDBACK & TOP PROGRESS BAR
+   ========================================================================== */
+#universal-nav-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3.5px;
+  background: linear-gradient(90deg, #16a34a 0%, #f97316 50%, #22c55e 100%);
+  z-index: 99999999;
+  pointer-events: none;
+  opacity: 0;
+  transition: width 0.3s cubic-bezier(0.1, 0.9, 0.2, 1), opacity 0.2s ease;
+  box-shadow: 0 0 10px rgba(22, 163, 74, 0.8), 0 0 18px rgba(249, 115, 22, 0.6);
+}
+#universal-nav-progress-bar.active {
+  opacity: 1;
+  width: 45%;
+}
+#universal-nav-progress-bar.jump {
+  opacity: 1;
+  width: 82%;
+}
+#universal-nav-progress-bar.finish {
+  width: 100%;
+  opacity: 0;
+  transition: width 0.15s ease, opacity 0.25s ease 0.1s;
+}
+
+/* Instant micro-press feedback on touch / click */
+.universal-mobile-bottom-nav .u-nav-tab:active,
+.drawer-nav-item-btn:active,
+.drawer-sub-link-item:active,
+.sakhi-floating-pill:active {
+  transform: scale(0.94) !important;
+  transition: transform 0.08s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.universal-mobile-bottom-nav .u-nav-tab.nav-tab-jumping {
+  color: #16a34a !important;
+}
+.universal-mobile-bottom-nav .u-nav-tab.nav-tab-jumping .u-icon-wrap {
+  transform: scale(1.18);
+  transition: transform 0.15s ease;
+}
+
+/* Zero 300ms Touch Latency on Mobile Devices */
+.universal-mobile-bottom-nav,
+.universal-mobile-bottom-nav a,
+.universal-mobile-bottom-nav button,
+#universal-drawer-card a,
+#universal-drawer-card button,
+.sakhi-floating-pill,
+.universal-sticky-dock-bar a,
+.universal-sticky-dock-bar button {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}

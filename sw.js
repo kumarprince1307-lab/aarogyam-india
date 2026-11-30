@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v176.0';
+const STATIC_CACHE = 'aarogyam-public-static-v177.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v136.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v137.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -23,6 +23,11 @@ const PRECACHE_SHELL = [
   '/offline.html',
   '/manifest.json',
   '/aarogyam-sakhi.html',
+  '/pages/myteam.html',
+  '/ucas/index.html',
+  '/categories/health.html',
+  '/tube.html',
+  '/ebooks/ebook.html',
   '/weather.html',
   '/mandi.html',
   '/krishi-panchang.html',
@@ -59,6 +64,9 @@ const PRECACHE_SHELL = [
   '/js/viral-share-engine.js',
   '/js/global-guest-modal.js',
   '/js/team-security-guard.js',
+  '/js/smart-etailer-engine.js',
+  '/js/myteam-tour.js',
+  '/js/universal-walkthrough-tour.js',
   '/js/audio-greeting-engine.js',
   '/js/image-lightbox-viewer.js',
   '/js/universal-preview-gallery-lightbox.js',
@@ -149,40 +157,104 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Live catalog, CSS, JS assets & site configurations: Network First with Cache Fallback
-  if (
-    url.pathname === '/data/books.json' ||
-    url.pathname === '/data/universal-book-landing-pages.json' ||
-    url.pathname.endsWith('.css') ||
-    url.pathname.endsWith('.js') ||
-    url.pathname.includes('site-pages-config') ||
-    url.pathname.includes('universal-promotions') ||
-    url.pathname.includes('universal-book-landing') ||
-    url.searchParams.has('v') ||
-    url.searchParams.has('book_updated') ||
-    url.searchParams.has('t')
-  ) {
+  const isLiveEdit = url.searchParams.has('book_updated') || url.searchParams.has('t');
+
+  // Navigation Requests (HTML Pages): Stale-While-Revalidate with Precache Instant Match (0ms Page Jumps)
+  if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const clone = networkResponse.clone();
-            caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone));
-          }
-          return networkResponse;
-        })
-        .catch(async () => {
-          const cache = await caches.open(STATIC_CACHE);
-          const cached = await cache.match(request);
-          if (cached) return cached;
-          return (await caches.match(request)) || new Response('', { status: 408, statusText: 'Offline' });
-        })
+      (async () => {
+        // If live edit/preview in admin, do network-first
+        if (isLiveEdit) {
+          try {
+            const netRes = await fetch(request);
+            if (netRes && netRes.status === 200) {
+              const clone = netRes.clone();
+              caches.open(PAGES_CACHE).then((c) => c.put(request, clone));
+            }
+            return netRes;
+          } catch (e) { }
+        }
+
+        const pagesCache = await caches.open(PAGES_CACHE);
+        const staticCache = await caches.open(STATIC_CACHE);
+
+        // 1. Check runtime pages cache
+        let cachedPage = await pagesCache.match(request);
+        // 2. Check static precache shell
+        if (!cachedPage) {
+          cachedPage = await staticCache.match(request);
+        }
+        // 3. Clean URL extension check
+        if (!cachedPage && !url.pathname.endsWith('.html')) {
+          cachedPage = (await pagesCache.match(url.pathname + '.html')) || (await staticCache.match(url.pathname + '.html'));
+        }
+        // 4. Root index check
+        if (!cachedPage && (url.pathname === '/' || url.pathname === '/index.html')) {
+          cachedPage = (await staticCache.match('/index.html')) || (await staticCache.match('/'));
+        }
+
+        // Background revalidation fetch (non-blocking)
+        const bgFetchPromise = fetch(request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              const clone = networkResponse.clone();
+              pagesCache.put(request, clone);
+            }
+            return networkResponse;
+          })
+          .catch(() => null);
+
+        // If page is cached, RETURN IMMEDIATELY (0ms jump!)
+        if (cachedPage) {
+          event.waitUntil(bgFetchPromise);
+          return cachedPage;
+        }
+
+        // If not cached, wait for network fetch
+        const netResponse = await bgFetchPromise;
+        if (netResponse) return netResponse;
+
+        // Fallback to offline page
+        const cachedOffline = await staticCache.match(OFFLINE_URL);
+        return cachedOffline || new Response('Offline - Aarogyam India', {
+          headers: { 'Content-Type': 'text/html' }
+        });
+      })()
     );
     return;
   }
 
-  // General JSON Files: Stale-While-Revalidate with Background Refresh
-  if (url.pathname.endsWith('.json') || url.pathname.startsWith('/data/')) {
+  // CSS, JS, JSON, Config & Data: Stale-While-Revalidate with Zero-Latency Local Match
+  if (
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.json') ||
+    url.pathname.startsWith('/data/') ||
+    url.pathname.includes('site-pages-config') ||
+    url.pathname.includes('universal-promotions') ||
+    url.pathname.includes('universal-book-landing') ||
+    url.searchParams.has('v')
+  ) {
+    // If live edit/preview query (?book_updated=... or ?t=...): Network First
+    if (isLiveEdit) {
+      event.respondWith(
+        fetch(request)
+          .then((netRes) => {
+            if (netRes && netRes.status === 200) {
+              const clone = netRes.clone();
+              caches.open(STATIC_CACHE).then((c) => c.put(request, clone));
+            }
+            return netRes;
+          })
+          .catch(async () => {
+            const cache = await caches.open(STATIC_CACHE);
+            return (await cache.match(request)) || new Response('', { status: 408, statusText: 'Offline' });
+          })
+      );
+      return;
+    }
+
+    // Standard CSS/JS/JSON: Stale-While-Revalidate (0ms cached render + background refresh)
     event.respondWith(
       caches.open(STATIC_CACHE).then((cache) => {
         return cache.match(request).then((cachedResponse) => {
@@ -239,45 +311,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation Requests (HTML Pages): Network First -> Runtime Cache -> Offline Page
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(PAGES_CACHE).then((cache) => cache.put(request, responseToCache));
-          }
-          return networkResponse;
-        })
-        .catch(async () => {
-          const pageCache = await caches.open(PAGES_CACHE);
-          const cachedPage = await pageCache.match(request);
-          if (cachedPage) return cachedPage;
-
-          // Check if clean URL matches .html
-          if (!url.pathname.endsWith('.html')) {
-            const htmlAlt = await pageCache.match(url.pathname + '.html');
-            if (htmlAlt) return htmlAlt;
-          }
-
-          if (url.pathname === '/' || url.pathname === '/index.html') {
-            const staticCache = await caches.open(STATIC_CACHE);
-            const cachedHome = await staticCache.match('/index.html');
-            if (cachedHome) return cachedHome;
-          }
-
-          const staticCache = await caches.open(STATIC_CACHE);
-          const cachedOffline = await staticCache.match(OFFLINE_URL);
-          return cachedOffline || new Response('Offline - Aarogyam India', {
-            headers: { 'Content-Type': 'text/html' }
-          });
-        })
-    );
-    return;
-  }
-
-  // Standard Static Assets (CSS, JS): Cache First with Background Update
+  // Standard Static Assets: Cache First with Background Update Fallback
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
       if (cachedResponse) {
