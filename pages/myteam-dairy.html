@@ -461,17 +461,25 @@
           </div>
         </div>
 
-        <form id="cashflowForm" onsubmit="window.AarogyamETailer.handleCashflowSubmit(event)"
+        <form id="cashflowForm" onsubmit="return window.AarogyamETailer.handleCashflowSubmit(event);"
           style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:12px; margin-bottom:14px;">
           <div
             style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:10px;">
             <div>
               <label
                 style="font-size:0.74rem; color:#0f172a; font-weight:800; display:block; margin-bottom:4px;">प्रकार:</label>
-              <select id="cashflowType" class="game-input" style="width:100%; margin:0;">
-                <option value="income">🟢 फील्ड से कमाई (Cash Received)</option>
-                <option value="expense_good">⛽ ज़रूरी फील्ड खर्च (पेट्रोल/किराया)</option>
-                <option value="expense_bad">⚠️ अन्य खर्च (नाश्ता/चाय/व्यक्तिगत)</option>
+              <select id="cashflowType" class="game-input" style="width:100%; margin:0; font-weight:700;">
+                <optgroup label="🔴 फील्ड खर्च (Field Expenses)">
+                  <option value="petrol" selected>⛽ पेट्रोल / यात्रा किराया खर्च</option>
+                  <option value="food">☕ नाश्ता / चाय / भोजन खर्च</option>
+                  <option value="sample">🎁 फ्री सैंपल / डेमो दवा खर्च</option>
+                  <option value="expense_other">📱 अन्य फील्ड खर्च</option>
+                </optgroup>
+                <optgroup label="🟢 फील्ड कमाई (Field Earnings)">
+                  <option value="retail">💰 डायरेक्ट रिटेल नकद कमाई</option>
+                  <option value="discount">🏷️ प्रोडक्ट छूट / मार्जिन कमाई</option>
+                  <option value="income_other">💵 अन्य नकद आमदनी</option>
+                </optgroup>
               </select>
             </div>
             <div>
@@ -958,7 +966,7 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261124_v705_no_admin_links"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261130_v81_direct_diary_surveys_sync"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261130_v82_field_expense_passbook"></script>
   <script src="/js/myteam-tour.js?v=20261121_v21"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->
   <div class="game-modal-overlay" id="editCategoryModal"
@@ -1142,13 +1150,16 @@
     </div>
   </div>
   <script>
-    // Ensure AC Radar Udhari & Growth Projections run immediately on load with resilient retry interval
+    // Ensure AC Radar Udhari & Growth Projections and Field Cashflow Passbook run immediately on load with resilient retry interval
     function initDairyPage() {
       let attempts = 0;
       const interval = setInterval(() => {
         attempts++;
         if (window.AarogyamETailer && typeof window.AarogyamETailer.renderGrowthProjection === 'function') {
           window.AarogyamETailer.renderGrowthProjection();
+          if (typeof window.AarogyamETailer.renderCashflowSummary === 'function') {
+            window.AarogyamETailer.renderCashflowSummary();
+          }
           clearInterval(interval);
         } else if (attempts > 30) {
           clearInterval(interval);
