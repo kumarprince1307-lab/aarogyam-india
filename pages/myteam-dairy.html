@@ -202,53 +202,6 @@
 
     <!-- TAB 5 CORE: DIRECT TEAM & DIARY WORKBENCH -->
     <section id="tab-diary-autoship" class="tab-pane" style="display:block;">
-
-      <!-- 1. UNIVERSAL PRIVACY & CONFIDENTIALITY NOTICE -->
-      <div
-        style="background:#eff6ff; border:2px solid #2563eb; border-radius:12px; padding:12px 14px; margin-bottom:14px; box-shadow:0 2px 8px rgba(37,99,235,0.08);">
-        <div style="font-size:0.90rem; font-weight:900; color:#1e40af; display:flex; align-items:center; gap:6px;">
-          <span>🔒 100% निजी व सुरक्षित वर्क-स्टेशन (Universal Private Workstation)</span>
-        </div>
-        <p style="margin:4px 0 0 0; font-size:0.78rem; color:#1e3a8a; font-weight:700; line-height:1.4;">
-          यह डायरी नेटवर्क मार्केटिंग लीडर्स, दुकानदारों और प्रोफेशनल्स के लिए पूर्णतः प्राइवेट वर्क-स्पेस है। आपका
-          ग्राहक डेटा, लेन-देन और फोन नंबर केवल आपके डिवाइस और आपकी अधिकृत आईडी में सुरक्षित रहता है।
-        </p>
-      </div>
-
-      <!-- 2. CAUTION & DISCIPLINE GUIDELINE -->
-      <div
-        style="background:#fffbeb; border:2px solid #f59e0b; border-radius:12px; padding:12px 14px; margin-bottom:14px; box-shadow:0 2px 8px rgba(245,158,11,0.08);">
-        <div style="font-size:0.90rem; font-weight:900; color:#b45309; display:flex; align-items:center; gap:6px;">
-          <span>⚠️ सफलता और लक्ष्य सिद्धि के नियम (सावधानी):</span>
-        </div>
-        <p style="margin:4px 0 0 0; font-size:0.78rem; color:#92400e; font-weight:700; line-height:1.4;">
-          बिना दैनिक फॉलो-अप के कोई भी बिज़नेस लक्ष्य पूरा नहीं हो सकता। रोज़ाना कम से कम 5 फॉलो-अप और डायरी अपडेट
-          अनिवार्य है।
-        </p>
-      </div>
-
-      <!-- 3. FINANCIAL HEALTH: BAHI KHATA TOTAL UDHARI DUE CARD -->
-      <div class="smart-form-card"
-        style="background:#ffffff; border:2px solid #dc2626; border-radius:12px; padding:14px; margin-bottom:16px; box-shadow:0 3px 12px rgba(220,38,38,0.08);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <div style="font-size:0.82rem; font-weight:900; color:#dc2626; text-transform:uppercase;">
-              📕 बहीखाता वित्तीय स्थिति (Udhari Health)
-            </div>
-            <div style="font-size:1.6rem; font-weight:900; color:#991b1b; margin-top:2px;" id="acRadarTotalDueAmount">
-              ₹0 बाकी उधारी
-            </div>
-            <div style="font-size:0.78rem; color:#475569; font-weight:700;">
-              फील्ड व किसानों से कुल वसूली योग्य रकम
-            </div>
-          </div>
-          <a href="/pages/myteam-bahikhata.html"
-            style="background:#dc2626; color:#ffffff; font-weight:900; padding:10px 16px; border-radius:8px; text-decoration:none; font-size:0.86rem; box-shadow:0 2px 8px rgba(220,38,38,0.3);">
-            बहीखाता खोलें →
-          </a>
-        </div>
-      </div>
-
       <!-- 4. MONTHLY RETAIL & SUCCESS GOAL RADAR (GAMIFIED SPEEDOMETER DASHBOARD) -->
       <div class="smart-form-card"
         style="background:#ffffff; border:2px solid #9333ea; border-radius:14px; padding:16px; margin-bottom:16px; box-shadow:0 4px 16px rgba(147,51,234,0.10);">
@@ -316,11 +269,17 @@
               </div>
             </div>
 
-            <div style="margin-bottom:10px;">
-              <label style="display:block; font-size:0.84rem; font-weight:900; color:#15803d; margin-bottom:4px;">💰 कुल
-                मास्टर टर्नओवर लक्ष्य (₹):</label>
-              <input type="text" inputmode="numeric" id="radarSalesTarget" placeholder="उदा. 300000 या 500000"
-                style="width:100%; padding:9px 12px; border:2px solid #16a34a; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; font-size:1.05rem; color:#15803d;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+              <div>
+                <label style="display:block; font-size:0.84rem; font-weight:900; color:#15803d; margin-bottom:4px;">💰 मास्टर टर्नओवर लक्ष्य (₹):</label>
+                <input type="text" inputmode="numeric" id="radarSalesTarget" placeholder="उदा. 300000 या 500000"
+                  style="width:100%; padding:9px 10px; border:2px solid #16a34a; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; font-size:1rem; color:#15803d;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.84rem; font-weight:900; color:#0052cc; margin-bottom:4px;">🏆 वास्तविक प्राप्ति / Achieved (₹):</label>
+                <input type="text" inputmode="numeric" id="radarSalesAchieved" placeholder="उदा. 25000"
+                  style="width:100%; padding:9px 10px; border:2px solid #0052cc; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; font-size:1rem; color:#0052cc;">
+              </div>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
@@ -364,37 +323,6 @@
           </form>
         </div>
       </div>
-
-      <!-- 5. 1-CLICK MASTER BACKUP & RESTORE CENTER -->
-      <div class="smart-form-card"
-        style="background:#f0fdf4; border:2px solid #16a34a; border-radius:12px; padding:14px; margin-bottom:16px; box-shadow:0 3px 12px rgba(22,163,74,0.08);">
-        <div
-          style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-          <div>
-            <h3
-              style="margin:0; font-size:1.05rem; font-weight:900; color:#15803d; display:flex; align-items:center; gap:6px;">
-              <span>💾</span> <span>ऑल डेटा बैकअप व रिस्टोर सेंटर (Excel & Backup)</span>
-            </h3>
-            <span style="font-size:0.76rem; color:#166534; font-weight:700;">डिवाइस बदलने या सुरक्षा हेतु अपना पूरा काम
-              1-क्लिक में डाउनलोड या अपलोड करें</span>
-          </div>
-        </div>
-
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
-          <button type="button" onclick="window.AarogyamETailer.downloadMasterUniversalBackup()"
-            style="flex:1; min-width:180px; background:#16a34a; color:#ffffff; font-weight:900; padding:12px 14px; border:2px solid #14532d; border-radius:8px; cursor:pointer; font-size:0.86rem; box-shadow:0 2px 8px rgba(22,163,74,0.3); display:inline-flex; align-items:center; justify-content:center; gap:6px;">
-            <span>📥</span> <span>मास्टर एक्सेल रिपोर्ट डाउनलोड (Excel .CSV)</span>
-          </button>
-
-          <label
-            style="flex:1; min-width:180px; background:#ffffff; color:#15803d; font-weight:900; padding:12px 14px; border:2px solid #16a34a; border-radius:8px; cursor:pointer; font-size:0.86rem; display:inline-flex; align-items:center; justify-content:center; gap:6px; margin:0;">
-            <span>📤</span> <span>बैकअप फ़ाइल अपलोड करें</span>
-            <input type="file" id="backupFileInput" accept=".json,.csv" style="display:none;"
-              onchange="window.AarogyamETailer.handleBackupFileRestore(event)">
-          </label>
-        </div>
-      </div>
-
 
       <!-- Autoship Header -->
       <div class="smart-form-card" id="acAutoshipLoyaltySection"
@@ -504,8 +432,82 @@
         <div id="cashflowHistoryList"></div>
       </div>
 
+      <!-- 5. 1-CLICK MASTER BACKUP & RESTORE CENTER -->
+      <div class="smart-form-card"
+        style="background:#f0fdf4; border:2px solid #16a34a; border-radius:12px; padding:14px; margin-bottom:16px; box-shadow:0 3px 12px rgba(22,163,74,0.08);">
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <div>
+            <h3
+              style="margin:0; font-size:1.05rem; font-weight:900; color:#15803d; display:flex; align-items:center; gap:6px;">
+              <span>💾</span> <span>ऑल डेटा बैकअप व रिस्टोर सेंटर (Excel & Backup)</span>
+            </h3>
+            <span style="font-size:0.76rem; color:#166534; font-weight:700;">डिवाइस बदलने या सुरक्षा हेतु अपना पूरा काम
+              1-क्लिक में डाउनलोड या अपलोड करें</span>
+          </div>
+        </div>
 
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+          <button type="button" onclick="window.AarogyamETailer.downloadMasterUniversalBackup()"
+            style="flex:1; min-width:180px; background:#16a34a; color:#ffffff; font-weight:900; padding:12px 14px; border:2px solid #14532d; border-radius:8px; cursor:pointer; font-size:0.86rem; box-shadow:0 2px 8px rgba(22,163,74,0.3); display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+            <span>📥</span> <span>मास्टर एक्सेल रिपोर्ट डाउनलोड (Excel .CSV)</span>
+          </button>
 
+          <label
+            style="flex:1; min-width:180px; background:#ffffff; color:#15803d; font-weight:900; padding:12px 14px; border:2px solid #16a34a; border-radius:8px; cursor:pointer; font-size:0.86rem; display:inline-flex; align-items:center; justify-content:center; gap:6px; margin:0;">
+            <span>📤</span> <span>बैकअप फ़ाइल अपलोड करें</span>
+            <input type="file" id="backupFileInput" accept=".json,.csv" style="display:none;"
+              onchange="window.AarogyamETailer.handleBackupFileRestore(event)">
+          </label>
+        </div>
+      </div>
+
+      <!-- 1. UNIVERSAL PRIVACY & CONFIDENTIALITY NOTICE -->
+      <div
+        style="background:#eff6ff; border:2px solid #2563eb; border-radius:12px; padding:12px 14px; margin-bottom:14px; box-shadow:0 2px 8px rgba(37,99,235,0.08);">
+        <div style="font-size:0.90rem; font-weight:900; color:#1e40af; display:flex; align-items:center; gap:6px;">
+          <span>🔒 100% निजी व सुरक्षित वर्क-स्टेशन (Universal Private Workstation)</span>
+        </div>
+        <p style="margin:4px 0 0 0; font-size:0.78rem; color:#1e3a8a; font-weight:700; line-height:1.4;">
+          यह डायरी नेटवर्क मार्केटिंग लीडर्स, दुकानदारों और प्रोफेशनल्स के लिए पूर्णतः प्राइवेट वर्क-स्पेस है। आपका
+          ग्राहक डेटा, लेन-देन और फोन नंबर केवल आपके डिवाइस और आपकी अधिकृत आईडी में सुरक्षित रहता है।
+        </p>
+      </div>
+
+      <!-- 2. CAUTION & DISCIPLINE GUIDELINE -->
+      <div
+        style="background:#fffbeb; border:2px solid #f59e0b; border-radius:12px; padding:12px 14px; margin-bottom:14px; box-shadow:0 2px 8px rgba(245,158,11,0.08);">
+        <div style="font-size:0.90rem; font-weight:900; color:#b45309; display:flex; align-items:center; gap:6px;">
+          <span>⚠️ सफलता और लक्ष्य सिद्धि के नियम (सावधानी):</span>
+        </div>
+        <p style="margin:4px 0 0 0; font-size:0.78rem; color:#92400e; font-weight:700; line-height:1.4;">
+          बिना दैनिक फॉलो-अप के कोई भी बिज़नेस लक्ष्य पूरा नहीं हो सकता। रोज़ाना कम से कम 5 फॉलो-अप और डायरी अपडेट
+          अनिवार्य है।
+        </p>
+      </div>
+
+      <!-- 3. FINANCIAL HEALTH: BAHI KHATA TOTAL UDHARI DUE CARD -->
+      <div class="smart-form-card"
+        style="background:#ffffff; border:2px solid #dc2626; border-radius:12px; padding:14px; margin-bottom:16px; box-shadow:0 3px 12px rgba(220,38,38,0.08);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-size:0.82rem; font-weight:900; color:#dc2626; text-transform:uppercase;">
+              📕 बहीखाता वित्तीय स्थिति (Udhari Health)
+            </div>
+            <div style="font-size:1.6rem; font-weight:900; color:#991b1b; margin-top:2px;" id="acRadarTotalDueAmount">
+              ₹0 बाकी उधारी
+            </div>
+            <div style="font-size:0.78rem; color:#475569; font-weight:700;">
+              फील्ड व किसानों से कुल वसूली योग्य रकम
+            </div>
+          </div>
+          <a href="/pages/myteam-bahikhata.html"
+            style="background:#dc2626; color:#ffffff; font-weight:900; padding:10px 16px; border-radius:8px; text-decoration:none; font-size:0.86rem; box-shadow:0 2px 8px rgba(220,38,38,0.3);">
+            बहीखाता खोलें →
+          </a>
+        </div>
+      </div>
+    
     </section>
 
     <!-- 4 BIG QUICK NAVIGATION CARDS -->

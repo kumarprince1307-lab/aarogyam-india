@@ -3519,6 +3519,7 @@ ${link}
         startDate: `${yr}-${mo}-01`,
         endDate: `${yr}-${mo}-${String(lastDay).padStart(2, '0')}`,
         salesTarget: 200000,
+        salesAchieved: 0,
         teamTarget: 10,
         callTarget: 100,
         waTarget: 50,
@@ -3556,6 +3557,7 @@ ${link}
     if (document.getElementById('radarStartDate')) document.getElementById('radarStartDate').value = t.startDate || '';
     if (document.getElementById('radarEndDate')) document.getElementById('radarEndDate').value = t.endDate || '';
     if (document.getElementById('radarSalesTarget')) document.getElementById('radarSalesTarget').value = t.salesTarget || 200000;
+    if (document.getElementById('radarSalesAchieved')) document.getElementById('radarSalesAchieved').value = t.salesAchieved || '';
     if (document.getElementById('radarTeamTarget')) document.getElementById('radarTeamTarget').value = t.teamTarget || 10;
     if (document.getElementById('radarCallTarget')) document.getElementById('radarCallTarget').value = t.callTarget || 100;
     if (document.getElementById('radarWaTarget')) document.getElementById('radarWaTarget').value = t.waTarget || 50;
@@ -3583,6 +3585,7 @@ ${link}
       startDate: document.getElementById('radarStartDate')?.value || '',
       endDate: document.getElementById('radarEndDate')?.value || '',
       salesTarget: cleanNum(document.getElementById('radarSalesTarget')?.value, 200000),
+      salesAchieved: cleanNum(document.getElementById('radarSalesAchieved')?.value, 0),
       teamTarget: cleanNum(document.getElementById('radarTeamTarget')?.value, 10),
       callTarget: cleanNum(document.getElementById('radarCallTarget')?.value, 100),
       waTarget: cleanNum(document.getElementById('radarWaTarget')?.value, 50),
@@ -3671,11 +3674,23 @@ ${link}
         return (!isNaN(n) && n > 0) ? n : def;
       };
       const masterTarget = cleanNum(radarTargets.salesTarget, 200000);
+      const manualAchieved = cleanNum(radarTargets.salesAchieved, 0);
+
+      // Contact deals & orders from diary
+      const contactAchieved = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
+
+      // Autoship sales volume for current month
+      const autoshipItems = entries.filter(e => e.type === 'autoship' || e.is_autoship);
+      const autoshipCount = autoshipItems.length;
+      const autoshipAchieved = autoshipItems.reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
+
+      // Total core sales achievement (STRICTLY EXCLUDING KHATABOOK DUES RECOVERY)
+      const totalAchieved = manualAchieved + contactAchieved + autoshipAchieved;
+      const overallPct = masterTarget > 0 ? Math.round((totalAchieved / masterTarget) * 100) : 0;
+
       const allocatedTarget = entries.reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
       const unallocatedGap = Math.max(0, masterTarget - allocatedTarget);
-      const contactAchieved = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
-      const totalAchieved = contactAchieved + totalKbGot;
-      const overallPct = masterTarget > 0 ? Math.round((totalAchieved / masterTarget) * 100) : 0;
+      const remainingSalesGap = Math.max(0, masterTarget - totalAchieved);
 
       let needleDeg = -90;
       if (overallPct <= 100) {
@@ -3750,44 +3765,72 @@ ${link}
             </svg>
           </div>
 
-          <!-- Speedometer Central Values -->
+          <!-- Speedometer Central Values (Clickable Breakdown) -->
           <div style="margin-top:-10px;">
-            <div style="font-size:1.75rem; font-weight:900; color:#0f172a; line-height:1.2;">
-              ₹${totalAchieved.toLocaleString('hi-IN')}
-              <span style="font-size:1.05rem; font-weight:900; color:${zoneTextColor};">(${overallPct}%)</span>
+            <div onclick="window.AarogyamETailer.openAchievedBreakdownModal()" 
+              style="cursor:pointer; display:inline-block; padding:6px 14px; border-radius:12px; background:#f8fafc; border:1.5px dashed #0052cc; box-shadow:0 2px 6px rgba(0,82,204,0.06);"
+              title="क्लिक करके देखें यह पैसा कहाँ से आया है">
+              <div style="font-size:1.75rem; font-weight:900; color:#0f172a; line-height:1.2;">
+                ₹${totalAchieved.toLocaleString('hi-IN')}
+                <span style="font-size:1.05rem; font-weight:900; color:${zoneTextColor};">(${overallPct}%)</span>
+              </div>
+              <div style="font-size:0.78rem; font-weight:800; color:#0052cc; margin-top:3px; display:flex; align-items:center; justify-content:center; gap:4px;">
+                <span>कुल वास्तविक प्राप्ति (Achieved)</span>
+                <span style="font-size:0.72rem; text-decoration:underline; font-weight:900;">🔍 हिसाब देखें</span>
+              </div>
             </div>
-            <div style="font-size:0.78rem; font-weight:800; color:#475569; margin-top:2px;">
-              कुल वास्तविक प्राप्ति (Achieved)
-            </div>
-            <div style="display:inline-block; margin-top:8px; font-size:0.82rem; font-weight:900; background:${zoneBadgeBg}; color:${zoneTextColor}; border:1.5px solid ${zoneTextColor}; padding:4px 14px; border-radius:20px;">
-              ${zoneTitle}
+            <div>
+              <div style="display:inline-block; margin-top:8px; font-size:0.82rem; font-weight:900; background:${zoneBadgeBg}; color:${zoneTextColor}; border:1.5px solid ${zoneTextColor}; padding:4px 14px; border-radius:20px;">
+                ${zoneTitle}
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Target Allocation & Gap Analysis Cards -->
+        <!-- Target Allocation & Achievement 4-Cards Grid (User Requested!) -->
         <div id="acRadarAllocationGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:12px;">
+          <!-- Card 1: Master Target -->
           <div style="background:#ffffff; border:2px solid #7e22ce; border-radius:10px; padding:10px; text-align:center;">
             <div style="font-size:0.74rem; color:#7e22ce; font-weight:800;">🎯 मास्टर टारगेट</div>
-            <div style="font-size:1.20rem; font-weight:900; color:#7e22ce; margin-top:2px;">₹${masterTarget.toLocaleString('hi-IN')}</div>
+            <div style="font-size:1.15rem; font-weight:900; color:#7e22ce; margin-top:2px;">₹${masterTarget.toLocaleString('hi-IN')}</div>
             <div style="font-size:0.70rem; color:#475569; font-weight:700;">कुल तय लक्ष्य</div>
           </div>
+
+          <!-- Card 2: Total Achieved (Clickable Breakdown) -->
+          <div onclick="window.AarogyamETailer.openAchievedBreakdownModal()" 
+            style="background:#f0fdf4; border:2px solid #16a34a; border-radius:10px; padding:10px; text-align:center; cursor:pointer;"
+            title="क्लिक करके प्राप्ति का पूरा विवरण देखें">
+            <div style="font-size:0.74rem; color:#15803d; font-weight:800; display:flex; align-items:center; justify-content:center; gap:3px;">
+              <span>🏆 कुल अचीव्ड</span> <span style="font-size:0.65rem; text-decoration:underline;">🔍</span>
+            </div>
+            <div style="font-size:1.15rem; font-weight:900; color:#15803d; margin-top:2px;">₹${totalAchieved.toLocaleString('hi-IN')}</div>
+            <div style="font-size:0.70rem; color:#166534; font-weight:700;">हासिल प्राप्ति (${overallPct}%)</div>
+          </div>
+
+          <!-- Card 3: Allocated Target -->
           <div style="background:#ffffff; border:2px solid #0052cc; border-radius:10px; padding:10px; text-align:center;">
             <div style="font-size:0.74rem; color:#0052cc; font-weight:800;">📝 संपर्कों पर आवंटित</div>
-            <div style="font-size:1.20rem; font-weight:900; color:#0052cc; margin-top:2px;">₹${allocatedTarget.toLocaleString('hi-IN')}</div>
+            <div style="font-size:1.15rem; font-weight:900; color:#0052cc; margin-top:2px;">₹${allocatedTarget.toLocaleString('hi-IN')}</div>
             <div style="font-size:0.70rem; color:#475569; font-weight:700;">टीम/ग्राहकों पर चढ़ा टारगेट</div>
           </div>
-          <div style="background:#ffffff; border:2px solid ${unallocatedGap > 0 ? '#ea580c' : '#16a34a'}; border-radius:10px; padding:10px; text-align:center;">
-            <div style="font-size:0.74rem; color:${unallocatedGap > 0 ? '#c2410c' : '#15803d'}; font-weight:800;">${unallocatedGap > 0 ? '⚠️ बाकी आवंटन गैप' : '✅ 100% आवंटित'}</div>
-            <div style="font-size:1.20rem; font-weight:900; color:${unallocatedGap > 0 ? '#ea580c' : '#16a34a'}; margin-top:2px;">₹${unallocatedGap.toLocaleString('hi-IN')}</div>
-            <div style="font-size:0.70rem; color:#475569; font-weight:700;">${unallocatedGap > 0 ? 'कहाँ से लाना है (गैप)' : 'टारगेट पूरी तरह सेट'}</div>
+
+          <!-- Card 4: Remaining Target Gap -->
+          <div style="background:#ffffff; border:2px solid ${remainingSalesGap > 0 ? '#ea580c' : '#16a34a'}; border-radius:10px; padding:10px; text-align:center;">
+            <div style="font-size:0.74rem; color:${remainingSalesGap > 0 ? '#c2410c' : '#15803d'}; font-weight:800;">${remainingSalesGap > 0 ? '⚠️ बाकी टारगेट गैप' : '🎉 100% लक्ष्य हासिल'}</div>
+            <div style="font-size:1.15rem; font-weight:900; color:${remainingSalesGap > 0 ? '#ea580c' : '#16a34a'}; margin-top:2px;">₹${remainingSalesGap.toLocaleString('hi-IN')}</div>
+            <div style="font-size:0.70rem; color:#475569; font-weight:700;">${remainingSalesGap > 0 ? 'लक्ष्य पूरा करने को बाकी' : 'शानदार उपलब्धि'}</div>
           </div>
         </div>
 
-        <!-- Target Allocation Warning Banner -->
-        <div style="background:${unallocatedGap > 0 ? '#fffbeb' : '#f0fdf4'}; border:1.5px solid ${unallocatedGap > 0 ? '#f59e0b' : '#22c55e'}; border-radius:10px; padding:10px 12px; margin-bottom:14px;">
-          <span style="font-size:0.82rem; font-weight:900; color:${unallocatedGap > 0 ? '#9a3412' : '#166534'}; display:block; line-height:1.4;">
-            ${unallocatedGap > 0 ? `⚠️ <strong>टारगेट आवंटन गैप:</strong> कुल लक्ष्य ₹${masterTarget.toLocaleString('hi-IN')} में से ₹${allocatedTarget.toLocaleString('hi-IN')} का लक्ष्य संपर्कों पर चढ़ा है। अभी <strong>₹${unallocatedGap.toLocaleString('hi-IN')}</strong> का लक्ष्य अन्य किसान/साथियों पर चढ़ाना बाकी है!` : `🎉 <strong>बधाई!</strong> आपका 100% लक्ष्य टीम और ग्राहकों पर पूरी तरह से सेट हो चुका है!`}
+        <!-- Target Progress & Allocation Status Banner -->
+        <div style="background:${remainingSalesGap > 0 ? '#fffbeb' : '#f0fdf4'}; border:1.5px solid ${remainingSalesGap > 0 ? '#f59e0b' : '#22c55e'}; border-radius:10px; padding:10px 12px; margin-bottom:14px;">
+          <span style="font-size:0.82rem; font-weight:900; color:${remainingSalesGap > 0 ? '#9a3412' : '#166534'}; display:block; line-height:1.45;">
+            ${remainingSalesGap > 0 
+              ? `🎯 <strong>मासिक लक्ष्य स्थिति:</strong> कुल लक्ष्य ₹${masterTarget.toLocaleString('hi-IN')} में से <strong>₹${totalAchieved.toLocaleString('hi-IN')} (${overallPct}%)</strong> हासिल हुआ है। लक्ष्य पूरा करने के लिए अभी <strong>₹${remainingSalesGap.toLocaleString('hi-IN')}</strong> बाकी है।` 
+              : `🎉 <strong>बधाई!</strong> आपने अपना 100% मासिक टर्नओवर लक्ष्य (${overallPct}%) सफलतापूर्वक पूरा कर लिया है!`}
+            ${unallocatedGap > 0 
+              ? `<br><span style="font-size:0.75rem; color:#b45309; font-weight:800;">⚠️ संपर्कों पर ₹${allocatedTarget.toLocaleString('hi-IN')} आवंटित है (₹${unallocatedGap.toLocaleString('hi-IN')} का आवंटन शेष है)।</span>` 
+              : ''}
           </span>
         </div>
 
@@ -6609,39 +6652,35 @@ function stepQueueNext() {
 }
 
 // Call Queue with Instant Remark Modal
-function openCallQueue(id) {
+function openCallQueue(id, mobile) {
   const entries = getLocalDiaryEntries();
-  const entry = entries.find(e => e.id === id);
+  const cleanId = String(id || '').trim();
+  const cleanMob = sanitize10DigitMobile(mobile || id || '');
+  const entry = entries.find(e => 
+    (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
+    (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
+  );
   if (!entry) return;
+  if (!entry.id) entry.id = 'ct_' + (cleanMob || Date.now());
 
-  // Trigger Phone Call first (no confusing popups blocking dialer)
+  // Immediately record the call action in entry.activity_log so history is ALWAYS recorded!
+  if (!entry.activity_log) entry.activity_log = [];
+  entry.activity_log.unshift({
+    type: 'call',
+    remark: '📞 आउटगोइंग कॉल की गई',
+    timestamp: new Date().toISOString()
+  });
+  entry.followup_done = true;
+  saveLocalDiaryEntries(entries);
+  syncDiaryToVaultAsync(entries);
+  incrementTodayActionCount('call');
+
+  // Trigger phone dialer
   window.open(`tel:${entry.mobile}`, '_self');
 
-  // Setup Call Outcome Modal with 3 Quick Buttons (Not Received, Switched Off, Connected)
+  // After dialer, setup Call Outcome / Remark Modal
   setTimeout(() => {
-    const modal = document.getElementById('callRemarkModal');
-    const targetNameEl = document.getElementById('callRemarkTargetName');
-    const targetIdInput = document.getElementById('callRemarkContactId');
-    const remarkText = document.getElementById('callRemarkText');
-    const nextDate = document.getElementById('callRemarkNextDate');
-
-    if (modal && targetIdInput) {
-      targetIdInput.value = entry.id;
-      if (targetNameEl) targetNameEl.textContent = `${entry.name} (+91 ${entry.mobile})`;
-      if (remarkText) remarkText.value = '';
-      const targetAmtEl = document.getElementById('callRemarkTargetAmount');
-      if (targetAmtEl) targetAmtEl.value = entry.target_amount || '';
-      const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
-      if (achievedAmtEl) achievedAmtEl.value = '';
-      if (nextDate) {
-        const tom = new Date();
-        tom.setDate(tom.getDate() + 1);
-        nextDate.value = tom.toISOString().split('T')[0];
-      }
-      modal.style.removeProperty('display');
-      modal.style.setProperty('display', 'flex', 'important');
-    }
-    incrementTodayActionCount('call');
+    openCallRemarkModalForContact(entry.id, entry.mobile);
   }, 1200);
 }
 
@@ -7024,12 +7063,30 @@ function saveEditedContact(e) {
 // -------------------------------------------------------------
 // CONTACT PASSBOOK HISTORY & ACTION PLAN ENGINE (Point 7)
 // -------------------------------------------------------------
-function openContactHistoryModal(id) {
+function formatNeedBadge(need) {
+  if (!need) return '';
+  const n = String(need).toLowerCase().trim();
+  if (n === 'business_plan' || n.includes('business') || n.includes('plan') || n.includes('बिज़नेस') || n.includes('बिजनेस')) return '🎯 बिज़नेस प्लान';
+  if (n === 'crop_doctor' || n.includes('crop') || n.includes('doctor') || n.includes('कृषि') || n.includes('फसल')) return '🌱 फसल / Biofit';
+  if (n === 'health_wellness' || n.includes('health') || n.includes('wellness') || n.includes('स्वास्थ्य') || n.includes('नेचुरा')) return '💊 स्वास्थ्य / Naturamore';
+  if (n === 'beauty_care' || n.includes('beauty') || n.includes('skin') || n.includes('सौंदर्य')) return '✨ सौंदर्य / Herbs';
+  if (n === 'pashupalan' || n.includes('pashu') || n.includes('cfc') || n.includes('डेयरी') || n.includes('पशु')) return '🐄 पशुपालन / CFC';
+  if (n === 'autoship_rem' || n.includes('autoship')) return '🎁 ऑटोशिप';
+  if (n === 'khata_due' || n.includes('khata') || n.includes('बकाया') || n.includes('उधारी')) return '💰 उधारी / खाता';
+  return String(need).replace(/_/g, ' ');
+}
+
+function openContactHistoryModal(id, mobile) {
   const cleanId = String(id || '').trim();
+  const cleanMob = sanitize10DigitMobile(mobile || id || '');
   const entries = getLocalDiaryEntries();
-  const entry = entries.find(e => e.id === cleanId || sanitize10DigitMobile(e.mobile) === sanitize10DigitMobile(cleanId));
+  const entry = entries.find(e => 
+    (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
+    (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
+  );
   if (!entry) {
-    alert('संपर्क विवरण नहीं मिला!');
+    if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
+    else alert('संपर्क विवरण नहीं मिला!');
     return;
   }
 
@@ -7082,7 +7139,7 @@ function openContactHistoryModal(id) {
           ${logsHtml}
         </div>
         <div style="margin-top:14px; display:flex; gap:8px;">
-          <button type="button" onclick="document.getElementById('contactHistoryModal').style.display='none'; window.AarogyamETailer.openRemarkAndPlanModal('${entry.id}')" style="flex:1; background:#16a34a; color:#ffffff; border:2px solid #000000; border-radius:8px; padding:10px; font-weight:900; cursor:pointer;">
+          <button type="button" onclick="document.getElementById('contactHistoryModal').style.display='none'; window.AarogyamETailer.openRemarkAndPlanModal('${entry.id || ""}', '${entry.mobile || ""}')" style="flex:1; background:#16a34a; color:#ffffff; border:2px solid #000000; border-radius:8px; padding:10px; font-weight:900; cursor:pointer;">
             📝 नया रिमार्क / योजना जोड़ें
           </button>
           <button type="button" onclick="document.getElementById('contactHistoryModal').style.display='none'" style="background:#64748b; color:#ffffff; border:none; border-radius:8px; padding:10px 16px; font-weight:900; cursor:pointer;">
@@ -7096,14 +7153,20 @@ function openContactHistoryModal(id) {
   modal.style.setProperty('display', 'flex', 'important');
 }
 
-function openCallRemarkModalForContact(id) {
+function openCallRemarkModalForContact(id, mobile) {
   const cleanId = String(id || '').trim();
+  const cleanMob = sanitize10DigitMobile(mobile || id || '');
   const entries = getLocalDiaryEntries();
-  const entry = entries.find(e => e.id === cleanId || sanitize10DigitMobile(e.mobile) === sanitize10DigitMobile(cleanId));
+  const entry = entries.find(e => 
+    (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
+    (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
+  );
   if (!entry) {
-    alert('संपर्क विवरण नहीं मिला!');
+    if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
+    else alert('संपर्क विवरण नहीं मिला!');
     return;
   }
+  if (!entry.id) entry.id = 'ct_' + (cleanMob || Date.now());
 
   const modal = document.getElementById('callRemarkModal');
   if (modal) {
@@ -7114,7 +7177,7 @@ function openCallRemarkModalForContact(id) {
     const targetAmtEl = document.getElementById('callRemarkTargetAmount');
     const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
 
-    if (targetIdInput) targetIdInput.value = entry.id;
+    if (targetIdInput) targetIdInput.value = entry.id || entry.mobile;
     if (targetNameEl) targetNameEl.textContent = `${entry.name} (+91 ${entry.mobile})`;
     if (remarkText) remarkText.value = '';
     if (targetAmtEl) targetAmtEl.value = entry.target_amount || '';
@@ -7130,8 +7193,8 @@ function openCallRemarkModalForContact(id) {
   }
 }
 
-function openRemarkAndPlanModal(id) {
-  openCallRemarkModalForContact(id);
+function openRemarkAndPlanModal(id, mobile) {
+  openCallRemarkModalForContact(id, mobile);
 }
 
 function saveRemarkAndPlanSubmit(e, id) {
@@ -7191,6 +7254,43 @@ function saveRemarkAndPlanSubmit(e, id) {
 }
 
 // To-Do Work Diary Renderer
+// Star / Pin Contacts State
+function isContactStarred(id, mobile) {
+  try {
+    const stars = JSON.parse(localStorage.getItem('AI_DIARY_STARRED_CONTACTS') || '[]');
+    const cleanId = String(id || '');
+    const cleanMob = sanitize10DigitMobile(mobile);
+    return stars.includes(cleanId) || (cleanMob && stars.includes(cleanMob));
+  } catch (e) {
+    return false;
+  }
+}
+
+function toggleStarContact(id, mobile) {
+  try {
+    let stars = JSON.parse(localStorage.getItem('AI_DIARY_STARRED_CONTACTS') || '[]');
+    const cleanId = String(id || '');
+    const cleanMob = sanitize10DigitMobile(mobile);
+    const key = cleanId || cleanMob;
+    if (!key) return;
+
+    const idx = stars.findIndex(s => s === cleanId || (cleanMob && s === cleanMob));
+    if (idx > -1) {
+      stars.splice(idx, 1);
+      if (typeof showToast === 'function') showToast('⭐ अनपिन किया गया', 'info');
+    } else {
+      stars.push(key);
+      if (typeof showToast === 'function') showToast('📌 संपर्क सबसे ऊपर पिन किया गया!', 'success');
+      if ('vibrate' in navigator) {
+        try { navigator.vibrate(12); } catch (_) { }
+      }
+    }
+    localStorage.setItem('AI_DIARY_STARRED_CONTACTS', JSON.stringify(stars));
+    renderTodoPlanner();
+    if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
+  } catch (e) { }
+}
+
 function renderTodoPlanner() {
   const countWaEl = document.getElementById('todoCountWa');
   const countSmsEl = document.getElementById('todoCountSms');
@@ -7401,49 +7501,73 @@ function renderTodoPlanner() {
     }
   }
 
-  // --- BOX 2: GENERAL FOLLOWUPS (सामान्य कॉल व फॉलो-अप - 15 per page with Filter & Search) ---
+  // --- BOX 2: GENERAL FOLLOWUPS (Truecaller-Style High-Performance Caller Rows) ---
   const generalTasks = [];
   entries.forEach(e => {
-    // Follow-up scheduled today or pending
-    if (e.next_followup_date === todayKey || !e.followup_done) {
-      generalTasks.push({
-        contactId: e.id,
-        contactType: e.type,
-        type: 'followup',
-        badge: e.next_followup_date === todayKey ? '🎯 आज शेड्यूल्ड' : '⏳ पेंडिंग फॉलोअप',
-        title: `${e.name} (📞 +91 ${e.mobile})`,
-        sub: `${e.place || 'स्थानीय'} • ${e.need || 'कृषि / उत्पाद'}`,
-        action: `window.AarogyamETailer.openCallQueue('${e.id}')`,
-        actionText: '📞 कॉल करें'
-      });
+    const cId = (e.id != null && String(e.id).trim() !== '') ? String(e.id).trim() : (sanitize10DigitMobile(e.mobile) || e.mobile || ('ct_' + Math.random().toString(36).substr(2, 6)));
+    const isAutoship = (e.type === 'autoship' || e.is_autoship) && (Number(e.autoship_month) >= 5);
+    const isToday = (e.next_followup_date === todayKey);
+    const isDone = Boolean(e.followup_done);
+
+    let badge = '⏳ पेंडिंग';
+    let badgeBg = '#fef3c7';
+    let badgeColor = '#b45309';
+    let badgeBorder = '#fde047';
+
+    if (isAutoship) {
+      badge = '🎁 ऑटो कंज्यूमर मुफ़्त गिफ्ट';
+      badgeBg = '#f3e8ff';
+      badgeColor = '#7e22ce';
+      badgeBorder = '#d8b4fe';
+    } else if (isDone) {
+      badge = '✅ कॉल संपन्न';
+      badgeBg = '#dcfce7';
+      badgeColor = '#15803d';
+      badgeBorder = '#86efac';
+    } else if (isToday) {
+      badge = '🎯 आज शेड्यूल्ड';
+      badgeBg = '#eff6ff';
+      badgeColor = '#1d4ed8';
+      badgeBorder = '#bfdbfe';
     }
-    // Autoship month 5 or 6 due
-    if ((e.type === 'autoship' || e.is_autoship) && (Number(e.autoship_month) >= 5)) {
-      generalTasks.push({
-        type: 'autoship',
-        contactId: e.id,
-        contactType: 'autoship',
-        badge: '🎁 ऑटो कंज्यूमर (AC) मुफ़्त गिफ्ट',
-        title: `${e.name} का महीना ${e.autoship_month} पूरा हुआ`,
-        sub: `6th Month Free Gift unlock alert भेजें`,
-        action: `window.AarogyamETailer.sendAutoshipFreeAlert('${e.id}')`,
-        actionText: '🎁 बधाई मैसेज'
-      });
-    }
+
+    generalTasks.push({
+      contactId: cId,
+      contactType: e.type || 'customer',
+      type: isAutoship ? 'autoship' : 'followup',
+      followup_done: isDone,
+      is_today: isToday,
+      badge: badge,
+      badgeBg: badgeBg,
+      badgeColor: badgeColor,
+      badgeBorder: badgeBorder,
+      name: e.name || 'किसान साथी',
+      mobile: e.mobile || '',
+      place: e.place || 'स्थानीय',
+      need: isAutoship ? `महीना ${e.autoship_month} पूरा` : (e.need || 'कृषि / उत्पाद'),
+      activity_log: Array.isArray(e.activity_log) ? e.activity_log : [],
+      title: `${e.name} (📞 +91 ${e.mobile})`,
+      sub: `${e.place || 'स्थानीय'} • ${e.need || 'कृषि / उत्पाद'}`
+    });
   });
 
   let filteredGeneral = [...generalTasks];
   if (todoGeneralSearchQuery) {
     filteredGeneral = filteredGeneral.filter(t =>
+      (t.name || '').toLowerCase().includes(todoGeneralSearchQuery) ||
+      (t.mobile || '').includes(todoGeneralSearchQuery) ||
+      (t.place || '').toLowerCase().includes(todoGeneralSearchQuery) ||
       (t.title || '').toLowerCase().includes(todoGeneralSearchQuery) ||
       (t.sub || '').toLowerCase().includes(todoGeneralSearchQuery) ||
       (t.badge || '').toLowerCase().includes(todoGeneralSearchQuery)
     );
   }
   if (todoGeneralFilterType === 'today') {
-    filteredGeneral = filteredGeneral.filter(t => t.badge && t.badge.includes('आज'));
+    filteredGeneral = filteredGeneral.filter(t => t.is_today || (t.badge && t.badge.includes('आज')));
   } else if (todoGeneralFilterType === 'pending') {
-    filteredGeneral = filteredGeneral.filter(t => t.badge && t.badge.includes('पेंडिंग'));
+    filteredGeneral = filteredGeneral.filter(t => !t.followup_done);
+  } else if (todoGeneralFilterType === 'done') {
+    filteredGeneral = filteredGeneral.filter(t => t.followup_done);
   } else if (todoGeneralFilterType === 'farmer') {
     filteredGeneral = filteredGeneral.filter(t => t.contactType === 'customer' || (t.sub && (t.sub.includes('फसल') || t.sub.includes('कृषि'))));
   } else if (todoGeneralFilterType === 'team') {
@@ -7451,6 +7575,14 @@ function renderTodoPlanner() {
   } else if (todoGeneralFilterType === 'autoship') {
     filteredGeneral = filteredGeneral.filter(t => t.type === 'autoship');
   }
+
+  // STAR / PIN SORTING: Starred contacts always come first!
+  filteredGeneral.sort((a, b) => {
+    const aStar = isContactStarred(a.contactId, a.mobile) ? 1 : 0;
+    const bStar = isContactStarred(b.contactId, b.mobile) ? 1 : 0;
+    if (bStar !== aStar) return bStar - aStar;
+    return 0;
+  });
 
   if (todayListEl) {
     if (filteredGeneral.length === 0) {
@@ -7466,33 +7598,75 @@ function renderTodoPlanner() {
       const startIdx = (todoGeneralCurrentPage - 1) * todoGeneralPageSize;
       const pageGenItems = filteredGeneral.slice(startIdx, startIdx + todoGeneralPageSize);
 
-      const genCardsHtml = pageGenItems.map(t => `
-          <div style="background:#ffffff; border:2px solid #000000; border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; box-shadow:0 3px 10px rgba(0,0,0,0.06); margin-bottom:8px;">
-            <div style="flex:1; min-width:200px;">
-              <span style="font-size:0.72rem; background:#f1f5f9; color:#0f172a; font-weight:900; padding:2px 8px; border-radius:6px; border:1px solid #cbd5e1;">${t.badge}</span>
-              <strong style="display:block; font-size:0.98rem; color:#000000; font-weight:900; margin-top:4px;">${t.title}</strong>
-              <span style="font-size:0.80rem; color:#475569; font-weight:700;">${t.sub}</span>
+      const genCardsHtml = pageGenItems.map(t => {
+        const isStarred = isContactStarred(t.contactId, t.mobile);
+        const initial = (t.name || 'क').trim().charAt(0);
+        const logs = Array.isArray(t.activity_log) ? t.activity_log : [];
+        const lastLog = logs.length > 0 ? logs[0] : null;
+        const cleanNeed = formatNeedBadge(t.need);
+
+        return `
+          <div class="caller-contact-card" style="background:#ffffff; border:1.5px solid ${isStarred ? '#f59e0b' : '#cbd5e1'}; border-left:5px solid ${isStarred ? '#f59e0b' : '#16a34a'}; border-radius:14px; padding:12px 14px; box-shadow:0 3px 10px rgba(0,0,0,0.05); margin-bottom:10px;">
+            <!-- Top: Avatar + Full Name + Full Mobile Number -->
+            <div style="display:flex; align-items:flex-start; gap:12px; margin-bottom:8px;">
+              <div style="width:44px; height:44px; border-radius:50%; background:${isStarred ? 'linear-gradient(135deg, #fef3c7, #fde047)' : 'linear-gradient(135deg, #eff6ff, #dbeafe)'}; color:${isStarred ? '#b45309' : '#1d4ed8'}; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.15rem; flex-shrink:0; border:1.5px solid ${isStarred ? '#f59e0b' : '#93c5fd'}; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+                ${isStarred ? '⭐' : initial}
+              </div>
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:3px;">
+                  <strong style="font-size:1.02rem; color:#0f172a; font-weight:900; line-height:1.35; word-break:break-word;">${t.name}</strong>
+                  ${isStarred ? '<span style="font-size:0.70rem; background:#fef3c7; color:#b45309; font-weight:900; padding:2px 7px; border-radius:6px; border:1px solid #fde047;">📌 PINNED</span>' : ''}
+                  <span style="font-size:0.70rem; background:${t.badgeBg || '#f1f5f9'}; color:${t.badgeColor || '#0f172a'}; font-weight:800; padding:2px 7px; border-radius:6px; border:1px solid ${t.badgeBorder || '#cbd5e1'};">${t.badge}</span>
+                </div>
+                <div style="font-size:0.86rem; color:#334155; font-weight:800; margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="white-space:nowrap; color:#0f172a; font-weight:900;">📞 +91 ${t.mobile}</span>
+                  <span style="color:#64748b; font-weight:700;">• 📍 ${t.place || 'स्थानीय'}</span>
+                  ${cleanNeed ? `<span style="font-size:0.75rem; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; padding:2px 7px; border-radius:6px; font-weight:800;">${cleanNeed}</span>` : ''}
+                </div>
+              </div>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" onclick="window.AarogyamETailer.openCallQueue('${t.contactId || ''}')" style="background:#0284c7; color:#ffffff; border:none; padding:7px 12px; border-radius:8px; font-size:0.78rem; font-weight:900; cursor:pointer;">
-                📞 कॉल करें
+
+            <!-- Recent activity/remark preview if present -->
+            ${lastLog ? `
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #0052cc; border-radius:6px; padding:6px 10px; margin-bottom:10px; font-size:0.78rem; color:#334155; line-height:1.35;">
+                <span style="font-weight:900; color:#0f172a;">📜 हालिया बातचीत:</span> ${lastLog.remark || 'कॉल / संपर्क गतिविधि'}
+                <span style="font-size:0.70rem; color:#64748b; margin-left:4px; font-weight:700;">(${new Date(lastLog.timestamp || Date.now()).toLocaleDateString('hi-IN')})</span>
+              </div>
+            ` : ''}
+
+            <!-- Bottom: Action Buttons Row (📞 कॉल, 📜 हिस्ट्री, 📝 रिमार्क, ⭐ Star) -->
+            <div style="display:flex; align-items:center; gap:8px; border-top:1px solid #f1f5f9; padding-top:10px;">
+              <button type="button" onclick="window.AarogyamETailer.openCallQueue('${t.contactId || ''}', '${t.mobile || ''}')" 
+                style="flex:1; min-height:36px; background:#16a34a; color:#ffffff; border:none; border-radius:8px; font-size:0.84rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; box-shadow:0 2px 6px rgba(22,163,74,0.3);" 
+                title="कॉल करें">
+                <span>📞</span> <span>कॉल</span>
               </button>
-              <button type="button" onclick="window.AarogyamETailer.openContactHistoryModal('${t.contactId || ''}')" style="background:#eff6ff; color:#0052cc; border:1.5px solid #0052cc; padding:7px 12px; border-radius:8px; font-size:0.78rem; font-weight:900; cursor:pointer;">
-                📜 पूरी हिस्ट्री
+              <button type="button" onclick="window.AarogyamETailer.openContactHistoryModal('${t.contactId || ''}', '${t.mobile || ''}')" 
+                style="flex:1; min-height:36px; background:#eff6ff; color:#0052cc; border:1.5px solid #bfdbfe; border-radius:8px; font-size:0.82rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;" 
+                title="पूरी हिस्ट्री देखें">
+                <span>📜</span> <span>हिस्ट्री ${logs.length > 0 ? `(${logs.length})` : ''}</span>
               </button>
-              <button type="button" onclick="window.AarogyamETailer.openRemarkAndPlanModal('${t.contactId || ''}')" style="background:#16a34a; color:#ffffff; border:1.5px solid #15803d; padding:7px 12px; border-radius:8px; font-size:0.78rem; font-weight:900; cursor:pointer;">
-                📝 रिमार्क / योजना
+              <button type="button" onclick="window.AarogyamETailer.openRemarkAndPlanModal('${t.contactId || ''}', '${t.mobile || ''}')" 
+                style="flex:1; min-height:36px; background:#f0fdf4; color:#15803d; border:1.5px solid #86efac; border-radius:8px; font-size:0.82rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;" 
+                title="रिमार्क / योजना जोड़ें">
+                <span>📝</span> <span>रिमार्क</span>
+              </button>
+              <button type="button" onclick="window.AarogyamETailer.toggleStarContact('${t.contactId || ''}', '${t.mobile || ''}')" 
+                style="width:42px; min-height:36px; background:${isStarred ? '#fef3c7' : '#f8fafc'}; color:${isStarred ? '#d97706' : '#94a3b8'}; border:1.5px solid ${isStarred ? '#f59e0b' : '#cbd5e1'}; border-radius:8px; font-size:1.05rem; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;" 
+                title="${isStarred ? 'अनपिन करें' : 'पिन / स्टार करें'}">
+                ${isStarred ? '⭐' : '☆'}
               </button>
             </div>
           </div>
-        `).join('');
+        `;
+      }).join('');
 
       const genPagination = buildTodoPaginationUI(todoGeneralCurrentPage, totalGenPages, filteredGeneral.length, 'changeTodoGeneralPage', '#16a34a', '#dcfce7');
       todayListEl.innerHTML = genCardsHtml + genPagination;
     }
   }
 
-  // 2. Compile Activity History
+    // 2. Compile Activity History
   const historyItems = [];
   entries.forEach(e => {
     if (e.activity_log && Array.isArray(e.activity_log)) {
@@ -7602,8 +7776,24 @@ function renderTodoPlanner() {
       const paginationControls = buildTodoPaginationUI(todoHistoryCurrentPage, totalHistPages, filteredHistory.length, 'changeTodoHistoryPage', '#1d4ed8', '#eff6ff');
 
       historyListEl.innerHTML = `
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-around; align-items:center; text-align:center;">
+            <div>
+              <span style="font-size:0.75rem; color:#475569; font-weight:800; display:block;">💬 WhatsApp</span>
+              <strong style="font-size:1.15rem; color:#16a34a; font-weight:900;">${waCount} भेजे</strong>
+            </div>
+            <div style="width:1.5px; height:28px; background:#cbd5e1;"></div>
+            <div>
+              <span style="font-size:0.75rem; color:#475569; font-weight:800; display:block;">📱 SMS</span>
+              <strong style="font-size:1.15rem; color:#0284c7; font-weight:900;">${smsCount} भेजे</strong>
+            </div>
+            <div style="width:1.5px; height:28px; background:#cbd5e1;"></div>
+            <div>
+              <span style="font-size:0.75rem; color:#475569; font-weight:800; display:block;">📞 कॉल्स</span>
+              <strong style="font-size:1.15rem; color:#d97706; font-weight:900;">${callCount} किए</strong>
+            </div>
+          </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-size:0.82rem; font-weight:900; color:#0f172a;">📜 पासबुक टाइमलाइन (कुल ${historyItems.length} रिकॉर्ड):</span>
+            <span style="font-size:0.82rem; font-weight:900; color:#0f172a;">📜 एक्टिविटी हिस्ट्री (कुल ${historyItems.length} रिकॉर्ड):</span>
           </div>
           ${cardsHtml}
           ${paginationControls}
@@ -9830,6 +10020,106 @@ window.addEventListener('popstate', function (e) {
   });
 });
 
+
+function openAchievedBreakdownModal() {
+  const entries = getLocalDiaryEntries();
+  const radarTargets = getRadarTargets();
+  const cleanNum = (val, def = 0) => {
+    const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
+    return (!isNaN(n) && n > 0) ? n : def;
+  };
+  const masterTarget = cleanNum(radarTargets.salesTarget, 200000);
+  const contactAchieved = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
+  const manualAchieved = cleanNum(radarTargets.salesAchieved, 0);
+  const autoshipItems = entries.filter(e => e.type === 'autoship' || e.is_autoship);
+  const autoshipCount = autoshipItems.length;
+  const autoshipAchieved = autoshipItems.reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
+  const totalAchieved = contactAchieved + manualAchieved + autoshipAchieved;
+  const overallPct = masterTarget > 0 ? Math.round((totalAchieved / masterTarget) * 100) : 0;
+
+
+
+  let modal = document.getElementById('achievedBreakdownModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'achievedBreakdownModal';
+    modal.className = 'game-modal-overlay';
+    modal.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:2147483647; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;';
+    document.body.appendChild(modal);
+  }
+
+  modal.innerHTML = `
+    <div style="background:#ffffff; border:2px solid #000000; border-radius:14px; width:100%; max-width:440px; padding:18px; color:#000000; font-family:inherit; box-shadow:0 16px 40px rgba(0,0,0,0.5); margin:auto; max-height:90vh; overflow-y:auto; box-sizing:border-box;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #000000; padding-bottom:8px; margin-bottom:14px;">
+        <h3 style="margin:0; font-size:1.08rem; font-weight:900; color:#000000; display:flex; align-items:center; gap:6px;">
+          <span>🔍</span> <span>वास्तविक प्राप्ति का पूरा विवरण (Breakdown)</span>
+        </h3>
+        <button type="button" onclick="window.AarogyamETailer.closeAchievedBreakdownModal()" style="background:#dc2626; border:2px solid #000000; color:#ffffff; font-weight:900; width:30px; height:30px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <!-- 1. Contacts Achieved -->
+        <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="color:#15803d; font-size:0.88rem; display:block;">👤 डायरी संपर्क व कॉल्स से प्राप्ति</strong>
+            <span style="font-size:0.75rem; color:#475569;">क्लोज़ हुई डील्स व ऑर्डर्स</span>
+          </div>
+          <strong style="color:#15803d; font-size:1.05rem;">₹${contactAchieved.toLocaleString('hi-IN')}</strong>
+        </div>
+
+        <!-- 2. Autoship Achieved -->
+        <div style="background:#faf5ff; border:1.5px solid #d8b4fe; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="color:#7e22ce; font-size:0.88rem; display:block;">📦 ऑटोशिप (AC) लॉयल्टी प्राप्तियां</strong>
+            <span style="font-size:0.75rem; color:#475569;">${autoshipCount} एक्टिव ऑटोशिप उपभोक्ता</span>
+          </div>
+          <strong style="color:#7e22ce; font-size:1.05rem;">₹${autoshipAchieved.toLocaleString('hi-IN')}</strong>
+        </div>
+
+        <!-- 3. Manual Achieved -->
+        <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="color:#0052cc; font-size:0.88rem; display:block;">✍️ मासिक लक्ष्य में दर्ज प्राप्ति</strong>
+            <span style="font-size:0.75rem; color:#475569;">आपके द्वारा स्वयं दर्ज किया गया अचीवमेंट</span>
+          </div>
+          <strong style="color:#0052cc; font-size:1.05rem;">₹${manualAchieved.toLocaleString('hi-IN')}</strong>
+        </div>
+
+        <!-- Total Box -->
+        <div style="background:#0f172a; color:#ffffff; border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; margin-top:2px;">
+          <div>
+            <span style="font-size:0.72rem; color:#94a3b8; display:block; text-transform:uppercase; font-weight:800;">कुल वास्तविक प्राप्ति (Speedometer)</span>
+            <strong style="font-size:1.05rem; color:#ffffff;">प्रगति दर: ${overallPct}%</strong>
+          </div>
+          <strong style="font-size:1.30rem; color:#4ade80;">₹${totalAchieved.toLocaleString('hi-IN')}</strong>
+        </div>
+
+        <!-- Clear Note on Khatabook exclusion -->
+        <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:8px; padding:9px 11px; font-size:0.76rem; color:#14532d; line-height:1.45;">
+          ℹ️ इसमें आपके द्वारा दर्ज अचीवमेंट, ऑटोशिप (AC) का अमाउंट और संपर्कों पर बांटे गए टारगेट से प्राप्त अचीवमेंट ही शामिल होते हैं।
+        </div>
+      </div>
+
+      <div style="margin-top:14px; text-align:right;">
+        <button type="button" onclick="window.AarogyamETailer.closeAchievedBreakdownModal()" style="background:#0052cc; color:#ffffff; border:2px solid #000000; border-radius:8px; padding:8px 18px; font-weight:900; cursor:pointer;">
+          ठीक है
+        </button>
+      </div>
+    </div>
+  `;
+
+  modal.style.removeProperty('display');
+  modal.style.setProperty('display', 'flex', 'important');
+}
+
+function closeAchievedBreakdownModal() {
+  const modal = document.getElementById('achievedBreakdownModal');
+  if (modal) {
+    modal.style.removeProperty('display');
+    modal.style.setProperty('display', 'none', 'important');
+  }
+}
+
 window.AarogyamETailer = {
   handleKbMobileAutoLookup: handleKbMobileAutoLookup,
   openEditPartyModal: openEditPartyModal,
@@ -9946,6 +10236,8 @@ window.AarogyamETailer = {
   ensureAarogyamTeamId: ensureAarogyamTeamId,
   incrementTodayActionCount: incrementTodayActionCount,
   openRadarTargetModal: openRadarTargetModal,
+  openAchievedBreakdownModal: openAchievedBreakdownModal,
+  closeAchievedBreakdownModal: closeAchievedBreakdownModal,
   closeRadarTargetModal: closeRadarTargetModal,
   saveRadarTargetModal: saveRadarTargetModal,
   getRadarTargets: getRadarTargets,
@@ -9960,6 +10252,8 @@ window.AarogyamETailer = {
   saveCallRemark: saveCallRemark,
   closeCallRemarkModal: closeCallRemarkModal,
   renderTodoPlanner: renderTodoPlanner,
+  toggleStarContact: toggleStarContact,
+  isContactStarred: isContactStarred,
   handleTodoSubmit: handleTodoSubmit,
   toggleTodoItemStatus: toggleTodoItemStatus,
   deleteTodoItem: deleteTodoItem,
