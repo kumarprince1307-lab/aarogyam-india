@@ -3825,12 +3825,12 @@ ${link}
         <!-- Target Progress & Allocation Status Banner -->
         <div style="background:${remainingSalesGap > 0 ? '#fffbeb' : '#f0fdf4'}; border:1.5px solid ${remainingSalesGap > 0 ? '#f59e0b' : '#22c55e'}; border-radius:10px; padding:10px 12px; margin-bottom:14px;">
           <span style="font-size:0.82rem; font-weight:900; color:${remainingSalesGap > 0 ? '#9a3412' : '#166534'}; display:block; line-height:1.45;">
-            ${remainingSalesGap > 0 
-              ? `🎯 <strong>मासिक लक्ष्य स्थिति:</strong> कुल लक्ष्य ₹${masterTarget.toLocaleString('hi-IN')} में से <strong>₹${totalAchieved.toLocaleString('hi-IN')} (${overallPct}%)</strong> हासिल हुआ है। लक्ष्य पूरा करने के लिए अभी <strong>₹${remainingSalesGap.toLocaleString('hi-IN')}</strong> बाकी है।` 
-              : `🎉 <strong>बधाई!</strong> आपने अपना 100% मासिक टर्नओवर लक्ष्य (${overallPct}%) सफलतापूर्वक पूरा कर लिया है!`}
-            ${unallocatedGap > 0 
-              ? `<br><span style="font-size:0.75rem; color:#b45309; font-weight:800;">⚠️ संपर्कों पर ₹${allocatedTarget.toLocaleString('hi-IN')} आवंटित है (₹${unallocatedGap.toLocaleString('hi-IN')} का आवंटन शेष है)।</span>` 
-              : ''}
+            ${remainingSalesGap > 0
+          ? `🎯 <strong>मासिक लक्ष्य स्थिति:</strong> कुल लक्ष्य ₹${masterTarget.toLocaleString('hi-IN')} में से <strong>₹${totalAchieved.toLocaleString('hi-IN')} (${overallPct}%)</strong> हासिल हुआ है। लक्ष्य पूरा करने के लिए अभी <strong>₹${remainingSalesGap.toLocaleString('hi-IN')}</strong> बाकी है।`
+          : `🎉 <strong>बधाई!</strong> आपने अपना 100% मासिक टर्नओवर लक्ष्य (${overallPct}%) सफलतापूर्वक पूरा कर लिया है!`}
+            ${unallocatedGap > 0
+          ? `<br><span style="font-size:0.75rem; color:#b45309; font-weight:800;">⚠️ संपर्कों पर ₹${allocatedTarget.toLocaleString('hi-IN')} आवंटित है (₹${unallocatedGap.toLocaleString('hi-IN')} का आवंटन शेष है)।</span>`
+          : ''}
           </span>
         </div>
 
@@ -4416,16 +4416,16 @@ ${link}
               📭 अभी तक कोई फील्ड खर्च या कमाई दर्ज नहीं हुई है। ऊपर फॉर्म से पेट्रोल, नाश्ता, फ्री सैंपल या रिटेल कमाई दर्ज करें!
             </div>
           ` : list.slice(0, 30).map(c => {
-            const isExp = c.is_expense !== undefined
-              ? Boolean(c.is_expense)
-              : (c.type !== 'income' && c.type !== 'retail' && c.type !== 'discount' && c.type !== 'income_other');
-            const badgeText = typeIcons[c.type] || (isExp ? '🔴 खर्च' : '🟢 कमाई');
-            const badgeStyle = typeBadgeStyles[c.type] || (isExp ? 'background:#fee2e2; color:#b91c1c;' : 'background:#dcfce7; color:#15803d;');
-            const amtColor = isExp ? '#dc2626' : '#16a34a';
-            const sign = isExp ? '-' : '+';
-            const timeFormatted = c.timestamp ? new Date(c.timestamp).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' }) + ', ' + new Date(c.timestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : (c.date || '');
+        const isExp = c.is_expense !== undefined
+          ? Boolean(c.is_expense)
+          : (c.type !== 'income' && c.type !== 'retail' && c.type !== 'discount' && c.type !== 'income_other');
+        const badgeText = typeIcons[c.type] || (isExp ? '🔴 खर्च' : '🟢 कमाई');
+        const badgeStyle = typeBadgeStyles[c.type] || (isExp ? 'background:#fee2e2; color:#b91c1c;' : 'background:#dcfce7; color:#15803d;');
+        const amtColor = isExp ? '#dc2626' : '#16a34a';
+        const sign = isExp ? '-' : '+';
+        const timeFormatted = c.timestamp ? new Date(c.timestamp).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' }) + ', ' + new Date(c.timestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : (c.date || '');
 
-            return `
+        return `
               <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:9px 12px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
                 <div style="flex:1; min-width:0;">
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -4446,7 +4446,7 @@ ${link}
                 </div>
               </div>
             `;
-          }).join('')}
+      }).join('')}
         </div>
       `;
     } catch (err) {
@@ -4514,7 +4514,7 @@ ${link}
     // Reset Form
     document.getElementById('tab2QuickKhataForm').reset();
 
-    alert(`🎉 ${ name } जी का खाता सफलतापूर्वक दर्ज हुआ! अब WhatsApp स्टेटमेंट भेजा जा रहा है...`);
+    alert(`🎉 ${name} जी का खाता सफलतापूर्वक दर्ज हुआ! अब WhatsApp स्टेटमेंट भेजा जा रहा है...`);
     sendKhataStatementWhatsApp(newEntry.id);
   }
 
@@ -4530,17 +4530,17 @@ ${link}
     const token = generateKhataShareToken(e);
     const khataLink = `https://aarogyamindia.online/pages/smart-etailer.html?share_id=${encodeURIComponent(shareId)}&ref=${encodeURIComponent(shareId)}&kdata=${token}`;
 
-  const amt = Math.abs(Number(e.due_amount) || 0);
-  const bill = e.bill_details || e.need || 'सामान व उत्पाद का हिसाब';
-  const dueD = e.due_date ? `📅 *भुगतान वादा तारीख:* ${e.due_date}\n` : '';
+    const amt = Math.abs(Number(e.due_amount) || 0);
+    const bill = e.bill_details || e.need || 'सामान व उत्पाद का हिसाब';
+    const dueD = e.due_date ? `📅 *भुगतान वादा तारीख:* ${e.due_date}\n` : '';
 
-  const msg = `🧾 *आरोग्यम मेरी डायरी — डिजिटल हिसाब व पेमेंट रिमाइंडर*\n\nनमस्ते *${e.name}* जी! 🙏\n\n*${sName}* (${sMob}) ने आपके खाते में *₹${amt}* का हिसाब दर्ज किया है।\n\n📝 *विवरण:* ${bill}\n${dueD}\n👉 *अपना पूरा खाता देखने, पुष्टि करने व रसीद पाने हेतु लिंक पर जाएं:*\n${khataLink}\n\n*(यदि लिंक नीली न दिखे, तो कृपया इस नंबर को अपने फ़ोन में सहेजें)*\n\n_Aarogyam India — सुरक्षित डिजिटल खाता व किसान समृद्धि मंच_`;
+    const msg = `🧾 *आरोग्यम मेरी डायरी — डिजिटल हिसाब व पेमेंट रिमाइंडर*\n\nनमस्ते *${e.name}* जी! 🙏\n\n*${sName}* (${sMob}) ने आपके खाते में *₹${amt}* का हिसाब दर्ज किया है।\n\n📝 *विवरण:* ${bill}\n${dueD}\n👉 *अपना पूरा खाता देखने, पुष्टि करने व रसीद पाने हेतु लिंक पर जाएं:*\n${khataLink}\n\n*(यदि लिंक नीली न दिखे, तो कृपया इस नंबर को अपने फ़ोन में सहेजें)*\n\n_Aarogyam India — सुरक्षित डिजिटल खाता व किसान समृद्धि मंच_`;
 
-  // Increment WA counter
-  incrementTodayActionCount('wa');
+    // Increment WA counter
+    incrementTodayActionCount('wa');
 
-  window.open(`https://api.whatsapp.com/send?phone=91${e.mobile}&text=${encodeURIComponent(msg)}`, '_blank');
-}
+    window.open(`https://api.whatsapp.com/send?phone=91${e.mobile}&text=${encodeURIComponent(msg)}`, '_blank');
+  }
 
   // =============================================================
   // MASTER SMART BUSINESS DIARY - EXTENSIONS & AUTOMATIONS V2
@@ -4550,402 +4550,414 @@ ${link}
   let currentPickerTarget = 'main'; // 'main' or 'khata'
 
 
-// VCF / vCard & CSV File Parser for 1-Click Phonebook Import
-function handleVcfFileImport(input) {
-  if (!input.files || !input.files[0]) return;
-  const file = input.files[0];
-  const reader = new FileReader();
+  // VCF / vCard & CSV File Parser for 1-Click Phonebook Import
+  function handleVcfFileImport(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    const reader = new FileReader();
 
-  reader.onload = function (e) {
-    const content = e.target.result;
-    const parsedContacts = [];
+    reader.onload = function (e) {
+      const content = e.target.result;
+      const parsedContacts = [];
 
-    if (file.name.toLowerCase().endsWith('.vcf') || content.includes('BEGIN:VCARD')) {
-      // Parse vCard
-      const vcards = content.split(/END:VCARD/i);
-      vcards.forEach(card => {
-        let name = '';
-        let tel = '';
-        const lines = card.split(/\r?\n/);
-        for (const line of lines) {
-          if (line.startsWith('FN:')) {
-            name = line.replace('FN:', '').trim();
-          } else if (!name && line.startsWith('N:')) {
-            const parts = line.replace('N:', '').split(';');
-            name = parts.filter(Boolean).reverse().join(' ').trim();
-          } else if (line.includes('TEL') && line.includes(':')) {
-            const rawTel = line.split(':')[1] || '';
-            const cleanTel = rawTel.replace(/\D/g, '').slice(-10);
-            if (cleanTel.length === 10) {
-              tel = cleanTel;
+      if (file.name.toLowerCase().endsWith('.vcf') || content.includes('BEGIN:VCARD')) {
+        // Parse vCard
+        const vcards = content.split(/END:VCARD/i);
+        vcards.forEach(card => {
+          let name = '';
+          let tel = '';
+          const lines = card.split(/\r?\n/);
+          for (const line of lines) {
+            if (line.startsWith('FN:')) {
+              name = line.replace('FN:', '').trim();
+            } else if (!name && line.startsWith('N:')) {
+              const parts = line.replace('N:', '').split(';');
+              name = parts.filter(Boolean).reverse().join(' ').trim();
+            } else if (line.includes('TEL') && line.includes(':')) {
+              const rawTel = line.split(':')[1] || '';
+              const cleanTel = rawTel.replace(/\D/g, '').slice(-10);
+              if (cleanTel.length === 10) {
+                tel = cleanTel;
+              }
             }
           }
-        }
-        if (name && tel) {
-          parsedContacts.push({ name: name, mobile: tel, place: 'फोन संपर्क', source: 'phonebook' });
-        }
-      });
-    } else {
-      // Parse CSV (Name, Mobile, Place)
-      const lines = content.split(/\r?\n/);
-      lines.forEach((line, idx) => {
-        if (idx === 0 && line.toLowerCase().includes('name')) return;
-        const cols = line.split(',');
-        if (cols.length >= 2) {
-          const name = cols[0].replace(/["']/g, '').trim();
-          const tel = cols[1].replace(/\D/g, '').slice(-10);
-          const place = cols[2] ? cols[2].replace(/["']/g, '').trim() : 'फोन संपर्क';
-          if (name && tel.length === 10) {
-            parsedContacts.push({ name: name, mobile: tel, place: place, source: 'phonebook' });
-          }
-        }
-      });
-    }
-
-    if (parsedContacts.length > 0) {
-      let existing = [];
-      try { existing = JSON.parse(localStorage.getItem('AI_PHONEBOOK_CACHE') || '[]'); } catch (_) { }
-      const map = new Map();
-      existing.forEach(c => map.set(c.mobile, c));
-      parsedContacts.forEach(c => map.set(c.mobile, c));
-      const updated = Array.from(map.values());
-      localStorage.setItem('AI_PHONEBOOK_CACHE', JSON.stringify(updated));
-
-      renderDiaryPickerList('');
-      alert(`✓ बधाई! ${parsedContacts.length} संपर्क आपकी फ़ोन बुक से सफलतापूर्वक लोड हो गए!`);
-    } else {
-      alert('फ़ाइल में कोई मान्य 10 अंकों का संपर्क नहीं मिला। कृपया सही .vcf फ़ाइल चुनें।');
-    }
-  };
-
-  reader.readAsText(file);
-}
-
-
-let activePickerCategoryFilter = 'team';
-
-function openDiaryContactPicker(targetMode = 'main', initialCategory = 'team') {
-  currentPickerTarget = targetMode;
-  activePickerCategoryFilter = initialCategory || 'team';
-  const modal = document.getElementById('diaryContactPickerModal');
-  if (!modal) return;
-  modal.style.removeProperty('display');
-  modal.style.setProperty('display', 'flex', 'important');
-
-  const myMob = getUserMobile();
-  const myShareId = getAppUserShareId();
-  const myProfileId = getAppUserProfileId();
-
-  updatePickerTabStyles();
-  renderDiaryPickerList('');
-  modal.style.display = 'flex';
-  try {
-    if (!window.history.state || window.history.state.modal !== 'diaryContactPickerModal') {
-      window.history.pushState({ modal: 'diaryContactPickerModal' }, '');
-    }
-  } catch (_) { }
-
-  if (!myMob) {
-    renderDiaryPickerList('');
-    return;
-  }
-
-  // 1. Fetch live Khatabook entries from Supabase so Khatabook contacts show up immediately!
-  if (typeof loadKbEntriesFromSupabase === 'function') {
-    loadKbEntriesFromSupabase().then(() => {
-      const searchVal = document.getElementById('diaryPickerSearchInput')?.value || '';
-      renderDiaryPickerList(searchVal);
-    }).catch(() => { });
-  }
-
-  // 2. Fetch User's Direct Referrals from Supabase (Local-First: strictly 0 phonebook egress)
-  try {
-    const isUuid = (str) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ''));
-    const orFilters = [];
-    if (/^[0-9]{10}$/.test(myMob)) orFilters.push(`referral_mobile.eq.${myMob}`);
-    if (myShareId) {
-      orFilters.push(`referral_code.eq.${myShareId}`);
-    }
-    if (myProfileId && isUuid(myProfileId)) orFilters.push(`referred_by.eq.${myProfileId}`);
-
-    if (orFilters.length > 0) {
-      const filterStr = orFilters.join(',');
-      const onProfilesLoaded = (data) => {
-        if (data && data.length > 0) {
-          localStorage.setItem('AI_DIRECT_REFERRALS_CACHE', JSON.stringify(data));
-          const searchVal = document.getElementById('diaryPickerSearchInput')?.value || '';
-          renderDiaryPickerList(searchVal);
-        }
-      };
-
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        client.from('profiles').select('id, full_name, mobile, district, address, share_id, referral_mobile, referral_code, referred_by, is_active, role, membership_level, created_at').or(filterStr).order('created_at', { ascending: false }).limit(1000).then(({ data: refData, error }) => {
-          if (!error && refData && refData.length > 0) {
-            onProfilesLoaded(refData);
-          } else if (typeof fetch === 'function') {
-            const qUrl = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?or=(${encodeURIComponent(filterStr)})&select=id,full_name,mobile,district,address,share_id,referral_mobile,referral_code,referred_by,is_active,role,membership_level,created_at&order=created_at.desc&limit=1000`;
-            fetch(qUrl, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } })
-              .then(r => r.json())
-              .then(d => { if (Array.isArray(d) && d.length > 0) onProfilesLoaded(d); })
-              .catch(() => { });
-          }
-        }).catch(() => { });
-      } else if (typeof fetch === 'function') {
-        const qUrl = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?or=(${encodeURIComponent(filterStr)})&select=id,full_name,mobile,district,address,share_id,referral_mobile,referral_code,referred_by,is_active,role,membership_level,created_at&order=created_at.desc&limit=1000`;
-        fetch(qUrl, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } })
-          .then(r => r.json())
-          .then(d => { if (Array.isArray(d) && d.length > 0) onProfilesLoaded(d); })
-          .catch(() => { });
-      }
-    }
-  } catch (_) { }
-}
-
-function closeDiaryContactPicker() {
-  const modal = document.getElementById('diaryContactPickerModal');
-  if (modal) modal.style.display = 'none';
-  try {
-    if (window.history.state && window.history.state.modal === 'diaryContactPickerModal') {
-      window.history.back();
-    }
-  } catch (_) { }
-}
-
-function switchPickerCategory(cat) {
-  activePickerCategoryFilter = cat;
-  updatePickerTabStyles();
-  const searchVal = document.getElementById('diaryPickerSearchInput')?.value || '';
-  renderDiaryPickerList(searchVal);
-}
-
-function markContactSelected(mobile) {
-  const clean = sanitize10DigitMobile(mobile || '');
-  if (!clean) return;
-  try {
-    let sel = JSON.parse(localStorage.getItem('AI_PICKER_SELECTED_MOBILES') || '[]');
-    if (!Array.isArray(sel)) sel = [];
-    if (!sel.includes(clean)) {
-      sel.push(clean);
-      localStorage.setItem('AI_PICKER_SELECTED_MOBILES', JSON.stringify(sel));
-    }
-  } catch (_) { }
-}
-
-function updatePickerTabStyles() {
-  const teamBtn = document.getElementById('tabPickTeam') || document.getElementById('tabPickDiary');
-  const pbBtn = document.getElementById('tabPickPhonebook');
-  const khataBtn = document.getElementById('tabPickKhata');
-
-  const setActiveStyle = (btn, isActive) => {
-    if (!btn) return;
-    if (isActive) {
-      btn.style.background = '#000000';
-      btn.style.color = '#ffffff';
-      btn.style.borderColor = '#000000';
-    } else {
-      btn.style.background = '#f1f5f9';
-      btn.style.color = '#000000';
-      btn.style.borderColor = '#94a3b8';
-    }
-  };
-
-  setActiveStyle(teamBtn, activePickerCategoryFilter === 'team');
-  setActiveStyle(pbBtn, activePickerCategoryFilter === 'phonebook');
-  setActiveStyle(khataBtn, activePickerCategoryFilter === 'khata');
-}
-
-function filterDiaryPickerContacts(q) {
-  renderDiaryPickerList(q || '');
-}
-
-// Native Device Contacts Access (0 Supabase Egress - Stored 100% locally)
-async function pickDeviceContacts(targetMode) {
-  if (targetMode) currentPickerTarget = targetMode;
-  if ('contacts' in navigator && 'ContactsManager' in window) {
-    try {
-      const props = ['name', 'tel'];
-      const contacts = await navigator.contacts.select(props, { multiple: true });
-      if (contacts && contacts.length > 0) {
-        let pb = [];
-        try { pb = JSON.parse(localStorage.getItem('AI_PHONEBOOK_CACHE') || '[]'); } catch (_) { }
-        const pbMap = new Map();
-        pb.forEach(c => pbMap.set(c.mobile, c));
-
-        let lastMobile = null;
-        contacts.forEach(c => {
-          const name = (c.name && c.name[0]) || 'फोन संपर्क';
-          let tel = (c.tel && c.tel[0]) || '';
-          tel = sanitize10DigitMobile(tel);
-          if (tel.length === 10) {
-            const entry = { name: name, mobile: tel, place: 'डिवाइस संपर्क', source: 'phonebook' };
-            pbMap.set(tel, entry);
-            lastMobile = tel;
+          if (name && tel) {
+            parsedContacts.push({ name: name, mobile: tel, place: 'फोन संपर्क', source: 'phonebook' });
           }
         });
-
-        localStorage.setItem('AI_PHONEBOOK_CACHE', JSON.stringify(Array.from(pbMap.values())));
-        activePickerCategoryFilter = 'phonebook';
-        updatePickerTabStyles();
-        renderDiaryPickerList('');
-
-        if (contacts.length === 1 && lastMobile) {
-          selectContactFromDiary(lastMobile);
-        } else {
-          alert(`✓ ${contacts.length} संपर्क आपके फ़ोन से सफलतापूर्वक फ़ोन बुक में लोड हो गए!`);
-        }
-        return;
+      } else {
+        // Parse CSV (Name, Mobile, Place)
+        const lines = content.split(/\r?\n/);
+        lines.forEach((line, idx) => {
+          if (idx === 0 && line.toLowerCase().includes('name')) return;
+          const cols = line.split(',');
+          if (cols.length >= 2) {
+            const name = cols[0].replace(/["']/g, '').trim();
+            const tel = cols[1].replace(/\D/g, '').slice(-10);
+            const place = cols[2] ? cols[2].replace(/["']/g, '').trim() : 'फोन संपर्क';
+            if (name && tel.length === 10) {
+              parsedContacts.push({ name: name, mobile: tel, place: place, source: 'phonebook' });
+            }
+          }
+        });
       }
-    } catch (err) {
-      console.warn('Native contacts select cancelled or failed:', err);
+
+      if (parsedContacts.length > 0) {
+        let existing = [];
+        try { existing = JSON.parse(localStorage.getItem('AI_PHONEBOOK_CACHE') || '[]'); } catch (_) { }
+        const map = new Map();
+        existing.forEach(c => map.set(c.mobile, c));
+        parsedContacts.forEach(c => map.set(c.mobile, c));
+        const updated = Array.from(map.values());
+        localStorage.setItem('AI_PHONEBOOK_CACHE', JSON.stringify(updated));
+
+        renderDiaryPickerList('');
+        alert(`✓ बधाई! ${parsedContacts.length} संपर्क आपकी फ़ोन बुक से सफलतापूर्वक लोड हो गए!`);
+      } else {
+        alert('फ़ाइल में कोई मान्य 10 अंकों का संपर्क नहीं मिला। कृपया सही .vcf फ़ाइल चुनें।');
+      }
+    };
+
+    reader.readAsText(file);
+  }
+
+
+  let activePickerCategoryFilter = 'team';
+
+  function openDiaryContactPicker(targetMode = 'main', initialCategory = 'team') {
+    currentPickerTarget = targetMode;
+    activePickerCategoryFilter = initialCategory || 'team';
+    const modal = document.getElementById('diaryContactPickerModal');
+    if (!modal) return;
+    modal.style.removeProperty('display');
+    modal.style.setProperty('display', 'flex', 'important');
+
+    const myMob = getUserMobile();
+    const myShareId = getAppUserShareId();
+    const myProfileId = getAppUserProfileId();
+
+    updatePickerTabStyles();
+    renderDiaryPickerList('');
+    modal.style.display = 'flex';
+    try {
+      if (!window.history.state || window.history.state.modal !== 'diaryContactPickerModal') {
+        window.history.pushState({ modal: 'diaryContactPickerModal' }, '');
+      }
+    } catch (_) { }
+
+    if (!myMob) {
+      renderDiaryPickerList('');
+      return;
     }
-  } else {
-    alert('ℹ️ आपके ब्राउज़र में सीधा संपर्क चयन उपलब्ध नहीं है। कृपया "CSV / VCF अपलोड" बटन का उपयोग करके संपर्क फ़ाइल चुनें।');
+
+    // 1. Fetch live Khatabook entries from Supabase so Khatabook contacts show up immediately!
+    if (typeof loadKbEntriesFromSupabase === 'function') {
+      loadKbEntriesFromSupabase().then(() => {
+        const searchVal = document.getElementById('diaryPickerSearchInput')?.value || '';
+        renderDiaryPickerList(searchVal);
+      }).catch(() => { });
+    }
+
+    // 2. Fetch User's Direct Referrals from Supabase (Local-First: strictly 0 phonebook egress)
+    try {
+      const isUuid = (str) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ''));
+      const orFilters = [];
+      if (/^[0-9]{10}$/.test(myMob)) orFilters.push(`referral_mobile.eq.${myMob}`);
+      if (myShareId) {
+        orFilters.push(`referral_code.eq.${myShareId}`);
+      }
+      if (myProfileId && isUuid(myProfileId)) orFilters.push(`referred_by.eq.${myProfileId}`);
+
+      if (orFilters.length > 0) {
+        const filterStr = orFilters.join(',');
+        const onProfilesLoaded = (data) => {
+          if (data && data.length > 0) {
+            localStorage.setItem('AI_DIRECT_REFERRALS_CACHE', JSON.stringify(data));
+            const searchVal = document.getElementById('diaryPickerSearchInput')?.value || '';
+            renderDiaryPickerList(searchVal);
+          }
+        };
+
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          client.from('profiles').select('id, full_name, mobile, district, address, share_id, referral_mobile, referral_code, referred_by, is_active, role, membership_level, created_at').or(filterStr).order('created_at', { ascending: false }).limit(1000).then(({ data: refData, error }) => {
+            if (!error && refData && refData.length > 0) {
+              onProfilesLoaded(refData);
+            } else if (typeof fetch === 'function') {
+              const qUrl = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?or=(${encodeURIComponent(filterStr)})&select=id,full_name,mobile,district,address,share_id,referral_mobile,referral_code,referred_by,is_active,role,membership_level,created_at&order=created_at.desc&limit=1000`;
+              fetch(qUrl, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } })
+                .then(r => r.json())
+                .then(d => { if (Array.isArray(d) && d.length > 0) onProfilesLoaded(d); })
+                .catch(() => { });
+            }
+          }).catch(() => { });
+        } else if (typeof fetch === 'function') {
+          const qUrl = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?or=(${encodeURIComponent(filterStr)})&select=id,full_name,mobile,district,address,share_id,referral_mobile,referral_code,referred_by,is_active,role,membership_level,created_at&order=created_at.desc&limit=1000`;
+          fetch(qUrl, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } })
+            .then(r => r.json())
+            .then(d => { if (Array.isArray(d) && d.length > 0) onProfilesLoaded(d); })
+            .catch(() => { });
+        }
+      }
+    } catch (_) { }
   }
-}
 
-function triggerVcfImport() {
-  const fileInp = document.getElementById('diaryVcfFileInput');
-  if (fileInp) fileInp.click();
-}
-
-// ADVANCED FEATURE 1: Direct 1-Tap Fill into Team Entry Form
-
-// 1-Tap Direct Add Contact from Phonebook / Staging to Diary (Zero-Duplicates, Preserves Cloud Survey Backup)
-function addContactDirectToDiary(mobile, sourceCat, isMemberActive) {
-  const cleanMob = sanitize10DigitMobile(mobile || '');
-  if (!cleanMob || cleanMob.length !== 10) {
-    alert('कृपया मान्य 10 अंकों का मोबाइल नंबर चुनें!');
-    return;
+  function closeDiaryContactPicker() {
+    const modal = document.getElementById('diaryContactPickerModal');
+    if (modal) modal.style.display = 'none';
+    try {
+      if (window.history.state && window.history.state.modal === 'diaryContactPickerModal') {
+        window.history.back();
+      }
+    } catch (_) { }
   }
-  const diaryEntries = getLocalDiaryEntries();
-  const existing = diaryEntries.find(d => sanitize10DigitMobile(d.mobile || '') === cleanMob);
-  if (existing) {
-    if (typeof showToast === 'function') {
-      showToast('ℹ️ ' + (existing.name || cleanMob) + ' पहले से आपकी डायरी व सर्वे लिस्ट में सुरक्षित हैं!', 'info');
+
+  function switchPickerCategory(cat) {
+    activePickerCategoryFilter = cat;
+    updatePickerTabStyles();
+    const searchVal = document.getElementById('diaryPickerSearchInput')?.value || '';
+    renderDiaryPickerList(searchVal);
+  }
+
+  function markContactSelected(mobile) {
+    const clean = sanitize10DigitMobile(mobile || '');
+    if (!clean) return;
+    try {
+      let sel = JSON.parse(localStorage.getItem('AI_PICKER_SELECTED_MOBILES') || '[]');
+      if (!Array.isArray(sel)) sel = [];
+      if (!sel.includes(clean)) {
+        sel.push(clean);
+        localStorage.setItem('AI_PICKER_SELECTED_MOBILES', JSON.stringify(sel));
+      }
+    } catch (_) { }
+  }
+
+  function updatePickerTabStyles() {
+    const teamBtn = document.getElementById('tabPickTeam') || document.getElementById('tabPickDiary');
+    const pbBtn = document.getElementById('tabPickPhonebook');
+    const khataBtn = document.getElementById('tabPickKhata');
+
+    const setActiveStyle = (btn, isActive) => {
+      if (!btn) return;
+      if (isActive) {
+        btn.style.background = '#000000';
+        btn.style.color = '#ffffff';
+        btn.style.borderColor = '#000000';
+      } else {
+        btn.style.background = '#f1f5f9';
+        btn.style.color = '#000000';
+        btn.style.borderColor = '#94a3b8';
+      }
+    };
+
+    setActiveStyle(teamBtn, activePickerCategoryFilter === 'team');
+    setActiveStyle(pbBtn, activePickerCategoryFilter === 'phonebook');
+    setActiveStyle(khataBtn, activePickerCategoryFilter === 'khata');
+  }
+
+  function filterDiaryPickerContacts(q) {
+    renderDiaryPickerList(q || '');
+  }
+
+  // Native Device Contacts Access (0 Supabase Egress - Stored 100% locally)
+  async function pickDeviceContacts(targetMode) {
+    if (targetMode) currentPickerTarget = targetMode;
+    if ('contacts' in navigator && 'ContactsManager' in window) {
+      try {
+        const props = ['name', 'tel'];
+        const contacts = await navigator.contacts.select(props, { multiple: true });
+        if (contacts && contacts.length > 0) {
+          let pb = [];
+          try { pb = JSON.parse(localStorage.getItem('AI_PHONEBOOK_CACHE') || '[]'); } catch (_) { }
+          const pbMap = new Map();
+          pb.forEach(c => pbMap.set(c.mobile, c));
+
+          let lastMobile = null;
+          contacts.forEach(c => {
+            const name = (c.name && c.name[0]) || 'फोन संपर्क';
+            let tel = (c.tel && c.tel[0]) || '';
+            tel = sanitize10DigitMobile(tel);
+            if (tel.length === 10) {
+              const entry = { name: name, mobile: tel, place: 'डिवाइस संपर्क', source: 'phonebook' };
+              pbMap.set(tel, entry);
+              lastMobile = tel;
+            }
+          });
+
+          localStorage.setItem('AI_PHONEBOOK_CACHE', JSON.stringify(Array.from(pbMap.values())));
+          activePickerCategoryFilter = 'phonebook';
+          updatePickerTabStyles();
+          renderDiaryPickerList('');
+
+          if (contacts.length === 1 && lastMobile) {
+            selectContactFromDiary(lastMobile);
+          } else {
+            alert(`✓ ${contacts.length} संपर्क आपके फ़ोन से सफलतापूर्वक फ़ोन बुक में लोड हो गए!`);
+          }
+          return;
+        }
+      } catch (err) {
+        console.warn('Native contacts select cancelled or failed:', err);
+      }
     } else {
-      alert('ℹ️ ' + (existing.name || cleanMob) + ' पहले से आपकी डायरी व सर्वे लिस्ट में सुरक्षित हैं!');
+      alert('ℹ️ आपके ब्राउज़र में सीधा संपर्क चयन उपलब्ध नहीं है। कृपया "CSV / VCF अपलोड" बटन का उपयोग करके संपर्क फ़ाइल चुनें।');
     }
-    return;
   }
 
-  const contact = findContactAnywhere(cleanMob) || { name: 'फ़ोन संपर्क', mobile: cleanMob, place: 'स्थानीय' };
-  const myMob = getUserMobile();
-  const myShareId = getAppUserShareId();
-  const myProfileId = getAppUserProfileId();
-
-  const isUuid = (str) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ''));
-  let validProfileId = (myProfileId && isUuid(myProfileId)) ? myProfileId : null;
-  if (!validProfileId) {
-    validProfileId = (myMob === '7049294111') ? '8be4dbb6-2078-4ddd-955c-bc2e557557c7' : '52ef705c-bb45-4137-bee4-a3f8df73b676';
+  function triggerVcfImport() {
+    const fileInp = document.getElementById('diaryVcfFileInput');
+    if (fileInp) fileInp.click();
   }
 
-  // Auto-Categorization as requested by user:
-  let finalType = 'customer';
-  let finalCustomFilter = '';
-  let surveyOccupation = 'किसान / ग्राहक';
-  let finalTeamStatus = null;
-  let finalIsActive = false;
+  // ADVANCED FEATURE 1: Direct 1-Tap Fill into Team Entry Form
 
-  if (sourceCat === 'phonebook' || contact.source === 'phonebook' || contact.is_phonebook) {
-    finalType = 'customer';
-    finalCustomFilter = 'phonebook';
-    surveyOccupation = 'फ़ोन बुक संपर्क';
-  } else if (sourceCat === 'team' || contact.source === 'referral' || contact.is_team) {
-    finalType = 'team';
-    finalIsActive = Boolean(isMemberActive ?? contact.is_active);
-    finalCustomFilter = finalIsActive ? 'aarogyam_active' : 'aarogyam_inactive';
-    surveyOccupation = finalIsActive ? 'आरोग्यम एक्टिव साथी' : 'आरोग्यम इनएक्टिव साथी';
-    finalTeamStatus = finalIsActive ? 'active' : 'joined';
-  } else if (contact.netsurf_id || contact.company_id) {
-    finalType = 'team';
-    finalCustomFilter = 'company';
-    surveyOccupation = 'आपकी कंपनी साथी';
-    finalTeamStatus = 'joined';
-  }
+  // 1-Tap Direct Add Contact from Phonebook / Staging to Diary (Zero-Duplicates, Preserves Cloud Survey Backup)
+  function addContactDirectToDiary(mobile, sourceCat, isMemberActive) {
+    const cleanMob = sanitize10DigitMobile(mobile || '');
+    if (!cleanMob || cleanMob.length !== 10) {
+      alert('कृपया मान्य 10 अंकों का मोबाइल नंबर चुनें!');
+      return;
+    }
+    const diaryEntries = getLocalDiaryEntries();
+    const existing = diaryEntries.find(d => sanitize10DigitMobile(d.mobile || '') === cleanMob);
+    if (existing) {
+      if (typeof showToast === 'function') {
+        showToast('ℹ️ ' + (existing.name || cleanMob) + ' पहले से आपकी डायरी व सर्वे लिस्ट में सुरक्षित हैं!', 'info');
+      } else {
+        alert('ℹ️ ' + (existing.name || cleanMob) + ' पहले से आपकी डायरी व सर्वे लिस्ट में सुरक्षित हैं!');
+      }
+      return;
+    }
 
-  const teamAiId = (finalType === 'team') ? ('AI' + cleanMob.slice(-6)) : '';
+    const contact = findContactAnywhere(cleanMob) || { name: 'फ़ोन संपर्क', mobile: cleanMob, place: 'स्थानीय' };
+    const myMob = getUserMobile();
+    const myShareId = getAppUserShareId();
+    const myProfileId = getAppUserProfileId();
 
-  const newEntry = {
-    id: 'entry_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    name: contact.name || 'फ़ोन संपर्क',
-    mobile: cleanMob,
-    place: contact.place || 'स्थानीय',
-    type: finalType,
-    team_status: finalTeamStatus,
-    is_active: finalIsActive,
-    aarogyam_id: teamAiId,
-    aiid: teamAiId,
-    custom_filter: finalCustomFilter,
-    netsurf_id: contact.netsurf_id || '',
-    company_id: contact.netsurf_id || contact.company_id || '',
-    need: contact.need || 'crop_doctor',
-    sub_item_id: 'ns_agri_stimrich',
-    sub_item_title: '🌱 स्टीमरिच (Biofit Stimrich)',
-    is_autoship: finalType === 'autoship',
-    distributor_mobile: myMob,
-    referred_by: myShareId,
-    created_at: new Date().toISOString(),
-    followup_done: false,
-    activity_log: []
-  };
+    const isUuid = (str) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ''));
+    let validProfileId = (myProfileId && isUuid(myProfileId)) ? myProfileId : null;
+    if (!validProfileId) {
+      validProfileId = (myMob === '7049294111') ? '8be4dbb6-2078-4ddd-955c-bc2e557557c7' : '52ef705c-bb45-4137-bee4-a3f8df73b676';
+    }
 
-  diaryEntries.unshift(newEntry);
-  saveLocalDiaryEntries(diaryEntries);
-  syncDiaryToVaultAsync(diaryEntries);
+    // Auto-Categorization as requested by user:
+    let finalType = 'customer';
+    let finalCustomFilter = '';
+    let surveyOccupation = 'किसान / ग्राहक';
+    let finalTeamStatus = null;
+    let finalIsActive = false;
 
-  // Push Worldwide to Supabase surveys (Zero duplicates, Guaranteed REST + SDK Fallback)
-  const surveyPayload = {
-    profile_id: validProfileId,
-    name: newEntry.name,
-    mobile: cleanMob,
-    occupation: surveyOccupation,
-    state: newEntry.place || 'मध्य प्रदेश',
-    district: newEntry.place || 'स्थानीय',
-    village: newEntry.place || 'स्थानीय',
-    selected_categories: [newEntry.need || 'crop_doctor', finalType],
-    category_answers: {
-      source: 'smart_diary',
-      created_by_mobile: myMob,
+    if (sourceCat === 'phonebook' || contact.source === 'phonebook' || contact.is_phonebook) {
+      finalType = 'customer';
+      finalCustomFilter = 'phonebook';
+      surveyOccupation = 'फ़ोन बुक संपर्क';
+    } else if (sourceCat === 'team' || contact.source === 'referral' || contact.is_team) {
+      finalType = 'team';
+      finalIsActive = Boolean(isMemberActive ?? contact.is_active);
+      finalCustomFilter = finalIsActive ? 'aarogyam_active' : 'aarogyam_inactive';
+      surveyOccupation = finalIsActive ? 'आरोग्यम एक्टिव साथी' : 'आरोग्यम इनएक्टिव साथी';
+      finalTeamStatus = finalIsActive ? 'active' : 'joined';
+    } else if (contact.netsurf_id || contact.company_id) {
+      finalType = 'team';
+      finalCustomFilter = 'company';
+      surveyOccupation = 'आपकी कंपनी साथी';
+      finalTeamStatus = 'joined';
+    }
+
+    const teamAiId = (finalType === 'team') ? ('AI' + cleanMob.slice(-6)) : '';
+
+    const newEntry = {
+      id: 'entry_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name: contact.name || 'फ़ोन संपर्क',
+      mobile: cleanMob,
+      place: contact.place || 'स्थानीय',
+      type: finalType,
+      team_status: finalTeamStatus,
+      is_active: finalIsActive,
+      aarogyam_id: teamAiId,
+      aiid: teamAiId,
+      custom_filter: finalCustomFilter,
+      netsurf_id: contact.netsurf_id || '',
+      company_id: contact.netsurf_id || contact.company_id || '',
+      need: contact.need || 'crop_doctor',
+      sub_item_id: 'ns_agri_stimrich',
+      sub_item_title: '🌱 स्टीमरिच (Biofit Stimrich)',
+      is_autoship: finalType === 'autoship',
       distributor_mobile: myMob,
       referred_by: myShareId,
-      entity_type: finalType,
-      team_status: finalTeamStatus,
-      need: newEntry.need,
-      custom_filter: finalCustomFilter,
-      netsurf_id: newEntry.netsurf_id || '',
-      timestamp: new Date().toISOString()
-    }
-  };
+      created_at: new Date().toISOString(),
+      followup_done: false,
+      activity_log: []
+    };
 
-  // Method 1: SDK upsert
-  try {
-    if (window.supabase && typeof window.supabase.createClient === 'function') {
-      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      client.from('surveys').upsert([surveyPayload], { onConflict: 'mobile' }).catch(() => { });
-    }
-  } catch (_) { }
+    diaryEntries.unshift(newEntry);
+    saveLocalDiaryEntries(diaryEntries);
+    syncDiaryToVaultAsync(diaryEntries);
 
-  // Method 2: Direct REST fetch (Check & Patch if existing, or POST if new)
-  try {
-    const checkUrl = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/surveys?mobile=eq.${cleanMob}&category_answers->>created_by_mobile=eq.${myMob}&select=id&limit=1`;
-    fetch(checkUrl, {
-      headers: {
-        'apikey': SUPABASE_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_KEY
+    // Push Worldwide to Supabase surveys (Zero duplicates, Guaranteed REST + SDK Fallback)
+    const surveyPayload = {
+      profile_id: validProfileId,
+      name: newEntry.name,
+      mobile: cleanMob,
+      occupation: surveyOccupation,
+      state: newEntry.place || 'मध्य प्रदेश',
+      district: newEntry.place || 'स्थानीय',
+      village: newEntry.place || 'स्थानीय',
+      selected_categories: [newEntry.need || 'crop_doctor', finalType],
+      category_answers: {
+        source: 'smart_diary',
+        created_by_mobile: myMob,
+        distributor_mobile: myMob,
+        referred_by: myShareId,
+        entity_type: finalType,
+        team_status: finalTeamStatus,
+        need: newEntry.need,
+        custom_filter: finalCustomFilter,
+        netsurf_id: newEntry.netsurf_id || '',
+        timestamp: new Date().toISOString()
       }
-    }).then(r => r.json()).then(matches => {
-      if (Array.isArray(matches) && matches.length > 0 && matches[0].id) {
-        fetch(`https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/surveys?id=eq.${matches[0].id}`, {
-          method: 'PATCH',
-          headers: {
-            'apikey': SUPABASE_KEY,
-            'Authorization': 'Bearer ' + SUPABASE_KEY,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(surveyPayload)
-        }).catch(() => { });
-      } else {
+    };
+
+    // Method 1: SDK upsert
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        client.from('surveys').upsert([surveyPayload], { onConflict: 'mobile' }).catch(() => { });
+      }
+    } catch (_) { }
+
+    // Method 2: Direct REST fetch (Check & Patch if existing, or POST if new)
+    try {
+      const checkUrl = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/surveys?mobile=eq.${cleanMob}&category_answers->>created_by_mobile=eq.${myMob}&select=id&limit=1`;
+      fetch(checkUrl, {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY
+        }
+      }).then(r => r.json()).then(matches => {
+        if (Array.isArray(matches) && matches.length > 0 && matches[0].id) {
+          fetch(`https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/surveys?id=eq.${matches[0].id}`, {
+            method: 'PATCH',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_KEY,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(surveyPayload)
+          }).catch(() => { });
+        } else {
+          fetch('https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/surveys', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify(surveyPayload)
+          }).catch(() => { });
+        }
+      }).catch(() => {
         fetch('https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/surveys', {
           method: 'POST',
           headers: {
@@ -4956,326 +4968,314 @@ function addContactDirectToDiary(mobile, sourceCat, isMemberActive) {
           },
           body: JSON.stringify(surveyPayload)
         }).catch(() => { });
-      }
-    }).catch(() => {
-      fetch('https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/surveys', {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': 'Bearer ' + SUPABASE_KEY,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal'
-        },
-        body: JSON.stringify(surveyPayload)
-      }).catch(() => { });
-    });
-  } catch (_) { }
+      });
+    } catch (_) { }
 
-  markContactSelected(cleanMob);
-  updateDiaryHeroLevel();
-  const searchVal = document.getElementById('diaryPickerSearchInput')?.value || '';
-  renderDiaryPickerList(searchVal);
-  if (typeof renderEntryPageContactList === 'function') renderEntryPageContactList(1);
-  if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
-  if (typeof renderTodoPlanner === 'function') renderTodoPlanner();
-  if (typeof updateHubQueueProgressUI === 'function') updateHubQueueProgressUI();
-  if (typeof showToast === 'function') {
-    showToast('🎉 ' + newEntry.name + ' सफलतापूर्वक डायरी व सर्वे लिस्ट में सुरक्षित हो गए!', 'success');
-  } else {
-    alert('🎉 ' + newEntry.name + ' सफलतापूर्वक डायरी व सर्वे लिस्ट में सुरक्षित हो गए!');
-  }
-}
-
-function directFillToEntryForm(mobile) {
-  const contact = findContactAnywhere(mobile);
-  if (!contact) return;
-  markContactSelected(mobile);
-
-  if (document.getElementById('diaryInputMobile')) {
-    if (document.getElementById('diaryInputName')) document.getElementById('diaryInputName').value = contact.name || '';
-    if (document.getElementById('diaryInputMobile')) document.getElementById('diaryInputMobile').value = contact.mobile || '';
-    if (document.getElementById('diaryInputPlace')) document.getElementById('diaryInputPlace').value = contact.place || '';
-    if (contact.type && typeof setEntityType === 'function') setEntityType(contact.type);
-    if (contact.crop_name && document.getElementById('diaryCropName')) document.getElementById('diaryCropName').value = contact.crop_name;
-    if (contact.netsurf_id && document.getElementById('diaryInputNetsurfId')) document.getElementById('diaryInputNetsurfId').value = contact.netsurf_id;
-
-    closeDiaryContactPicker();
-
-    const diaryForm = document.getElementById('smartDiaryForm');
-    if (diaryForm) {
-      diaryForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      diaryForm.style.transition = 'box-shadow 0.3s ease';
-      diaryForm.style.boxShadow = '0 0 20px rgba(37,99,235,0.6)';
-      setTimeout(() => { diaryForm.style.boxShadow = 'none'; }, 1500);
-    }
-  } else {
-    const targetUrl = `/pages/myteam.html?autofillMobile=${encodeURIComponent(contact.mobile)}&autofillName=${encodeURIComponent(contact.name || '')}&autofillPlace=${encodeURIComponent(contact.place || '')}`;
-    window.location.href = targetUrl;
-  }
-}
-
-// ADVANCED FEATURE 2: Direct 1-Tap Fill into Khatabook Party Modal
-function directFillToKhataForm(mobile) {
-  const contact = findContactAnywhere(mobile);
-  if (!contact) return;
-  markContactSelected(mobile);
-
-  if (document.getElementById('kbAddPartyModal')) {
-    closeDiaryContactPicker();
-    openAddPartyModal();
-    if (document.getElementById('kbPartyMobile')) document.getElementById('kbPartyMobile').value = contact.mobile || '';
-    if (document.getElementById('kbPartyName')) document.getElementById('kbPartyName').value = contact.name || '';
-    if (document.getElementById('kbPartyPlace')) document.getElementById('kbPartyPlace').value = contact.place || '';
-    handleKbMobileAutoLookup(contact.mobile);
-  } else {
-    const targetUrl = `/pages/myteam-bahikhata.html?openAddParty=1&autofillMobile=${encodeURIComponent(contact.mobile)}&autofillName=${encodeURIComponent(contact.name || '')}&autofillPlace=${encodeURIComponent(contact.place || '')}`;
-    window.location.href = targetUrl;
-  }
-}
-
-function findContactAnywhere(mobile) {
-  const cleanMob = sanitize10DigitMobile(mobile || '');
-  if (!cleanMob) return null;
-
-  const diaryEntries = getLocalDiaryEntries();
-  let contact = diaryEntries.find(e => sanitize10DigitMobile(e.mobile) === cleanMob);
-  if (!contact) {
-    const kbEntries = getKbEntries();
-    const k = kbEntries.find(e => sanitize10DigitMobile(e.customer_mobile) === cleanMob);
-    if (k) contact = { name: k.customer_name, mobile: sanitize10DigitMobile(k.customer_mobile), place: k.customer_place, type: k.party_type || 'customer' };
-  }
-  if (!contact) {
-    let directRefEntries = [];
-    try { directRefEntries = JSON.parse(localStorage.getItem('AI_DIRECT_REFERRALS_CACHE') || '[]'); } catch (_) { }
-    const r = directRefEntries.find(e => sanitize10DigitMobile(e.mobile || e.phone) === cleanMob);
-    if (r) contact = { name: r.full_name || r.name, mobile: sanitize10DigitMobile(r.mobile || r.phone), place: r.district || r.place || r.city || r.address, type: 'team', aarogyam_id: r.share_id || '', netsurf_id: r.netsurf_id || '' };
-  }
-  if (!contact) {
-    let pbEntries = [];
-    try { pbEntries = JSON.parse(localStorage.getItem('AI_PHONEBOOK_CACHE') || '[]'); } catch (_) { }
-    const p = pbEntries.find(e => sanitize10DigitMobile(e.mobile) === cleanMob);
-    if (p) contact = p;
-  }
-  return contact;
-}
-
-function isUserAccountActive() {
-  let u = {};
-  try { u = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || '{}'); } catch (_) { }
-  const mob = String(u.mobile || u.phone || getUserMobile() || localStorage.getItem('aim_user_mobile') || '').replace(/\D/g, '').slice(-10);
-  if (mob === '7974422572' || mob === '7049294111' || mob === '6260004158' || u.role === 'admin') return true;
-  let isActive = Boolean(u.is_active || u.is_subscriber || u.status === 'active' || u.status === 'ACTIVE' || u.isVip);
-  if (!isActive) {
-    if (localStorage.getItem('user_is_active') === 'true' || localStorage.getItem('user_is_subscriber') === 'true') {
-      isActive = true;
+    markContactSelected(cleanMob);
+    updateDiaryHeroLevel();
+    const searchVal = document.getElementById('diaryPickerSearchInput')?.value || '';
+    renderDiaryPickerList(searchVal);
+    if (typeof renderEntryPageContactList === 'function') renderEntryPageContactList(1);
+    if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
+    if (typeof renderTodoPlanner === 'function') renderTodoPlanner();
+    if (typeof updateHubQueueProgressUI === 'function') updateHubQueueProgressUI();
+    if (typeof showToast === 'function') {
+      showToast('🎉 ' + newEntry.name + ' सफलतापूर्वक डायरी व सर्वे लिस्ट में सुरक्षित हो गए!', 'success');
     } else {
-      try {
-        const p = JSON.parse(localStorage.getItem('AI_PURCHASES') || localStorage.getItem('purchases') || '[]');
-        const b = JSON.parse(localStorage.getItem('my_purchased_book_ids') || '[]');
-        if ((Array.isArray(p) && p.length > 0) || (Array.isArray(b) && b.length > 0)) isActive = true;
-      } catch (_) { }
+      alert('🎉 ' + newEntry.name + ' सफलतापूर्वक डायरी व सर्वे लिस्ट में सुरक्षित हो गए!');
     }
   }
-  return isActive;
-}
 
-function renderDiaryPickerList(query) {
-  const listWrap = document.getElementById('diaryPickerContactsList') || document.getElementById('diaryContactPickerList');
-  if (!listWrap) return;
+  function directFillToEntryForm(mobile) {
+    const contact = findContactAnywhere(mobile);
+    if (!contact) return;
+    markContactSelected(mobile);
 
-  const diaryEntries = getLocalDiaryEntries();
-  const kbEntries = getKbEntries();
-  let pbEntries = [];
-  let directRefEntries = [];
-  try { pbEntries = JSON.parse(localStorage.getItem('AI_PHONEBOOK_CACHE') || '[]'); } catch (_) { }
-  try {
-    directRefEntries = JSON.parse(localStorage.getItem('AI_DIRECT_REFERRALS_CACHE') || '[]');
-    if (!directRefEntries.length) {
-      directRefEntries = JSON.parse(localStorage.getItem('AOI_DIRECT_REFERRALS_LEDGER') || '[]');
-    }
-  } catch (_) { }
+    if (document.getElementById('diaryInputMobile')) {
+      if (document.getElementById('diaryInputName')) document.getElementById('diaryInputName').value = contact.name || '';
+      if (document.getElementById('diaryInputMobile')) document.getElementById('diaryInputMobile').value = contact.mobile || '';
+      if (document.getElementById('diaryInputPlace')) document.getElementById('diaryInputPlace').value = contact.place || '';
+      if (contact.type && typeof setEntityType === 'function') setEntityType(contact.type);
+      if (contact.crop_name && document.getElementById('diaryCropName')) document.getElementById('diaryCropName').value = contact.crop_name;
+      if (contact.netsurf_id && document.getElementById('diaryInputNetsurfId')) document.getElementById('diaryInputNetsurfId').value = contact.netsurf_id;
 
-  const diaryMobilesSet = new Set(diaryEntries.map(e => sanitize10DigitMobile(e.mobile || '')).filter(Boolean));
-  let manualSelectedMobiles = [];
-  try { manualSelectedMobiles = JSON.parse(localStorage.getItem('AI_PICKER_SELECTED_MOBILES') || '[]'); } catch (_) { }
-  const selectedMobilesSet = new Set([...diaryMobilesSet, ...manualSelectedMobiles]);
+      closeDiaryContactPicker();
 
-  const allContactsMap = new Map();
-
-  const getOrCreateContact = (mob, defaultProps) => {
-    if (!allContactsMap.has(mob)) {
-      allContactsMap.set(mob, {
-        id: defaultProps.id || ('cnt_' + mob),
-        name: defaultProps.name || '',
-        mobile: mob,
-        place: defaultProps.place || '',
-        type: defaultProps.type || 'customer',
-        crop_name: defaultProps.crop_name || '',
-        netsurf_id: defaultProps.netsurf_id || '',
-        source: defaultProps.source || 'diary',
-        is_team: Boolean(defaultProps.is_team),
-        is_khata: Boolean(defaultProps.is_khata),
-        is_diary: Boolean(defaultProps.is_diary),
-        is_phonebook: Boolean(defaultProps.is_phonebook),
-        is_registered: Boolean(defaultProps.is_registered),
-        is_selected: selectedMobilesSet.has(mob)
-      });
-    }
-    return allContactsMap.get(mob);
-  };
-
-  // 1. User's Direct Referrals / Team Members (Priority 1)
-  directRefEntries.forEach(r => {
-    const rMob = sanitize10DigitMobile(r.mobile || r.phone || '');
-    if (rMob) {
-      const isMemberActive = Boolean(r.is_active === true || r.is_active === 'true' || r.role === 'admin' || r.membership_level === 'vip');
-      const item = getOrCreateContact(rMob, {
-        id: 'ref_' + rMob,
-        name: r.full_name || r.name || 'डायरेक्ट टीम साथी',
-        place: r.district || r.place || r.city || r.address || '',
-        source: 'referral',
-        type: 'team',
-        aarogyam_id: r.share_id || '',
-        netsurf_id: r.netsurf_id || '',
-        is_team: true,
-        is_registered: true,
-        is_active: isMemberActive
-      });
-      item.is_team = true;
-      item.is_registered = true;
-      item.is_active = isMemberActive;
-      if (r.share_id) item.aarogyam_id = r.share_id;
-      if (r.netsurf_id) item.netsurf_id = r.netsurf_id;
-      if (!item.name || item.name === 'किसान साथी' || item.name === 'खाता ग्राहक' || item.name === 'संपर्क') {
-        if (r.full_name || r.name) item.name = r.full_name || r.name;
+      const diaryForm = document.getElementById('smartDiaryForm');
+      if (diaryForm) {
+        diaryForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        diaryForm.style.transition = 'box-shadow 0.3s ease';
+        diaryForm.style.boxShadow = '0 0 20px rgba(37,99,235,0.6)';
+        setTimeout(() => { diaryForm.style.boxShadow = 'none'; }, 1500);
       }
-      if (!item.place && (r.district || r.place || r.city || r.address)) {
-        item.place = r.district || r.place || r.city || r.address;
+    } else {
+      const targetUrl = `/pages/myteam.html?autofillMobile=${encodeURIComponent(contact.mobile)}&autofillName=${encodeURIComponent(contact.name || '')}&autofillPlace=${encodeURIComponent(contact.place || '')}`;
+      window.location.href = targetUrl;
+    }
+  }
+
+  // ADVANCED FEATURE 2: Direct 1-Tap Fill into Khatabook Party Modal
+  function directFillToKhataForm(mobile) {
+    const contact = findContactAnywhere(mobile);
+    if (!contact) return;
+    markContactSelected(mobile);
+
+    if (document.getElementById('kbAddPartyModal')) {
+      closeDiaryContactPicker();
+      openAddPartyModal();
+      if (document.getElementById('kbPartyMobile')) document.getElementById('kbPartyMobile').value = contact.mobile || '';
+      if (document.getElementById('kbPartyName')) document.getElementById('kbPartyName').value = contact.name || '';
+      if (document.getElementById('kbPartyPlace')) document.getElementById('kbPartyPlace').value = contact.place || '';
+      handleKbMobileAutoLookup(contact.mobile);
+    } else {
+      const targetUrl = `/pages/myteam-bahikhata.html?openAddParty=1&autofillMobile=${encodeURIComponent(contact.mobile)}&autofillName=${encodeURIComponent(contact.name || '')}&autofillPlace=${encodeURIComponent(contact.place || '')}`;
+      window.location.href = targetUrl;
+    }
+  }
+
+  function findContactAnywhere(mobile) {
+    const cleanMob = sanitize10DigitMobile(mobile || '');
+    if (!cleanMob) return null;
+
+    const diaryEntries = getLocalDiaryEntries();
+    let contact = diaryEntries.find(e => sanitize10DigitMobile(e.mobile) === cleanMob);
+    if (!contact) {
+      const kbEntries = getKbEntries();
+      const k = kbEntries.find(e => sanitize10DigitMobile(e.customer_mobile) === cleanMob);
+      if (k) contact = { name: k.customer_name, mobile: sanitize10DigitMobile(k.customer_mobile), place: k.customer_place, type: k.party_type || 'customer' };
+    }
+    if (!contact) {
+      let directRefEntries = [];
+      try { directRefEntries = JSON.parse(localStorage.getItem('AI_DIRECT_REFERRALS_CACHE') || '[]'); } catch (_) { }
+      const r = directRefEntries.find(e => sanitize10DigitMobile(e.mobile || e.phone) === cleanMob);
+      if (r) contact = { name: r.full_name || r.name, mobile: sanitize10DigitMobile(r.mobile || r.phone), place: r.district || r.place || r.city || r.address, type: 'team', aarogyam_id: r.share_id || '', netsurf_id: r.netsurf_id || '' };
+    }
+    if (!contact) {
+      let pbEntries = [];
+      try { pbEntries = JSON.parse(localStorage.getItem('AI_PHONEBOOK_CACHE') || '[]'); } catch (_) { }
+      const p = pbEntries.find(e => sanitize10DigitMobile(e.mobile) === cleanMob);
+      if (p) contact = p;
+    }
+    return contact;
+  }
+
+  function isUserAccountActive() {
+    let u = {};
+    try { u = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || '{}'); } catch (_) { }
+    const mob = String(u.mobile || u.phone || getUserMobile() || localStorage.getItem('aim_user_mobile') || '').replace(/\D/g, '').slice(-10);
+    if (mob === '7974422572' || mob === '7049294111' || mob === '6260004158' || u.role === 'admin') return true;
+    let isActive = Boolean(u.is_active || u.is_subscriber || u.status === 'active' || u.status === 'ACTIVE' || u.isVip);
+    if (!isActive) {
+      if (localStorage.getItem('user_is_active') === 'true' || localStorage.getItem('user_is_subscriber') === 'true') {
+        isActive = true;
+      } else {
+        try {
+          const p = JSON.parse(localStorage.getItem('AI_PURCHASES') || localStorage.getItem('purchases') || '[]');
+          const b = JSON.parse(localStorage.getItem('my_purchased_book_ids') || '[]');
+          if ((Array.isArray(p) && p.length > 0) || (Array.isArray(b) && b.length > 0)) isActive = true;
+        } catch (_) { }
       }
     }
-  });
+    return isActive;
+  }
 
-  // 2. Local Diary Entries
-  diaryEntries.forEach(e => {
-    const eMob = sanitize10DigitMobile(e.mobile || '');
-    if (eMob) {
-      const item = getOrCreateContact(eMob, {
-        id: e.id,
-        name: e.name || 'किसान साथी',
-        place: e.place || '',
-        source: 'diary',
-        type: e.type || 'customer',
-        crop_name: e.crop_name || '',
-        netsurf_id: e.netsurf_id || '',
-        is_diary: true,
-        is_team: false
-      });
-      item.is_diary = true;
-      if (e.name && (!item.name || item.name === 'खाता ग्राहक' || item.name === 'संपर्क')) item.name = e.name;
-      if (e.place && !item.place) item.place = e.place;
-      if (e.crop_name) item.crop_name = e.crop_name;
-      if (e.netsurf_id && !item.netsurf_id) item.netsurf_id = e.netsurf_id;
-    }
-  });
+  function renderDiaryPickerList(query) {
+    const listWrap = document.getElementById('diaryPickerContactsList') || document.getElementById('diaryContactPickerList');
+    if (!listWrap) return;
 
-  // 3. Khatabook Parties
-  kbEntries.forEach(k => {
-    const kMob = sanitize10DigitMobile(k.customer_mobile || '');
-    if (kMob) {
-      const item = getOrCreateContact(kMob, {
-        id: 'kb_' + (k.id || kMob),
-        name: k.customer_name || 'खाता ग्राहक',
-        place: k.customer_place || '',
-        source: 'khata',
-        type: k.party_type || 'customer',
-        is_khata: true
-      });
-      item.is_khata = true;
-      if (k.customer_name && (!item.name || item.name === 'संपर्क')) item.name = k.customer_name;
-      if (k.customer_place && !item.place) item.place = k.customer_place;
-    }
-  });
+    const diaryEntries = getLocalDiaryEntries();
+    const kbEntries = getKbEntries();
+    let pbEntries = [];
+    let directRefEntries = [];
+    try { pbEntries = JSON.parse(localStorage.getItem('AI_PHONEBOOK_CACHE') || '[]'); } catch (_) { }
+    try {
+      directRefEntries = JSON.parse(localStorage.getItem('AI_DIRECT_REFERRALS_CACHE') || '[]');
+      if (!directRefEntries.length) {
+        directRefEntries = JSON.parse(localStorage.getItem('AOI_DIRECT_REFERRALS_LEDGER') || '[]');
+      }
+    } catch (_) { }
 
-  // 4. Phonebook Cache
-  pbEntries.forEach(p => {
-    const pMob = sanitize10DigitMobile(p.mobile || '');
-    if (pMob) {
-      const item = getOrCreateContact(pMob, {
-        id: 'pb_' + pMob,
-        name: p.name || 'संपर्क',
-        place: p.place || '',
-        source: 'phonebook',
-        type: 'customer',
-        is_phonebook: true
-      });
-      item.is_phonebook = true;
-      if (p.name && !item.name) item.name = p.name;
-      if (p.place && !item.place) item.place = p.place;
-    }
-  });
+    const diaryMobilesSet = new Set(diaryEntries.map(e => sanitize10DigitMobile(e.mobile || '')).filter(Boolean));
+    let manualSelectedMobiles = [];
+    try { manualSelectedMobiles = JSON.parse(localStorage.getItem('AI_PICKER_SELECTED_MOBILES') || '[]'); } catch (_) { }
+    const selectedMobilesSet = new Set([...diaryMobilesSet, ...manualSelectedMobiles]);
 
-  // 5. Cloud Surveys Cache (from Supabase - for Picker only, never pollutes Diary)
-  let cloudSurveyEntries = [];
-  try { cloudSurveyEntries = JSON.parse(localStorage.getItem('AI_CLOUD_SURVEYS_CACHE') || '[]'); } catch (_) { }
-  cloudSurveyEntries.forEach(s => {
-    const sMob = sanitize10DigitMobile(s.mobile || '');
-    if (sMob) {
-      const item = getOrCreateContact(sMob, {
-        id: s.id || ('surv_' + sMob),
-        name: s.name || 'किसान साथी',
-        place: s.place || '',
-        source: 'cloud_survey',
-        type: s.type || 'customer',
-        crop_name: s.crop_name || '',
-        netsurf_id: s.netsurf_id || '',
-        is_phonebook: true
-      });
-      if (s.name && (!item.name || item.name === 'किसान साथी' || item.name === 'संपर्क')) item.name = s.name;
-      if (s.place && !item.place) item.place = s.place;
-      if (s.netsurf_id && !item.netsurf_id) item.netsurf_id = s.netsurf_id;
-    }
-  });
+    const allContactsMap = new Map();
 
-  const allContacts = Array.from(allContactsMap.values());
-  const q = (query || '').toLowerCase().trim();
+    const getOrCreateContact = (mob, defaultProps) => {
+      if (!allContactsMap.has(mob)) {
+        allContactsMap.set(mob, {
+          id: defaultProps.id || ('cnt_' + mob),
+          name: defaultProps.name || '',
+          mobile: mob,
+          place: defaultProps.place || '',
+          type: defaultProps.type || 'customer',
+          crop_name: defaultProps.crop_name || '',
+          netsurf_id: defaultProps.netsurf_id || '',
+          source: defaultProps.source || 'diary',
+          is_team: Boolean(defaultProps.is_team),
+          is_khata: Boolean(defaultProps.is_khata),
+          is_diary: Boolean(defaultProps.is_diary),
+          is_phonebook: Boolean(defaultProps.is_phonebook),
+          is_registered: Boolean(defaultProps.is_registered),
+          is_selected: selectedMobilesSet.has(mob)
+        });
+      }
+      return allContactsMap.get(mob);
+    };
 
-  const filtered = allContacts.filter(e => {
-    if (activePickerCategoryFilter === 'active' && e.is_selected) return false;
-    if (activePickerCategoryFilter === 'inactive' && !e.is_selected) return false;
-    // STRICT: My Team tab strictly contains verified direct team referrals from Supabase
-    if (activePickerCategoryFilter === 'team' && e.source !== 'referral') return false;
-    if (activePickerCategoryFilter === 'diary' && !e.is_diary && e.source !== 'diary') return false;
-    if (activePickerCategoryFilter === 'phonebook' && !e.is_phonebook && e.source !== 'phonebook') return false;
-    if (activePickerCategoryFilter === 'khata' && !e.is_khata && e.source !== 'khata') return false;
+    // 1. User's Direct Referrals / Team Members (Priority 1)
+    directRefEntries.forEach(r => {
+      const rMob = sanitize10DigitMobile(r.mobile || r.phone || '');
+      if (rMob) {
+        const isMemberActive = Boolean(r.is_active === true || r.is_active === 'true' || r.role === 'admin' || r.membership_level === 'vip');
+        const item = getOrCreateContact(rMob, {
+          id: 'ref_' + rMob,
+          name: r.full_name || r.name || 'डायरेक्ट टीम साथी',
+          place: r.district || r.place || r.city || r.address || '',
+          source: 'referral',
+          type: 'team',
+          aarogyam_id: r.share_id || '',
+          netsurf_id: r.netsurf_id || '',
+          is_team: true,
+          is_registered: true,
+          is_active: isMemberActive
+        });
+        item.is_team = true;
+        item.is_registered = true;
+        item.is_active = isMemberActive;
+        if (r.share_id) item.aarogyam_id = r.share_id;
+        if (r.netsurf_id) item.netsurf_id = r.netsurf_id;
+        if (!item.name || item.name === 'किसान साथी' || item.name === 'खाता ग्राहक' || item.name === 'संपर्क') {
+          if (r.full_name || r.name) item.name = r.full_name || r.name;
+        }
+        if (!item.place && (r.district || r.place || r.city || r.address)) {
+          item.place = r.district || r.place || r.city || r.address;
+        }
+      }
+    });
 
-    if (!q) return true;
-    return (e.name && e.name.toLowerCase().includes(q)) ||
-      (e.mobile && e.mobile.includes(q)) ||
-      (e.place && e.place.toLowerCase().includes(q)) ||
-      (e.netsurf_id && e.netsurf_id.toLowerCase().includes(q));
-  });
+    // 2. Local Diary Entries
+    diaryEntries.forEach(e => {
+      const eMob = sanitize10DigitMobile(e.mobile || '');
+      if (eMob) {
+        const item = getOrCreateContact(eMob, {
+          id: e.id,
+          name: e.name || 'किसान साथी',
+          place: e.place || '',
+          source: 'diary',
+          type: e.type || 'customer',
+          crop_name: e.crop_name || '',
+          netsurf_id: e.netsurf_id || '',
+          is_diary: true,
+          is_team: false
+        });
+        item.is_diary = true;
+        if (e.name && (!item.name || item.name === 'खाता ग्राहक' || item.name === 'संपर्क')) item.name = e.name;
+        if (e.place && !item.place) item.place = e.place;
+        if (e.crop_name) item.crop_name = e.crop_name;
+        if (e.netsurf_id && !item.netsurf_id) item.netsurf_id = e.netsurf_id;
+      }
+    });
 
-  if (filtered.length === 0) {
-    let emptyMsg = 'ऊपर "फ़ोन से चुनें" या "CSV / VCF अपलोड" बटन दबाकर संपर्क लोड करें या फ़ॉर्म में सीधे नया नंबर दर्ज करें।';
-    let icon = '📭';
-    if (activePickerCategoryFilter === 'active') {
-      icon = '🎉';
-      emptyMsg = 'बधाई! सभी उपलब्ध संपर्क सेलेक्ट किए जा चुके हैं। कोई शेष नया संपर्क नहीं बचा।';
-    } else if (activePickerCategoryFilter === 'inactive') {
-      icon = '⚪';
-      emptyMsg = 'अभी कोई संपर्क सेलेक्ट या इनएक्टिव नहीं है। जो संपर्क आप फॉर्म में चुनेंगे वे यहाँ दिखेंगे।';
-    } else if (activePickerCategoryFilter === 'team') {
-      icon = '🤝';
-      emptyMsg = 'कोई डायरेक्ट टीम साथी नहीं मिला। आपकी शेयर आईडी से जुड़ने वाले साथी यहाँ स्वतः दिखाई देंगे।';
-    } else if (activePickerCategoryFilter === 'diary') {
-      icon = '📖';
-      emptyMsg = 'डायरी में अभी कोई संपर्क नहीं है। नीचे फॉर्म से संपर्क सहेजें।';
-    } else if (activePickerCategoryFilter === 'khata') {
-      icon = '📕';
-      emptyMsg = 'कोई बहीखाता ग्राहक नहीं मिला। बहीखाता में नए लेन-देन दर्ज करते ही वे यहाँ दिखेंगे।';
-    }
+    // 3. Khatabook Parties
+    kbEntries.forEach(k => {
+      const kMob = sanitize10DigitMobile(k.customer_mobile || '');
+      if (kMob) {
+        const item = getOrCreateContact(kMob, {
+          id: 'kb_' + (k.id || kMob),
+          name: k.customer_name || 'खाता ग्राहक',
+          place: k.customer_place || '',
+          source: 'khata',
+          type: k.party_type || 'customer',
+          is_khata: true
+        });
+        item.is_khata = true;
+        if (k.customer_name && (!item.name || item.name === 'संपर्क')) item.name = k.customer_name;
+        if (k.customer_place && !item.place) item.place = k.customer_place;
+      }
+    });
 
-    listWrap.innerHTML = `
+    // 4. Phonebook Cache
+    pbEntries.forEach(p => {
+      const pMob = sanitize10DigitMobile(p.mobile || '');
+      if (pMob) {
+        const item = getOrCreateContact(pMob, {
+          id: 'pb_' + pMob,
+          name: p.name || 'संपर्क',
+          place: p.place || '',
+          source: 'phonebook',
+          type: 'customer',
+          is_phonebook: true
+        });
+        item.is_phonebook = true;
+        if (p.name && !item.name) item.name = p.name;
+        if (p.place && !item.place) item.place = p.place;
+      }
+    });
+
+    // 5. Cloud Surveys Cache (from Supabase - for Picker only, never pollutes Diary)
+    let cloudSurveyEntries = [];
+    try { cloudSurveyEntries = JSON.parse(localStorage.getItem('AI_CLOUD_SURVEYS_CACHE') || '[]'); } catch (_) { }
+    cloudSurveyEntries.forEach(s => {
+      const sMob = sanitize10DigitMobile(s.mobile || '');
+      if (sMob) {
+        const item = getOrCreateContact(sMob, {
+          id: s.id || ('surv_' + sMob),
+          name: s.name || 'किसान साथी',
+          place: s.place || '',
+          source: 'cloud_survey',
+          type: s.type || 'customer',
+          crop_name: s.crop_name || '',
+          netsurf_id: s.netsurf_id || '',
+          is_phonebook: true
+        });
+        if (s.name && (!item.name || item.name === 'किसान साथी' || item.name === 'संपर्क')) item.name = s.name;
+        if (s.place && !item.place) item.place = s.place;
+        if (s.netsurf_id && !item.netsurf_id) item.netsurf_id = s.netsurf_id;
+      }
+    });
+
+    const allContacts = Array.from(allContactsMap.values());
+    const q = (query || '').toLowerCase().trim();
+
+    const filtered = allContacts.filter(e => {
+      if (activePickerCategoryFilter === 'active' && e.is_selected) return false;
+      if (activePickerCategoryFilter === 'inactive' && !e.is_selected) return false;
+      // STRICT: My Team tab strictly contains verified direct team referrals from Supabase
+      if (activePickerCategoryFilter === 'team' && e.source !== 'referral') return false;
+      if (activePickerCategoryFilter === 'diary' && !e.is_diary && e.source !== 'diary') return false;
+      if (activePickerCategoryFilter === 'phonebook' && !e.is_phonebook && e.source !== 'phonebook') return false;
+      if (activePickerCategoryFilter === 'khata' && !e.is_khata && e.source !== 'khata') return false;
+
+      if (!q) return true;
+      return (e.name && e.name.toLowerCase().includes(q)) ||
+        (e.mobile && e.mobile.includes(q)) ||
+        (e.place && e.place.toLowerCase().includes(q)) ||
+        (e.netsurf_id && e.netsurf_id.toLowerCase().includes(q));
+    });
+
+    if (filtered.length === 0) {
+      let emptyMsg = 'ऊपर "फ़ोन से चुनें" या "CSV / VCF अपलोड" बटन दबाकर संपर्क लोड करें या फ़ॉर्म में सीधे नया नंबर दर्ज करें।';
+      let icon = '📭';
+      if (activePickerCategoryFilter === 'active') {
+        icon = '🎉';
+        emptyMsg = 'बधाई! सभी उपलब्ध संपर्क सेलेक्ट किए जा चुके हैं। कोई शेष नया संपर्क नहीं बचा।';
+      } else if (activePickerCategoryFilter === 'inactive') {
+        icon = '⚪';
+        emptyMsg = 'अभी कोई संपर्क सेलेक्ट या इनएक्टिव नहीं है। जो संपर्क आप फॉर्म में चुनेंगे वे यहाँ दिखेंगे।';
+      } else if (activePickerCategoryFilter === 'team') {
+        icon = '🤝';
+        emptyMsg = 'कोई डायरेक्ट टीम साथी नहीं मिला। आपकी शेयर आईडी से जुड़ने वाले साथी यहाँ स्वतः दिखाई देंगे।';
+      } else if (activePickerCategoryFilter === 'diary') {
+        icon = '📖';
+        emptyMsg = 'डायरी में अभी कोई संपर्क नहीं है। नीचे फॉर्म से संपर्क सहेजें।';
+      } else if (activePickerCategoryFilter === 'khata') {
+        icon = '📕';
+        emptyMsg = 'कोई बहीखाता ग्राहक नहीं मिला। बहीखाता में नए लेन-देन दर्ज करते ही वे यहाँ दिखेंगे।';
+      }
+
+      listWrap.innerHTML = `
         <div style="text-align:center; padding:24px; color:#000000; font-size:0.88rem; font-weight:800; background:#ffffff; border-radius:10px; border:2px dashed #000000;">
           <div style="font-size:2rem; margin-bottom:6px;">${icon}</div>
           <strong style="color:#000000 !important; display:block; font-size:1.0rem; font-weight:900;">कोई संपर्क नहीं मिला</strong>
@@ -5284,28 +5284,28 @@ function renderDiaryPickerList(query) {
           </span>
         </div>
       `;
-    return;
-  }
-
-  const itemsHtml = filtered.map(e => {
-    let badgeLabel = '📖 डायरी';
-    let badgeBorder = '1.5px solid #000000';
-    if (e.is_team || e.source === 'referral') {
-      badgeLabel = '🤝 My Team';
-    } else if (e.is_khata || e.source === 'khata') {
-      badgeLabel = '📕 बहीखाता';
-    } else if (e.is_phonebook || e.source === 'phonebook') {
-      badgeLabel = '📱 फ़ोन बुक';
+      return;
     }
 
-    const isTeamCard = Boolean(e.is_team || e.source === 'referral');
-    const isAppUserActive = isUserAccountActive();
-    // User rule: If the logged-in user who made entry is active, they can view ALL team members clearly (active & inactive).
-    // If the logged-in user is inactive, team details are locked/blurred.
-    const isCardLocked = isTeamCard && !isAppUserActive;
+    const itemsHtml = filtered.map(e => {
+      let badgeLabel = '📖 डायरी';
+      let badgeBorder = '1.5px solid #000000';
+      if (e.is_team || e.source === 'referral') {
+        badgeLabel = '🤝 My Team';
+      } else if (e.is_khata || e.source === 'khata') {
+        badgeLabel = '📕 बहीखाता';
+      } else if (e.is_phonebook || e.source === 'phonebook') {
+        badgeLabel = '📱 फ़ोन बुक';
+      }
 
-    if (isCardLocked) {
-      return `
+      const isTeamCard = Boolean(e.is_team || e.source === 'referral');
+      const isAppUserActive = isUserAccountActive();
+      // User rule: If the logged-in user who made entry is active, they can view ALL team members clearly (active & inactive).
+      // If the logged-in user is inactive, team details are locked/blurred.
+      const isCardLocked = isTeamCard && !isAppUserActive;
+
+      if (isCardLocked) {
+        return `
           <div style="background:#ffffff; border:1.5px solid #fca5a5; border-radius:10px; padding:12px; margin-bottom:8px; box-shadow:0 2px 6px rgba(239,68,68,0.08); display:flex; flex-direction:column; gap:8px;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
               <div style="flex:1; min-width:0;">
@@ -5327,9 +5327,9 @@ function renderDiaryPickerList(query) {
             </div>
           </div>
         `;
-    }
+      }
 
-    return `
+      return `
         <div style="background:#ffffff; border:2px solid #000000; border-radius:10px; padding:12px; margin-bottom:8px; box-shadow:0 2px 6px rgba(0,0,0,0.06); display:flex; flex-direction:column; gap:8px;">
           <div onclick="window.AarogyamETailer.selectContactFromDiary('${e.mobile}')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
             <div style="flex:1; min-width:0;">
@@ -5366,114 +5366,114 @@ function renderDiaryPickerList(query) {
           </div>
         </div>
       `;
-  }).join('');
+    }).join('');
 
-  listWrap.innerHTML = itemsHtml;
-}
-
-// Live Saved Contacts List on pages/myteam.html (Searchable, Paginated 10/page, Edit & Delete)
-let entryPageCurrentPage = 1;
-let entryPageSearchQuery = '';
-
-
-// Helper: Get Hidden Mobiles
-function getHiddenMobilesSet() {
-  let list = [];
-  try { list = JSON.parse(localStorage.getItem('AI_HIDDEN_CONTACTS') || '[]'); } catch (_) { }
-  return new Set(list.map(m => sanitize10DigitMobile(m)).filter(Boolean));
-}
-
-function hideDiaryEntry(idOrMob) {
-  const raw = String(idOrMob || '');
-  const cleanMob = sanitize10DigitMobile(raw);
-  const isConfirmed = (typeof window !== "undefined" && typeof window.confirm === "function") ? window.confirm("क्या आप वाकई इस संपर्क को सूची से छिपाना (Hide) चाहते हैं? यह संपर्क फॉलो-अप सूची से हट जाएगा और डेटा पूर्णतः सुरक्षित रहेगा।") : true;
-  if (!isConfirmed) return;
-
-  let hidden = [];
-  try { hidden = JSON.parse(localStorage.getItem('AI_HIDDEN_CONTACTS') || '[]'); } catch (_) { }
-  const toAdd = cleanMob || raw;
-  if (toAdd && !hidden.includes(toAdd)) {
-    hidden.push(toAdd);
-    localStorage.setItem('AI_HIDDEN_CONTACTS', JSON.stringify(hidden));
+    listWrap.innerHTML = itemsHtml;
   }
-  showToast("✓ संपर्क छिपा दिया गया है (Follow-up से हटा दिया गया)।", "info");
-  renderEntryPageContactList(entryPageCurrentPage);
-  if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
-}
 
-function unhideAllContacts() {
-  localStorage.removeItem('AI_HIDDEN_CONTACTS');
-  showToast("✓ सभी छिपे संपर्क पुनः दृश्यमान हो गए हैं।", "success");
-  renderEntryPageContactList(1);
-  if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
-}
+  // Live Saved Contacts List on pages/myteam.html (Searchable, Paginated 10/page, Edit & Delete)
+  let entryPageCurrentPage = 1;
+  let entryPageSearchQuery = '';
 
-function renderEntryPageContactList(page = 1, searchQuery = '') {
-  const listWrap = document.getElementById('entryPageContactsContainer');
-  const badgeEl = document.getElementById('entryPageContactsTotalBadge');
-  const paginationEl = document.getElementById('entryPagePaginationControls');
-  if (!listWrap) return;
 
-  if (page !== undefined && page !== null) entryPageCurrentPage = Number(page) || 1;
-  if (searchQuery !== undefined && searchQuery !== null) entryPageSearchQuery = (searchQuery + '').toLowerCase().trim();
+  // Helper: Get Hidden Mobiles
+  function getHiddenMobilesSet() {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('AI_HIDDEN_CONTACTS') || '[]'); } catch (_) { }
+    return new Set(list.map(m => sanitize10DigitMobile(m)).filter(Boolean));
+  }
 
-  // STRICT: Only show contacts actually saved in the local diary
-  const hiddenSet = getHiddenMobilesSet();
-  const allItems = getLocalDiaryEntries().filter(e => !hiddenSet.has(sanitize10DigitMobile(e.mobile || '')));
-  const q = entryPageSearchQuery;
+  function hideDiaryEntry(idOrMob) {
+    const raw = String(idOrMob || '');
+    const cleanMob = sanitize10DigitMobile(raw);
+    const isConfirmed = (typeof window !== "undefined" && typeof window.confirm === "function") ? window.confirm("क्या आप वाकई इस संपर्क को सूची से छिपाना (Hide) चाहते हैं? यह संपर्क फॉलो-अप सूची से हट जाएगा और डेटा पूर्णतः सुरक्षित रहेगा।") : true;
+    if (!isConfirmed) return;
 
-  const filtered = allItems.filter(e => {
-    if (!q) return true;
-    return (e.name && e.name.toLowerCase().includes(q)) ||
-      (e.mobile && e.mobile.includes(q)) ||
-      (e.place && e.place.toLowerCase().includes(q)) ||
-      (e.need && e.need.toLowerCase().includes(q)) ||
-      (e.sub_item_title && e.sub_item_title.toLowerCase().includes(q));
-  });
+    let hidden = [];
+    try { hidden = JSON.parse(localStorage.getItem('AI_HIDDEN_CONTACTS') || '[]'); } catch (_) { }
+    const toAdd = cleanMob || raw;
+    if (toAdd && !hidden.includes(toAdd)) {
+      hidden.push(toAdd);
+      localStorage.setItem('AI_HIDDEN_CONTACTS', JSON.stringify(hidden));
+    }
+    showToast("✓ संपर्क छिपा दिया गया है (Follow-up से हटा दिया गया)।", "info");
+    renderEntryPageContactList(entryPageCurrentPage);
+    if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
+  }
 
-  if (badgeEl) badgeEl.textContent = `${filtered.length} संपर्क`;
+  function unhideAllContacts() {
+    localStorage.removeItem('AI_HIDDEN_CONTACTS');
+    showToast("✓ सभी छिपे संपर्क पुनः दृश्यमान हो गए हैं।", "success");
+    renderEntryPageContactList(1);
+    if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
+  }
 
-  if (filtered.length === 0) {
-    listWrap.innerHTML = `
+  function renderEntryPageContactList(page = 1, searchQuery = '') {
+    const listWrap = document.getElementById('entryPageContactsContainer');
+    const badgeEl = document.getElementById('entryPageContactsTotalBadge');
+    const paginationEl = document.getElementById('entryPagePaginationControls');
+    if (!listWrap) return;
+
+    if (page !== undefined && page !== null) entryPageCurrentPage = Number(page) || 1;
+    if (searchQuery !== undefined && searchQuery !== null) entryPageSearchQuery = (searchQuery + '').toLowerCase().trim();
+
+    // STRICT: Only show contacts actually saved in the local diary
+    const hiddenSet = getHiddenMobilesSet();
+    const allItems = getLocalDiaryEntries().filter(e => !hiddenSet.has(sanitize10DigitMobile(e.mobile || '')));
+    const q = entryPageSearchQuery;
+
+    const filtered = allItems.filter(e => {
+      if (!q) return true;
+      return (e.name && e.name.toLowerCase().includes(q)) ||
+        (e.mobile && e.mobile.includes(q)) ||
+        (e.place && e.place.toLowerCase().includes(q)) ||
+        (e.need && e.need.toLowerCase().includes(q)) ||
+        (e.sub_item_title && e.sub_item_title.toLowerCase().includes(q));
+    });
+
+    if (badgeEl) badgeEl.textContent = `${filtered.length} संपर्क`;
+
+    if (filtered.length === 0) {
+      listWrap.innerHTML = `
         <div style="text-align:center; padding:24px; color:#64748b; font-size:0.85rem; background:#ffffff; border-radius:10px; border:1px dashed #cbd5e1;">
           <div style="font-size:1.8rem; margin-bottom:4px;">📭</div>
           <strong style="color:#0f172a; display:block;">कोई संपर्क नहीं मिला</strong>
           <span style="font-size:0.75rem; color:#64748b; margin-top:2px; display:block;">नया नाम और नंबर ऊपर फ़ॉर्म में भरकर 'डायरी में सुरक्षित करें' दबाएं।</span>
         </div>
       `;
-    if (paginationEl) paginationEl.innerHTML = '';
-    return;
-  }
-
-  const pageSize = 10;
-  const totalPages = Math.ceil(filtered.length / pageSize);
-  if (entryPageCurrentPage > totalPages) entryPageCurrentPage = totalPages;
-  if (entryPageCurrentPage < 1) entryPageCurrentPage = 1;
-
-  const startIndex = (entryPageCurrentPage - 1) * pageSize;
-  const pageItems = filtered.slice(startIndex, startIndex + pageSize);
-
-  listWrap.innerHTML = pageItems.map((item, idx) => {
-    let typeLabel = '🌾 किसान ग्राहक';
-    let typeBg = '#eff6ff';
-    let typeColor = '#2563eb';
-    if (item.source === 'khata') {
-      typeLabel = '📕 बहीखाता';
-      typeBg = '#fef2f2';
-      typeColor = '#dc2626';
-    } else if (item.type === 'team') {
-      typeLabel = '🤝 टीम साथी';
-      typeBg = '#f0fdf4';
-      typeColor = '#16a34a';
-    } else if (item.type === 'autoship') {
-      typeLabel = '🎁 ऑटो कंज्यूमर (AC)';
-      typeBg = '#faf5ff';
-      typeColor = '#7c3aed';
+      if (paginationEl) paginationEl.innerHTML = '';
+      return;
     }
-    const placeText = item.place ? `📍 ${item.place}` : '';
-    const needText = item.need ? ` • ${item.need}` : '';
 
-    return `
+    const pageSize = 10;
+    const totalPages = Math.ceil(filtered.length / pageSize);
+    if (entryPageCurrentPage > totalPages) entryPageCurrentPage = totalPages;
+    if (entryPageCurrentPage < 1) entryPageCurrentPage = 1;
+
+    const startIndex = (entryPageCurrentPage - 1) * pageSize;
+    const pageItems = filtered.slice(startIndex, startIndex + pageSize);
+
+    listWrap.innerHTML = pageItems.map((item, idx) => {
+      let typeLabel = '🌾 किसान ग्राहक';
+      let typeBg = '#eff6ff';
+      let typeColor = '#2563eb';
+      if (item.source === 'khata') {
+        typeLabel = '📕 बहीखाता';
+        typeBg = '#fef2f2';
+        typeColor = '#dc2626';
+      } else if (item.type === 'team') {
+        typeLabel = '🤝 टीम साथी';
+        typeBg = '#f0fdf4';
+        typeColor = '#16a34a';
+      } else if (item.type === 'autoship') {
+        typeLabel = '🎁 ऑटो कंज्यूमर (AC)';
+        typeBg = '#faf5ff';
+        typeColor = '#7c3aed';
+      }
+      const placeText = item.place ? `📍 ${item.place}` : '';
+      const needText = item.need ? ` • ${item.need}` : '';
+
+      return `
         <div style="background:#ffffff; border:2px solid #000000; border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; box-shadow:0 2px 6px rgba(0,0,0,0.06); margin-bottom:8px;">
           <div style="flex:1; min-width:200px;">
             <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
@@ -5498,16 +5498,16 @@ function renderEntryPageContactList(page = 1, searchQuery = '') {
           </div>
         </div>
       `;
-  }).join('');
+    }).join('');
 
-  // Pagination controls
-  if (paginationEl) {
-    if (totalPages <= 1) {
-      paginationEl.innerHTML = `
+    // Pagination controls
+    if (paginationEl) {
+      if (totalPages <= 1) {
+        paginationEl.innerHTML = `
           <span style="font-size:0.78rem; color:#64748b; font-weight:700;">कुल ${filtered.length} में से 1-${filtered.length} दिखाए जा रहे हैं</span>
         `;
-    } else {
-      paginationEl.innerHTML = `
+      } else {
+        paginationEl.innerHTML = `
           <button type="button" onclick="window.AarogyamETailer.renderEntryPageContactList(${entryPageCurrentPage - 1})"
             ${entryPageCurrentPage === 1 ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : 'style="cursor:pointer;"'}
             style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:6px; padding:6px 12px; font-size:0.80rem; font-weight:800; color:#0f172a;">
@@ -5522,1587 +5522,1587 @@ function renderEntryPageContactList(page = 1, searchQuery = '') {
             अगला →
           </button>
         `;
+      }
     }
   }
-}
 
-function selectContactFromDiary(mobile) {
-  const contact = findContactAnywhere(mobile);
-  if (!contact) return;
-  markContactSelected(mobile);
+  function selectContactFromDiary(mobile) {
+    const contact = findContactAnywhere(mobile);
+    if (!contact) return;
+    markContactSelected(mobile);
 
-  if (currentPickerTarget === 'kb_party') {
-    if (document.getElementById('kbPartyName')) document.getElementById('kbPartyName').value = contact.name || '';
-    if (document.getElementById('kbPartyMobile')) document.getElementById('kbPartyMobile').value = contact.mobile || '';
-    if (document.getElementById('kbPartyPlace')) document.getElementById('kbPartyPlace').value = contact.place || '';
-    handleKbMobileAutoLookup(contact.mobile);
-  } else if (currentPickerTarget === 'khata') {
-    if (document.getElementById('tab2KhataName')) document.getElementById('tab2KhataName').value = contact.name || '';
-    if (document.getElementById('tab2KhataMobile')) document.getElementById('tab2KhataMobile').value = contact.mobile || '';
-    if (document.getElementById('tab2KhataPlace')) document.getElementById('tab2KhataPlace').value = contact.place || '';
-  } else {
-    if (document.getElementById('diaryInputName')) document.getElementById('diaryInputName').value = contact.name || '';
-    if (document.getElementById('diaryInputMobile')) document.getElementById('diaryInputMobile').value = contact.mobile || '';
-    if (document.getElementById('diaryInputPlace')) document.getElementById('diaryInputPlace').value = contact.place || '';
-    if (contact.type && typeof setEntityType === 'function') setEntityType(contact.type);
-    if (contact.crop_name && document.getElementById('diaryCropName')) document.getElementById('diaryCropName').value = contact.crop_name;
-    if (contact.netsurf_id && document.getElementById('diaryInputNetsurfId')) document.getElementById('diaryInputNetsurfId').value = contact.netsurf_id;
+    if (currentPickerTarget === 'kb_party') {
+      if (document.getElementById('kbPartyName')) document.getElementById('kbPartyName').value = contact.name || '';
+      if (document.getElementById('kbPartyMobile')) document.getElementById('kbPartyMobile').value = contact.mobile || '';
+      if (document.getElementById('kbPartyPlace')) document.getElementById('kbPartyPlace').value = contact.place || '';
+      handleKbMobileAutoLookup(contact.mobile);
+    } else if (currentPickerTarget === 'khata') {
+      if (document.getElementById('tab2KhataName')) document.getElementById('tab2KhataName').value = contact.name || '';
+      if (document.getElementById('tab2KhataMobile')) document.getElementById('tab2KhataMobile').value = contact.mobile || '';
+      if (document.getElementById('tab2KhataPlace')) document.getElementById('tab2KhataPlace').value = contact.place || '';
+    } else {
+      if (document.getElementById('diaryInputName')) document.getElementById('diaryInputName').value = contact.name || '';
+      if (document.getElementById('diaryInputMobile')) document.getElementById('diaryInputMobile').value = contact.mobile || '';
+      if (document.getElementById('diaryInputPlace')) document.getElementById('diaryInputPlace').value = contact.place || '';
+      if (contact.type && typeof setEntityType === 'function') setEntityType(contact.type);
+      if (contact.crop_name && document.getElementById('diaryCropName')) document.getElementById('diaryCropName').value = contact.crop_name;
+      if (contact.netsurf_id && document.getElementById('diaryInputNetsurfId')) document.getElementById('diaryInputNetsurfId').value = contact.netsurf_id;
+    }
+
+    closeDiaryContactPicker();
   }
 
-  closeDiaryContactPicker();
-}
-
-async function pickFromPhonebook(targetMode = 'main') {
-  currentPickerTarget = targetMode;
-  openDiaryContactPicker(targetMode, 'phonebook');
-}
-
-// 2. MARKETING HUB & 1-TAP AUTOMATION ENGINE (MATCHING SCREENSHOT)
-let currentAutomationMode = 'whatsapp';
-let attachedImageFileName = '';
-let hubCurrentQueueIndex = 0;
-let hubSentCount = 0;
-
-const hubCatalogData = {
-  // 0. आपकी कंपनी बिज़नेस प्लान (3 सब-ऑप्शन: मुख्य कैटलॉग, पाथफ़ाइंडर, पार्ट-टाइम बिज़नेस अपील)
-  company_plan: [
-    {
-      id: "cp_catalog",
-      title: "📦 मुख्य उत्पाद कैटलॉग (Company Product Catalog)",
-      link: "https://aarogyamindia.online/categories/netsurf-products.html",
-      benefit: "100% प्राकृतिक, जैविक व प्रमाणित परिणामों वाले उत्पादों का संपूर्ण कैटलॉग।"
-    },
-    {
-      id: "cp_pathfinder",
-      title: "🎯 पाथफ़ाइंडर प्रमोशनल प्लान (Pathfinder Promotional Plan)",
-      link: "https://aarogyamindia.online/categories/netsurf-pathfinder.html",
-      benefit: "Q3 पाथफ़ाइंडर बिज़नेस प्लान, टीमफेस्ट क्लब व शानदार इंसेंटिव रिवार्ड्स।"
-    },
-    {
-      id: "cp_appeal",
-      title: "💼 पार्ट-टाइम बिज़नेस अपील (Part-Time Product Based Work)",
-      link: "https://aarogyamindia.online/categories/netsurf.html",
-      benefit: "अपने वर्तमान काम के साथ पार्ट-टाइम में प्रोडक्ट-बेस्ड काम करके निरंतर अतिरिक्त आमदनी।"
-    }
-  ],
-  business_plan: [
-    {
-      id: "cp_catalog",
-      title: "📦 मुख्य उत्पाद कैटलॉग (Company Product Catalog)",
-      link: "https://aarogyamindia.online/categories/netsurf-products.html",
-      benefit: "100% प्राकृतिक, जैविक व प्रमाणित परिणामों वाले उत्पादों का संपूर्ण कैटलॉग।"
-    },
-    {
-      id: "cp_pathfinder",
-      title: "🎯 पाथफ़ाइंडर प्रमोशनल प्लान (Pathfinder Promotional Plan)",
-      link: "https://aarogyamindia.online/categories/netsurf-pathfinder.html",
-      benefit: "Q3 पाथफ़ाइंडर बिज़नेस प्लान, टीमफेस्ट क्लब व शानदार इंसेंटिव रिवार्ड्स।"
-    },
-    {
-      id: "cp_appeal",
-      title: "💼 पार्ट-टाइम बिज़नेस अपील (Part-Time Product Based Work)",
-      link: "https://aarogyamindia.online/categories/netsurf.html",
-      benefit: "अपने वर्तमान काम के साथ पार्ट-टाइम में प्रोडक्ट-बेस्ड काम करके निरंतर अतिरिक्त आमदनी।"
-    }
-  ],
-  // 1. किसान व जैविक फसल सुरक्षा (Biofit)
-  all_products: [
-    { id: "ns_agri_stimrich", title: "🌾 स्टीमरिच (Biofit Stimrich) — 25-40% अधिक फुटाव व चमक", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_stimrich", benefit: "बीज अंकुरण, फुटाव, शाखाएं और उपज में 25-40% बढ़ोत्तरी करता है।" },
-    { id: "ns_agri_bio99", title: "💧 बायो-99 (Biofit Bio-99) — 100% सिलिकॉन स्प्रेडर व स्टीकर", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_bio99", benefit: "दवा को पत्तियों पर चिपकाता है और दवा की बर्बादी 40% कम करता है।" },
-    { id: "ns_health_joint", title: "🦵 नेचुरामोरे जॉइंट केयर (घुटनों, जोड़ों व कमर दर्द से मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_joint", benefit: "कार्टिलेज को मजबूत कर जोड़ों के पुराने दर्द और सूजन में चमत्कारी राहत देता है।" },
-    { id: "ns_prod_68977", title: "👩 महिलाओं का संपूर्ण पोषण (Multi-Vitamin For Women)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_68977", benefit: "महिलाओं की कमजोरी, थकान, कमर दर्द और हार्मोनल असंतुलन को दूर करता है।" },
-    { id: "ns_cattle_cfc", title: "🐄 Pet-Vet CFC Plus 1 KG (गाय-भैंस का दूध व फैट वर्धक)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_cattle_cfc", benefit: "दूध में 1 से 2 लीटर की वृद्धि, फैट में बढ़ोत्तरी और पशु को स्वस्थ रखता है।" },
-    { id: "ns_prod_98099", title: "🌸 स्पॉट इरेज़र एंटी-पिग्मेंटेशन क्रीम (झाइयां व काले धब्बे मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_98099", benefit: "चेहरे की झाइयों, डार्क स्पॉट्स और काले धब्बों को जड़ से हटाकर प्राकृतिक निखार देती है।" }
-  ],
-
-  crop_doctor: [
-    { id: "ns_agri_stimrich", title: "🌱 स्टीमरिच (Biofit Stimrich) — 25-40% अधिक फुटाव व चमक", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_stimrich", benefit: "बीज अंकुरण, फुटाव, शाखाएं और उपज में 25-40% बढ़ोत्तरी करता है।" },
-    { id: "ns_agri_bio99", title: "💧 बायो-99 (Biofit Bio-99) — 100% सिलिकॉन स्प्रेडर व स्टीकर", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_bio99", benefit: "दवा को पत्तियों पर चिपकाता है और दवा की बर्बादी 40% कम करता है।" },
-    { id: "ns_agri_shet", title: "🌍 शेत (Biofit Shet) — मिट्टी को भुरभुरी व उपजाऊ बनाने वाला", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_shet", benefit: "मिट्टी के मित्र जीवाणुओं को जगाकर जमीन को उपजाऊ और नरम बनाता है।" },
-    { id: "ns_agri_wrapup", title: "🛡️ रैपअप (Biofit Wrapup) — फफूंद व रोग सुरक्षा कवच", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_wrapup", benefit: "फसल पर प्राकृतिक सुरक्षा कवच बनाकर फफूंद और रोगों से बचाता है।" },
-    { id: "ns_agri_npk", title: "🧪 एनपीके बायो-फर्टिलाइजर (Biofit NPK) — यूरिया/डीएपी का 50% विकल्प", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_npk", benefit: "नाइट्रोजन, फास्फोरस व पोटाश को जमीन से पौधों तक पहुंचाता है।" },
-    { id: "ns_agri_culture", title: "🍂 बायो-कल्चर (Compost Decomposer) — 45 दिन में शक्तिशाली जैविक खाद", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_culture", benefit: "गोबर और फसल अवशेषों को तेजी से सड़ाकर सुपर-खाद बनाता है।" }
-  ],
-
-  // 2. महिला सौंदर्य व स्किनकेयर (Herbs & More)
-  beauty_care: [
-    { id: "ns_prod_98099", title: "🌸 स्पॉट इरेज़र एंटी-पिग्मेंटेशन क्रीम (झाइयां व काले धब्बे मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_98099", benefit: "चेहरे की झाइयों, डार्क स्पॉट्स और काले धब्बों को जड़ से हटाकर प्राकृतिक निखार देती है।" },
-    { id: "ns_herbs_antiacne", title: "✨ एंटी एक्ने जेल (मुंहासे व पिम्पल्स समाधान)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_antiacne", benefit: "मुंहासों, दानों और तैलीय त्वचा से 100% प्राकृतिक सुरक्षा प्रदान करता है।" },
-    { id: "ns_herbs_undereye", title: "👁️ अंडर आई रिजुवेनेटिंग जेल (आंखों के काले घेरे व सूजन)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_undereye", benefit: "आंखों के नीचे के काले घेरों (Dark Circles) और थकान को दूर करता है।" },
-    { id: "ns_herbs_hairoil", title: "💇 स्कैल्प न्यूट्रिमेंट हेयर ऑयल (बालों का झड़ना रोके व घना बनाए)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_hairoil", benefit: "बालों की जड़ों को पोषण देकर बालों का गिरना रोकता है और नए बाल उगाता है।" },
-    { id: "ns_herbs_shampoo", title: "🧴 एंटी-डैंड्रफ व एंटी-हेयरफॉल हर्बल शैम्पू", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_shampoo", benefit: "रूसी (Dandruff) को जड़ से खत्म करता है और बालों को रेशमी बनाता है।" },
-    { id: "ns_herbs_facewash", title: "🌿 एंटी पॉल्यूशन फेस वॉश (धूल-मिट्टी व मैल से मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_facewash", benefit: "चेहरे की रोमछिद्रों की गहरी सफाई कर दिन भर ताजगी देता है।" },
-    { id: "ns_herbs_toothpaste", title: "🦷 हर्बल डेंटल पेस्ट (मसूड़ों से खून, पायरिया व बदबू मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_toothpaste", benefit: "दांतों का पीलापन, संवेदनशीलता और सांसों की दुर्गंध को दूर करता है।" },
-    { id: "ns_herbs_soap", title: "🧼 मॉइस्चराइजिंग सोप (त्वचा को कोमल व चमकदार बनाए)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_soap", benefit: "शुद्ध जड़ी-बूटियों से बना साबुन जो त्वचा को सूखा नहीं होने देता।" }
-  ],
-
-  // 3. स्वास्थ्य, पोषण व रोग समाधान (Naturamore)
-  health_wellness: [
-    { id: "ns_health_joint", title: "🦵 नेचुरामोरे जॉइंट केयर (घुटनों, जोड़ों व कमर दर्द से मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_joint", benefit: "कार्टिलेज को मजबूत कर जोड़ों के पुराने दर्द और सूजन में चमत्कारी राहत देता है।" },
-    { id: "ns_prod_68977", title: "👩 महिलाओं का संपूर्ण पोषण (Multi-Vitamin For Women)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_68977", benefit: "महिलाओं की कमजोरी, थकान, कमर दर्द और हार्मोनल असंतुलन को दूर करता है।" },
-    { id: "ns_health_men", title: "💪 पुरुषों का ऊर्जा व स्टैमिना (Men's Wellness Capsules)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_men", benefit: "शारीरिक दुर्बलता दूर कर दिन भर चुस्ती, फुर्ती और ताकत बनाए रखता है।" },
-    { id: "ns_health_kids", title: "🧒 बच्चों का विकास व स्मृति (Naturamore For Kids)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_kids", benefit: "बच्चों की लंबाई, वजन, रोग प्रतिरोधक क्षमता (Immunity) और याददाश्त बढ़ाता है।" },
-    { id: "ns_prod_66758", title: "🔥 गैस व एसिडिटी समाधान (Klear Cdt Acidity Remedy)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_66758", benefit: "खट्टी डकारें, सीने में जलन और पुरानी एसिडिटी से तुरंत राहत देता है।" },
-    { id: "ns_prod_03157", title: "🍯 खांसी, कफ व गले की खराश (Klearkof Cough Remedy)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_03157", benefit: "बिना सुस्ती लाए सूखी और बलगम वाली खांसी को ठीक करता है।" },
-    { id: "ns_health_sugar", title: "🩸 शुगर व डायबिटीज केयर (Lifestyle Plus Capsules)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_sugar", benefit: "ब्लड शुगर लेवल को सामान्य रखने और पैंक्रियाज को सक्रिय करने में मददगार।" },
-    { id: "ns_prod_85933", title: "🫀 लिवर सुरक्षा व फैटी लिवर (Nutriliver Capsules)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_85933", benefit: "लिवर को डिटॉक्स कर भूख बढ़ाता है और फैटी लिवर में राहत देता है।" },
-    { id: "ns_prod_56695", title: "✨ ब्लड प्यूरिफायर (Blood Detox — कील, मुंहासे व चर्म रोग)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_56695", benefit: "खून को साफ कर त्वचा के रोगों, खुजली और एलर्जी से रक्षा करता है।" },
-    { id: "ns_prod_32472", title: "❤️ दिल की सुरक्षा व ओमेगा-3 (Omega Triple Strength)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_32472", benefit: "कोलेस्ट्रॉल को नियंत्रित कर दिल और नसों को स्वस्थ रखता है।" }
-  ],
-
-  // 4. पशुपालन, दूध व फैट वृद्धि (CFC Plus)
-  pashupalan: [
-    { id: "ns_cattle_cfc", title: "🐄 Pet-Vet CFC Plus 1 KG (गाय-भैंस का दूध व फैट वर्धक)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_cattle_cfc", benefit: "दूध में 1 से 2 लीटर की वृद्धि, फैट में बढ़ोत्तरी और पशु को स्वस्थ रखता है।" },
-    { id: "ns_cattle_cfc_1kg", title: "🥛 Pet-Vet CFC Plus 500g (पशु पोषण पूरक)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_cattle_cfc_1kg", benefit: "पशु की पाचन शक्ति बढ़ाता है और समय पर गाभिन होने में मदद करता है।" },
-    { id: "ns_prod_00027", title: "🐕 Pet-Vet Breed 500g (पशु प्रजनन व स्वास्थ्य केयर)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_00027", benefit: "पशुओं की रोग प्रतिरोधक क्षमता और संपूर्ण शारीरिक शक्ति बढ़ाता है।" }
-  ],
-
-  // 5. यूट्यूब वीडियो (Aarogyam Tube Verified Videos & Shorts)
-  tube_videos: [
-    { id: "VID_187128", title: "🦵 जोड़ों के दर्द से राहत का वास्तविक अनुभव (Naturamore)", link: "https://youtube.com/shorts/-SPS50UQPjA", benefit: "नेचुरामोरे जॉइंट केयर से घुटनों व जोड़ों के पुराने दर्द में अद्भुत राहत।" },
-    { id: "VID_266689", title: "🐄 15 दिन में 5 लीटर दूध बढ़ाने का सफल तरीका (CFC Plus)", link: "https://youtu.be/xwZ3gV_PIa8", benefit: "Pet-Vet CFC Plus से गाय-भैंस का दूध व फैट बढ़ाने का प्रमाणित परिणाम।" },
-    { id: "VID_S843947", title: "🌾 बैंगन व सब्जियों में रिकॉर्ड तोड़ पैदावार (Biofit)", link: "https://youtu.be/8I9qX1elzgg", benefit: "बायोफिट स्टीमrich व बायो-99 के उपयोग से बंपर पैदावार।" },
-    { id: "VID_S612726", title: "🚨 किसान भाई! फसल बचाने का प्रमाणित तरीका", link: "https://youtube.com/shorts/Pv2-wbzjXEc", benefit: "फसल रोग व फंगस सुरक्षा की आधुनिक जैविक विधि।" },
-    { id: "VID_774910", title: "🌿 गेहूं व चने में 30% अधिक फुटाव व चमक (Biofit NPK)", link: "https://youtu.be/8I9qX1elzgg", benefit: "यूरिया/डीएपी खर्च आधा कर पैदावार बढ़ाने का फॉर्मूला।" },
-    { id: "VID_551029", title: "🥛 गाय-भैंस का फैट 1.5 से 2 डिग्री बढ़ाने का फॉर्मूला", link: "https://youtu.be/xwZ3gV_PIa8", benefit: "डेयरी किसानों के लिए सबसे भरोसेमंद पशु पोषण आहार।" }
-  ],
-
-  // 6. वेब पेजेस व टूल्स (Real Aarogyam Pages)
-  web_pages: [
-    { id: "WP_CROP_DR", title: "🩺 फसल डॉक्टर — रोग व कीट समाधान", link: "https://aarogyamindia.online/agriculture/crop-doctor.html", benefit: "फसल के सभी रोगों व कीटों का जैविक डॉक्टर परामर्श।" },
-    { id: "WP_FLORI", title: "🌸 फूलों की आधुनिक व मुनाफ़ेदार खेती", link: "https://aarogyamindia.online/agriculture/floriculture.html", benefit: "गेंदा, गुलाब व ग्लेडियोलस से प्रति एकड़ लाखों का मुनाफा।" },
-    { id: "WP_FRUIT", title: "🍎 बागवानी व फलदार फसलों का संपूर्ण प्रबंधन", link: "https://aarogyamindia.online/agriculture/fruit-orchards.html", benefit: "पपीता, अमरूद, अनार व नीबू में बंपर फल व चमक।" },
-    { id: "WP_JAYAD", title: "☀️ जायद व ग्रीष्मकालीन फसलें — कम दिन में भारी आय", link: "https://aarogyamindia.online/agriculture/jayad-summer-crops.html", benefit: "उड़द, मूंग व तरबूज की वैज्ञानिक व जैविक खेती।" },
-    { id: "WP_KHARIF", title: "🌾 खरीफ महा-अभियान — सोयाबीन, धान व कपास गाइड", link: "https://aarogyamindia.online/agriculture/kharif-crops.html", benefit: "उर्वरक खर्च 40% कम कर पैदावार 25-35% बढ़ाने की प्रमाणित विधि।" },
-    { id: "WP_MEDICINAL", title: "🌿 औषधीय खेती — अश्वगंधा व सफेद मूसली गाइड", link: "https://aarogyamindia.online/agriculture/medicinal-farming.html", benefit: "औषधीय फसलों की खेती, प्रमाणित मंडी भाव व सीधे खरीदार संपर्क।" },
-    { id: "WP_PANCHANG", title: "📅 दैनिक मौसम व डिजिटल कृषि पंचांग", link: "https://aarogyamindia.online/krishi-panchang.html", benefit: "लाइव मौसम अलर्ट, नक्षत्र बुवाई व सटीक कृषि सुझाव।" },
-    { id: "WP_MANDI", title: "📊 देश की प्रमुख मंडियों के लाइव थोक भाव", link: "https://aarogyamindia.online/mandi.html", benefit: "नीमच, मंदसौर, नासिक सहित सभी फसलों के आज के ताजा मंडी भाव।" },
-    { id: "WP_TUBE", title: "🎥 आरोग्यम ट्यूब — किसान परिणाम व ट्रेनिंग वीडियो", link: "https://aarogyamindia.online/tube.html", benefit: "सफल किसानों के वास्तविक वीडियो, स्प्रे डेमो व इंटरव्यू।" },
-    { id: 'page_cat', title: '🌾 संपूर्ण जैविक उत्पाद कैटलॉग व डिस्काउंट ऑफर', link: 'https://aarogyamindia.online/netsurf-products.html', benefit: 'सभी बायोफिट, नेचुरामोरे व पर्सनल केयर उत्पादों की विस्तृत जानकारी व ऑर्डर।' },
-    { id: 'page_health', title: '🩺 संपूर्ण हेल्थ केयर, पोषण व रोग मुक्ति पोर्टल', link: 'https://aarogyamindia.online/health.html', benefit: 'जोड़ों के दर्द, डायबिटीज, गैस-एसिडिटी व महिलाओं के स्वास्थ्य का समाधान।' },
-    { id: 'page_pashu', title: '🐄 पशुपालन, उन्नत डेयरी बुलेटिन व दूध वृद्धि', link: 'https://aarogyamindia.online/pashu-palan.html', benefit: 'पशुओं की नस्ल सुधार, दूध वृद्धि, फैट और समय पर गाभिन होने की जानकारी।' },
-    { id: 'page_panchang', title: '🗓️ कृषि पंचांग, मौसम व बुवाई कैलेंडर 2026', link: 'https://aarogyamindia.online/krishi-panchang.html', benefit: 'वैज्ञानिक बुवाई तारीखें, नक्षत्र व मौसम अनुसार कृषि योजना।' },
-    { id: 'page_weather', title: '🌦️ आज का मौसम व सटीक 7-दिवसीय पूर्वानुमान', link: 'https://aarogyamindia.online/weather.html', benefit: 'बारिश, तापमान, आर्द्रता व आंधी-तूफान का सटीक गाँव-वार अलर्ट।' },
-    { id: 'page_mandi', title: '📊 लाइव मंडी भाव व प्रमुख कृषि उपज दरें', link: 'https://aarogyamindia.online/mandi.html', benefit: 'मध्य प्रदेश व देश की प्रमुख मंडियों के ताज़ा न्यूनतम व अधिकतम भाव।' },
-    { id: 'page_netsurf', title: '💼 नेट्सर्फ़ संपूर्ण बिज़नेस व प्रोडक्ट पोर्टल', link: 'https://aarogyamindia.online/netsurf.html', benefit: 'नेट्सर्फ़ बिज़नेस प्लान, कमीशन स्लैब और डायरेक्ट सेलिंग टूल्स।' },
-    { id: 'page_ebooks', title: '📚 डिजिटल कृषि व स्वास्थ्य ई-लाइब्रेरी', link: 'https://aarogyamindia.online/ebooks/index.html', benefit: 'प्रमाणित कृषि, पशुपालन व स्वास्थ्य ई-बुक्स का डिजिटल संग्रह।' },
-    { id: 'page_diary', title: '📕 आरोग्यम बहीखाता (100% मुफ़्त डिजिटल लेज़र)', link: 'https://aarogyamindia.online/pages/smart-etailer.html', benefit: 'उधारी-जमा का पक्का हिसाब, ऑटो पासबुक व तकादा प्रणाली।' }
-  ],
-
-  // 7. संपूर्ण ई-बुक्स व मार्गदर्शिकाएं
-  ebooks_guides: [
-    { id: 'eb_kharif', title: '📘 खरीफ मास्टर फसल सुरक्षा ई-बुक 2026', link: 'https://aarogyamindia.online/ebooks/kharif-master-guide-2026.html', benefit: 'सोयाबीन, मक्का, धान व कपास की कीट व रोग मुक्ति संपूर्ण वैज्ञानिक गाइड।' },
-    { id: 'eb_pashu', title: '📕 उन्नत पशुपालन व 5-लीटर दूध वृद्धि ई-बुक', link: 'https://aarogyamindia.online/pashu-palan.html', benefit: 'डेयरी व्यापार को मुनाफ़े में बदलने और पशुओं को स्वस्थ रखने के गुप्त सूत्र।' },
-    { id: 'eb_health', title: '📗 प्राकृतिक स्वास्थ्य, निरोगी जीवन व आयुर्वेद ई-बुक', link: 'https://aarogyamindia.online/health.html', benefit: 'जीवनशैली के रोगों से बिना साइड-इफेक्ट मुक्ति पाने की घरेलू व आयुर्वेदिक विधियां।' }
-  ],
-
-  // 8. सुविचार, शायरी व प्रेरणा संदेश (From Admin Marketing Templates)
-  suvichar: [
-    {
-      id: 'ag_001',
-      title: '🌾 फसल पैदावार 30% बढ़ाएं (जैविक क्रांति)',
-      hook: '🌾 क्या आपकी फसल में पीलापन या इल्ली की समस्या है?\nरासायनिक दवाओं का भारी खर्च बंद करें और जैविक तकनीक से फसल की पैदावार 30% तक बढ़ाएं।',
-      shayari: 'पसीने की हर बूंद से जो सींचता है धरा को, वही अन्नदाता भरता है हर घर के थाल को। 🌱',
-      cta: '👉 अभी पूरी जानकारी देखें और निःशुल्क गाइड प्राप्त करें:'
-    },
-    {
-      id: 'ag_002',
-      title: '👨‍🌾 कीटनाशक खर्च आधा करने का फॉर्मूला',
-      hook: '👨‍🌾 किसान भाइयों के लिए विशेष जैविक समाधान! रासायनिक खाद से खराब हो रही जमीन को सुधारें और उपज दोगुनी करें।',
-      shayari: 'माटी सोना उगलेगी, जब जैविक खाद अपनाओगे। खुशहाली घर आएगी, जब प्रकृति संग जुड़ जाओगे।',
-      cta: '👉 अभी ई-बुक गाइड यहाँ पढ़ें:'
-    },
-    {
-      id: 'hl_001',
-      title: '❤️ पहला सुख निरोगी काया (स्वास्थ्य विचार)',
-      hook: '❤️ क्या आप या आपके परिवार में कोई जोड़ों के दर्द, गैस, बीपी या कमजोरी से परेशान है?\nआयुर्वेद के प्राकृतिक उपायों से पाएं स्थाई स्वास्थ्य।',
-      shayari: 'पहला सुख निरोगी काया, दूजा सुख घर में हो माया। स्वास्थ्य ही जीवन की सबसे बड़ी पूंजी है। 🌿',
-      cta: '👉 प्राकृतिक स्वास्थ्य समाधान यहाँ देखें:'
-    },
-    {
-      id: 'mt_001',
-      title: '🔥 सफलता की नई उड़ान (प्रेरणादायक संदेश)',
-      hook: '🔥 मुश्किलों से भाग जाना आसान होता है, हर पहलू जिंदगी का इम्तिहान होता है।\nअपने सपनों को सच करने का आज ही फैसला लें!',
-      shayari: 'मंजिल उन्हीं को मिलती है जिनके सपनों में जान होती है, पंखों से कुछ नहीं होता, हौसलों से उड़ान होती है! 🦅',
-      cta: '👉 अपना डिजिटल बिजनेस आज ही शुरू करें:'
-    },
-    {
-      id: 'bz_001',
-      title: '💼 आत्मनिर्भर भारत (डिजिटल कमाई)',
-      hook: '💼 बिना किसी पूंजी के अपने मोबाइल से शुरू करें आरोग्यम ई-टेलर बिज़नेस और हर महीने सम्मानजनक आय अर्जित करें।',
-      shayari: 'हिम्मत मत हारिए, शुरुआत छोटी सही मगर इरादा पक्का हो तो मंजिल जरूर मिलती है! 🚀',
-      cta: '👉 आरोग्यम लीडर पार्टनरशिप यहाँ देखें:'
-    },
-    {
-      id: 'gm_001',
-      title: '☀️ शुभ प्रभात (समृद्ध किसान विचार)',
-      hook: 'राम राम साथी! 🙏 नया दिन आपके जीवन में नई ऊर्जा, उत्तम स्वास्थ्य और भरपूर समृद्धि लेकर आए।',
-      shayari: 'जो धरती माता को जहर-मुक्त रखेगा, उसका अन्न अमृत बनेगा और परिवार निरोगी रहेगा। 🌾',
-      cta: '👉 आज का कृषि पंचांग व मंडी भाव देखें:'
-    },
-    {
-      id: 'gn_001',
-      title: '🌙 शुभ रात्रि (खुशहाली संदेश)',
-      hook: 'शुभ रात्रि साथी! 🙏 आज का दिन सफल रहा, कल सुबह की नई किरण आपके लिए नई संभावनाएं लाएगी।',
-      shayari: 'सपने वो नहीं जो हम सोते हुए देखते हैं, सपने वो हैं जो हमें सोने नहीं देते। ✨',
-      cta: '👉 आरोग्यम भारत परिवार संग जुड़े रहें:'
-    }
-  ],
-
-  // 9. ऑटोशिप रिमाइंडर
-  autoship_rem: [
-    { id: 'as_monthly', title: '🎁 ऑटो कंज्यूमर (AC) मासिक ऑर्डर रिमाइंडर', text: 'नमस्ते! आपके 6-महीने ऑटोशिप लॉयल्टी प्लान का मासिक ऑर्डर तैयार है। 5 महीने पूर्ण होते ही 6वें महीने मुफ़्त उपहार मिलेगा!' }
-  ],
-
-  khata_due: [
-    { id: 'khata_bill_due', title: '💳 बहीखाता बकाया हिसाब रिमाइंडर', text: 'नमस्ते! आरोग्यम बहीखाता से आपका बकाया हिसाब दर्ज है। कृपया समय पर भुगतान कर सहयोग करें।' }
-  ]
-};
-
-function setAutomationMode(mode) {
-  currentAutomationMode = mode;
-  const btnWa = document.getElementById('btnModeWhatsApp');
-  const btnSms = document.getElementById('btnModeSms');
-  const badge = document.getElementById('hubPreviewModeBadge');
-  const sendBtnSpan = document.querySelector('#btnHubSendAndNext span');
-
-  if (mode === 'whatsapp') {
-    if (btnWa) {
-      btnWa.style.setProperty('background', '#16a34a', 'important');
-      btnWa.style.setProperty('color', '#ffffff', 'important');
-      btnWa.style.setProperty('border', '2px solid #15803d', 'important');
-      btnWa.style.setProperty('box-shadow', '0 3px 12px rgba(22,163,74,0.4)', 'important');
-      const span = btnWa.querySelector('span');
-      if (span) { span.style.setProperty('color', '#ffffff', 'important'); span.style.setProperty('font-weight', '900', 'important'); }
-      const icon = btnWa.querySelector('i');
-      if (icon) icon.style.setProperty('color', '#ffffff', 'important');
-    }
-    if (btnSms) {
-      btnSms.style.setProperty('background', '#ffffff', 'important');
-      btnSms.style.setProperty('color', '#0369a1', 'important');
-      btnSms.style.setProperty('border', '2px solid #0284c7', 'important');
-      btnSms.style.setProperty('box-shadow', 'none', 'important');
-      const span = btnSms.querySelector('span');
-      if (span) { span.style.setProperty('color', '#0369a1', 'important'); span.style.setProperty('font-weight', '900', 'important'); }
-      const icon = btnSms.querySelector('i');
-      if (icon) icon.style.setProperty('color', '#0369a1', 'important');
-    }
-    if (badge) {
-      badge.textContent = 'WHATSAPP';
-      badge.style.color = '#15803d';
-    }
-    if (sendBtnSpan) sendBtnSpan.textContent = '📱 1-Tap WhatsApp भेजें & Next ➔';
-  } else {
-    if (btnWa) {
-      btnWa.style.setProperty('background', '#ffffff', 'important');
-      btnWa.style.setProperty('color', '#15803d', 'important');
-      btnWa.style.setProperty('border', '2px solid #16a34a', 'important');
-      btnWa.style.setProperty('box-shadow', 'none', 'important');
-      const span = btnWa.querySelector('span');
-      if (span) { span.style.setProperty('color', '#15803d', 'important'); span.style.setProperty('font-weight', '900', 'important'); }
-      const icon = btnWa.querySelector('i');
-      if (icon) icon.style.setProperty('color', '#15803d', 'important');
-    }
-    if (btnSms) {
-      btnSms.style.setProperty('background', '#0284c7', 'important');
-      btnSms.style.setProperty('color', '#ffffff', 'important');
-      btnSms.style.setProperty('border', '2px solid #0369a1', 'important');
-      btnSms.style.setProperty('box-shadow', '0 3px 12px rgba(2,132,199,0.4)', 'important');
-      const span = btnSms.querySelector('span');
-      if (span) { span.style.setProperty('color', '#ffffff', 'important'); span.style.setProperty('font-weight', '900', 'important'); }
-      const icon = btnSms.querySelector('i');
-      if (icon) icon.style.setProperty('color', '#ffffff', 'important');
-    }
-    if (badge) {
-      badge.textContent = 'TEXT SMS';
-      badge.style.color = '#0284c7';
-    }
-    if (sendBtnSpan) sendBtnSpan.textContent = '💬 1-Tap Text SMS भेजें & Next ➔';
+  async function pickFromPhonebook(targetMode = 'main') {
+    currentPickerTarget = targetMode;
+    openDiaryContactPicker(targetMode, 'phonebook');
   }
-  updateHubPreviewText();
-}
 
+  // 2. MARKETING HUB & 1-TAP AUTOMATION ENGINE (MATCHING SCREENSHOT)
+  let currentAutomationMode = 'whatsapp';
+  let attachedImageFileName = '';
+  let hubCurrentQueueIndex = 0;
+  let hubSentCount = 0;
 
-// -------------------------------------------------------------
-// SAVED CUSTOM MESSAGES STORAGE ENGINE (Permanent Local Storage)
-// -------------------------------------------------------------
-function getSavedCustomMessages() {
-  try {
-    const msgs = JSON.parse(localStorage.getItem('AI_SAVED_CUSTOM_MSGS') || '[]');
-    return Array.isArray(msgs) ? msgs : [];
-  } catch (_) { return []; }
-}
+  const hubCatalogData = {
+    // 0. आपकी कंपनी बिज़नेस प्लान (3 सब-ऑप्शन: मुख्य कैटलॉग, पाथफ़ाइंडर, पार्ट-टाइम बिज़नेस अपील)
+    company_plan: [
+      {
+        id: "cp_catalog",
+        title: "📦 मुख्य उत्पाद कैटलॉग (Company Product Catalog)",
+        link: "https://aarogyamindia.online/categories/netsurf-products.html",
+        benefit: "100% प्राकृतिक, जैविक व प्रमाणित परिणामों वाले उत्पादों का संपूर्ण कैटलॉग।"
+      },
+      {
+        id: "cp_pathfinder",
+        title: "🎯 पाथफ़ाइंडर प्रमोशनल प्लान (Pathfinder Promotional Plan)",
+        link: "https://aarogyamindia.online/categories/netsurf-pathfinder.html",
+        benefit: "Q3 पाथफ़ाइंडर बिज़नेस प्लान, टीमफेस्ट क्लब व शानदार इंसेंटिव रिवार्ड्स।"
+      },
+      {
+        id: "cp_appeal",
+        title: "💼 पार्ट-टाइम बिज़नेस अपील (Part-Time Product Based Work)",
+        link: "https://aarogyamindia.online/categories/netsurf.html",
+        benefit: "अपने वर्तमान काम के साथ पार्ट-टाइम में प्रोडक्ट-बेस्ड काम करके निरंतर अतिरिक्त आमदनी।"
+      }
+    ],
+    business_plan: [
+      {
+        id: "cp_catalog",
+        title: "📦 मुख्य उत्पाद कैटलॉग (Company Product Catalog)",
+        link: "https://aarogyamindia.online/categories/netsurf-products.html",
+        benefit: "100% प्राकृतिक, जैविक व प्रमाणित परिणामों वाले उत्पादों का संपूर्ण कैटलॉग।"
+      },
+      {
+        id: "cp_pathfinder",
+        title: "🎯 पाथफ़ाइंडर प्रमोशनल प्लान (Pathfinder Promotional Plan)",
+        link: "https://aarogyamindia.online/categories/netsurf-pathfinder.html",
+        benefit: "Q3 पाथफ़ाइंडर बिज़नेस प्लान, टीमफेस्ट क्लब व शानदार इंसेंटिव रिवार्ड्स।"
+      },
+      {
+        id: "cp_appeal",
+        title: "💼 पार्ट-टाइम बिज़नेस अपील (Part-Time Product Based Work)",
+        link: "https://aarogyamindia.online/categories/netsurf.html",
+        benefit: "अपने वर्तमान काम के साथ पार्ट-टाइम में प्रोडक्ट-बेस्ड काम करके निरंतर अतिरिक्त आमदनी।"
+      }
+    ],
+    // 1. किसान व जैविक फसल सुरक्षा (Biofit)
+    all_products: [
+      { id: "ns_agri_stimrich", title: "🌾 स्टीमरिच (Biofit Stimrich) — 25-40% अधिक फुटाव व चमक", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_stimrich", benefit: "बीज अंकुरण, फुटाव, शाखाएं और उपज में 25-40% बढ़ोत्तरी करता है।" },
+      { id: "ns_agri_bio99", title: "💧 बायो-99 (Biofit Bio-99) — 100% सिलिकॉन स्प्रेडर व स्टीकर", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_bio99", benefit: "दवा को पत्तियों पर चिपकाता है और दवा की बर्बादी 40% कम करता है।" },
+      { id: "ns_health_joint", title: "🦵 नेचुरामोरे जॉइंट केयर (घुटनों, जोड़ों व कमर दर्द से मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_joint", benefit: "कार्टिलेज को मजबूत कर जोड़ों के पुराने दर्द और सूजन में चमत्कारी राहत देता है।" },
+      { id: "ns_prod_68977", title: "👩 महिलाओं का संपूर्ण पोषण (Multi-Vitamin For Women)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_68977", benefit: "महिलाओं की कमजोरी, थकान, कमर दर्द और हार्मोनल असंतुलन को दूर करता है।" },
+      { id: "ns_cattle_cfc", title: "🐄 Pet-Vet CFC Plus 1 KG (गाय-भैंस का दूध व फैट वर्धक)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_cattle_cfc", benefit: "दूध में 1 से 2 लीटर की वृद्धि, फैट में बढ़ोत्तरी और पशु को स्वस्थ रखता है।" },
+      { id: "ns_prod_98099", title: "🌸 स्पॉट इरेज़र एंटी-पिग्मेंटेशन क्रीम (झाइयां व काले धब्बे मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_98099", benefit: "चेहरे की झाइयों, डार्क स्पॉट्स और काले धब्बों को जड़ से हटाकर प्राकृतिक निखार देती है।" }
+    ],
 
-function saveCurrentCustomMessage() {
-  const input = document.getElementById('hubCustomMessageInput');
-  const previewEl = document.getElementById('hubMessagePreviewText');
-  const text = (input?.value || '').trim();
-  if (!text && (!previewEl || !previewEl.value.trim())) {
-    alert('कृपया पहले कोई मैसेज लिखें जिसे सुरक्षित करना चाहते हैं!');
-    return;
+    crop_doctor: [
+      { id: "ns_agri_stimrich", title: "🌱 स्टीमरिच (Biofit Stimrich) — 25-40% अधिक फुटाव व चमक", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_stimrich", benefit: "बीज अंकुरण, फुटाव, शाखाएं और उपज में 25-40% बढ़ोत्तरी करता है।" },
+      { id: "ns_agri_bio99", title: "💧 बायो-99 (Biofit Bio-99) — 100% सिलिकॉन स्प्रेडर व स्टीकर", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_bio99", benefit: "दवा को पत्तियों पर चिपकाता है और दवा की बर्बादी 40% कम करता है।" },
+      { id: "ns_agri_shet", title: "🌍 शेत (Biofit Shet) — मिट्टी को भुरभुरी व उपजाऊ बनाने वाला", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_shet", benefit: "मिट्टी के मित्र जीवाणुओं को जगाकर जमीन को उपजाऊ और नरम बनाता है।" },
+      { id: "ns_agri_wrapup", title: "🛡️ रैपअप (Biofit Wrapup) — फफूंद व रोग सुरक्षा कवच", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_wrapup", benefit: "फसल पर प्राकृतिक सुरक्षा कवच बनाकर फफूंद और रोगों से बचाता है।" },
+      { id: "ns_agri_npk", title: "🧪 एनपीके बायो-फर्टिलाइजर (Biofit NPK) — यूरिया/डीएपी का 50% विकल्प", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_npk", benefit: "नाइट्रोजन, फास्फोरस व पोटाश को जमीन से पौधों तक पहुंचाता है।" },
+      { id: "ns_agri_culture", title: "🍂 बायो-कल्चर (Compost Decomposer) — 45 दिन में शक्तिशाली जैविक खाद", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_culture", benefit: "गोबर और फसल अवशेषों को तेजी से सड़ाकर सुपर-खाद बनाता है।" }
+    ],
+
+    // 2. महिला सौंदर्य व स्किनकेयर (Herbs & More)
+    beauty_care: [
+      { id: "ns_prod_98099", title: "🌸 स्पॉट इरेज़र एंटी-पिग्मेंटेशन क्रीम (झाइयां व काले धब्बे मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_98099", benefit: "चेहरे की झाइयों, डार्क स्पॉट्स और काले धब्बों को जड़ से हटाकर प्राकृतिक निखार देती है।" },
+      { id: "ns_herbs_antiacne", title: "✨ एंटी एक्ने जेल (मुंहासे व पिम्पल्स समाधान)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_antiacne", benefit: "मुंहासों, दानों और तैलीय त्वचा से 100% प्राकृतिक सुरक्षा प्रदान करता है।" },
+      { id: "ns_herbs_undereye", title: "👁️ अंडर आई रिजुवेनेटिंग जेल (आंखों के काले घेरे व सूजन)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_undereye", benefit: "आंखों के नीचे के काले घेरों (Dark Circles) और थकान को दूर करता है।" },
+      { id: "ns_herbs_hairoil", title: "💇 स्कैल्प न्यूट्रिमेंट हेयर ऑयल (बालों का झड़ना रोके व घना बनाए)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_hairoil", benefit: "बालों की जड़ों को पोषण देकर बालों का गिरना रोकता है और नए बाल उगाता है।" },
+      { id: "ns_herbs_shampoo", title: "🧴 एंटी-डैंड्रफ व एंटी-हेयरफॉल हर्बल शैम्पू", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_shampoo", benefit: "रूसी (Dandruff) को जड़ से खत्म करता है और बालों को रेशमी बनाता है।" },
+      { id: "ns_herbs_facewash", title: "🌿 एंटी पॉल्यूशन फेस वॉश (धूल-मिट्टी व मैल से मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_facewash", benefit: "चेहरे की रोमछिद्रों की गहरी सफाई कर दिन भर ताजगी देता है।" },
+      { id: "ns_herbs_toothpaste", title: "🦷 हर्बल डेंटल पेस्ट (मसूड़ों से खून, पायरिया व बदबू मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_toothpaste", benefit: "दांतों का पीलापन, संवेदनशीलता और सांसों की दुर्गंध को दूर करता है।" },
+      { id: "ns_herbs_soap", title: "🧼 मॉइस्चराइजिंग सोप (त्वचा को कोमल व चमकदार बनाए)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_soap", benefit: "शुद्ध जड़ी-बूटियों से बना साबुन जो त्वचा को सूखा नहीं होने देता।" }
+    ],
+
+    // 3. स्वास्थ्य, पोषण व रोग समाधान (Naturamore)
+    health_wellness: [
+      { id: "ns_health_joint", title: "🦵 नेचुरामोरे जॉइंट केयर (घुटनों, जोड़ों व कमर दर्द से मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_joint", benefit: "कार्टिलेज को मजबूत कर जोड़ों के पुराने दर्द और सूजन में चमत्कारी राहत देता है।" },
+      { id: "ns_prod_68977", title: "👩 महिलाओं का संपूर्ण पोषण (Multi-Vitamin For Women)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_68977", benefit: "महिलाओं की कमजोरी, थकान, कमर दर्द और हार्मोनल असंतुलन को दूर करता है।" },
+      { id: "ns_health_men", title: "💪 पुरुषों का ऊर्जा व स्टैमिना (Men's Wellness Capsules)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_men", benefit: "शारीरिक दुर्बलता दूर कर दिन भर चुस्ती, फुर्ती और ताकत बनाए रखता है।" },
+      { id: "ns_health_kids", title: "🧒 बच्चों का विकास व स्मृति (Naturamore For Kids)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_kids", benefit: "बच्चों की लंबाई, वजन, रोग प्रतिरोधक क्षमता (Immunity) और याददाश्त बढ़ाता है।" },
+      { id: "ns_prod_66758", title: "🔥 गैस व एसिडिटी समाधान (Klear Cdt Acidity Remedy)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_66758", benefit: "खट्टी डकारें, सीने में जलन और पुरानी एसिडिटी से तुरंत राहत देता है।" },
+      { id: "ns_prod_03157", title: "🍯 खांसी, कफ व गले की खराश (Klearkof Cough Remedy)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_03157", benefit: "बिना सुस्ती लाए सूखी और बलगम वाली खांसी को ठीक करता है।" },
+      { id: "ns_health_sugar", title: "🩸 शुगर व डायबिटीज केयर (Lifestyle Plus Capsules)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_sugar", benefit: "ब्लड शुगर लेवल को सामान्य रखने और पैंक्रियाज को सक्रिय करने में मददगार।" },
+      { id: "ns_prod_85933", title: "🫀 लिवर सुरक्षा व फैटी लिवर (Nutriliver Capsules)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_85933", benefit: "लिवर को डिटॉक्स कर भूख बढ़ाता है और फैटी लिवर में राहत देता है।" },
+      { id: "ns_prod_56695", title: "✨ ब्लड प्यूरिफायर (Blood Detox — कील, मुंहासे व चर्म रोग)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_56695", benefit: "खून को साफ कर त्वचा के रोगों, खुजली और एलर्जी से रक्षा करता है।" },
+      { id: "ns_prod_32472", title: "❤️ दिल की सुरक्षा व ओमेगा-3 (Omega Triple Strength)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_32472", benefit: "कोलेस्ट्रॉल को नियंत्रित कर दिल और नसों को स्वस्थ रखता है।" }
+    ],
+
+    // 4. पशुपालन, दूध व फैट वृद्धि (CFC Plus)
+    pashupalan: [
+      { id: "ns_cattle_cfc", title: "🐄 Pet-Vet CFC Plus 1 KG (गाय-भैंस का दूध व फैट वर्धक)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_cattle_cfc", benefit: "दूध में 1 से 2 लीटर की वृद्धि, फैट में बढ़ोत्तरी और पशु को स्वस्थ रखता है।" },
+      { id: "ns_cattle_cfc_1kg", title: "🥛 Pet-Vet CFC Plus 500g (पशु पोषण पूरक)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_cattle_cfc_1kg", benefit: "पशु की पाचन शक्ति बढ़ाता है और समय पर गाभिन होने में मदद करता है।" },
+      { id: "ns_prod_00027", title: "🐕 Pet-Vet Breed 500g (पशु प्रजनन व स्वास्थ्य केयर)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_00027", benefit: "पशुओं की रोग प्रतिरोधक क्षमता और संपूर्ण शारीरिक शक्ति बढ़ाता है।" }
+    ],
+
+    // 5. यूट्यूब वीडियो (Aarogyam Tube Verified Videos & Shorts)
+    tube_videos: [
+      { id: "VID_187128", title: "🦵 जोड़ों के दर्द से राहत का वास्तविक अनुभव (Naturamore)", link: "https://youtube.com/shorts/-SPS50UQPjA", benefit: "नेचुरामोरे जॉइंट केयर से घुटनों व जोड़ों के पुराने दर्द में अद्भुत राहत।" },
+      { id: "VID_266689", title: "🐄 15 दिन में 5 लीटर दूध बढ़ाने का सफल तरीका (CFC Plus)", link: "https://youtu.be/xwZ3gV_PIa8", benefit: "Pet-Vet CFC Plus से गाय-भैंस का दूध व फैट बढ़ाने का प्रमाणित परिणाम।" },
+      { id: "VID_S843947", title: "🌾 बैंगन व सब्जियों में रिकॉर्ड तोड़ पैदावार (Biofit)", link: "https://youtu.be/8I9qX1elzgg", benefit: "बायोफिट स्टीमrich व बायो-99 के उपयोग से बंपर पैदावार।" },
+      { id: "VID_S612726", title: "🚨 किसान भाई! फसल बचाने का प्रमाणित तरीका", link: "https://youtube.com/shorts/Pv2-wbzjXEc", benefit: "फसल रोग व फंगस सुरक्षा की आधुनिक जैविक विधि।" },
+      { id: "VID_774910", title: "🌿 गेहूं व चने में 30% अधिक फुटाव व चमक (Biofit NPK)", link: "https://youtu.be/8I9qX1elzgg", benefit: "यूरिया/डीएपी खर्च आधा कर पैदावार बढ़ाने का फॉर्मूला।" },
+      { id: "VID_551029", title: "🥛 गाय-भैंस का फैट 1.5 से 2 डिग्री बढ़ाने का फॉर्मूला", link: "https://youtu.be/xwZ3gV_PIa8", benefit: "डेयरी किसानों के लिए सबसे भरोसेमंद पशु पोषण आहार।" }
+    ],
+
+    // 6. वेब पेजेस व टूल्स (Real Aarogyam Pages)
+    web_pages: [
+      { id: "WP_CROP_DR", title: "🩺 फसल डॉक्टर — रोग व कीट समाधान", link: "https://aarogyamindia.online/agriculture/crop-doctor.html", benefit: "फसल के सभी रोगों व कीटों का जैविक डॉक्टर परामर्श।" },
+      { id: "WP_FLORI", title: "🌸 फूलों की आधुनिक व मुनाफ़ेदार खेती", link: "https://aarogyamindia.online/agriculture/floriculture.html", benefit: "गेंदा, गुलाब व ग्लेडियोलस से प्रति एकड़ लाखों का मुनाफा।" },
+      { id: "WP_FRUIT", title: "🍎 बागवानी व फलदार फसलों का संपूर्ण प्रबंधन", link: "https://aarogyamindia.online/agriculture/fruit-orchards.html", benefit: "पपीता, अमरूद, अनार व नीबू में बंपर फल व चमक।" },
+      { id: "WP_JAYAD", title: "☀️ जायद व ग्रीष्मकालीन फसलें — कम दिन में भारी आय", link: "https://aarogyamindia.online/agriculture/jayad-summer-crops.html", benefit: "उड़द, मूंग व तरबूज की वैज्ञानिक व जैविक खेती।" },
+      { id: "WP_KHARIF", title: "🌾 खरीफ महा-अभियान — सोयाबीन, धान व कपास गाइड", link: "https://aarogyamindia.online/agriculture/kharif-crops.html", benefit: "उर्वरक खर्च 40% कम कर पैदावार 25-35% बढ़ाने की प्रमाणित विधि।" },
+      { id: "WP_MEDICINAL", title: "🌿 औषधीय खेती — अश्वगंधा व सफेद मूसली गाइड", link: "https://aarogyamindia.online/agriculture/medicinal-farming.html", benefit: "औषधीय फसलों की खेती, प्रमाणित मंडी भाव व सीधे खरीदार संपर्क।" },
+      { id: "WP_PANCHANG", title: "📅 दैनिक मौसम व डिजिटल कृषि पंचांग", link: "https://aarogyamindia.online/krishi-panchang.html", benefit: "लाइव मौसम अलर्ट, नक्षत्र बुवाई व सटीक कृषि सुझाव।" },
+      { id: "WP_MANDI", title: "📊 देश की प्रमुख मंडियों के लाइव थोक भाव", link: "https://aarogyamindia.online/mandi.html", benefit: "नीमच, मंदसौर, नासिक सहित सभी फसलों के आज के ताजा मंडी भाव।" },
+      { id: "WP_TUBE", title: "🎥 आरोग्यम ट्यूब — किसान परिणाम व ट्रेनिंग वीडियो", link: "https://aarogyamindia.online/tube.html", benefit: "सफल किसानों के वास्तविक वीडियो, स्प्रे डेमो व इंटरव्यू।" },
+      { id: 'page_cat', title: '🌾 संपूर्ण जैविक उत्पाद कैटलॉग व डिस्काउंट ऑफर', link: 'https://aarogyamindia.online/netsurf-products.html', benefit: 'सभी बायोफिट, नेचुरामोरे व पर्सनल केयर उत्पादों की विस्तृत जानकारी व ऑर्डर।' },
+      { id: 'page_health', title: '🩺 संपूर्ण हेल्थ केयर, पोषण व रोग मुक्ति पोर्टल', link: 'https://aarogyamindia.online/health.html', benefit: 'जोड़ों के दर्द, डायबिटीज, गैस-एसिडिटी व महिलाओं के स्वास्थ्य का समाधान।' },
+      { id: 'page_pashu', title: '🐄 पशुपालन, उन्नत डेयरी बुलेटिन व दूध वृद्धि', link: 'https://aarogyamindia.online/pashu-palan.html', benefit: 'पशुओं की नस्ल सुधार, दूध वृद्धि, फैट और समय पर गाभिन होने की जानकारी।' },
+      { id: 'page_panchang', title: '🗓️ कृषि पंचांग, मौसम व बुवाई कैलेंडर 2026', link: 'https://aarogyamindia.online/krishi-panchang.html', benefit: 'वैज्ञानिक बुवाई तारीखें, नक्षत्र व मौसम अनुसार कृषि योजना।' },
+      { id: 'page_weather', title: '🌦️ आज का मौसम व सटीक 7-दिवसीय पूर्वानुमान', link: 'https://aarogyamindia.online/weather.html', benefit: 'बारिश, तापमान, आर्द्रता व आंधी-तूफान का सटीक गाँव-वार अलर्ट।' },
+      { id: 'page_mandi', title: '📊 लाइव मंडी भाव व प्रमुख कृषि उपज दरें', link: 'https://aarogyamindia.online/mandi.html', benefit: 'मध्य प्रदेश व देश की प्रमुख मंडियों के ताज़ा न्यूनतम व अधिकतम भाव।' },
+      { id: 'page_netsurf', title: '💼 नेट्सर्फ़ संपूर्ण बिज़नेस व प्रोडक्ट पोर्टल', link: 'https://aarogyamindia.online/netsurf.html', benefit: 'नेट्सर्फ़ बिज़नेस प्लान, कमीशन स्लैब और डायरेक्ट सेलिंग टूल्स।' },
+      { id: 'page_ebooks', title: '📚 डिजिटल कृषि व स्वास्थ्य ई-लाइब्रेरी', link: 'https://aarogyamindia.online/ebooks/index.html', benefit: 'प्रमाणित कृषि, पशुपालन व स्वास्थ्य ई-बुक्स का डिजिटल संग्रह।' },
+      { id: 'page_diary', title: '📕 आरोग्यम बहीखाता (100% मुफ़्त डिजिटल लेज़र)', link: 'https://aarogyamindia.online/pages/smart-etailer.html', benefit: 'उधारी-जमा का पक्का हिसाब, ऑटो पासबुक व तकादा प्रणाली।' }
+    ],
+
+    // 7. संपूर्ण ई-बुक्स व मार्गदर्शिकाएं
+    ebooks_guides: [
+      { id: 'eb_kharif', title: '📘 खरीफ मास्टर फसल सुरक्षा ई-बुक 2026', link: 'https://aarogyamindia.online/ebooks/kharif-master-guide-2026.html', benefit: 'सोयाबीन, मक्का, धान व कपास की कीट व रोग मुक्ति संपूर्ण वैज्ञानिक गाइड।' },
+      { id: 'eb_pashu', title: '📕 उन्नत पशुपालन व 5-लीटर दूध वृद्धि ई-बुक', link: 'https://aarogyamindia.online/pashu-palan.html', benefit: 'डेयरी व्यापार को मुनाफ़े में बदलने और पशुओं को स्वस्थ रखने के गुप्त सूत्र।' },
+      { id: 'eb_health', title: '📗 प्राकृतिक स्वास्थ्य, निरोगी जीवन व आयुर्वेद ई-बुक', link: 'https://aarogyamindia.online/health.html', benefit: 'जीवनशैली के रोगों से बिना साइड-इफेक्ट मुक्ति पाने की घरेलू व आयुर्वेदिक विधियां।' }
+    ],
+
+    // 8. सुविचार, शायरी व प्रेरणा संदेश (From Admin Marketing Templates)
+    suvichar: [
+      {
+        id: 'ag_001',
+        title: '🌾 फसल पैदावार 30% बढ़ाएं',
+        hook: '🌾 क्या आपकी फसल में पीलापन या इल्ली की समस्या है?\nरासायनिक दवाओं का भारी खर्च बंद करें और जैविक तकनीक से फसल की पैदावार 30% तक बढ़ाएं।',
+        shayari: 'पसीने की हर बूंद से जो सींचता है धरा को, वही अन्नदाता भरता है हर घर के थाल को। 🌱',
+        cta: '👉 अभी पूरी जानकारी देखें और निःशुल्क गाइड प्राप्त करें:'
+      },
+      {
+        id: 'ag_002',
+        title: '👨‍🌾 कीटनाशक खर्च आधा करने का फॉर्मूला',
+        hook: '👨‍🌾 किसान भाइयों के लिए विशेष जैविक समाधान! रासायनिक खाद से खराब हो रही जमीन को सुधारें और उपज दोगुनी करें।',
+        shayari: 'माटी सोना उगलेगी, जब जैविक खाद अपनाओगे। खुशहाली घर आएगी, जब प्रकृति संग जुड़ जाओगे।',
+        cta: '👉 अभी ई-बुक गाइड यहाँ पढ़ें:'
+      },
+      {
+        id: 'hl_001',
+        title: '❤️ पहला सुख निरोगी काया',
+        hook: '❤️ क्या आप या आपके परिवार में कोई जोड़ों के दर्द, गैस, बीपी या कमजोरी से परेशान है?\nआयुर्वेद के प्राकृतिक उपायों से पाएं स्थाई स्वास्थ्य।',
+        shayari: 'पहला सुख निरोगी काया, दूजा सुख घर में हो माया। स्वास्थ्य ही जीवन की सबसे बड़ी पूंजी है। 🌿',
+        cta: '👉 प्राकृतिक स्वास्थ्य समाधान यहाँ देखें:'
+      },
+      {
+        id: 'mt_001',
+        title: '🔥 सफलता की नई उड़ान',
+        hook: '🔥 मुश्किलों से भाग जाना आसान होता है, हर पहलू जिंदगी का इम्तिहान होता है।\nअपने सपनों को सच करने का आज ही फैसला लें!',
+        shayari: 'मंजिल उन्हीं को मिलती है जिनके सपनों में जान होती है, पंखों से कुछ नहीं होता, हौसलों से उड़ान होती है! 🦅',
+        cta: '👉 अपना डिजिटल बिजनेस आज ही शुरू करें:'
+      },
+      {
+        id: 'bz_001',
+        title: '💼 आत्मनिर्भर भारत',
+        hook: '💼 बिना किसी पूंजी के अपने मोबाइल से शुरू करें आरोग्यम ई-टेलर बिज़नेस और हर महीने सम्मानजनक आय अर्जित करें।',
+        shayari: 'हिम्मत मत हारिए, शुरुआत छोटी सही मगर इरादा पक्का हो तो मंजिल जरूर मिलती है! 🚀',
+        cta: '👉 आरोग्यम लीडर पार्टनरशिप यहाँ देखें:'
+      },
+      {
+        id: 'gm_001',
+        title: '☀️ शुभ प्रभात',
+        hook: 'राम राम साथी! 🙏 नया दिन आपके जीवन में नई ऊर्जा, उत्तम स्वास्थ्य और भरपूर समृद्धि लेकर आए।',
+        shayari: 'जो धरती माता को जहर-मुक्त रखेगा, उसका अन्न अमृत बनेगा और परिवार निरोगी रहेगा। 🌾',
+        cta: '👉 आज का कृषि पंचांग व मंडी भाव देखें:'
+      },
+      {
+        id: 'gn_001',
+        title: '🌙 शुभ रात्रि',
+        hook: 'शुभ रात्रि साथी! 🙏 आज का दिन सफल रहा, कल सुबह की नई किरण आपके लिए नई संभावनाएं लाएगी।',
+        shayari: 'सपने वो नहीं जो हम सोते हुए देखते हैं, सपने वो हैं जो हमें सोने नहीं देते। ✨',
+        cta: '👉 आरोग्यम भारत परिवार संग जुड़े रहें:'
+      }
+    ],
+
+    // 9. ऑटोशिप रिमाइंडर
+    autoship_rem: [
+      { id: 'as_monthly', title: '🎁 ऑटो कंज्यूमर (AC) मासिक ऑर्डर रिमाइंडर', text: 'नमस्ते! आपके 6-महीने ऑटोशिप लॉयल्टी प्लान का मासिक ऑर्डर तैयार है। 5 महीने पूर्ण होते ही 6वें महीने मुफ़्त उपहार मिलेगा!' }
+    ],
+
+    khata_due: [
+      { id: 'khata_bill_due', title: '💳 बहीखाता बकाया हिसाब रिमाइंडर', text: 'नमस्ते! आरोग्यम बहीखाता से आपका बकाया हिसाब दर्ज है। कृपया समय पर भुगतान कर सहयोग करें।' }
+    ]
+  };
+
+  function setAutomationMode(mode) {
+    currentAutomationMode = mode;
+    const btnWa = document.getElementById('btnModeWhatsApp');
+    const btnSms = document.getElementById('btnModeSms');
+    const badge = document.getElementById('hubPreviewModeBadge');
+    const sendBtnSpan = document.querySelector('#btnHubSendAndNext span');
+
+    if (mode === 'whatsapp') {
+      if (btnWa) {
+        btnWa.style.setProperty('background', '#16a34a', 'important');
+        btnWa.style.setProperty('color', '#ffffff', 'important');
+        btnWa.style.setProperty('border', '2px solid #15803d', 'important');
+        btnWa.style.setProperty('box-shadow', '0 3px 12px rgba(22,163,74,0.4)', 'important');
+        const span = btnWa.querySelector('span');
+        if (span) { span.style.setProperty('color', '#ffffff', 'important'); span.style.setProperty('font-weight', '900', 'important'); }
+        const icon = btnWa.querySelector('i');
+        if (icon) icon.style.setProperty('color', '#ffffff', 'important');
+      }
+      if (btnSms) {
+        btnSms.style.setProperty('background', '#ffffff', 'important');
+        btnSms.style.setProperty('color', '#0369a1', 'important');
+        btnSms.style.setProperty('border', '2px solid #0284c7', 'important');
+        btnSms.style.setProperty('box-shadow', 'none', 'important');
+        const span = btnSms.querySelector('span');
+        if (span) { span.style.setProperty('color', '#0369a1', 'important'); span.style.setProperty('font-weight', '900', 'important'); }
+        const icon = btnSms.querySelector('i');
+        if (icon) icon.style.setProperty('color', '#0369a1', 'important');
+      }
+      if (badge) {
+        badge.textContent = 'WHATSAPP';
+        badge.style.color = '#15803d';
+      }
+      if (sendBtnSpan) sendBtnSpan.textContent = '📱 1-Tap WhatsApp भेजें & Next ➔';
+    } else {
+      if (btnWa) {
+        btnWa.style.setProperty('background', '#ffffff', 'important');
+        btnWa.style.setProperty('color', '#15803d', 'important');
+        btnWa.style.setProperty('border', '2px solid #16a34a', 'important');
+        btnWa.style.setProperty('box-shadow', 'none', 'important');
+        const span = btnWa.querySelector('span');
+        if (span) { span.style.setProperty('color', '#15803d', 'important'); span.style.setProperty('font-weight', '900', 'important'); }
+        const icon = btnWa.querySelector('i');
+        if (icon) icon.style.setProperty('color', '#15803d', 'important');
+      }
+      if (btnSms) {
+        btnSms.style.setProperty('background', '#0284c7', 'important');
+        btnSms.style.setProperty('color', '#ffffff', 'important');
+        btnSms.style.setProperty('border', '2px solid #0369a1', 'important');
+        btnSms.style.setProperty('box-shadow', '0 3px 12px rgba(2,132,199,0.4)', 'important');
+        const span = btnSms.querySelector('span');
+        if (span) { span.style.setProperty('color', '#ffffff', 'important'); span.style.setProperty('font-weight', '900', 'important'); }
+        const icon = btnSms.querySelector('i');
+        if (icon) icon.style.setProperty('color', '#ffffff', 'important');
+      }
+      if (badge) {
+        badge.textContent = 'TEXT SMS';
+        badge.style.color = '#0284c7';
+      }
+      if (sendBtnSpan) sendBtnSpan.textContent = '💬 1-Tap Text SMS भेजें & Next ➔';
+    }
+    updateHubPreviewText();
   }
-  const coreText = text || (previewEl ? previewEl.value.trim() : '');
-  let list = getSavedCustomMessages();
-  const title = coreText.split('\n')[0].slice(0, 35) + '...';
-  const existingIdx = list.findIndex(m => m.text === coreText);
-  if (existingIdx !== -1) {
-    list[existingIdx].timestamp = new Date().toISOString();
-  } else {
-    list.unshift({ id: 'msg_' + Date.now(), title: title, text: coreText, timestamp: new Date().toISOString() });
-  }
-  localStorage.setItem('AI_SAVED_CUSTOM_MSGS', JSON.stringify(list));
-  renderSavedMessagesDropdown();
-  window.hubMessageManuallySelected = true;
-  window.hubCustomMessageLocked = true;
-  updateHubPreviewText();
-  const customBox = document.getElementById('hubCustomMsgBox');
-  if (customBox) customBox.style.display = 'none';
-  if (typeof showToast === 'function') showToast('💾 मैसेज सुरक्षित व लॉक हो गया! अब कतार के सभी संपर्कों को यही मैसेज जाएगा।', 'success');
-}
 
-function loadSavedCustomMessage(msgId) {
-  if (!msgId) return;
-  const list = getSavedCustomMessages();
-  const found = list.find(m => m.id === msgId);
-  if (found) {
+
+  // -------------------------------------------------------------
+  // SAVED CUSTOM MESSAGES STORAGE ENGINE (Permanent Local Storage)
+  // -------------------------------------------------------------
+  function getSavedCustomMessages() {
+    try {
+      const msgs = JSON.parse(localStorage.getItem('AI_SAVED_CUSTOM_MSGS') || '[]');
+      return Array.isArray(msgs) ? msgs : [];
+    } catch (_) { return []; }
+  }
+
+  function saveCurrentCustomMessage() {
+    const input = document.getElementById('hubCustomMessageInput');
+    const previewEl = document.getElementById('hubMessagePreviewText');
+    const text = (input?.value || '').trim();
+    if (!text && (!previewEl || !previewEl.value.trim())) {
+      alert('कृपया पहले कोई मैसेज लिखें जिसे सुरक्षित करना चाहते हैं!');
+      return;
+    }
+    const coreText = text || (previewEl ? previewEl.value.trim() : '');
+    let list = getSavedCustomMessages();
+    const title = coreText.split('\n')[0].slice(0, 35) + '...';
+    const existingIdx = list.findIndex(m => m.text === coreText);
+    if (existingIdx !== -1) {
+      list[existingIdx].timestamp = new Date().toISOString();
+    } else {
+      list.unshift({ id: 'msg_' + Date.now(), title: title, text: coreText, timestamp: new Date().toISOString() });
+    }
+    localStorage.setItem('AI_SAVED_CUSTOM_MSGS', JSON.stringify(list));
+    renderSavedMessagesDropdown();
+    window.hubMessageManuallySelected = true;
+    window.hubCustomMessageLocked = true;
+    updateHubPreviewText();
+    const customBox = document.getElementById('hubCustomMsgBox');
+    if (customBox) customBox.style.display = 'none';
+    if (typeof showToast === 'function') showToast('💾 मैसेज सुरक्षित व लॉक हो गया! अब कतार के सभी संपर्कों को यही मैसेज जाएगा।', 'success');
+  }
+
+  function loadSavedCustomMessage(msgId) {
+    if (!msgId) return;
+    const list = getSavedCustomMessages();
+    const found = list.find(m => m.id === msgId);
+    if (found) {
+      const input = document.getElementById('hubCustomMessageInput');
+      if (input) {
+        input.value = found.text;
+        updateHubPreviewText();
+      }
+    }
+  }
+
+  function renderSavedMessagesDropdown() {
+    const sel = document.getElementById('hubSavedMessagesSelect');
+    if (!sel) return;
+    const list = getSavedCustomMessages();
+    if (list.length === 0) {
+      sel.innerHTML = '<option value="">(कोई सुरक्षित मैसेज नहीं - नीचे लिखकर सेव करें)</option>';
+    } else {
+      sel.innerHTML = '<option value="">-- सुरक्षित मैसेज चुनें (' + list.length + ') --</option>' +
+        list.map(m => `<option value="${m.id}">${m.title}</option>`).join('');
+    }
+  }
+
+  // -------------------------------------------------------------
+  // WRITE MESSAGE / CUSTOM MESSAGE BUILDER MODE (Point 4)
+  // -------------------------------------------------------------
+  function openWriteCustomMessageMode() {
+    window.hubMessageManuallySelected = true;
+    const mainSel = document.getElementById('hubMainSubjectSelect');
+    if (mainSel) {
+      mainSel.value = 'custom_msg';
+      handleMainSubjectChange('custom_msg');
+    }
+    const customBox = document.getElementById('hubCustomMsgBox');
+    if (customBox) {
+      customBox.style.removeProperty('display');
+      customBox.style.setProperty('display', 'block', 'important');
+      customBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    renderSavedMessagesDropdown();
     const input = document.getElementById('hubCustomMessageInput');
     if (input) {
-      input.value = found.text;
-      updateHubPreviewText();
-    }
-  }
-}
-
-function renderSavedMessagesDropdown() {
-  const sel = document.getElementById('hubSavedMessagesSelect');
-  if (!sel) return;
-  const list = getSavedCustomMessages();
-  if (list.length === 0) {
-    sel.innerHTML = '<option value="">(कोई सुरक्षित मैसेज नहीं - नीचे लिखकर सेव करें)</option>';
-  } else {
-    sel.innerHTML = '<option value="">-- सुरक्षित मैसेज चुनें (' + list.length + ') --</option>' +
-      list.map(m => `<option value="${m.id}">${m.title}</option>`).join('');
-  }
-}
-
-// -------------------------------------------------------------
-// WRITE MESSAGE / CUSTOM MESSAGE BUILDER MODE (Point 4)
-// -------------------------------------------------------------
-function openWriteCustomMessageMode() {
-  window.hubMessageManuallySelected = true;
-  const mainSel = document.getElementById('hubMainSubjectSelect');
-  if (mainSel) {
-    mainSel.value = 'custom_msg';
-    handleMainSubjectChange('custom_msg');
-  }
-  const customBox = document.getElementById('hubCustomMsgBox');
-  if (customBox) {
-    customBox.style.removeProperty('display');
-    customBox.style.setProperty('display', 'block', 'important');
-    customBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-  renderSavedMessagesDropdown();
-  const input = document.getElementById('hubCustomMessageInput');
-  if (input) {
-    if (!input.value.trim()) {
-      const saved = getSavedCustomMessages();
-      if (saved.length > 0) {
-        input.value = saved[0].text;
-      } else {
-        input.value = 'नमस्ते {name} जी! 🙏\n\nआपके लिए विशेष जानकारी व समाधान:\n{link}\n\n— {sender_name} ({sender_mobile})';
+      if (!input.value.trim()) {
+        const saved = getSavedCustomMessages();
+        if (saved.length > 0) {
+          input.value = saved[0].text;
+        } else {
+          input.value = 'नमस्ते {name} जी! 🙏\n\nआपके लिए विशेष जानकारी व समाधान:\n{link}\n\n— {sender_name} ({sender_mobile})';
+        }
       }
+      input.focus();
     }
+    updateHubPreviewText();
+  }
+
+  function insertCustomMsgPlaceholder(token) {
+    const input = document.getElementById('hubCustomMessageInput');
+    if (!input) return;
+    const start = input.selectionStart || input.value.length;
+    const end = input.selectionEnd || input.value.length;
+    const val = input.value;
+    input.value = val.substring(0, start) + token + val.substring(end);
     input.focus();
+    input.selectionStart = input.selectionEnd = start + token.length;
+    updateHubPreviewText();
   }
-  updateHubPreviewText();
-}
 
-function insertCustomMsgPlaceholder(token) {
-  const input = document.getElementById('hubCustomMessageInput');
-  if (!input) return;
-  const start = input.selectionStart || input.value.length;
-  const end = input.selectionEnd || input.value.length;
-  const val = input.value;
-  input.value = val.substring(0, start) + token + val.substring(end);
-  input.focus();
-  input.selectionStart = input.selectionEnd = start + token.length;
-  updateHubPreviewText();
-}
-
-function handleMainSubjectChange(val) {
-  window.hubMessageManuallySelected = true;
-  const mainSel = document.getElementById('hubMainSubjectSelect');
-  if (mainSel && mainSel.value !== val) mainSel.value = val;
-  const customBox = document.getElementById('hubCustomMsgBox');
-  if (customBox) {
-    customBox.style.display = (val === 'custom_msg') ? 'block' : 'none';
-  }
-  const subSelect = document.getElementById('hubSubItemSelect');
-  if (!subSelect) return;
-  const items = hubCatalogData[val] || [];
-  subSelect.innerHTML = items.map((item, idx) => `
+  function handleMainSubjectChange(val) {
+    window.hubMessageManuallySelected = true;
+    const mainSel = document.getElementById('hubMainSubjectSelect');
+    if (mainSel && mainSel.value !== val) mainSel.value = val;
+    const customBox = document.getElementById('hubCustomMsgBox');
+    if (customBox) {
+      customBox.style.display = (val === 'custom_msg') ? 'block' : 'none';
+    }
+    const subSelect = document.getElementById('hubSubItemSelect');
+    if (!subSelect) return;
+    const items = hubCatalogData[val] || [];
+    subSelect.innerHTML = items.map((item, idx) => `
       <option value="${item.id}" ${idx === 0 ? 'selected' : ''}>${item.title}</option>
     `).join('');
-  if (items.length > 0) subSelect.value = items[0].id;
-  const list = getHubQueueList();
-  if (hubCurrentQueueIndex >= list.length) {
-    hubCurrentQueueIndex = 0;
-    hubSentCount = 0;
-    lastAlignedTargetId = null;
-    updateHubQueueProgressUI();
-  }
-  updateHubPreviewText();
-}
-
-function handleSubItemChange(val) {
-  const list = getHubQueueList();
-  if (hubCurrentQueueIndex >= list.length) {
-    hubCurrentQueueIndex = 0;
-    hubSentCount = 0;
-    lastAlignedTargetId = null;
-    updateHubQueueProgressUI();
-  }
-  updateHubPreviewText();
-}
-
-let hubAttachedImageFile = null;
-
-function handleImageAttach(input) {
-  const lbl = document.getElementById('hubImageAttachedLabel');
-  const previewContainer = document.getElementById('hubImagePreviewContainer');
-  const previewImg = document.getElementById('hubImagePreviewImg');
-  const previewTitle = document.getElementById('hubImagePreviewTitle');
-  const previewSize = document.getElementById('hubImagePreviewSize');
-
-  if (input.files && input.files[0]) {
-    hubAttachedImageFile = input.files[0];
-    attachedImageFileName = input.files[0].name;
-    if (lbl) lbl.textContent = `✓ फ़ोटो संलग्न: ${attachedImageFileName}`;
-    if (previewContainer && previewImg) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        previewImg.src = e.target.result;
-        if (previewTitle) previewTitle.textContent = attachedImageFileName;
-        if (previewSize) previewSize.textContent = `${(hubAttachedImageFile.size / 1024).toFixed(1)} KB • WhatsApp पर शेयर होगी`;
-        previewContainer.style.display = 'flex';
-      };
-      reader.readAsDataURL(hubAttachedImageFile);
+    if (items.length > 0) subSelect.value = items[0].id;
+    const list = getHubQueueList();
+    if (hubCurrentQueueIndex >= list.length) {
+      hubCurrentQueueIndex = 0;
+      hubSentCount = 0;
+      lastAlignedTargetId = null;
+      updateHubQueueProgressUI();
     }
-  } else {
-    removeAttachedImage();
+    updateHubPreviewText();
   }
-}
 
-function removeAttachedImage() {
-  hubAttachedImageFile = null;
-  attachedImageFileName = '';
-  const fileInp = document.getElementById('hubAttachmentFileInput');
-  if (fileInp) fileInp.value = '';
-  const lbl = document.getElementById('hubImageAttachedLabel');
-  if (lbl) lbl.textContent = '';
-  const previewContainer = document.getElementById('hubImagePreviewContainer');
-  if (previewContainer) previewContainer.style.display = 'none';
-}
-
-function normalizeNeedKey(need) {
-  if (!need) return 'crop_doctor';
-  const n = String(need).toLowerCase().trim();
-  if (hubCatalogData[n]) return n;
-  if (n.includes('कृषि') || n.includes('फसल') || n.includes('biofit') || n.includes('stimrich') || n.includes('शेतकरी')) return 'crop_doctor';
-  if (n.includes('स्वास्थ्य') || n.includes('पोषण') || n.includes('naturamore') || n.includes('नेचुरामोर') || n.includes('रोग') || n.includes('health')) return 'health_wellness';
-  if (n.includes('सौंदर्य') || n.includes('स्किन') || n.includes('beauty') || n.includes('herbs')) return 'beauty_care';
-  if (n.includes('पशु') || n.includes('दूध') || n.includes('cfc') || n.includes('डेयरी') || n.includes('फैट')) return 'pashupalan';
-  if (n.includes('बिज़नेस') || n.includes('बिजनेस') || n.includes('टीम') || n.includes('business') || n.includes('plan')) return 'business_plan';
-  if (n.includes('ऑटोशिप') || n.includes('autoship')) return 'autoship_rem';
-  if (n.includes('खाता') || n.includes('बकाया') || n.includes('उधारी') || n.includes('khata')) return 'khata_due';
-  if (n.includes('वीडियो') || n.includes('tube')) return 'tube_videos';
-  if (n.includes('वेब') || n.includes('page')) return 'web_pages';
-  if (n.includes('बुक') || n.includes('guide')) return 'ebooks_guides';
-  if (n.includes('सुविचार') || n.includes('प्रेरणा')) return 'suvichar';
-  return 'crop_doctor';
-}
-
-function resetHubQueue(clearSelection = false) {
-  hubCurrentQueueIndex = 0;
-  hubSentCount = 0;
-  lastAlignedTargetId = null;
-  if (clearSelection) {
-    window.hubCustomMessageLocked = false;
-    window.hubMessageManuallySelected = false;
-    selectedContactIds.clear();
-    const checkboxes = document.querySelectorAll('.diary-contact-checkbox');
-    checkboxes.forEach(cb => { cb.checked = false; });
-    const selectAllCb = document.getElementById('selectAllFollowupCheckbox');
-    if (selectAllCb) selectAllCb.checked = false;
-    updateQueueBadge();
+  function handleSubItemChange(val) {
+    const list = getHubQueueList();
+    if (hubCurrentQueueIndex >= list.length) {
+      hubCurrentQueueIndex = 0;
+      hubSentCount = 0;
+      lastAlignedTargetId = null;
+      updateHubQueueProgressUI();
+    }
+    updateHubPreviewText();
   }
-  updateHubQueueProgressUI();
-  if (typeof showToast === 'function') {
-    showToast(clearSelection ? '🧹 कतार खाली व चयन रीसेट हो गया!' : '🔄 कतार रीसेट हो गई! आप नया संदेश भेज सकते हैं।', 'info');
+
+  let hubAttachedImageFile = null;
+
+  function handleImageAttach(input) {
+    const lbl = document.getElementById('hubImageAttachedLabel');
+    const previewContainer = document.getElementById('hubImagePreviewContainer');
+    const previewImg = document.getElementById('hubImagePreviewImg');
+    const previewTitle = document.getElementById('hubImagePreviewTitle');
+    const previewSize = document.getElementById('hubImagePreviewSize');
+
+    if (input.files && input.files[0]) {
+      hubAttachedImageFile = input.files[0];
+      attachedImageFileName = input.files[0].name;
+      if (lbl) lbl.textContent = `✓ फ़ोटो संलग्न: ${attachedImageFileName}`;
+      if (previewContainer && previewImg) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          previewImg.src = e.target.result;
+          if (previewTitle) previewTitle.textContent = attachedImageFileName;
+          if (previewSize) previewSize.textContent = `${(hubAttachedImageFile.size / 1024).toFixed(1)} KB • WhatsApp पर शेयर होगी`;
+          previewContainer.style.display = 'flex';
+        };
+        reader.readAsDataURL(hubAttachedImageFile);
+      }
+    } else {
+      removeAttachedImage();
+    }
   }
-}
 
-function getHubQueueList() {
-  // STRICT: Only follow-up on diary-saved contacts
-  let entries = filterFollowupEntries(getLocalDiaryEntries());
-  if (selectedContactIds.size > 0) {
-    return entries.filter(e => selectedContactIds.has(e.id));
+  function removeAttachedImage() {
+    hubAttachedImageFile = null;
+    attachedImageFileName = '';
+    const fileInp = document.getElementById('hubAttachmentFileInput');
+    if (fileInp) fileInp.value = '';
+    const lbl = document.getElementById('hubImageAttachedLabel');
+    if (lbl) lbl.textContent = '';
+    const previewContainer = document.getElementById('hubImagePreviewContainer');
+    if (previewContainer) previewContainer.style.display = 'none';
   }
-  return entries;
-}
 
-let lastAlignedTargetId = null;
+  function normalizeNeedKey(need) {
+    if (!need) return 'crop_doctor';
+    const n = String(need).toLowerCase().trim();
+    if (hubCatalogData[n]) return n;
+    if (n.includes('कृषि') || n.includes('फसल') || n.includes('biofit') || n.includes('stimrich') || n.includes('शेतकरी')) return 'crop_doctor';
+    if (n.includes('स्वास्थ्य') || n.includes('पोषण') || n.includes('naturamore') || n.includes('नेचुरामोर') || n.includes('रोग') || n.includes('health')) return 'health_wellness';
+    if (n.includes('सौंदर्य') || n.includes('स्किन') || n.includes('beauty') || n.includes('herbs')) return 'beauty_care';
+    if (n.includes('पशु') || n.includes('दूध') || n.includes('cfc') || n.includes('डेयरी') || n.includes('फैट')) return 'pashupalan';
+    if (n.includes('बिज़नेस') || n.includes('बिजनेस') || n.includes('टीम') || n.includes('business') || n.includes('plan')) return 'business_plan';
+    if (n.includes('ऑटोशिप') || n.includes('autoship')) return 'autoship_rem';
+    if (n.includes('खाता') || n.includes('बकाया') || n.includes('उधारी') || n.includes('khata')) return 'khata_due';
+    if (n.includes('वीडियो') || n.includes('tube')) return 'tube_videos';
+    if (n.includes('वेब') || n.includes('page')) return 'web_pages';
+    if (n.includes('बुक') || n.includes('guide')) return 'ebooks_guides';
+    if (n.includes('सुविचार') || n.includes('प्रेरणा')) return 'suvichar';
+    return 'crop_doctor';
+  }
 
-function updateHubQueueProgressUI() {
-  const list = getHubQueueList();
-  const total = list.length;
-  const progressEl = document.getElementById('hubQueueProgressText');
-  const sentEl = document.getElementById('hubQueueSentCount');
-  const remEl = document.getElementById('hubQueueRemainingCount');
-  const nameEl = document.getElementById('hubTargetName');
-  const mobEl = document.getElementById('hubTargetMobile');
-  const subjEl = document.getElementById('hubTargetSubject');
-
-  const pct = total > 0 ? Math.round((hubCurrentQueueIndex / total) * 100) : 0;
-  if (progressEl) progressEl.textContent = `${total > 0 ? hubCurrentQueueIndex + 1 : 0} / ${total} (${pct}%)`;
-  if (sentEl) sentEl.textContent = hubSentCount;
-  if (remEl) remEl.textContent = Math.max(0, total - hubCurrentQueueIndex);
-
-  if (total === 0 || hubCurrentQueueIndex >= total) {
-    if (nameEl) nameEl.textContent = total === 0 ? 'कोई संपर्क उपलब्ध नहीं है' : '🎉 सभी संपर्क पूरे हो गए!';
-    if (mobEl) mobEl.textContent = '';
-    if (subjEl) subjEl.textContent = 'क्यू संपन्न';
+  function resetHubQueue(clearSelection = false) {
+    hubCurrentQueueIndex = 0;
+    hubSentCount = 0;
     lastAlignedTargetId = null;
-    return;
+    if (clearSelection) {
+      window.hubCustomMessageLocked = false;
+      window.hubMessageManuallySelected = false;
+      selectedContactIds.clear();
+      const checkboxes = document.querySelectorAll('.diary-contact-checkbox');
+      checkboxes.forEach(cb => { cb.checked = false; });
+      const selectAllCb = document.getElementById('selectAllFollowupCheckbox');
+      if (selectAllCb) selectAllCb.checked = false;
+      updateQueueBadge();
+    }
+    updateHubQueueProgressUI();
+    if (typeof showToast === 'function') {
+      showToast(clearSelection ? '🧹 कतार खाली व चयन रीसेट हो गया!' : '🔄 कतार रीसेट हो गई! आप नया संदेश भेज सकते हैं।', 'info');
+    }
   }
 
-  const target = list[hubCurrentQueueIndex];
-  if (nameEl) nameEl.textContent = target.name || 'किसान साथी';
-  if (mobEl) mobEl.textContent = `📞 +91 ${target.mobile}`;
-  if (subjEl) subjEl.textContent = target.sub_item_title || target.need || (target.type === 'team' ? 'टीम बिजनेस' : 'सामान्य कृषि');
+  function getHubQueueList() {
+    // STRICT: Only follow-up on diary-saved contacts
+    let entries = filterFollowupEntries(getLocalDiaryEntries());
+    if (selectedContactIds.size > 0) {
+      return entries.filter(e => selectedContactIds.has(e.id));
+    }
+    return entries;
+  }
 
-  // Queue Message Retention Rule:
-  // Once a message/template is selected or prepared for the queue, KEEP IT LOCKED for the entire queue!
-  // Do NOT reset to target.need during queue execution so the chosen message goes to everyone until queue is empty!
-  if (lastAlignedTargetId !== target.id) {
-    lastAlignedTargetId = target.id;
-    // Only set initial subject if this is the very first contact of a fresh queue
-    if (hubCurrentQueueIndex === 0 && !window.hubMessageManuallySelected) {
-      const targetNeedKey = normalizeNeedKey(target.need);
-      const mainSel = document.getElementById('hubMainSubjectSelect');
-      if (mainSel) {
-        mainSel.value = targetNeedKey;
-        handleMainSubjectChange(targetNeedKey);
+  let lastAlignedTargetId = null;
+
+  function updateHubQueueProgressUI() {
+    const list = getHubQueueList();
+    const total = list.length;
+    const progressEl = document.getElementById('hubQueueProgressText');
+    const sentEl = document.getElementById('hubQueueSentCount');
+    const remEl = document.getElementById('hubQueueRemainingCount');
+    const nameEl = document.getElementById('hubTargetName');
+    const mobEl = document.getElementById('hubTargetMobile');
+    const subjEl = document.getElementById('hubTargetSubject');
+
+    const pct = total > 0 ? Math.round((hubCurrentQueueIndex / total) * 100) : 0;
+    if (progressEl) progressEl.textContent = `${total > 0 ? hubCurrentQueueIndex + 1 : 0} / ${total} (${pct}%)`;
+    if (sentEl) sentEl.textContent = hubSentCount;
+    if (remEl) remEl.textContent = Math.max(0, total - hubCurrentQueueIndex);
+
+    if (total === 0 || hubCurrentQueueIndex >= total) {
+      if (nameEl) nameEl.textContent = total === 0 ? 'कोई संपर्क उपलब्ध नहीं है' : '🎉 सभी संपर्क पूरे हो गए!';
+      if (mobEl) mobEl.textContent = '';
+      if (subjEl) subjEl.textContent = 'क्यू संपन्न';
+      lastAlignedTargetId = null;
+      return;
+    }
+
+    const target = list[hubCurrentQueueIndex];
+    if (nameEl) nameEl.textContent = target.name || 'किसान साथी';
+    if (mobEl) mobEl.textContent = `📞 +91 ${target.mobile}`;
+    if (subjEl) subjEl.textContent = target.sub_item_title || target.need || (target.type === 'team' ? 'टीम बिजनेस' : 'सामान्य कृषि');
+
+    // Queue Message Retention Rule:
+    // Once a message/template is selected or prepared for the queue, KEEP IT LOCKED for the entire queue!
+    // Do NOT reset to target.need during queue execution so the chosen message goes to everyone until queue is empty!
+    if (lastAlignedTargetId !== target.id) {
+      lastAlignedTargetId = target.id;
+      // Only set initial subject if this is the very first contact of a fresh queue
+      if (hubCurrentQueueIndex === 0 && !window.hubMessageManuallySelected) {
+        const targetNeedKey = normalizeNeedKey(target.need);
+        const mainSel = document.getElementById('hubMainSubjectSelect');
+        if (mainSel) {
+          mainSel.value = targetNeedKey;
+          handleMainSubjectChange(targetNeedKey);
+        }
       }
     }
+
+    updateHubPreviewText();
   }
 
-  updateHubPreviewText();
-}
+  function updateHubPreviewText() {
+    const list = getHubQueueList();
+    const target = list[hubCurrentQueueIndex] || { name: 'साथी', mobile: '9XXXXXXXXX', due_amount: 0 };
+    const mainSubj = document.getElementById('hubMainSubjectSelect')?.value || 'crop_doctor';
+    const subItemId = document.getElementById('hubSubItemSelect')?.value;
+    const previewEl = document.getElementById('hubMessagePreviewText');
+    if (!previewEl) return;
 
-function updateHubPreviewText() {
-  const list = getHubQueueList();
-  const target = list[hubCurrentQueueIndex] || { name: 'साथी', mobile: '9XXXXXXXXX', due_amount: 0 };
-  const mainSubj = document.getElementById('hubMainSubjectSelect')?.value || 'crop_doctor';
-  const subItemId = document.getElementById('hubSubItemSelect')?.value;
-  const previewEl = document.getElementById('hubMessagePreviewText');
-  if (!previewEl) return;
+    const sName = getUserDisplayName();
+    const sMob = getUserMobile();
+    const shareId = getAppUserShareId();
+    const items = hubCatalogData[mainSubj] || [];
+    const item = items.find(i => i.id === subItemId) || items[0] || {};
+    const prodLink = (item.link || 'https://aarogyamindia.online') + '?ref=' + shareId + '&share_id=' + shareId;
 
-  const sName = getUserDisplayName();
-  const sMob = getUserMobile();
-  const shareId = getAppUserShareId();
-  const items = hubCatalogData[mainSubj] || [];
-  const item = items.find(i => i.id === subItemId) || items[0] || {};
-  const prodLink = (item.link || 'https://aarogyamindia.online') + '?ref=' + shareId + '&share_id=' + shareId;
+    // Check if custom message mode is active or user typed custom message:
+    const customInput = document.getElementById('hubCustomMessageInput');
+    const customTemplate = customInput ? customInput.value.trim() : '';
 
-  // Check if custom message mode is active or user typed custom message:
-  const customInput = document.getElementById('hubCustomMessageInput');
-  const customTemplate = customInput ? customInput.value.trim() : '';
+    let msg = '';
+    if (mainSubj === 'custom_msg' || customTemplate || window.hubCustomMessageLocked) {
+      const defaultHomeLink = 'https://aarogyamindia.online?ref=' + shareId + '&share_id=' + shareId;
+      const linkInputVal = (document.getElementById('hubCustomMsgLinkInput')?.value || '').trim();
+      const finalLink = linkInputVal || defaultHomeLink;
+      const senderLine = sMob ? `— ${sName || 'आरोग्यम साथी'} (${sMob})` : `— ${sName || 'आरोग्यम साथी'}`;
+      const coreText = customTemplate || 'आपकी फसल की सुरक्षा, अधिक फुटाव और पैदावार बढ़ाने हेतु प्रमाणित जैविक समाधान:';
 
-  let msg = '';
-  if (mainSubj === 'custom_msg' || customTemplate || window.hubCustomMessageLocked) {
-    const defaultHomeLink = 'https://aarogyamindia.online?ref=' + shareId + '&share_id=' + shareId;
-    const linkInputVal = (document.getElementById('hubCustomMsgLinkInput')?.value || '').trim();
-    const finalLink = linkInputVal || defaultHomeLink;
-    const senderLine = sMob ? `— ${sName || 'आरोग्यम साथी'} (${sMob})` : `— ${sName || 'आरोग्यम साथी'}`;
-    const coreText = customTemplate || 'आपकी फसल की सुरक्षा, अधिक फुटाव और पैदावार बढ़ाने हेतु प्रमाणित जैविक समाधान:';
-
-    if (coreText.includes('{name}') || coreText.includes('{link}')) {
-      // Template support if user typed custom placeholders
-      msg = coreText
-        .replace(/\{name\}/g, target.name || 'किसान साथी')
-        .replace(/\{mobile\}/g, target.mobile || '')
-        .replace(/\{link\}/g, finalLink)
-        .replace(/\{sender_name\}/g, sName || 'आरोग्यम साथी')
-        .replace(/\{sender_mobile\}/g, sMob || '');
-    } else {
-      // Clean simple format: greeting at top, fixed homepage referral link and sender at bottom
-      msg = `नमस्ते ${target.name || 'किसान साथी'} जी! 🙏\n${coreText}\n\n${finalLink}\n\n${senderLine}`;
-    }
-  } else if (mainSubj === 'company_plan' || mainSubj === 'business_plan') {
-    if (subItemId === 'cp_appeal') {
-      msg = '💼 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-        'क्या आप अपने वर्तमान काम या नौकरी के साथ पार्ट-टाइम में एक प्रतिष्ठित, 100% प्रोडक्ट-बेस्ड और जीरो-लायबिलिटी डायरेक्ट सेलिंग बिज़नेस शुरू करके सुरक्षित अतिरिक्त आमदनी कमाना चाहते हैं?\n\n' +
-        '✨ *मुख्य विशेषताएं:*\n' +
-        '• कोई भारी निवेश नहीं, कोई रिस्क नहीं।\n' +
-        '• प्रमाणित जैविक कृषि, प्राकृतिक पोषण व आयुर्वेदिक उत्पाद।\n' +
-        '• साप्ताहिक व मासिक ट्रांसपेरेंट क्लोजिंग व सीधे बैंक भुगतान।\n' +
-        '• संपूर्ण डिजिटल सपोर्ट व सिस्टम ट्रेनिंग।\n\n' +
-        '👉 *कंपनी बिज़नेस प्लान व संपूर्ण विवरण देखने के लिए नीचे दिए गए लिंक पर क्लिक करें:*\n' +
-        prodLink + '\n\n' +
-        'आइए साथ मिलकर एक सफल और सुरक्षित भविष्य बनाएं! 🤝\n— *' + sName + '* (' + sMob + ')';
-    } else if (subItemId === 'cp_pathfinder') {
-      msg = '🎉 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-        'कंपनी का नया *Q3 पाथफ़ाइंडर 2026-27 प्रमोशनल प्लान* लॉन्च हो चुका है!\n\n' +
-        '🏆 *मुख्य आकर्षण:*\n' +
-        '• टीमफेस्ट क्लब व शानदार क्लब सक्षम / अस्मिता रिवार्ड्स।\n' +
-        '• रॉकस्टार ऑफर व अतिरिक्त इंसेंटिव बोनस।\n' +
-        '• टीम ग्रोथ के साथ 8-लेवल इनकम प्रमोशन।\n\n' +
-        '👉 *पाथफ़ाइंडर प्लान का संपूर्ण विवरण नीचे लिंक पर देखें:*\n' +
-        prodLink + '\n\n' +
-        'अपनी सफलता की राह तय करें! 🚀 — *' + sName + '* (' + sMob + ')';
-    } else {
-      msg = '📦 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-        'आपकी सेवा में प्रस्तुत है 100% प्राकृतिक व परिणामकारक जैविक उत्पादों का मुख्य कैटलॉग:\n\n' +
-        '🌿 *श्रेणियां:* जैविक फसल सुरक्षा (Biofit), संपूर्ण पोषण (Naturamore), हर्ब्स एंड मोर व पशु पोषण (CFC Plus)।\n\n' +
-        '👉 *सभी उत्पादों की जानकारी, लाभ व ऑर्डर करने हेतु नीचे लिंक देखें:*\n' +
-        prodLink + '\n\n' +
-        'सुरक्षित रहें, समृद्ध बनें! 🌾 — *' + sName + '* (' + sMob + ')';
-    }
-  } else {
-    if (currentAutomationMode === 'sms') {
-      // Short 160-char SMS
-      if (mainSubj === 'beauty_care') {
-        msg = 'नमस्ते ' + target.name + ' जी! प्राकृतिक सौंदर्य व स्किनकेयर समाधान देखें: ' + prodLink + ' - ' + sName;
-      } else if (mainSubj === 'health_wellness') {
-        msg = 'नमस्ते ' + target.name + ' जी! स्वास्थ्य, जोड़ दर्द व पोषण समाधान देखें: ' + prodLink + ' - ' + sName;
-      } else if (mainSubj === 'pashupalan') {
-        msg = 'नमस्ते ' + target.name + ' जी! गाय-भैंस दूध व फैट वृद्धि समाधान: ' + prodLink + ' - ' + sName;
+      if (coreText.includes('{name}') || coreText.includes('{link}')) {
+        // Template support if user typed custom placeholders
+        msg = coreText
+          .replace(/\{name\}/g, target.name || 'किसान साथी')
+          .replace(/\{mobile\}/g, target.mobile || '')
+          .replace(/\{link\}/g, finalLink)
+          .replace(/\{sender_name\}/g, sName || 'आरोग्यम साथी')
+          .replace(/\{sender_mobile\}/g, sMob || '');
       } else {
-        msg = 'नमस्ते ' + target.name + ' जी! आरोग्यम बहीखाता व कृषि समाधान देखें: ' + prodLink + ' - ' + sName;
+        // Clean simple format: greeting at top, fixed homepage referral link and sender at bottom
+        msg = `नमस्ते ${target.name || 'किसान साथी'} जी! 🙏\n${coreText}\n\n${finalLink}\n\n${senderLine}`;
+      }
+    } else if (mainSubj === 'company_plan' || mainSubj === 'business_plan') {
+      if (subItemId === 'cp_appeal') {
+        msg = '💼 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
+          'क्या आप अपने वर्तमान काम या नौकरी के साथ पार्ट-टाइम में एक प्रतिष्ठित, 100% प्रोडक्ट-बेस्ड और जीरो-लायबिलिटी डायरेक्ट सेलिंग बिज़नेस शुरू करके सुरक्षित अतिरिक्त आमदनी कमाना चाहते हैं?\n\n' +
+          '✨ *मुख्य विशेषताएं:*\n' +
+          '• कोई भारी निवेश नहीं, कोई रिस्क नहीं।\n' +
+          '• प्रमाणित जैविक कृषि, प्राकृतिक पोषण व आयुर्वेदिक उत्पाद।\n' +
+          '• साप्ताहिक व मासिक ट्रांसपेरेंट क्लोजिंग व सीधे बैंक भुगतान।\n' +
+          '• संपूर्ण डिजिटल सपोर्ट व सिस्टम ट्रेनिंग।\n\n' +
+          '👉 *कंपनी बिज़नेस प्लान व संपूर्ण विवरण देखने के लिए नीचे दिए गए लिंक पर क्लिक करें:*\n' +
+          prodLink + '\n\n' +
+          'आइए साथ मिलकर एक सफल और सुरक्षित भविष्य बनाएं! 🤝\n— *' + sName + '* (' + sMob + ')';
+      } else if (subItemId === 'cp_pathfinder') {
+        msg = '🎉 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
+          'कंपनी का नया *Q3 पाथफ़ाइंडर 2026-27 प्रमोशनल प्लान* लॉन्च हो चुका है!\n\n' +
+          '🏆 *मुख्य आकर्षण:*\n' +
+          '• टीमफेस्ट क्लब व शानदार क्लब सक्षम / अस्मिता रिवार्ड्स।\n' +
+          '• रॉकस्टार ऑफर व अतिरिक्त इंसेंटिव बोनस।\n' +
+          '• टीम ग्रोथ के साथ 8-लेवल इनकम प्रमोशन।\n\n' +
+          '👉 *पाथफ़ाइंडर प्लान का संपूर्ण विवरण नीचे लिंक पर देखें:*\n' +
+          prodLink + '\n\n' +
+          'अपनी सफलता की राह तय करें! 🚀 — *' + sName + '* (' + sMob + ')';
+      } else {
+        msg = '📦 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
+          'आपकी सेवा में प्रस्तुत है 100% प्राकृतिक व परिणामकारक जैविक उत्पादों का मुख्य कैटलॉग:\n\n' +
+          '🌿 *श्रेणियां:* जैविक फसल सुरक्षा (Biofit), संपूर्ण पोषण (Naturamore), हर्ब्स एंड मोर व पशु पोषण (CFC Plus)।\n\n' +
+          '👉 *सभी उत्पादों की जानकारी, लाभ व ऑर्डर करने हेतु नीचे लिंक देखें:*\n' +
+          prodLink + '\n\n' +
+          'सुरक्षित रहें, समृद्ध बनें! 🌾 — *' + sName + '* (' + sMob + ')';
       }
     } else {
-      // Culturally Tailored WhatsApp Messages
-      if (mainSubj === 'beauty_care') {
-        // Woman-to-Woman Beauty & Skincare Message
-        msg = '🌸 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-          'क्या आप भी प्राकृतिक, केमिकल-मुक्त और सुरक्षित सौंदर्य समाधान चाहती हैं?\n\n' +
-          '👉 *' + (item.title || 'हर्ब्स & मोर पर्सनल केयर') + '*\n' +
-          '✨ *फायदे:* ' + (item.benefit || 'त्वचा और बालों को दे 100% प्राकृतिक निखार।') + '\n\n' +
-          'पूरी जानकारी, उपयोग विधि व ऑर्डर करने के लिए नीचे लिंक देखें:\n' +
-          prodLink + '\n\n' +
-          'सुंदर दिखें, सुरक्षित रहें! 💖 — *' + sName + '* (' + sMob + ')';
-      } else if (mainSubj === 'health_wellness') {
-        // Health, Immunity & Disease Care Message
-        msg = '🩺 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-          'आपके और आपके परिवार के उत्तम स्वास्थ्य हेतु प्रमाणित आयुर्वेदिक पोषण समाधान:\n\n' +
-          '👉 *' + (item.title || 'नेचुरामोरे हेल्थ केयर') + '*\n' +
-          '🌿 *मुख्य लाभ:* ' + (item.benefit || 'रोगों से बचाव, संपूर्ण पोषण व प्राकृतिक राहत।') + '\n\n' +
-          'विस्तृत जानकारी व डॉक्टरों की सलाह देखने हेतु लिंक पर क्लिक करें:\n' +
-          prodLink + '\n\n' +
-          'स्वस्थ रहें, दीर्घायु बनें! 🌿 — *' + sName + '* (' + sMob + ')';
-      } else if (mainSubj === 'pashupalan') {
-        // Cattle, Milk & Fat Booster Message
-        msg = '🐄 *राम राम ' + target.name + ' जी!* 🙏\n\n' +
-          'क्या आप अपनी गाय-भैंस का दूध 1 से 2 लीटर और फैट बढ़ाना चाहते हैं?\n\n' +
-          '👉 *' + (item.title || 'Pet-Vet CFC Plus') + '*\n' +
-          '🥛 *फायदा:* ' + (item.benefit || 'दूध में बढ़ोत्तरी, फैट वृद्धि और पशु की तंदुरुस्ती।') + '\n\n' +
-          'पशुपालकों के वास्तविक परिणाम देखने हेतु नीचे लिंक देखें:\n' +
-          prodLink + '\n\n' +
-          'सफेद क्रांति, खुशहाल किसान! 🥛 — *' + sName + '* (' + sMob + ')';
-      } else if (mainSubj === 'crop_doctor') {
-        // Farming & Organic Biofit Message
-        msg = '🌾 *राम राम ' + target.name + ' जी!* 🙏\n\n' +
-          'आपकी फसल की सुरक्षा, अधिक फुटाव और पैदावार बढ़ाने हेतु प्रमाणित जैविक समाधान:\n\n' +
-          '👉 *' + (item.title || 'बायोफिट जैविक उत्पाद') + '*\n' +
-          '🌱 *फायदा:* ' + (item.benefit || 'लागत कम करे और पैदावार में 25-40% बढ़ोत्तरी दे।') + '\n\n' +
-          'उपयोग विधि व किसान परिणाम देखने हेतु नीचे लिंक पर क्लिक करें:\n' +
-          prodLink + '\n\n' +
-          'जैविक खेती, समृद्ध किसान! 🌾 — *' + sName + '* (' + sMob + ')';
-      } else if (mainSubj === 'tube_videos') {
-        msg = '🎥 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-          'आरोग्यम भारत का यह महत्वपूर्ण वीडियो अवश्य देखें:\n\n' +
-          '👉 *' + (item.title || 'सफल किसान वीडियो') + '*\n' +
-          '✨ *लाभ:* ' + (item.benefit || 'किसानों के वास्तविक परिणाम व तकनीक।') + '\n\n' +
-          'वीडियो देखने हेतु लिंक पर क्लिक करें:\n' +
-          (item.link || prodLink) + '\n\n' +
-          'धन्यवाद! — *' + sName + '*';
-      } else if (mainSubj === 'web_pages') {
-        msg = '🌐 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-          'आरोग्यम भारत के इस महत्वपूर्ण डिजिटल पोर्टल पर पधारें:\n\n' +
-          '👉 *' + (item.title || 'आरोग्यम वेब पोर्टल') + '*\n' +
-          '✨ *सुविधा:* ' + (item.benefit || '100% मुफ़्त व उपयोगी डिजिटल सेवा।') + '\n\n' +
-          'सीधे पोर्टल खोलने हेतु नीचे लिंक पर क्लिक करें:\n' +
-          prodLink + '\n\n' +
-          'आरोग्यम भारत — आपकी अपनी डिजिटल सेवा! 🌿 — *' + sName + '* (' + sMob + ')';
-      } else if (mainSubj === 'ebooks_guides') {
-        msg = '📚 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-          'आरोग्यम भारत डिजिटल ई-लाइब्रेरी से आपके लिए विशेष ई-बुक मार्गदर्शिका:\n\n' +
-          '👉 *' + (item.title || 'डिजिटल ई-बुक गाइड') + '*\n' +
-          '✨ *मुख्य लाभ:* ' + (item.benefit || 'विस्तृत जानकारी व व्यावहारिक समाधान।') + '\n\n' +
-          'ई-बुक पढ़ने व डाउनलोड करने हेतु नीचे लिंक देखें:\n' +
-          prodLink + '\n\n' +
-          'ज्ञान बढ़ाएं, प्रगति पाएं! 📖 — *' + sName + '* (' + sMob + ')';
-      } else if (mainSubj === 'suvichar') {
-        if (item.hook || item.shayari) {
-          msg = (item.title ? '*' + item.title + '*\n\n' : '') +
-            (item.hook ? item.hook + '\n\n' : '') +
-            (item.shayari ? '✨ ' + item.shayari + '\n\n' : '') +
-            (item.cta ? item.cta + '\n' : '') +
-            prodLink + '\n\n— *' + sName + '* (' + sMob + ')';
+      if (currentAutomationMode === 'sms') {
+        // Short 160-char SMS
+        if (mainSubj === 'beauty_care') {
+          msg = 'नमस्ते ' + target.name + ' जी! प्राकृतिक सौंदर्य व स्किनकेयर समाधान देखें: ' + prodLink + ' - ' + sName;
+        } else if (mainSubj === 'health_wellness') {
+          msg = 'नमस्ते ' + target.name + ' जी! स्वास्थ्य, जोड़ दर्द व पोषण समाधान देखें: ' + prodLink + ' - ' + sName;
+        } else if (mainSubj === 'pashupalan') {
+          msg = 'नमस्ते ' + target.name + ' जी! गाय-भैंस दूध व फैट वृद्धि समाधान: ' + prodLink + ' - ' + sName;
+        } else {
+          msg = 'नमस्ते ' + target.name + ' जी! आरोग्यम बहीखाता व कृषि समाधान देखें: ' + prodLink + ' - ' + sName;
+        }
+      } else {
+        // Culturally Tailored WhatsApp Messages
+        if (mainSubj === 'beauty_care') {
+          // Woman-to-Woman Beauty & Skincare Message
+          msg = '🌸 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
+            'क्या आप भी प्राकृतिक, केमिकल-मुक्त और सुरक्षित सौंदर्य समाधान चाहती हैं?\n\n' +
+            '👉 *' + (item.title || 'हर्ब्स & मोर पर्सनल केयर') + '*\n' +
+            '✨ *फायदे:* ' + (item.benefit || 'त्वचा और बालों को दे 100% प्राकृतिक निखार।') + '\n\n' +
+            'पूरी जानकारी, उपयोग विधि व ऑर्डर करने के लिए नीचे लिंक देखें:\n' +
+            prodLink + '\n\n' +
+            'सुंदर दिखें, सुरक्षित रहें! 💖 — *' + sName + '* (' + sMob + ')';
+        } else if (mainSubj === 'health_wellness') {
+          // Health, Immunity & Disease Care Message
+          msg = '🩺 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
+            'आपके और आपके परिवार के उत्तम स्वास्थ्य हेतु प्रमाणित आयुर्वेदिक पोषण समाधान:\n\n' +
+            '👉 *' + (item.title || 'नेचुरामोरे हेल्थ केयर') + '*\n' +
+            '🌿 *मुख्य लाभ:* ' + (item.benefit || 'रोगों से बचाव, संपूर्ण पोषण व प्राकृतिक राहत।') + '\n\n' +
+            'विस्तृत जानकारी व डॉक्टरों की सलाह देखने हेतु लिंक पर क्लिक करें:\n' +
+            prodLink + '\n\n' +
+            'स्वस्थ रहें, दीर्घायु बनें! 🌿 — *' + sName + '* (' + sMob + ')';
+        } else if (mainSubj === 'pashupalan') {
+          // Cattle, Milk & Fat Booster Message
+          msg = '🐄 *राम राम ' + target.name + ' जी!* 🙏\n\n' +
+            'क्या आप अपनी गाय-भैंस का दूध 1 से 2 लीटर और फैट बढ़ाना चाहते हैं?\n\n' +
+            '👉 *' + (item.title || 'Pet-Vet CFC Plus') + '*\n' +
+            '🥛 *फायदा:* ' + (item.benefit || 'दूध में बढ़ोत्तरी, फैट वृद्धि और पशु की तंदुरुस्ती।') + '\n\n' +
+            'पशुपालकों के वास्तविक परिणाम देखने हेतु नीचे लिंक देखें:\n' +
+            prodLink + '\n\n' +
+            'सफेद क्रांति, खुशहाल किसान! 🥛 — *' + sName + '* (' + sMob + ')';
+        } else if (mainSubj === 'crop_doctor') {
+          // Farming & Organic Biofit Message
+          msg = '🌾 *राम राम ' + target.name + ' जी!* 🙏\n\n' +
+            'आपकी फसल की सुरक्षा, अधिक फुटाव और पैदावार बढ़ाने हेतु प्रमाणित जैविक समाधान:\n\n' +
+            '👉 *' + (item.title || 'बायोफिट जैविक उत्पाद') + '*\n' +
+            '🌱 *फायदा:* ' + (item.benefit || 'लागत कम करे और पैदावार में 25-40% बढ़ोत्तरी दे।') + '\n\n' +
+            'उपयोग विधि व किसान परिणाम देखने हेतु नीचे लिंक पर क्लिक करें:\n' +
+            prodLink + '\n\n' +
+            'जैविक खेती, समृद्ध किसान! 🌾 — *' + sName + '* (' + sMob + ')';
+        } else if (mainSubj === 'tube_videos') {
+          msg = '🎥 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
+            'आरोग्यम भारत का यह महत्वपूर्ण वीडियो अवश्य देखें:\n\n' +
+            '👉 *' + (item.title || 'सफल किसान वीडियो') + '*\n' +
+            '✨ *लाभ:* ' + (item.benefit || 'किसानों के वास्तविक परिणाम व तकनीक।') + '\n\n' +
+            'वीडियो देखने हेतु लिंक पर क्लिक करें:\n' +
+            (item.link || prodLink) + '\n\n' +
+            'धन्यवाद! — *' + sName + '*';
+        } else if (mainSubj === 'web_pages') {
+          msg = '🌐 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
+            'आरोग्यम भारत के इस महत्वपूर्ण डिजिटल पोर्टल पर पधारें:\n\n' +
+            '👉 *' + (item.title || 'आरोग्यम वेब पोर्टल') + '*\n' +
+            '✨ *सुविधा:* ' + (item.benefit || '100% मुफ़्त व उपयोगी डिजिटल सेवा।') + '\n\n' +
+            'सीधे पोर्टल खोलने हेतु नीचे लिंक पर क्लिक करें:\n' +
+            prodLink + '\n\n' +
+            'आरोग्यम भारत — आपकी अपनी डिजिटल सेवा! 🌿 — *' + sName + '* (' + sMob + ')';
+        } else if (mainSubj === 'ebooks_guides') {
+          msg = '📚 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
+            'आरोग्यम भारत डिजिटल ई-लाइब्रेरी से आपके लिए विशेष ई-बुक मार्गदर्शिका:\n\n' +
+            '👉 *' + (item.title || 'डिजिटल ई-बुक गाइड') + '*\n' +
+            '✨ *मुख्य लाभ:* ' + (item.benefit || 'विस्तृत जानकारी व व्यावहारिक समाधान।') + '\n\n' +
+            'ई-बुक पढ़ने व डाउनलोड करने हेतु नीचे लिंक देखें:\n' +
+            prodLink + '\n\n' +
+            'ज्ञान बढ़ाएं, प्रगति पाएं! 📖 — *' + sName + '* (' + sMob + ')';
+        } else if (mainSubj === 'suvichar') {
+          if (item.hook || item.shayari) {
+            msg = (item.title ? '*' + item.title + '*\n\n' : '') +
+              (item.hook ? item.hook + '\n\n' : '') +
+              (item.shayari ? '✨ ' + item.shayari + '\n\n' : '') +
+              (item.cta ? item.cta + '\n' : '') +
+              prodLink + '\n\n— *' + sName + '* (' + sMob + ')';
+          } else {
+            msg = (item.text || 'आरोग्यम भारत में आपका स्वागत है!') + '\n\n' +
+              'अधिक जानकारी: ' + prodLink + '\n\n— *' + sName + '* (' + sMob + ')';
+          }
         } else {
           msg = (item.text || 'आरोग्यम भारत में आपका स्वागत है!') + '\n\n' +
             'अधिक जानकारी: ' + prodLink + '\n\n— *' + sName + '* (' + sMob + ')';
         }
-      } else {
-        msg = (item.text || 'आरोग्यम भारत में आपका स्वागत है!') + '\n\n' +
-          'अधिक जानकारी: ' + prodLink + '\n\n— *' + sName + '* (' + sMob + ')';
       }
     }
+
+    previewEl.value = msg;
   }
 
-  previewEl.value = msg;
-}
-
-function sendAndNext(forcedMode) {
-  if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
-    if (typeof window.openGuestLoginModal === 'function') {
-      window.openGuestLoginModal(() => sendAndNext(forcedMode), { title: 'संदेश भेजने हेतु लॉगिन करें' });
-    }
-    return;
-  }
-  const list = getHubQueueList();
-  if (hubCurrentQueueIndex >= list.length) {
-    if (confirm('🎉 बधाई! कतार के सभी संपर्क पूरे हो चुके हैं।\n\nक्या आप कतार रीसेट करके दोबारा संदेश भेजना चाहते हैं?')) {
-      resetHubQueue(false);
-    }
-    return;
-  }
-
-  const mode = forcedMode || currentAutomationMode;
-  const target = list[hubCurrentQueueIndex];
-  const msg = document.getElementById('hubMessagePreviewText')?.value || '';
-
-  if (mode === 'whatsapp') {
-    // Always open target contact's WhatsApp directly so 1-by-1 sequential queue works seamlessly
-    if (hubAttachedImageFile && typeof showToast === 'function') {
-      showToast('💬 WhatsApp खुल रहा है! कृपया अटैचमेंट (+) से फ़ोटो चुनें।', 'info');
-    }
-    window.open(`https://api.whatsapp.com/send?phone=91${target.mobile}&text=${encodeURIComponent(msg)}`, '_blank');
-    incrementTodayActionCount('wa');
-  } else {
-    window.location.href = `sms:${target.mobile}?body=${encodeURIComponent(msg)}`;
-    incrementTodayActionCount('sms');
-  }
-
-  hubSentCount++;
-  hubCurrentQueueIndex++;
-  updateHubQueueProgressUI();
-  renderTodoPlanner();
-}
-
-function sendBroadcastToWhatsApp() {
-  const msg = document.getElementById('hubMessagePreviewText')?.value || '';
-  if (!msg) return;
-  if (navigator.share) {
-    navigator.share({
-      title: 'Aarogyam India',
-      text: msg
-    }).catch(err => {
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-    });
-  } else {
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-  }
-}
-
-function callAndRemarkActiveTarget() {
-  const list = getHubQueueList();
-  const target = list[hubCurrentQueueIndex];
-  if (!target) return;
-
-  // Setup Remark Modal for this contact
-  const modal = document.getElementById('callRemarkModal');
-  const targetNameEl = document.getElementById('callRemarkTargetName');
-  const targetIdInput = document.getElementById('callRemarkContactId');
-  const remarkText = document.getElementById('callRemarkText');
-  const nextDate = document.getElementById('callRemarkNextDate');
-
-  if (modal && targetIdInput) {
-    targetIdInput.value = target.id;
-    if (targetNameEl) targetNameEl.textContent = `${target.name} (${target.mobile})`;
-    if (remarkText) remarkText.value = '';
-    const targetAmtEl = document.getElementById('callRemarkTargetAmount');
-    if (targetAmtEl) targetAmtEl.value = target.target_amount || '';
-    const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
-    if (achievedAmtEl) achievedAmtEl.value = '';
-    if (nextDate) {
-      const tom = new Date();
-      tom.setDate(tom.getDate() + 1);
-      nextDate.value = tom.toISOString().split('T')[0];
-    }
-    modal.style.removeProperty('display');
-    modal.style.setProperty('display', 'flex', 'important');
-  }
-
-  // Increment Call Counter
-  incrementTodayActionCount('call');
-
-  // Auto-advance Follow-up Workbench Queue to Next Contact immediately
-  if (list.length > 0) {
-    if (hubCurrentQueueIndex < list.length - 1) {
-      hubCurrentQueueIndex++;
-    } else {
-      hubCurrentQueueIndex = 0;
-    }
-    hubSentCount++;
-    updateHubQueueProgressUI();
-  }
-
-  // Trigger phone dialer
-  window.location.href = `tel:${target.mobile}`;
-}
-
-function skipToNextTarget() {
-  const list = getHubQueueList();
-  if (hubCurrentQueueIndex < list.length - 1) {
-    hubCurrentQueueIndex++;
-    updateHubQueueProgressUI();
-  } else {
-    alert('आप कतार के अंतिम संपर्क पर हैं!');
-  }
-}
-
-function copyMessageText() {
-  const previewEl = document.getElementById('hubMessagePreviewText');
-  if (previewEl) {
-    previewEl.select();
-    navigator.clipboard.writeText(previewEl.value);
-    alert('✓ संदेश कॉपी हो गया!');
-  }
-}
-
-// =============================================================
-// MASTER SMART BUSINESS DIARY - EXTENSIONS & AUTOMATIONS
-// =============================================================
-
-let selectedContactIds = new Set();
-let currentFollowupDateFilter = '';
-let activeQueueList = [];
-let activeQueueIndex = 0;
-let activeQueueMode = 'whatsapp';
-
-// Standard Aarogyam Share ID Resolver
-function getAppUserShareId() {
-  try {
-    const mob = getUserMobile();
-    if (mob === '7049294111') return 'AI000072';
-    if (mob === '7974422572') return 'AI000004';
-
-    if (window.getUserShareId && typeof window.getUserShareId === 'function') {
-      const sid = window.getUserShareId();
-      if (sid) return sid;
-    }
-    // Check session.js standard object
-    if (window.getCurrentUser && typeof window.getCurrentUser === 'function') {
-      const cu = window.getCurrentUser();
-      if (cu && cu.share_id) return cu.share_id;
-      if (cu && cu.mobile) return 'AI' + cu.mobile.slice(-6);
-    }
-    const userKeys = ['AI_PROFILE', 'AI_USER', 'UCAS_USER', 'aarogyam_user_profile', 'aarogyam_auth_user'];
-    for (const k of userKeys) {
-      const val = localStorage.getItem(k);
-      if (val) {
-        try {
-          const u = JSON.parse(val);
-          if (u.share_id) return u.share_id;
-          if (u.referral_code) return u.referral_code;
-          if (u.mobile) return 'AI' + String(u.mobile).replace(/\D/g, '').slice(-6);
-        } catch (_) { }
+  function sendAndNext(forcedMode) {
+    if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+      if (typeof window.openGuestLoginModal === 'function') {
+        window.openGuestLoginModal(() => sendAndNext(forcedMode), { title: 'संदेश भेजने हेतु लॉगिन करें' });
       }
-    }
-    if (mob && mob.length >= 6) return 'AI' + mob.slice(-6);
-  } catch (_) { }
-  return 'AI000004';
-}
-
-function getAppUserProfileId() {
-  try {
-    const mob = getUserMobile();
-    if (mob === '7049294111') return '8be4dbb6-2078-4ddd-955c-bc2e557557c7';
-    if (mob === '7974422572') return '52ef705c-bb45-4137-bee4-a3f8df73b676';
-
-    const userKeys = ['AI_PROFILE', 'AI_USER', 'UCAS_USER', 'aarogyam_user_profile', 'aarogyam_auth_user'];
-    for (const k of userKeys) {
-      const val = localStorage.getItem(k);
-      if (val) {
-        try {
-          const u = JSON.parse(val);
-          if (u && u.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(u.id)) {
-            return u.id;
-          }
-        } catch (_) { }
-      }
-    }
-    const idKeys = ['profile_id', 'user_id', 'aim_user_id', 'aarogyam_profile_id'];
-    for (const k of idKeys) {
-      const val = localStorage.getItem(k);
-      if (val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val)) {
-        return val;
-      }
-    }
-    return (mob === '7049294111') ? '8be4dbb6-2078-4ddd-955c-bc2e557557c7' : '52ef705c-bb45-4137-bee4-a3f8df73b676';
-  } catch (_) { }
-  return '52ef705c-bb45-4137-bee4-a3f8df73b676';
-}
-
-// Accordion Step Toggler
-function toggleAccordion(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
-}
-
-// Step-by-Step Hindi Audio Player
-function playStepAudio(stepNum, btnEl) {
-  if (!('speechSynthesis' in window)) {
-    alert('आपके ब्राउज़र में आवाज़ (Text-to-Speech) सपोर्ट नहीं है।');
-    return;
-  }
-
-  // Auto open the matching accordion step so the user reads and hears simultaneously
-  const accEl = document.getElementById('accStep' + stepNum);
-  if (accEl && (accEl.style.display === 'none' || !accEl.style.display)) {
-    accEl.style.display = 'block';
-  }
-
-  if (window.speechSynthesis.speaking) {
-    window.speechSynthesis.cancel();
-    document.querySelectorAll('.step-audio-btn').forEach(b => {
-      b.innerHTML = '<span>🔊</span> <span>ऑडियो सुनें</span>';
-    });
-    if (window._currentActiveStepAudio === stepNum) {
-      window._currentActiveStepAudio = null;
       return;
     }
-  }
-
-  window._currentActiveStepAudio = stepNum;
-
-  const stepScripts = {
-    1: "स्टेप एक: मासिक लक्ष्य व तारीख सीमा। सबसे पहले 'मासिक लक्ष्य सेट करें' बटन दबाकर महीने का कुल टर्नओवर लक्ष्य, कॉल्स संख्या और बहीखाता वसूली टारगेट तय करें। यही आपके पूरे महीने का मुख्य दिशा-निर्देश है।",
-    2: "स्टेप दो: स्पीडोमीटर कॉकपिट व 3 परफॉर्मेंस ज़ोन। बीच का स्पीडोमीटर आपकी लाइव प्रगति दिखाता है। शून्य से सौ प्रतिशत तक हरा ज़ोन, एक सौ एक से एक सौ बीस प्रतिशत तक नारंगी सुपर अचीवर ज़ोन और एक सौ बीस प्रतिशत के ऊपर ब्लैक डायमंड क्लब है।",
-    3: "स्टेप तीन: संपर्कों पर टारगेट आवंटन व गैप खत्म करना। यहाँ कुल मास्टर लक्ष्य में से किसानों और टीम साथियों पर चढ़ा हुआ टारगेट दिखता है। जब आप डायरी में साथियों पर व्यक्तिगत लक्ष्य तय करते हैं, तो बाकी आवंटन गैप शून्य हो जाता है।",
-    4: "स्टेप चार: पांच-बिंदु दैनिक व मासिक सब-मीटर। सेल्स, टीम जॉइनिंग, आज की कॉल्स, आज के व्हाट्सएप और बहीखाता वसूली के पांच अलग-अलग मीटर हैं। जैसे ही आप फील्ड में कॉल या मैसेज करते हैं, यह मीटर खुद ब खुद आगे बढ़ते हैं।",
-    5: "स्टेप पांच: ऑटो कंज्यूमर यानी एसी छह-माह मुफ़्त गिफ्ट स्कीम। जो भी किसान या ग्राहक आपसे लगातार पांच महीने तक उत्पाद खरीदता है, उसे छठवें महीने कंपनी की ओर से सौ प्रतिशत मुफ़्त उपहार या दवा का लाभ मिलता है।"
-  };
-
-  const textToSpeak = stepScripts[stepNum] || "आरोग्यम मेरी डायरी में आपका स्वागत है।";
-  const utterance = new SpeechSynthesisUtterance(textToSpeak);
-  utterance.lang = 'hi-IN';
-  utterance.rate = 0.95;
-
-  const voices = window.speechSynthesis.getVoices();
-  const hiVoice = voices.find(v => v.lang && (v.lang.includes('hi') || v.lang.includes('HI')));
-  if (hiVoice) utterance.voice = hiVoice;
-
-  // Visual button state
-  const allStepBtns = document.querySelectorAll('.step-audio-btn');
-  allStepBtns.forEach(b => {
-    b.innerHTML = '<span>🔊</span> <span>ऑडियो सुनें</span>';
-  });
-
-  const activeBtn = btnEl || event?.currentTarget || document.querySelectorAll('.step-audio-btn')[stepNum - 1];
-  if (activeBtn) {
-    activeBtn.innerHTML = '<span>⏸️</span> <span>रोकें</span>';
-  }
-
-  utterance.onend = function () {
-    window._currentActiveStepAudio = null;
-    if (activeBtn) activeBtn.innerHTML = '<span>🔊</span> <span>ऑडियो सुनें</span>';
-  };
-
-  utterance.onerror = function () {
-    window._currentActiveStepAudio = null;
-    if (activeBtn) activeBtn.innerHTML = '<span>🔊</span> <span>ऑडियो सुनें</span>';
-  };
-
-  window.speechSynthesis.speak(utterance);
-}
-
-// Checkbox Queue Toggles
-function toggleSelectAll(checked) {
-  const checkboxes = document.querySelectorAll('.diary-contact-checkbox');
-  checkboxes.forEach(cb => {
-    cb.checked = checked;
-    const id = cb.getAttribute('data-id');
-    if (id) {
-      if (checked) selectedContactIds.add(id);
-      else selectedContactIds.delete(id);
+    const list = getHubQueueList();
+    if (hubCurrentQueueIndex >= list.length) {
+      if (confirm('🎉 बधाई! कतार के सभी संपर्क पूरे हो चुके हैं।\n\nक्या आप कतार रीसेट करके दोबारा संदेश भेजना चाहते हैं?')) {
+        resetHubQueue(false);
+      }
+      return;
     }
-  });
-  hubCurrentQueueIndex = 0;
-  hubSentCount = 0;
-  lastAlignedTargetId = null;
-  updateQueueBadge();
-  updateHubQueueProgressUI();
-}
 
-function toggleContactSelect(id, checked) {
-  if (!id) return;
-  if (checked) selectedContactIds.add(id);
-  else selectedContactIds.delete(id);
-  hubCurrentQueueIndex = 0;
-  hubSentCount = 0;
-  lastAlignedTargetId = null;
-  updateQueueBadge();
-  updateHubQueueProgressUI();
-}
+    const mode = forcedMode || currentAutomationMode;
+    const target = list[hubCurrentQueueIndex];
+    const msg = document.getElementById('hubMessagePreviewText')?.value || '';
 
-function updateQueueBadge() {
-  const badge = document.getElementById('selectedQueueCountBadge');
-  if (badge) {
-    badge.textContent = `${selectedContactIds.size} चुने गए`;
-  }
-}
+    if (mode === 'whatsapp') {
+      // Always open target contact's WhatsApp directly so 1-by-1 sequential queue works seamlessly
+      if (hubAttachedImageFile && typeof showToast === 'function') {
+        showToast('💬 WhatsApp खुल रहा है! कृपया अटैचमेंट (+) से फ़ोटो चुनें।', 'info');
+      }
+      window.open(`https://api.whatsapp.com/send?phone=91${target.mobile}&text=${encodeURIComponent(msg)}`, '_blank');
+      incrementTodayActionCount('wa');
+    } else {
+      window.location.href = `sms:${target.mobile}?body=${encodeURIComponent(msg)}`;
+      incrementTodayActionCount('sms');
+    }
 
-// Date Filter
-function handleDateFilter(dateStr) {
-  currentFollowupDateFilter = (dateStr || '').trim();
-  renderDiaryFollowups();
-}
-
-// Queue Runner
-function startQueue(mode) {
-  activeQueueMode = mode;
-  let entries = getLocalDiaryEntries();
-
-  // If specific contacts are selected via checkboxes, run queue on them
-  if (selectedContactIds.size > 0) {
-    activeQueueList = entries.filter(e => selectedContactIds.has(e.id));
-  } else {
-    // Otherwise run queue on currently filtered list
-    activeQueueList = entries.filter(e => {
-      if (currentFollowupFilter === 'customer' && e.type !== 'customer') return false;
-      if (currentFollowupFilter === 'prospect' && (e.type !== 'team' || e.team_status !== 'prospect')) return false;
-      if (currentFollowupFilter === 'joined' && (e.type !== 'team' || e.team_status !== 'joined')) return false;
-      if (currentFollowupFilter === 'active' && (e.type !== 'team' || e.team_status !== 'active')) return false;
-      if (currentFollowupFilter === 'core' && (e.type !== 'team' || e.team_status !== 'core')) return false;
-      if (currentFollowupFilter === 'dues' && Number(e.due_amount) <= 0) return false;
-      return true;
-    });
-  }
-
-  if (!activeQueueList || activeQueueList.length === 0) {
-    alert('क्यू चलाने के लिए कोई संपर्क नहीं मिला!');
-    return;
-  }
-
-  activeQueueIndex = 0;
-  executeCurrentQueueItem();
-}
-
-function executeCurrentQueueItem() {
-  if (activeQueueIndex >= activeQueueList.length) {
-    alert('🎉 बधाई! आपकी आज की क्यू सफलतापूर्वक पूरी हो गई है!');
-    selectedContactIds.clear();
-    updateQueueBadge();
-    renderDiaryFollowups();
+    hubSentCount++;
+    hubCurrentQueueIndex++;
+    updateHubQueueProgressUI();
     renderTodoPlanner();
-    return;
   }
 
-  const currentEntry = activeQueueList[activeQueueIndex];
-
-  if (activeQueueMode === 'whatsapp') {
-    openSmartFollowupPicker(currentEntry.id);
-  } else if (activeQueueMode === 'sms') {
-    const sMob = getUserMobile();
-    const sName = getUserDisplayName();
-    const shareId = getAppUserShareId();
-    const smsBody = `नमस्ते ${currentEntry.name} जी! आरोग्यम इंडिया से ${sName}। जैविक कृषि व स्वास्थ्य उत्पादों की जानकारी हेतु देखें: https://aarogyamindia.online/?ref=${shareId}`;
-    window.open(`sms:${currentEntry.mobile}?body=${encodeURIComponent(smsBody)}`, '_self');
-
-    // Prompt for next
-    setTimeout(() => {
-      if (confirm(`अगले संपर्क (${activeQueueIndex + 2}/${activeQueueList.length}) पर आगे बढ़ें?`)) {
-        activeQueueIndex++;
-        executeCurrentQueueItem();
-      }
-    }, 1000);
-  } else if (activeQueueMode === 'call') {
-    openCallQueue(currentEntry.id);
-  }
-}
-
-function stepQueueNext() {
-  activeQueueIndex++;
-  executeCurrentQueueItem();
-}
-
-// Call Queue with Instant Remark Modal
-function openCallQueue(id, mobile) {
-  const entries = getLocalDiaryEntries();
-  const cleanId = String(id || '').trim();
-  const cleanMob = sanitize10DigitMobile(mobile || id || '');
-  const entry = entries.find(e => 
-    (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
-    (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
-  );
-  if (!entry) return;
-  if (!entry.id) entry.id = 'ct_' + (cleanMob || Date.now());
-
-  // Immediately record the call action in entry.activity_log so history is ALWAYS recorded!
-  if (!entry.activity_log) entry.activity_log = [];
-  entry.activity_log.unshift({
-    type: 'call',
-    remark: '📞 आउटगोइंग कॉल की गई',
-    timestamp: new Date().toISOString()
-  });
-  entry.followup_done = true;
-  saveLocalDiaryEntries(entries);
-  syncDiaryToVaultAsync(entries);
-  incrementTodayActionCount('call');
-
-  // Trigger phone dialer
-  window.open(`tel:${entry.mobile}`, '_self');
-
-  // After dialer, setup Call Outcome / Remark Modal
-  setTimeout(() => {
-    openCallRemarkModalForContact(entry.id, entry.mobile);
-  }, 1200);
-}
-
-// Quick 1-Tap Call Outcome Handlers (Points 6 & 7)
-function recordQuickCallOutcome(outcomeType) {
-  const activeTarget = (typeof hubCurrentQueueIndex !== 'undefined') ? getHubQueueList()[hubCurrentQueueIndex] : null;
-  const rawId = document.getElementById('callRemarkContactId')?.value;
-  const targetId = rawId || activeTarget?.id || activeTarget?.mobile;
-  if (!targetId) return;
-
-  const entries = getLocalDiaryEntries();
-  const entry = entries.find(item => (item.id === targetId || sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(targetId)) || (activeTarget && sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(activeTarget.mobile)));
-  if (!entry) return;
-
-  if (!entry.activity_log) entry.activity_log = [];
-
-  let remarkText = '';
-  let badgeText = '';
-  if (outcomeType === 'not_received') {
-    remarkText = '📵 कॉल नहीं उठाया (Do Not Receive)';
-    badgeText = 'कॉल नहीं उठाया';
-  } else if (outcomeType === 'switched_off') {
-    remarkText = '📴 स्विच ऑफ / नेटवर्क क्षेत्र से बाहर (Switched Off)';
-    badgeText = 'स्विच ऑफ';
-  } else {
-    remarkText = (document.getElementById('callRemarkText')?.value || '').trim() || '📞 कॉल पर बातचीत संपन्न';
-    badgeText = 'बातचीत पूरी';
-  }
-
-  const nextDate = document.getElementById('callRemarkNextDate')?.value || '';
-
-  entry.activity_log.unshift({
-    type: 'call_' + outcomeType,
-    remark: remarkText,
-    timestamp: new Date().toISOString(),
-    next_followup_date: nextDate
-  });
-
-  if (nextDate) entry.next_followup_date = nextDate;
-  entry.followup_done = true;
-
-  saveLocalDiaryEntries(entries);
-  syncDiaryToVaultAsync(entries);
-
-  // Increment today's call counter & update To-Do dynamic score
-  incrementTodayActionCount('call');
-
-  closeCallRemarkModal();
-  if (typeof renderTodoPlanner === 'function') renderTodoPlanner();
-  if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
-
-  // Auto-advance Follow-up Hub Queue immediately on quick outcome to next contact
-  if (typeof hubCurrentQueueIndex !== 'undefined') {
-    const hList = getHubQueueList();
-    if (hList.length > 0) {
-      if (hubCurrentQueueIndex < hList.length - 1) {
-        hubCurrentQueueIndex++;
-      } else {
-        hubCurrentQueueIndex = 0;
-      }
-      updateHubQueueProgressUI();
+  function sendBroadcastToWhatsApp() {
+    const msg = document.getElementById('hubMessagePreviewText')?.value || '';
+    if (!msg) return;
+    if (navigator.share) {
+      navigator.share({
+        title: 'Aarogyam India',
+        text: msg
+      }).catch(err => {
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+      });
+    } else {
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
     }
   }
-  if (typeof showToast === 'function') showToast(`✅ परिणाम दर्ज: ${badgeText} (अगला संपर्क लोड हुआ)`, 'success');
-}
 
-function closeCallRemarkModal() {
-  const modal = document.getElementById('callRemarkModal');
-  if (modal) {
-    modal.classList.remove('show');
-    modal.classList.remove('active');
-    modal.style.removeProperty('display');
-    modal.style.setProperty('display', 'none', 'important');
-  }
-  const planModal = document.getElementById('remarkAndPlanModal');
-  if (planModal) {
-    planModal.classList.remove('show');
-    planModal.classList.remove('active');
-    planModal.style.removeProperty('display');
-    planModal.style.setProperty('display', 'none', 'important');
-  }
-  const btn = document.getElementById('callRemarkSubmitBtn');
-  if (btn) {
-    btn.disabled = false;
-    btn.textContent = '✓ सुरक्षित करें';
-  }
-  const targetAmtEl = document.getElementById('callRemarkTargetAmount');
-  if (targetAmtEl) targetAmtEl.value = '';
-  const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
-  if (achievedAmtEl) achievedAmtEl.value = '';
-  const remarkText = document.getElementById('callRemarkText');
-  if (remarkText) remarkText.value = '';
-}
+  function callAndRemarkActiveTarget() {
+    const list = getHubQueueList();
+    const target = list[hubCurrentQueueIndex];
+    if (!target) return;
 
-function saveCallRemark(e) {
-  if (e && typeof e.preventDefault === 'function') e.preventDefault();
-  const btn = document.getElementById('callRemarkSubmitBtn') || (e && e.target);
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = '✓ सुरक्षित हो रहा है...';
-  }
+    // Setup Remark Modal for this contact
+    const modal = document.getElementById('callRemarkModal');
+    const targetNameEl = document.getElementById('callRemarkTargetName');
+    const targetIdInput = document.getElementById('callRemarkContactId');
+    const remarkText = document.getElementById('callRemarkText');
+    const nextDate = document.getElementById('callRemarkNextDate');
 
-  const activeTarget = (typeof hubCurrentQueueIndex !== 'undefined') ? getHubQueueList()[hubCurrentQueueIndex] : null;
-  const rawId = document.getElementById('callRemarkContactId')?.value;
-  const targetId = rawId || activeTarget?.id || activeTarget?.mobile;
-  const remark = (document.getElementById('callRemarkText')?.value || '').trim();
-  const finalRemark = remark || '📞 कॉल पर बातचीत संपन्न';
-  const nextDate = document.getElementById('callRemarkNextDate')?.value || '';
-  const targetAmt = Number(document.getElementById('callRemarkTargetAmount')?.value) || 0;
-  const achievedAmt = Number(document.getElementById('callRemarkAchievedAmount')?.value) || 0;
+    if (modal && targetIdInput) {
+      targetIdInput.value = target.id;
+      if (targetNameEl) targetNameEl.textContent = `${target.name} (${target.mobile})`;
+      if (remarkText) remarkText.value = '';
+      const targetAmtEl = document.getElementById('callRemarkTargetAmount');
+      if (targetAmtEl) targetAmtEl.value = target.target_amount || '';
+      const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
+      if (achievedAmtEl) achievedAmtEl.value = '';
+      if (nextDate) {
+        const tom = new Date();
+        tom.setDate(tom.getDate() + 1);
+        nextDate.value = tom.toISOString().split('T')[0];
+      }
+      modal.style.removeProperty('display');
+      modal.style.setProperty('display', 'flex', 'important');
+    }
 
-  const entries = getLocalDiaryEntries();
-  const entry = entries.find(item => (targetId && (item.id === targetId || sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(targetId))) || (activeTarget && sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(activeTarget.mobile)));
-  if (entry) {
-    if (!entry.activity_log) entry.activity_log = [];
-    entry.activity_log.unshift({
-      type: 'call',
-      remark: finalRemark,
-      target_amount: targetAmt,
-      achieved_amount: achievedAmt,
-      timestamp: new Date().toISOString(),
-      next_followup_date: nextDate
-    });
-    if (nextDate) entry.next_followup_date = nextDate;
-    if (targetAmt > 0) entry.target_amount = targetAmt;
-    if (achievedAmt > 0) entry.achieved_amount = (Number(entry.achieved_amount) || 0) + achievedAmt;
-    entry.followup_done = true;
-    saveLocalDiaryEntries(entries);
-    syncDiaryToVaultAsync(entries);
-
-    // Increment Today's Call Count
+    // Increment Call Counter
     incrementTodayActionCount('call');
-  }
 
-  closeCallRemarkModal();
-  renderDiaryFollowups();
-  renderTodoPlanner();
-
-  // Auto-advance Follow-up Hub Queue to next contact immediately
-  if (typeof hubCurrentQueueIndex !== 'undefined') {
-    const hList = getHubQueueList();
-    if (hList.length > 0) {
-      if (hubCurrentQueueIndex < hList.length - 1) {
+    // Auto-advance Follow-up Workbench Queue to Next Contact immediately
+    if (list.length > 0) {
+      if (hubCurrentQueueIndex < list.length - 1) {
         hubCurrentQueueIndex++;
       } else {
         hubCurrentQueueIndex = 0;
       }
+      hubSentCount++;
       updateHubQueueProgressUI();
+    }
+
+    // Trigger phone dialer
+    window.location.href = `tel:${target.mobile}`;
+  }
+
+  function skipToNextTarget() {
+    const list = getHubQueueList();
+    if (hubCurrentQueueIndex < list.length - 1) {
+      hubCurrentQueueIndex++;
+      updateHubQueueProgressUI();
+    } else {
+      alert('आप कतार के अंतिम संपर्क पर हैं!');
     }
   }
 
-  if (activeQueueList.length > 0 && activeQueueIndex < activeQueueList.length - 1) {
+  function copyMessageText() {
+    const previewEl = document.getElementById('hubMessagePreviewText');
+    if (previewEl) {
+      previewEl.select();
+      navigator.clipboard.writeText(previewEl.value);
+      alert('✓ संदेश कॉपी हो गया!');
+    }
+  }
+
+  // =============================================================
+  // MASTER SMART BUSINESS DIARY - EXTENSIONS & AUTOMATIONS
+  // =============================================================
+
+  let selectedContactIds = new Set();
+  let currentFollowupDateFilter = '';
+  let activeQueueList = [];
+  let activeQueueIndex = 0;
+  let activeQueueMode = 'whatsapp';
+
+  // Standard Aarogyam Share ID Resolver
+  function getAppUserShareId() {
+    try {
+      const mob = getUserMobile();
+      if (mob === '7049294111') return 'AI000072';
+      if (mob === '7974422572') return 'AI000004';
+
+      if (window.getUserShareId && typeof window.getUserShareId === 'function') {
+        const sid = window.getUserShareId();
+        if (sid) return sid;
+      }
+      // Check session.js standard object
+      if (window.getCurrentUser && typeof window.getCurrentUser === 'function') {
+        const cu = window.getCurrentUser();
+        if (cu && cu.share_id) return cu.share_id;
+        if (cu && cu.mobile) return 'AI' + cu.mobile.slice(-6);
+      }
+      const userKeys = ['AI_PROFILE', 'AI_USER', 'UCAS_USER', 'aarogyam_user_profile', 'aarogyam_auth_user'];
+      for (const k of userKeys) {
+        const val = localStorage.getItem(k);
+        if (val) {
+          try {
+            const u = JSON.parse(val);
+            if (u.share_id) return u.share_id;
+            if (u.referral_code) return u.referral_code;
+            if (u.mobile) return 'AI' + String(u.mobile).replace(/\D/g, '').slice(-6);
+          } catch (_) { }
+        }
+      }
+      if (mob && mob.length >= 6) return 'AI' + mob.slice(-6);
+    } catch (_) { }
+    return 'AI000004';
+  }
+
+  function getAppUserProfileId() {
+    try {
+      const mob = getUserMobile();
+      if (mob === '7049294111') return '8be4dbb6-2078-4ddd-955c-bc2e557557c7';
+      if (mob === '7974422572') return '52ef705c-bb45-4137-bee4-a3f8df73b676';
+
+      const userKeys = ['AI_PROFILE', 'AI_USER', 'UCAS_USER', 'aarogyam_user_profile', 'aarogyam_auth_user'];
+      for (const k of userKeys) {
+        const val = localStorage.getItem(k);
+        if (val) {
+          try {
+            const u = JSON.parse(val);
+            if (u && u.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(u.id)) {
+              return u.id;
+            }
+          } catch (_) { }
+        }
+      }
+      const idKeys = ['profile_id', 'user_id', 'aim_user_id', 'aarogyam_profile_id'];
+      for (const k of idKeys) {
+        const val = localStorage.getItem(k);
+        if (val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val)) {
+          return val;
+        }
+      }
+      return (mob === '7049294111') ? '8be4dbb6-2078-4ddd-955c-bc2e557557c7' : '52ef705c-bb45-4137-bee4-a3f8df73b676';
+    } catch (_) { }
+    return '52ef705c-bb45-4137-bee4-a3f8df73b676';
+  }
+
+  // Accordion Step Toggler
+  function toggleAccordion(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+  }
+
+  // Step-by-Step Hindi Audio Player
+  function playStepAudio(stepNum, btnEl) {
+    if (!('speechSynthesis' in window)) {
+      alert('आपके ब्राउज़र में आवाज़ (Text-to-Speech) सपोर्ट नहीं है।');
+      return;
+    }
+
+    // Auto open the matching accordion step so the user reads and hears simultaneously
+    const accEl = document.getElementById('accStep' + stepNum);
+    if (accEl && (accEl.style.display === 'none' || !accEl.style.display)) {
+      accEl.style.display = 'block';
+    }
+
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+      document.querySelectorAll('.step-audio-btn').forEach(b => {
+        b.innerHTML = '<span>🔊</span> <span>ऑडियो सुनें</span>';
+      });
+      if (window._currentActiveStepAudio === stepNum) {
+        window._currentActiveStepAudio = null;
+        return;
+      }
+    }
+
+    window._currentActiveStepAudio = stepNum;
+
+    const stepScripts = {
+      1: "स्टेप एक: मासिक लक्ष्य व तारीख सीमा। सबसे पहले 'मासिक लक्ष्य सेट करें' बटन दबाकर महीने का कुल टर्नओवर लक्ष्य, कॉल्स संख्या और बहीखाता वसूली टारगेट तय करें। यही आपके पूरे महीने का मुख्य दिशा-निर्देश है।",
+      2: "स्टेप दो: स्पीडोमीटर कॉकपिट व 3 परफॉर्मेंस ज़ोन। बीच का स्पीडोमीटर आपकी लाइव प्रगति दिखाता है। शून्य से सौ प्रतिशत तक हरा ज़ोन, एक सौ एक से एक सौ बीस प्रतिशत तक नारंगी सुपर अचीवर ज़ोन और एक सौ बीस प्रतिशत के ऊपर ब्लैक डायमंड क्लब है।",
+      3: "स्टेप तीन: संपर्कों पर टारगेट आवंटन व गैप खत्म करना। यहाँ कुल मास्टर लक्ष्य में से किसानों और टीम साथियों पर चढ़ा हुआ टारगेट दिखता है। जब आप डायरी में साथियों पर व्यक्तिगत लक्ष्य तय करते हैं, तो बाकी आवंटन गैप शून्य हो जाता है।",
+      4: "स्टेप चार: पांच-बिंदु दैनिक व मासिक सब-मीटर। सेल्स, टीम जॉइनिंग, आज की कॉल्स, आज के व्हाट्सएप और बहीखाता वसूली के पांच अलग-अलग मीटर हैं। जैसे ही आप फील्ड में कॉल या मैसेज करते हैं, यह मीटर खुद ब खुद आगे बढ़ते हैं।",
+      5: "स्टेप पांच: ऑटो कंज्यूमर यानी एसी छह-माह मुफ़्त गिफ्ट स्कीम। जो भी किसान या ग्राहक आपसे लगातार पांच महीने तक उत्पाद खरीदता है, उसे छठवें महीने कंपनी की ओर से सौ प्रतिशत मुफ़्त उपहार या दवा का लाभ मिलता है।"
+    };
+
+    const textToSpeak = stepScripts[stepNum] || "आरोग्यम मेरी डायरी में आपका स्वागत है।";
+    const utterance = new SpeechSynthesisUtterance(textToSpeak);
+    utterance.lang = 'hi-IN';
+    utterance.rate = 0.95;
+
+    const voices = window.speechSynthesis.getVoices();
+    const hiVoice = voices.find(v => v.lang && (v.lang.includes('hi') || v.lang.includes('HI')));
+    if (hiVoice) utterance.voice = hiVoice;
+
+    // Visual button state
+    const allStepBtns = document.querySelectorAll('.step-audio-btn');
+    allStepBtns.forEach(b => {
+      b.innerHTML = '<span>🔊</span> <span>ऑडियो सुनें</span>';
+    });
+
+    const activeBtn = btnEl || event?.currentTarget || document.querySelectorAll('.step-audio-btn')[stepNum - 1];
+    if (activeBtn) {
+      activeBtn.innerHTML = '<span>⏸️</span> <span>रोकें</span>';
+    }
+
+    utterance.onend = function () {
+      window._currentActiveStepAudio = null;
+      if (activeBtn) activeBtn.innerHTML = '<span>🔊</span> <span>ऑडियो सुनें</span>';
+    };
+
+    utterance.onerror = function () {
+      window._currentActiveStepAudio = null;
+      if (activeBtn) activeBtn.innerHTML = '<span>🔊</span> <span>ऑडियो सुनें</span>';
+    };
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // Checkbox Queue Toggles
+  function toggleSelectAll(checked) {
+    const checkboxes = document.querySelectorAll('.diary-contact-checkbox');
+    checkboxes.forEach(cb => {
+      cb.checked = checked;
+      const id = cb.getAttribute('data-id');
+      if (id) {
+        if (checked) selectedContactIds.add(id);
+        else selectedContactIds.delete(id);
+      }
+    });
+    hubCurrentQueueIndex = 0;
+    hubSentCount = 0;
+    lastAlignedTargetId = null;
+    updateQueueBadge();
+    updateHubQueueProgressUI();
+  }
+
+  function toggleContactSelect(id, checked) {
+    if (!id) return;
+    if (checked) selectedContactIds.add(id);
+    else selectedContactIds.delete(id);
+    hubCurrentQueueIndex = 0;
+    hubSentCount = 0;
+    lastAlignedTargetId = null;
+    updateQueueBadge();
+    updateHubQueueProgressUI();
+  }
+
+  function updateQueueBadge() {
+    const badge = document.getElementById('selectedQueueCountBadge');
+    if (badge) {
+      badge.textContent = `${selectedContactIds.size} चुने गए`;
+    }
+  }
+
+  // Date Filter
+  function handleDateFilter(dateStr) {
+    currentFollowupDateFilter = (dateStr || '').trim();
+    renderDiaryFollowups();
+  }
+
+  // Queue Runner
+  function startQueue(mode) {
+    activeQueueMode = mode;
+    let entries = getLocalDiaryEntries();
+
+    // If specific contacts are selected via checkboxes, run queue on them
+    if (selectedContactIds.size > 0) {
+      activeQueueList = entries.filter(e => selectedContactIds.has(e.id));
+    } else {
+      // Otherwise run queue on currently filtered list
+      activeQueueList = entries.filter(e => {
+        if (currentFollowupFilter === 'customer' && e.type !== 'customer') return false;
+        if (currentFollowupFilter === 'prospect' && (e.type !== 'team' || e.team_status !== 'prospect')) return false;
+        if (currentFollowupFilter === 'joined' && (e.type !== 'team' || e.team_status !== 'joined')) return false;
+        if (currentFollowupFilter === 'active' && (e.type !== 'team' || e.team_status !== 'active')) return false;
+        if (currentFollowupFilter === 'core' && (e.type !== 'team' || e.team_status !== 'core')) return false;
+        if (currentFollowupFilter === 'dues' && Number(e.due_amount) <= 0) return false;
+        return true;
+      });
+    }
+
+    if (!activeQueueList || activeQueueList.length === 0) {
+      alert('क्यू चलाने के लिए कोई संपर्क नहीं मिला!');
+      return;
+    }
+
+    activeQueueIndex = 0;
+    executeCurrentQueueItem();
+  }
+
+  function executeCurrentQueueItem() {
+    if (activeQueueIndex >= activeQueueList.length) {
+      alert('🎉 बधाई! आपकी आज की क्यू सफलतापूर्वक पूरी हो गई है!');
+      selectedContactIds.clear();
+      updateQueueBadge();
+      renderDiaryFollowups();
+      renderTodoPlanner();
+      return;
+    }
+
+    const currentEntry = activeQueueList[activeQueueIndex];
+
+    if (activeQueueMode === 'whatsapp') {
+      openSmartFollowupPicker(currentEntry.id);
+    } else if (activeQueueMode === 'sms') {
+      const sMob = getUserMobile();
+      const sName = getUserDisplayName();
+      const shareId = getAppUserShareId();
+      const smsBody = `नमस्ते ${currentEntry.name} जी! आरोग्यम इंडिया से ${sName}। जैविक कृषि व स्वास्थ्य उत्पादों की जानकारी हेतु देखें: https://aarogyamindia.online/?ref=${shareId}`;
+      window.open(`sms:${currentEntry.mobile}?body=${encodeURIComponent(smsBody)}`, '_self');
+
+      // Prompt for next
+      setTimeout(() => {
+        if (confirm(`अगले संपर्क (${activeQueueIndex + 2}/${activeQueueList.length}) पर आगे बढ़ें?`)) {
+          activeQueueIndex++;
+          executeCurrentQueueItem();
+        }
+      }, 1000);
+    } else if (activeQueueMode === 'call') {
+      openCallQueue(currentEntry.id);
+    }
+  }
+
+  function stepQueueNext() {
     activeQueueIndex++;
     executeCurrentQueueItem();
   }
-  if (typeof showToast === 'function') showToast('✅ रिमार्क व टारगेट सुरक्षित हुआ! अगला संपर्क लोड हो गया।', 'success');
-}
 
-function handleEditMainSubjectChange(val) {
-  const subSel = document.getElementById("editContactSubItem");
-  if (!subSel) return;
-  const items = hubCatalogData[val] || [];
-  subSel.innerHTML = items.map((it, idx) => `
+  // Call Queue with Instant Remark Modal
+  function openCallQueue(id, mobile) {
+    const entries = getLocalDiaryEntries();
+    const cleanId = String(id || '').trim();
+    const cleanMob = sanitize10DigitMobile(mobile || id || '');
+    const entry = entries.find(e =>
+      (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
+      (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
+    );
+    if (!entry) return;
+    if (!entry.id) entry.id = 'ct_' + (cleanMob || Date.now());
+
+    // Immediately record the call action in entry.activity_log so history is ALWAYS recorded!
+    if (!entry.activity_log) entry.activity_log = [];
+    entry.activity_log.unshift({
+      type: 'call',
+      remark: '📞 आउटगोइंग कॉल की गई',
+      timestamp: new Date().toISOString()
+    });
+    entry.followup_done = true;
+    saveLocalDiaryEntries(entries);
+    syncDiaryToVaultAsync(entries);
+    incrementTodayActionCount('call');
+
+    // Trigger phone dialer
+    window.open(`tel:${entry.mobile}`, '_self');
+
+    // After dialer, setup Call Outcome / Remark Modal
+    setTimeout(() => {
+      openCallRemarkModalForContact(entry.id, entry.mobile);
+    }, 1200);
+  }
+
+  // Quick 1-Tap Call Outcome Handlers (Points 6 & 7)
+  function recordQuickCallOutcome(outcomeType) {
+    const activeTarget = (typeof hubCurrentQueueIndex !== 'undefined') ? getHubQueueList()[hubCurrentQueueIndex] : null;
+    const rawId = document.getElementById('callRemarkContactId')?.value;
+    const targetId = rawId || activeTarget?.id || activeTarget?.mobile;
+    if (!targetId) return;
+
+    const entries = getLocalDiaryEntries();
+    const entry = entries.find(item => (item.id === targetId || sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(targetId)) || (activeTarget && sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(activeTarget.mobile)));
+    if (!entry) return;
+
+    if (!entry.activity_log) entry.activity_log = [];
+
+    let remarkText = '';
+    let badgeText = '';
+    if (outcomeType === 'not_received') {
+      remarkText = '📵 कॉल नहीं उठाया (Do Not Receive)';
+      badgeText = 'कॉल नहीं उठाया';
+    } else if (outcomeType === 'switched_off') {
+      remarkText = '📴 स्विच ऑफ / नेटवर्क क्षेत्र से बाहर (Switched Off)';
+      badgeText = 'स्विच ऑफ';
+    } else {
+      remarkText = (document.getElementById('callRemarkText')?.value || '').trim() || '📞 कॉल पर बातचीत संपन्न';
+      badgeText = 'बातचीत पूरी';
+    }
+
+    const nextDate = document.getElementById('callRemarkNextDate')?.value || '';
+
+    entry.activity_log.unshift({
+      type: 'call_' + outcomeType,
+      remark: remarkText,
+      timestamp: new Date().toISOString(),
+      next_followup_date: nextDate
+    });
+
+    if (nextDate) entry.next_followup_date = nextDate;
+    entry.followup_done = true;
+
+    saveLocalDiaryEntries(entries);
+    syncDiaryToVaultAsync(entries);
+
+    // Increment today's call counter & update To-Do dynamic score
+    incrementTodayActionCount('call');
+
+    closeCallRemarkModal();
+    if (typeof renderTodoPlanner === 'function') renderTodoPlanner();
+    if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
+
+    // Auto-advance Follow-up Hub Queue immediately on quick outcome to next contact
+    if (typeof hubCurrentQueueIndex !== 'undefined') {
+      const hList = getHubQueueList();
+      if (hList.length > 0) {
+        if (hubCurrentQueueIndex < hList.length - 1) {
+          hubCurrentQueueIndex++;
+        } else {
+          hubCurrentQueueIndex = 0;
+        }
+        updateHubQueueProgressUI();
+      }
+    }
+    if (typeof showToast === 'function') showToast(`✅ परिणाम दर्ज: ${badgeText} (अगला संपर्क लोड हुआ)`, 'success');
+  }
+
+  function closeCallRemarkModal() {
+    const modal = document.getElementById('callRemarkModal');
+    if (modal) {
+      modal.classList.remove('show');
+      modal.classList.remove('active');
+      modal.style.removeProperty('display');
+      modal.style.setProperty('display', 'none', 'important');
+    }
+    const planModal = document.getElementById('remarkAndPlanModal');
+    if (planModal) {
+      planModal.classList.remove('show');
+      planModal.classList.remove('active');
+      planModal.style.removeProperty('display');
+      planModal.style.setProperty('display', 'none', 'important');
+    }
+    const btn = document.getElementById('callRemarkSubmitBtn');
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '✓ सुरक्षित करें';
+    }
+    const targetAmtEl = document.getElementById('callRemarkTargetAmount');
+    if (targetAmtEl) targetAmtEl.value = '';
+    const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
+    if (achievedAmtEl) achievedAmtEl.value = '';
+    const remarkText = document.getElementById('callRemarkText');
+    if (remarkText) remarkText.value = '';
+  }
+
+  function saveCallRemark(e) {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    const btn = document.getElementById('callRemarkSubmitBtn') || (e && e.target);
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '✓ सुरक्षित हो रहा है...';
+    }
+
+    const activeTarget = (typeof hubCurrentQueueIndex !== 'undefined') ? getHubQueueList()[hubCurrentQueueIndex] : null;
+    const rawId = document.getElementById('callRemarkContactId')?.value;
+    const targetId = rawId || activeTarget?.id || activeTarget?.mobile;
+    const remark = (document.getElementById('callRemarkText')?.value || '').trim();
+    const finalRemark = remark || '📞 कॉल पर बातचीत संपन्न';
+    const nextDate = document.getElementById('callRemarkNextDate')?.value || '';
+    const targetAmt = Number(document.getElementById('callRemarkTargetAmount')?.value) || 0;
+    const achievedAmt = Number(document.getElementById('callRemarkAchievedAmount')?.value) || 0;
+
+    const entries = getLocalDiaryEntries();
+    const entry = entries.find(item => (targetId && (item.id === targetId || sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(targetId))) || (activeTarget && sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(activeTarget.mobile)));
+    if (entry) {
+      if (!entry.activity_log) entry.activity_log = [];
+      entry.activity_log.unshift({
+        type: 'call',
+        remark: finalRemark,
+        target_amount: targetAmt,
+        achieved_amount: achievedAmt,
+        timestamp: new Date().toISOString(),
+        next_followup_date: nextDate
+      });
+      if (nextDate) entry.next_followup_date = nextDate;
+      if (targetAmt > 0) entry.target_amount = targetAmt;
+      if (achievedAmt > 0) entry.achieved_amount = (Number(entry.achieved_amount) || 0) + achievedAmt;
+      entry.followup_done = true;
+      saveLocalDiaryEntries(entries);
+      syncDiaryToVaultAsync(entries);
+
+      // Increment Today's Call Count
+      incrementTodayActionCount('call');
+    }
+
+    closeCallRemarkModal();
+    renderDiaryFollowups();
+    renderTodoPlanner();
+
+    // Auto-advance Follow-up Hub Queue to next contact immediately
+    if (typeof hubCurrentQueueIndex !== 'undefined') {
+      const hList = getHubQueueList();
+      if (hList.length > 0) {
+        if (hubCurrentQueueIndex < hList.length - 1) {
+          hubCurrentQueueIndex++;
+        } else {
+          hubCurrentQueueIndex = 0;
+        }
+        updateHubQueueProgressUI();
+      }
+    }
+
+    if (activeQueueList.length > 0 && activeQueueIndex < activeQueueList.length - 1) {
+      activeQueueIndex++;
+      executeCurrentQueueItem();
+    }
+    if (typeof showToast === 'function') showToast('✅ रिमार्क व टारगेट सुरक्षित हुआ! अगला संपर्क लोड हो गया।', 'success');
+  }
+
+  function handleEditMainSubjectChange(val) {
+    const subSel = document.getElementById("editContactSubItem");
+    if (!subSel) return;
+    const items = hubCatalogData[val] || [];
+    subSel.innerHTML = items.map((it, idx) => `
       <option value="${it.id}" ${idx === 0 ? "selected" : ""}>${it.title}</option>
     `).join("");
-}
+  }
 
-function populateEditSubItemDropdown(subjectVal, selectedSubId) {
-  const subSel = document.getElementById("editContactSubItem");
-  if (!subSel) return;
-  const items = hubCatalogData[subjectVal] || [];
-  subSel.innerHTML = items.map(it => `
+  function populateEditSubItemDropdown(subjectVal, selectedSubId) {
+    const subSel = document.getElementById("editContactSubItem");
+    if (!subSel) return;
+    const items = hubCatalogData[subjectVal] || [];
+    subSel.innerHTML = items.map(it => `
       <option value="${it.id}" ${it.id === selectedSubId ? "selected" : ""}>${it.title}</option>
     `).join("");
-}
-
-// Edit / Upgrade Contact Category Modal (Deep Omnichannel Resolver)
-function openEditCategoryModal(id, mob) {
-  const rawMob = mob || id || "";
-  const cleanMobile = sanitize10DigitMobile(rawMob);
-  let entry = findContactAnywhere(cleanMobile || id);
-  if (!entry) {
-    const entries = getLocalDiaryEntries();
-    entry = entries.find(e => String(e.id) === String(id) || (e.mobile && sanitize10DigitMobile(e.mobile) === cleanMobile));
-  }
-  if (!entry && cleanMobile.length === 10) {
-    entry = { id: id || cleanMobile, name: "संपर्क (" + cleanMobile + ")", mobile: cleanMobile, place: "", type: "customer" };
-  }
-  if (!entry) {
-    alert("संपर्क विवरण नहीं मिला।");
-    return;
   }
 
-  const modal = document.getElementById("editCategoryModal");
-  if (!modal) {
-    console.warn("editCategoryModal element not found in DOM");
-    return;
-  }
-
-  const idEl = document.getElementById("editContactId");
-  const nameEl = document.getElementById("editContactName");
-  const mobEl = document.getElementById("editContactMobile");
-  const placeEl = document.getElementById("editContactPlace");
-  const typeEl = document.getElementById("editContactType");
-  const statusEl = document.getElementById("editContactTeamStatus");
-  const netsurfEl = document.getElementById("editContactNetsurfId");
-  const needEl = document.getElementById("editContactNeed");
-  const activeEl = document.getElementById("editContactIsActive");
-
-  if (idEl) idEl.value = entry.id || id || cleanMobile || "";
-  if (nameEl) nameEl.value = entry.name || "";
-  if (mobEl) mobEl.value = entry.mobile || cleanMobile || "";
-  if (placeEl) placeEl.value = entry.place || "";
-  if (typeEl) typeEl.value = entry.type || "customer";
-  if (statusEl) statusEl.value = entry.team_status || "prospect";
-  if (netsurfEl) netsurfEl.value = entry.netsurf_id || "";
-
-  const normNeed = normalizeNeedKey(entry.need);
-  if (needEl) {
-    needEl.value = normNeed;
-    populateEditSubItemDropdown(normNeed, entry.sub_item_id);
-  }
-
-  if (activeEl) {
-    const isAct = Boolean(entry.is_active === true || entry.is_active === "true" || entry.role === "admin" || entry.membership_level === "vip");
-    activeEl.value = isAct ? "active" : "inactive";
-  }
-
-  const customFilterEl = document.getElementById("editContactCustomFilter");
-  if (customFilterEl) {
-    customFilterEl.value = entry.custom_filter || (entry.type === 'team' ? (entry.netsurf_id ? 'company' : (entry.is_active ? 'aarogyam_active' : 'aarogyam_inactive')) : '');
-  }
-
-  handleEditTypeChange(entry.type || "customer");
-
-  modal.classList.add("show");
-  modal.style.removeProperty("display");
-  modal.style.setProperty("display", "flex", "important");
-  modal.style.setProperty("z-index", "2147483647", "important");
-}
-
-function closeEditCategoryModal() {
-  const modal = document.getElementById("editCategoryModal");
-  if (modal) {
-    modal.classList.remove("show");
-    modal.style.removeProperty("display");
-    modal.style.setProperty("display", "none", "important");
-  }
-}
-
-function handleEditTypeChange(type) {
-  const wrap = document.getElementById("editTeamStageWrap");
-  if (wrap) {
-    wrap.style.display = (type === "team") ? "block" : "none";
-  }
-}
-
-function saveEditedContact(e) {
-  if (e && typeof e.preventDefault === "function") e.preventDefault();
-  const id = document.getElementById("editContactId")?.value;
-  const name = (document.getElementById("editContactName")?.value || "").trim();
-  const mobile = (document.getElementById("editContactMobile")?.value || id || "").replace(/\D/g, "").slice(-10);
-  const place = (document.getElementById("editContactPlace")?.value || "").trim();
-  const type = document.getElementById("editContactType")?.value || "customer";
-  const teamStatus = document.getElementById("editContactTeamStatus")?.value || "prospect";
-  const netsurfId = (document.getElementById("editContactNetsurfId")?.value || "").trim();
-  const need = document.getElementById("editContactNeed")?.value || "crop_doctor";
-  const customFilter = (document.getElementById("editContactCustomFilter")?.value || "").trim();
-  const subItemId = document.getElementById("editContactSubItem")?.value || "";
-  const subItemTitle = document.getElementById("editContactSubItem")?.selectedOptions?.[0]?.textContent || "";
-  const isActiveVal = document.getElementById("editContactIsActive")?.value === "active";
-
-  if (!name) {
-    alert("कृपया वैध नाम भरें!");
-    return;
-  }
-
-  // 1. Update / Upsert in Local Diary
-  const entries = getLocalDiaryEntries();
-  let entry = entries.find(item => String(item.id) === String(id) || (item.mobile && item.mobile.replace(/\D/g, "").slice(-10) === mobile));
-  if (entry) {
-    entry.name = name;
-    entry.place = place;
-    entry.type = type;
-    entry.netsurf_id = netsurfId;
-    entry.need = need;
-    entry.sub_item_id = subItemId;
-    entry.sub_item_title = subItemTitle;
-    entry.is_active = isActiveVal;
-    if (customFilter) entry.custom_filter = customFilter;
-    if (type === "team") entry.team_status = teamStatus;
-    else if (type === "autoship") { entry.is_autoship = true; if (!entry.autoship_month) entry.autoship_month = 1; }
-    entry.updated_at = new Date().toISOString();
-  } else {
-    entry = {
-      id: "entry_" + Date.now(),
-      name: name,
-      mobile: mobile,
-      place: place,
-      type: type,
-      team_status: type === "team" ? teamStatus : undefined,
-      netsurf_id: netsurfId,
-      need: need,
-      sub_item_id: subItemId,
-      sub_item_title: subItemTitle,
-      is_active: isActiveVal,
-      custom_filter: customFilter,
-      is_autoship: type === "autoship",
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    };
-    entries.unshift(entry);
-  }
-  saveLocalDiaryEntries(entries);
-
-  // 2. Update Direct Referrals Cache if present
-  try {
-    let refs = JSON.parse(localStorage.getItem("AI_DIRECT_REFERRALS_CACHE") || "[]");
-    let refUpdated = false;
-    refs = refs.map(r => {
-      if (String(r.id) === String(id) || (r.mobile && r.mobile.replace(/\D/g, "").slice(-10) === mobile)) {
-        refUpdated = true;
-        return {
-          ...r,
-          full_name: name,
-          district: place,
-          address: place,
-          netsurf_id: netsurfId,
-          is_active: isActiveVal
-        };
-      }
-      return r;
-    });
-    if (refUpdated) localStorage.setItem("AI_DIRECT_REFERRALS_CACHE", JSON.stringify(refs));
-  } catch (_) { }
-
-  // 3. Update Khatabook if present
-  try {
-    let kb = getKbEntries();
-    let kbUpdated = false;
-    kb = kb.map(k => {
-      if (String(k.id) === String(id) || (k.customer_mobile && k.customer_mobile.replace(/\D/g, "").slice(-10) === mobile)) {
-        kbUpdated = true;
-        return { ...k, customer_name: name, customer_place: place };
-      }
-      return k;
-    });
-    if (kbUpdated) saveKbEntries(kb);
-  } catch (_) { }
-
-  // 4. Push update to Supabase surveys if connected
-  try {
-    if (window.supabase && typeof window.supabase.createClient === "function" && mobile.length === 10) {
-      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      client.from("surveys").update({
-        name: name,
-        district: place,
-        village: place,
-        occupation: type === "team" ? "टीम साथी" : (type === "autoship" ? "ऑटो कंज्यूमर (AC)" : "किसान / ग्राहक")
-      }).eq("mobile", mobile).then(() => { }).catch(() => { });
+  // Edit / Upgrade Contact Category Modal (Deep Omnichannel Resolver)
+  function openEditCategoryModal(id, mob) {
+    const rawMob = mob || id || "";
+    const cleanMobile = sanitize10DigitMobile(rawMob);
+    let entry = findContactAnywhere(cleanMobile || id);
+    if (!entry) {
+      const entries = getLocalDiaryEntries();
+      entry = entries.find(e => String(e.id) === String(id) || (e.mobile && sanitize10DigitMobile(e.mobile) === cleanMobile));
     }
-  } catch (_) { }
+    if (!entry && cleanMobile.length === 10) {
+      entry = { id: id || cleanMobile, name: "संपर्क (" + cleanMobile + ")", mobile: cleanMobile, place: "", type: "customer" };
+    }
+    if (!entry) {
+      alert("संपर्क विवरण नहीं मिला।");
+      return;
+    }
 
-  closeEditCategoryModal();
-  if (typeof renderEntryPageContactList === "function") renderEntryPageContactList(entryPageCurrentPage);
-  if (typeof renderDiaryFollowups === "function") renderDiaryFollowups();
-  if (typeof renderDiaryLedger === "function") renderDiaryLedger();
-  if (typeof renderDirectTeamCards === "function") renderDirectTeamCards();
-  if (typeof updateHubQueueProgressUI === "function") updateHubQueueProgressUI();
-  if (typeof alert === "function") alert("✓ संपर्क जानकारी व श्रेणी सफलतापूर्वक अपडेट हो गई!");
-  if (typeof showToast === "function") showToast("✓ संपर्क जानकारी व श्रेणी सफलतापूर्वक अपडेट हो गई!", "success");
+    const modal = document.getElementById("editCategoryModal");
+    if (!modal) {
+      console.warn("editCategoryModal element not found in DOM");
+      return;
+    }
 
-  if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt === 'function') {
-    setTimeout(() => {
-      window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt();
-    }, 700);
+    const idEl = document.getElementById("editContactId");
+    const nameEl = document.getElementById("editContactName");
+    const mobEl = document.getElementById("editContactMobile");
+    const placeEl = document.getElementById("editContactPlace");
+    const typeEl = document.getElementById("editContactType");
+    const statusEl = document.getElementById("editContactTeamStatus");
+    const netsurfEl = document.getElementById("editContactNetsurfId");
+    const needEl = document.getElementById("editContactNeed");
+    const activeEl = document.getElementById("editContactIsActive");
+
+    if (idEl) idEl.value = entry.id || id || cleanMobile || "";
+    if (nameEl) nameEl.value = entry.name || "";
+    if (mobEl) mobEl.value = entry.mobile || cleanMobile || "";
+    if (placeEl) placeEl.value = entry.place || "";
+    if (typeEl) typeEl.value = entry.type || "customer";
+    if (statusEl) statusEl.value = entry.team_status || "prospect";
+    if (netsurfEl) netsurfEl.value = entry.netsurf_id || "";
+
+    const normNeed = normalizeNeedKey(entry.need);
+    if (needEl) {
+      needEl.value = normNeed;
+      populateEditSubItemDropdown(normNeed, entry.sub_item_id);
+    }
+
+    if (activeEl) {
+      const isAct = Boolean(entry.is_active === true || entry.is_active === "true" || entry.role === "admin" || entry.membership_level === "vip");
+      activeEl.value = isAct ? "active" : "inactive";
+    }
+
+    const customFilterEl = document.getElementById("editContactCustomFilter");
+    if (customFilterEl) {
+      customFilterEl.value = entry.custom_filter || (entry.type === 'team' ? (entry.netsurf_id ? 'company' : (entry.is_active ? 'aarogyam_active' : 'aarogyam_inactive')) : '');
+    }
+
+    handleEditTypeChange(entry.type || "customer");
+
+    modal.classList.add("show");
+    modal.style.removeProperty("display");
+    modal.style.setProperty("display", "flex", "important");
+    modal.style.setProperty("z-index", "2147483647", "important");
   }
-}
 
-// -------------------------------------------------------------
-// CONTACT PASSBOOK HISTORY & ACTION PLAN ENGINE (Point 7)
-// -------------------------------------------------------------
-function formatNeedBadge(need) {
-  if (!need) return '';
-  const n = String(need).toLowerCase().trim();
-  if (n === 'business_plan' || n.includes('business') || n.includes('plan') || n.includes('बिज़नेस') || n.includes('बिजनेस')) return '🎯 बिज़नेस प्लान';
-  if (n === 'crop_doctor' || n.includes('crop') || n.includes('doctor') || n.includes('कृषि') || n.includes('फसल')) return '🌱 फसल / Biofit';
-  if (n === 'health_wellness' || n.includes('health') || n.includes('wellness') || n.includes('स्वास्थ्य') || n.includes('नेचुरा')) return '💊 स्वास्थ्य / Naturamore';
-  if (n === 'beauty_care' || n.includes('beauty') || n.includes('skin') || n.includes('सौंदर्य')) return '✨ सौंदर्य / Herbs';
-  if (n === 'pashupalan' || n.includes('pashu') || n.includes('cfc') || n.includes('डेयरी') || n.includes('पशु')) return '🐄 पशुपालन / CFC';
-  if (n === 'autoship_rem' || n.includes('autoship')) return '🎁 ऑटोशिप';
-  if (n === 'khata_due' || n.includes('khata') || n.includes('बकाया') || n.includes('उधारी')) return '💰 उधारी / खाता';
-  return String(need).replace(/_/g, ' ');
-}
-
-function openContactHistoryModal(id, mobile) {
-  const cleanId = String(id || '').trim();
-  const cleanMob = sanitize10DigitMobile(mobile || id || '');
-  const entries = getLocalDiaryEntries();
-  const entry = entries.find(e => 
-    (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
-    (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
-  );
-  if (!entry) {
-    if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
-    else alert('संपर्क विवरण नहीं मिला!');
-    return;
+  function closeEditCategoryModal() {
+    const modal = document.getElementById("editCategoryModal");
+    if (modal) {
+      modal.classList.remove("show");
+      modal.style.removeProperty("display");
+      modal.style.setProperty("display", "none", "important");
+    }
   }
 
-  let modal = document.getElementById('contactHistoryModal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'contactHistoryModal';
-    modal.className = 'game-modal-overlay';
-    modal.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:2147483647; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;';
-    document.body.appendChild(modal);
+  function handleEditTypeChange(type) {
+    const wrap = document.getElementById("editTeamStageWrap");
+    if (wrap) {
+      wrap.style.display = (type === "team") ? "block" : "none";
+    }
   }
 
-  const logs = Array.isArray(entry.activity_log) ? entry.activity_log : [];
-  const logsHtml = logs.length === 0 ? `
+  function saveEditedContact(e) {
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
+    const id = document.getElementById("editContactId")?.value;
+    const name = (document.getElementById("editContactName")?.value || "").trim();
+    const mobile = (document.getElementById("editContactMobile")?.value || id || "").replace(/\D/g, "").slice(-10);
+    const place = (document.getElementById("editContactPlace")?.value || "").trim();
+    const type = document.getElementById("editContactType")?.value || "customer";
+    const teamStatus = document.getElementById("editContactTeamStatus")?.value || "prospect";
+    const netsurfId = (document.getElementById("editContactNetsurfId")?.value || "").trim();
+    const need = document.getElementById("editContactNeed")?.value || "crop_doctor";
+    const customFilter = (document.getElementById("editContactCustomFilter")?.value || "").trim();
+    const subItemId = document.getElementById("editContactSubItem")?.value || "";
+    const subItemTitle = document.getElementById("editContactSubItem")?.selectedOptions?.[0]?.textContent || "";
+    const isActiveVal = document.getElementById("editContactIsActive")?.value === "active";
+
+    if (!name) {
+      alert("कृपया वैध नाम भरें!");
+      return;
+    }
+
+    // 1. Update / Upsert in Local Diary
+    const entries = getLocalDiaryEntries();
+    let entry = entries.find(item => String(item.id) === String(id) || (item.mobile && item.mobile.replace(/\D/g, "").slice(-10) === mobile));
+    if (entry) {
+      entry.name = name;
+      entry.place = place;
+      entry.type = type;
+      entry.netsurf_id = netsurfId;
+      entry.need = need;
+      entry.sub_item_id = subItemId;
+      entry.sub_item_title = subItemTitle;
+      entry.is_active = isActiveVal;
+      if (customFilter) entry.custom_filter = customFilter;
+      if (type === "team") entry.team_status = teamStatus;
+      else if (type === "autoship") { entry.is_autoship = true; if (!entry.autoship_month) entry.autoship_month = 1; }
+      entry.updated_at = new Date().toISOString();
+    } else {
+      entry = {
+        id: "entry_" + Date.now(),
+        name: name,
+        mobile: mobile,
+        place: place,
+        type: type,
+        team_status: type === "team" ? teamStatus : undefined,
+        netsurf_id: netsurfId,
+        need: need,
+        sub_item_id: subItemId,
+        sub_item_title: subItemTitle,
+        is_active: isActiveVal,
+        custom_filter: customFilter,
+        is_autoship: type === "autoship",
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+      entries.unshift(entry);
+    }
+    saveLocalDiaryEntries(entries);
+
+    // 2. Update Direct Referrals Cache if present
+    try {
+      let refs = JSON.parse(localStorage.getItem("AI_DIRECT_REFERRALS_CACHE") || "[]");
+      let refUpdated = false;
+      refs = refs.map(r => {
+        if (String(r.id) === String(id) || (r.mobile && r.mobile.replace(/\D/g, "").slice(-10) === mobile)) {
+          refUpdated = true;
+          return {
+            ...r,
+            full_name: name,
+            district: place,
+            address: place,
+            netsurf_id: netsurfId,
+            is_active: isActiveVal
+          };
+        }
+        return r;
+      });
+      if (refUpdated) localStorage.setItem("AI_DIRECT_REFERRALS_CACHE", JSON.stringify(refs));
+    } catch (_) { }
+
+    // 3. Update Khatabook if present
+    try {
+      let kb = getKbEntries();
+      let kbUpdated = false;
+      kb = kb.map(k => {
+        if (String(k.id) === String(id) || (k.customer_mobile && k.customer_mobile.replace(/\D/g, "").slice(-10) === mobile)) {
+          kbUpdated = true;
+          return { ...k, customer_name: name, customer_place: place };
+        }
+        return k;
+      });
+      if (kbUpdated) saveKbEntries(kb);
+    } catch (_) { }
+
+    // 4. Push update to Supabase surveys if connected
+    try {
+      if (window.supabase && typeof window.supabase.createClient === "function" && mobile.length === 10) {
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        client.from("surveys").update({
+          name: name,
+          district: place,
+          village: place,
+          occupation: type === "team" ? "टीम साथी" : (type === "autoship" ? "ऑटो कंज्यूमर (AC)" : "किसान / ग्राहक")
+        }).eq("mobile", mobile).then(() => { }).catch(() => { });
+      }
+    } catch (_) { }
+
+    closeEditCategoryModal();
+    if (typeof renderEntryPageContactList === "function") renderEntryPageContactList(entryPageCurrentPage);
+    if (typeof renderDiaryFollowups === "function") renderDiaryFollowups();
+    if (typeof renderDiaryLedger === "function") renderDiaryLedger();
+    if (typeof renderDirectTeamCards === "function") renderDirectTeamCards();
+    if (typeof updateHubQueueProgressUI === "function") updateHubQueueProgressUI();
+    if (typeof alert === "function") alert("✓ संपर्क जानकारी व श्रेणी सफलतापूर्वक अपडेट हो गई!");
+    if (typeof showToast === "function") showToast("✓ संपर्क जानकारी व श्रेणी सफलतापूर्वक अपडेट हो गई!", "success");
+
+    if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt === 'function') {
+      setTimeout(() => {
+        window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt();
+      }, 700);
+    }
+  }
+
+  // -------------------------------------------------------------
+  // CONTACT PASSBOOK HISTORY & ACTION PLAN ENGINE (Point 7)
+  // -------------------------------------------------------------
+  function formatNeedBadge(need) {
+    if (!need) return '';
+    const n = String(need).toLowerCase().trim();
+    if (n === 'business_plan' || n.includes('business') || n.includes('plan') || n.includes('बिज़नेस') || n.includes('बिजनेस')) return '🎯 बिज़नेस प्लान';
+    if (n === 'crop_doctor' || n.includes('crop') || n.includes('doctor') || n.includes('कृषि') || n.includes('फसल')) return '🌱 फसल / Biofit';
+    if (n === 'health_wellness' || n.includes('health') || n.includes('wellness') || n.includes('स्वास्थ्य') || n.includes('नेचुरा')) return '💊 स्वास्थ्य / Naturamore';
+    if (n === 'beauty_care' || n.includes('beauty') || n.includes('skin') || n.includes('सौंदर्य')) return '✨ सौंदर्य / Herbs';
+    if (n === 'pashupalan' || n.includes('pashu') || n.includes('cfc') || n.includes('डेयरी') || n.includes('पशु')) return '🐄 पशुपालन / CFC';
+    if (n === 'autoship_rem' || n.includes('autoship')) return '🎁 ऑटोशिप';
+    if (n === 'khata_due' || n.includes('khata') || n.includes('बकाया') || n.includes('उधारी')) return '💰 उधारी / खाता';
+    return String(need).replace(/_/g, ' ');
+  }
+
+  function openContactHistoryModal(id, mobile) {
+    const cleanId = String(id || '').trim();
+    const cleanMob = sanitize10DigitMobile(mobile || id || '');
+    const entries = getLocalDiaryEntries();
+    const entry = entries.find(e =>
+      (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
+      (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
+    );
+    if (!entry) {
+      if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
+      else alert('संपर्क विवरण नहीं मिला!');
+      return;
+    }
+
+    let modal = document.getElementById('contactHistoryModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'contactHistoryModal';
+      modal.className = 'game-modal-overlay';
+      modal.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:2147483647; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;';
+      document.body.appendChild(modal);
+    }
+
+    const logs = Array.isArray(entry.activity_log) ? entry.activity_log : [];
+    const logsHtml = logs.length === 0 ? `
       <div style="text-align:center; padding:24px; color:#64748b; font-size:0.86rem; font-weight:700;">
         <div style="font-size:2rem; margin-bottom:6px;">📜</div>
         अभी इस संपर्क की कोई कॉल या मैसेज हिस्ट्री दर्ज नहीं है।
       </div>
     ` : logs.map(l => {
-    let bBg = '#fef3c7', bColor = '#b45309', bText = '📞 कॉल बातचीत';
-    if (l.type?.includes('whatsapp')) { bBg = '#dcfce7'; bColor = '#15803d'; bText = '💬 WhatsApp संदेश'; }
-    else if (l.type?.includes('sms')) { bBg = '#e0f2fe'; bColor = '#0369a1'; bText = '📱 SMS'; }
-    else if (l.type?.includes('not_received')) { bBg = '#fee2e2'; bColor = '#dc2626'; bText = '📵 नहीं उठाया'; }
-    else if (l.type?.includes('switched_off')) { bBg = '#ffedd5'; bColor = '#c2410c'; bText = '📴 स्विच ऑफ'; }
-    else if (l.type?.includes('plan')) { bBg = '#f3e8ff'; bColor = '#7e22ce'; bText = '📅 कार्य योजना'; }
+      let bBg = '#fef3c7', bColor = '#b45309', bText = '📞 कॉल बातचीत';
+      if (l.type?.includes('whatsapp')) { bBg = '#dcfce7'; bColor = '#15803d'; bText = '💬 WhatsApp संदेश'; }
+      else if (l.type?.includes('sms')) { bBg = '#e0f2fe'; bColor = '#0369a1'; bText = '📱 SMS'; }
+      else if (l.type?.includes('not_received')) { bBg = '#fee2e2'; bColor = '#dc2626'; bText = '📵 नहीं उठाया'; }
+      else if (l.type?.includes('switched_off')) { bBg = '#ffedd5'; bColor = '#c2410c'; bText = '📴 स्विच ऑफ'; }
+      else if (l.type?.includes('plan')) { bBg = '#f3e8ff'; bColor = '#7e22ce'; bText = '📅 कार्य योजना'; }
 
-    return `
+      return `
         <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-left:4px solid ${bColor}; border-radius:8px; padding:10px 12px; margin-bottom:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <span style="background:${bBg}; color:${bColor}; font-size:0.72rem; font-weight:900; padding:2px 8px; border-radius:6px;">${bText}</span>
@@ -7113,9 +7113,9 @@ function openContactHistoryModal(id, mobile) {
           ${l.next_followup_date ? `<div style="font-size:0.75rem; color:#2563eb; font-weight:700; margin-top:2px;">⏰ अगली बातचीत: ${l.next_followup_date}</div>` : ''}
         </div>
       `;
-  }).join('');
+    }).join('');
 
-  modal.innerHTML = `
+    modal.innerHTML = `
       <div style="background:#ffffff; border:2px solid #000000; border-radius:14px; max-width:500px; width:100%; max-height:85vh; overflow-y:auto; padding:18px; box-shadow:0 16px 40px rgba(0,0,0,0.5); font-family:inherit;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #000000; padding-bottom:8px; margin-bottom:12px;">
           <div>
@@ -7138,212 +7138,212 @@ function openContactHistoryModal(id, mobile) {
       </div>
     `;
 
-  modal.style.removeProperty('display');
-  modal.style.setProperty('display', 'flex', 'important');
-}
-
-function openCallRemarkModalForContact(id, mobile) {
-  const cleanId = String(id || '').trim();
-  const cleanMob = sanitize10DigitMobile(mobile || id || '');
-  const entries = getLocalDiaryEntries();
-  const entry = entries.find(e => 
-    (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
-    (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
-  );
-  if (!entry) {
-    if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
-    else alert('संपर्क विवरण नहीं मिला!');
-    return;
-  }
-  if (!entry.id) entry.id = 'ct_' + (cleanMob || Date.now());
-
-  const modal = document.getElementById('callRemarkModal');
-  if (modal) {
-    const targetNameEl = document.getElementById('callRemarkTargetName');
-    const targetIdInput = document.getElementById('callRemarkContactId');
-    const remarkText = document.getElementById('callRemarkText');
-    const nextDate = document.getElementById('callRemarkNextDate');
-    const targetAmtEl = document.getElementById('callRemarkTargetAmount');
-    const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
-
-    if (targetIdInput) targetIdInput.value = entry.id || entry.mobile;
-    if (targetNameEl) targetNameEl.textContent = `${entry.name} (+91 ${entry.mobile})`;
-    if (remarkText) remarkText.value = '';
-    if (targetAmtEl) targetAmtEl.value = entry.target_amount || '';
-    if (achievedAmtEl) achievedAmtEl.value = '';
-    if (nextDate) {
-      const tom = new Date();
-      tom.setDate(tom.getDate() + 1);
-      nextDate.value = tom.toISOString().split('T')[0];
-    }
     modal.style.removeProperty('display');
     modal.style.setProperty('display', 'flex', 'important');
-    return;
-  }
-}
-
-function openRemarkAndPlanModal(id, mobile) {
-  openCallRemarkModalForContact(id, mobile);
-}
-
-function saveRemarkAndPlanSubmit(e, id) {
-  if (e && e.preventDefault) e.preventDefault();
-  const cleanId = String(id || '').trim();
-  const remark = (document.getElementById('planRemarkInput')?.value || '').trim();
-  const nextDate = document.getElementById('planNextDateInput')?.value || '';
-  const productGoal = (document.getElementById('planProductGoalInput')?.value || '').trim();
-
-  if (!remark) {
-    alert('कृपया बातचीत का सार/रिमार्क दर्ज करें!');
-    return;
   }
 
-  const entries = getLocalDiaryEntries();
-  const entry = entries.find(item => item.id === cleanId || sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(cleanId));
-  if (entry) {
-    if (!entry.activity_log) entry.activity_log = [];
-    entry.activity_log.unshift({
-      type: 'call_remark_plan',
-      remark: remark,
-      product_goal: productGoal,
-      next_followup_date: nextDate,
-      timestamp: new Date().toISOString()
-    });
-    if (nextDate) entry.next_followup_date = nextDate;
-    if (productGoal) entry.product_goal = productGoal;
-    entry.followup_done = true;
-
-    saveLocalDiaryEntries(entries);
-    syncDiaryToVaultAsync(entries);
-
-    // Increment today's call counter & update score
-    const todayKey = new Date().toISOString().split('T')[0];
-    let counts = JSON.parse(localStorage.getItem('AI_DIARY_TODAY_COUNTS') || '{}');
-    if (counts.date !== todayKey) counts = { date: todayKey, wa: 0, sms: 0, call: 0 };
-    counts.call = (counts.call || 0) + 1;
-    localStorage.setItem('AI_DIARY_TODAY_COUNTS', JSON.stringify(counts));
-
-    // Push to Supabase survey if connected (Point 3)
-    try {
-      if (window.supabase && typeof window.supabase.createClient === "function" && entry.mobile) {
-        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        client.from("surveys").update({
-          updated_at: new Date().toISOString()
-        }).eq("mobile", sanitize10DigitMobile(entry.mobile)).then(() => { }).catch(() => { });
-      }
-    } catch (_) { }
-  }
-
-  const modal = document.getElementById('remarkAndPlanModal');
-  if (modal) modal.style.display = 'none';
-
-  renderTodoPlanner();
-  if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
-  if (typeof showToast === 'function') showToast('✅ रिमार्क व आगामी योजना सुरक्षित हुई! (+10 अंक)', 'success');
-}
-
-// To-Do Work Diary Renderer
-// Star / Pin Contacts State
-function isContactStarred(id, mobile) {
-  try {
-    const stars = JSON.parse(localStorage.getItem('AI_DIARY_STARRED_CONTACTS') || '[]');
-    const cleanId = String(id || '');
-    const cleanMob = sanitize10DigitMobile(mobile);
-    return stars.includes(cleanId) || (cleanMob && stars.includes(cleanMob));
-  } catch (e) {
-    return false;
-  }
-}
-
-function toggleStarContact(id, mobile) {
-  try {
-    let stars = JSON.parse(localStorage.getItem('AI_DIARY_STARRED_CONTACTS') || '[]');
-    const cleanId = String(id || '');
-    const cleanMob = sanitize10DigitMobile(mobile);
-    const key = cleanId || cleanMob;
-    if (!key) return;
-
-    const idx = stars.findIndex(s => s === cleanId || (cleanMob && s === cleanMob));
-    if (idx > -1) {
-      stars.splice(idx, 1);
-      if (typeof showToast === 'function') showToast('⭐ अनपिन किया गया', 'info');
-    } else {
-      stars.push(key);
-      if (typeof showToast === 'function') showToast('📌 संपर्क सबसे ऊपर पिन किया गया!', 'success');
-      if ('vibrate' in navigator) {
-        try { navigator.vibrate(12); } catch (_) { }
-      }
+  function openCallRemarkModalForContact(id, mobile) {
+    const cleanId = String(id || '').trim();
+    const cleanMob = sanitize10DigitMobile(mobile || id || '');
+    const entries = getLocalDiaryEntries();
+    const entry = entries.find(e =>
+      (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
+      (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
+    );
+    if (!entry) {
+      if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
+      else alert('संपर्क विवरण नहीं मिला!');
+      return;
     }
-    localStorage.setItem('AI_DIARY_STARRED_CONTACTS', JSON.stringify(stars));
+    if (!entry.id) entry.id = 'ct_' + (cleanMob || Date.now());
+
+    const modal = document.getElementById('callRemarkModal');
+    if (modal) {
+      const targetNameEl = document.getElementById('callRemarkTargetName');
+      const targetIdInput = document.getElementById('callRemarkContactId');
+      const remarkText = document.getElementById('callRemarkText');
+      const nextDate = document.getElementById('callRemarkNextDate');
+      const targetAmtEl = document.getElementById('callRemarkTargetAmount');
+      const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
+
+      if (targetIdInput) targetIdInput.value = entry.id || entry.mobile;
+      if (targetNameEl) targetNameEl.textContent = `${entry.name} (+91 ${entry.mobile})`;
+      if (remarkText) remarkText.value = '';
+      if (targetAmtEl) targetAmtEl.value = entry.target_amount || '';
+      if (achievedAmtEl) achievedAmtEl.value = '';
+      if (nextDate) {
+        const tom = new Date();
+        tom.setDate(tom.getDate() + 1);
+        nextDate.value = tom.toISOString().split('T')[0];
+      }
+      modal.style.removeProperty('display');
+      modal.style.setProperty('display', 'flex', 'important');
+      return;
+    }
+  }
+
+  function openRemarkAndPlanModal(id, mobile) {
+    openCallRemarkModalForContact(id, mobile);
+  }
+
+  function saveRemarkAndPlanSubmit(e, id) {
+    if (e && e.preventDefault) e.preventDefault();
+    const cleanId = String(id || '').trim();
+    const remark = (document.getElementById('planRemarkInput')?.value || '').trim();
+    const nextDate = document.getElementById('planNextDateInput')?.value || '';
+    const productGoal = (document.getElementById('planProductGoalInput')?.value || '').trim();
+
+    if (!remark) {
+      alert('कृपया बातचीत का सार/रिमार्क दर्ज करें!');
+      return;
+    }
+
+    const entries = getLocalDiaryEntries();
+    const entry = entries.find(item => item.id === cleanId || sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(cleanId));
+    if (entry) {
+      if (!entry.activity_log) entry.activity_log = [];
+      entry.activity_log.unshift({
+        type: 'call_remark_plan',
+        remark: remark,
+        product_goal: productGoal,
+        next_followup_date: nextDate,
+        timestamp: new Date().toISOString()
+      });
+      if (nextDate) entry.next_followup_date = nextDate;
+      if (productGoal) entry.product_goal = productGoal;
+      entry.followup_done = true;
+
+      saveLocalDiaryEntries(entries);
+      syncDiaryToVaultAsync(entries);
+
+      // Increment today's call counter & update score
+      const todayKey = new Date().toISOString().split('T')[0];
+      let counts = JSON.parse(localStorage.getItem('AI_DIARY_TODAY_COUNTS') || '{}');
+      if (counts.date !== todayKey) counts = { date: todayKey, wa: 0, sms: 0, call: 0 };
+      counts.call = (counts.call || 0) + 1;
+      localStorage.setItem('AI_DIARY_TODAY_COUNTS', JSON.stringify(counts));
+
+      // Push to Supabase survey if connected (Point 3)
+      try {
+        if (window.supabase && typeof window.supabase.createClient === "function" && entry.mobile) {
+          const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          client.from("surveys").update({
+            updated_at: new Date().toISOString()
+          }).eq("mobile", sanitize10DigitMobile(entry.mobile)).then(() => { }).catch(() => { });
+        }
+      } catch (_) { }
+    }
+
+    const modal = document.getElementById('remarkAndPlanModal');
+    if (modal) modal.style.display = 'none';
+
     renderTodoPlanner();
     if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
-  } catch (e) { }
-}
-
-function renderTodoPlanner() {
-  const countWaEl = document.getElementById('todoCountWa');
-  const countSmsEl = document.getElementById('todoCountSms');
-  const countCallEl = document.getElementById('todoCountCall');
-  const countCallsEl2 = document.getElementById('todoCountCalls');
-  const todayListEl = document.getElementById('todoTodayList');
-  const historyListEl = document.getElementById('todoHistoryList');
-  const todoListContainer = document.getElementById('diaryTodoList');
-
-  // Read Today's Action Counts
-  const todayKey = new Date().toISOString().split('T')[0];
-  let counts = JSON.parse(localStorage.getItem('AI_DIARY_TODAY_COUNTS') || '{}');
-  if (counts.date !== todayKey) {
-    counts = { date: todayKey, wa: 0, sms: 0, call: 0 };
+    if (typeof showToast === 'function') showToast('✅ रिमार्क व आगामी योजना सुरक्षित हुई! (+10 अंक)', 'success');
   }
-  const waCount = Number(counts.wa || 0);
-  const smsCount = Number(counts.sms || 0);
-  const callCount = Number(counts.call || 0);
 
-  if (countWaEl) countWaEl.textContent = waCount;
-  if (countSmsEl) countSmsEl.textContent = smsCount;
-  if (countCallEl) countCallEl.textContent = callCount;
-  if (countCallsEl2) countCallsEl2.textContent = callCount;
+  // To-Do Work Diary Renderer
+  // Star / Pin Contacts State
+  function isContactStarred(id, mobile) {
+    try {
+      const stars = JSON.parse(localStorage.getItem('AI_DIARY_STARRED_CONTACTS') || '[]');
+      const cleanId = String(id || '');
+      const cleanMob = sanitize10DigitMobile(mobile);
+      return stars.includes(cleanId) || (cleanMob && stars.includes(cleanMob));
+    } catch (e) {
+      return false;
+    }
+  }
 
-  // Read custom tasks from AI_DIARY_TODO_TASKS
-  let customTasks = [];
-  try {
-    customTasks = JSON.parse(localStorage.getItem('AI_DIARY_TODO_TASKS') || '[]');
-  } catch (_) { }
+  function toggleStarContact(id, mobile) {
+    try {
+      let stars = JSON.parse(localStorage.getItem('AI_DIARY_STARRED_CONTACTS') || '[]');
+      const cleanId = String(id || '');
+      const cleanMob = sanitize10DigitMobile(mobile);
+      const key = cleanId || cleanMob;
+      if (!key) return;
 
-  const doneCount = customTasks.filter(t => t.completed).length;
-  const planCount = customTasks.filter(t => !t.completed).length;
-  const totalCount = customTasks.length;
+      const idx = stars.findIndex(s => s === cleanId || (cleanMob && s === cleanMob));
+      if (idx > -1) {
+        stars.splice(idx, 1);
+        if (typeof showToast === 'function') showToast('⭐ अनपिन किया गया', 'info');
+      } else {
+        stars.push(key);
+        if (typeof showToast === 'function') showToast('📌 संपर्क सबसे ऊपर पिन किया गया!', 'success');
+        if ('vibrate' in navigator) {
+          try { navigator.vibrate(12); } catch (_) { }
+        }
+      }
+      localStorage.setItem('AI_DIARY_STARRED_CONTACTS', JSON.stringify(stars));
+      renderTodoPlanner();
+      if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
+    } catch (e) { }
+  }
 
-  const countDoneEl = document.getElementById('todoCountDone');
-  const countPlanEl = document.getElementById('todoCountPlan');
-  const countTotalEl = document.getElementById('todoCountTotal');
+  function renderTodoPlanner() {
+    const countWaEl = document.getElementById('todoCountWa');
+    const countSmsEl = document.getElementById('todoCountSms');
+    const countCallEl = document.getElementById('todoCountCall');
+    const countCallsEl2 = document.getElementById('todoCountCalls');
+    const todayListEl = document.getElementById('todoTodayList');
+    const historyListEl = document.getElementById('todoHistoryList');
+    const todoListContainer = document.getElementById('diaryTodoList');
 
-  if (countDoneEl) countDoneEl.textContent = doneCount;
-  if (countPlanEl) countPlanEl.textContent = planCount;
-  if (countTotalEl) countTotalEl.textContent = totalCount;
+    // Read Today's Action Counts
+    const todayKey = new Date().toISOString().split('T')[0];
+    let counts = JSON.parse(localStorage.getItem('AI_DIARY_TODAY_COUNTS') || '{}');
+    if (counts.date !== todayKey) {
+      counts = { date: todayKey, wa: 0, sms: 0, call: 0 };
+    }
+    const waCount = Number(counts.wa || 0);
+    const smsCount = Number(counts.sms || 0);
+    const callCount = Number(counts.call || 0);
 
-  // Dynamic Live Score (0 - 100)
-  // Done Task: 25 pts each, WA: 5 pts each, SMS: 5 pts each, Call: 10 pts each
-  let score = (doneCount * 25) + (waCount * 5) + (smsCount * 5) + (callCount * 10);
-  if (score > 100) score = 100;
-  const scoreValEl = document.getElementById('dynamicScoreVal');
-  if (scoreValEl) scoreValEl.textContent = score;
+    if (countWaEl) countWaEl.textContent = waCount;
+    if (countSmsEl) countSmsEl.textContent = smsCount;
+    if (countCallEl) countCallEl.textContent = callCount;
+    if (countCallsEl2) countCallsEl2.textContent = callCount;
 
-  // Render user tasks in #diaryTodoList
-  if (todoListContainer) {
-    if (customTasks.length === 0) {
-      todoListContainer.innerHTML = `
+    // Read custom tasks from AI_DIARY_TODO_TASKS
+    let customTasks = [];
+    try {
+      customTasks = JSON.parse(localStorage.getItem('AI_DIARY_TODO_TASKS') || '[]');
+    } catch (_) { }
+
+    const doneCount = customTasks.filter(t => t.completed).length;
+    const planCount = customTasks.filter(t => !t.completed).length;
+    const totalCount = customTasks.length;
+
+    const countDoneEl = document.getElementById('todoCountDone');
+    const countPlanEl = document.getElementById('todoCountPlan');
+    const countTotalEl = document.getElementById('todoCountTotal');
+
+    if (countDoneEl) countDoneEl.textContent = doneCount;
+    if (countPlanEl) countPlanEl.textContent = planCount;
+    if (countTotalEl) countTotalEl.textContent = totalCount;
+
+    // Dynamic Live Score (0 - 100)
+    // Done Task: 25 pts each, WA: 5 pts each, SMS: 5 pts each, Call: 10 pts each
+    let score = (doneCount * 25) + (waCount * 5) + (smsCount * 5) + (callCount * 10);
+    if (score > 100) score = 100;
+    const scoreValEl = document.getElementById('dynamicScoreVal');
+    if (scoreValEl) scoreValEl.textContent = score;
+
+    // Render user tasks in #diaryTodoList
+    if (todoListContainer) {
+      if (customTasks.length === 0) {
+        todoListContainer.innerHTML = `
           <div style="text-align:center; padding:20px; background:#ffffff; border:1.5px dashed #cbd5e1; border-radius:12px; color:#64748b; font-size:0.86rem; font-weight:700;">
             <div style="font-size:1.8rem; margin-bottom:4px;">📝</div>
             <span>आज का कोई नया कार्य नहीं जुड़ा है। ऊपर फ़ॉर्म में अपना कार्य लिखकर 'जोड़ें' दबाएं!</span>
           </div>
         `;
-    } else {
-      todoListContainer.innerHTML = customTasks.map(t => {
-        const isDone = !!t.completed;
-        const textStyle = isDone ? 'text-decoration:line-through; color:#94a3b8; font-weight:600;' : 'color:#0f172a; font-weight:800;';
-        const bgStyle = isDone ? 'background:#f8fafc; border:1.5px solid #e2e8f0;' : 'background:#ffffff; border:1.5px solid #93c5fd; box-shadow:0 2px 8px rgba(0,0,0,0.03);';
-        return `
+      } else {
+        todoListContainer.innerHTML = customTasks.map(t => {
+          const isDone = !!t.completed;
+          const textStyle = isDone ? 'text-decoration:line-through; color:#94a3b8; font-weight:600;' : 'color:#0f172a; font-weight:800;';
+          const bgStyle = isDone ? 'background:#f8fafc; border:1.5px solid #e2e8f0;' : 'background:#ffffff; border:1.5px solid #93c5fd; box-shadow:0 2px 8px rgba(0,0,0,0.03);';
+          return `
             <div style="${bgStyle} border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
               <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0; cursor:pointer;" onclick="window.AarogyamETailer.toggleTodoItemStatus('${t.id}')">
                 <input type="checkbox" ${isDone ? 'checked' : ''} style="width:18px; height:18px; accent-color:#16a34a; cursor:pointer;" onclick="event.stopPropagation(); window.AarogyamETailer.toggleTodoItemStatus('${t.id}')">
@@ -7357,111 +7357,111 @@ function renderTodoPlanner() {
               </button>
             </div>
           `;
-      }).join('');
+        }).join('');
+      }
     }
-  }
 
-  const entries = getLocalDiaryEntries();
+    const entries = getLocalDiaryEntries();
 
-  // 1. Compile Today's Action Items
-  const todayTasks = [];
+    // 1. Compile Today's Action Items
+    const todayTasks = [];
 
-  // Due Khata Payments from Diary and Bahi Khata Ledger
-  const dueKhataMap = new Map();
-  entries.forEach(e => {
-    const d = Number(e.due_amount) || 0;
-    if (d > 0) {
-      dueKhataMap.set(sanitize10DigitMobile(e.mobile), {
-        id: e.id,
-        name: e.name,
-        mobile: e.mobile,
-        amount: d,
-        place: e.place || 'स्थानीय',
-        dueDate: e.due_date || 'शीघ्र'
-      });
-    }
-  });
-
-  try {
-    const kbEntries = getKbEntries();
-    const kbCustomerMap = new Map();
-    kbEntries.forEach(k => {
-      const mob = sanitize10DigitMobile(k.customer_mobile);
-      if (!mob) return;
-      if (!kbCustomerMap.has(mob)) {
-        kbCustomerMap.set(mob, {
-          name: k.customer_name || 'ग्राहक',
-          place: k.customer_place || 'स्थानीय',
-          balance: 0,
-          lastDueDate: k.due_date || ''
+    // Due Khata Payments from Diary and Bahi Khata Ledger
+    const dueKhataMap = new Map();
+    entries.forEach(e => {
+      const d = Number(e.due_amount) || 0;
+      if (d > 0) {
+        dueKhataMap.set(sanitize10DigitMobile(e.mobile), {
+          id: e.id,
+          name: e.name,
+          mobile: e.mobile,
+          amount: d,
+          place: e.place || 'स्थानीय',
+          dueDate: e.due_date || 'शीघ्र'
         });
       }
-      const item = kbCustomerMap.get(mob);
-      const amt = Number(k.amount) || 0;
-      if (k.tx_type === 'GAVE') item.balance += amt;
-      else if (k.tx_type === 'GOT') item.balance -= amt;
-      if (k.due_date && (!item.lastDueDate || k.due_date > item.lastDueDate)) item.lastDueDate = k.due_date;
     });
 
-    kbCustomerMap.forEach((info, mob) => {
-      if (info.balance > 0) {
-        const existing = dueKhataMap.get(mob);
-        if (!existing) {
-          dueKhataMap.set(mob, {
-            id: 'kb_' + mob,
-            name: info.name,
-            mobile: mob,
-            amount: info.balance,
-            place: info.place,
-            dueDate: info.lastDueDate || 'शीघ्र'
+    try {
+      const kbEntries = getKbEntries();
+      const kbCustomerMap = new Map();
+      kbEntries.forEach(k => {
+        const mob = sanitize10DigitMobile(k.customer_mobile);
+        if (!mob) return;
+        if (!kbCustomerMap.has(mob)) {
+          kbCustomerMap.set(mob, {
+            name: k.customer_name || 'ग्राहक',
+            place: k.customer_place || 'स्थानीय',
+            balance: 0,
+            lastDueDate: k.due_date || ''
           });
-        } else {
-          existing.amount = Math.max(existing.amount, info.balance);
         }
-      }
+        const item = kbCustomerMap.get(mob);
+        const amt = Number(k.amount) || 0;
+        if (k.tx_type === 'GAVE') item.balance += amt;
+        else if (k.tx_type === 'GOT') item.balance -= amt;
+        if (k.due_date && (!item.lastDueDate || k.due_date > item.lastDueDate)) item.lastDueDate = k.due_date;
+      });
+
+      kbCustomerMap.forEach((info, mob) => {
+        if (info.balance > 0) {
+          const existing = dueKhataMap.get(mob);
+          if (!existing) {
+            dueKhataMap.set(mob, {
+              id: 'kb_' + mob,
+              name: info.name,
+              mobile: mob,
+              amount: info.balance,
+              place: info.place,
+              dueDate: info.lastDueDate || 'शीघ्र'
+            });
+          } else {
+            existing.amount = Math.max(existing.amount, info.balance);
+          }
+        }
+      });
+    } catch (_) { }
+
+    // --- BOX 1: KHATABOOK DUES (उधारी वसूली व बही खाता - 15 per page with Filter & Search) ---
+    const khataListEl = document.getElementById('todoKhataList');
+    const dueKhataItems = [];
+    dueKhataMap.forEach(d => {
+      dueKhataItems.push(d);
     });
-  } catch (_) { }
+    // Sort highest due amount first
+    dueKhataItems.sort((a, b) => b.amount - a.amount);
 
-  // --- BOX 1: KHATABOOK DUES (उधारी वसूली व बही खाता - 15 per page with Filter & Search) ---
-  const khataListEl = document.getElementById('todoKhataList');
-  const dueKhataItems = [];
-  dueKhataMap.forEach(d => {
-    dueKhataItems.push(d);
-  });
-  // Sort highest due amount first
-  dueKhataItems.sort((a, b) => b.amount - a.amount);
+    let filteredKhata = [...dueKhataItems];
+    if (todoKhataSearchQuery) {
+      filteredKhata = filteredKhata.filter(d =>
+        (d.name || '').toLowerCase().includes(todoKhataSearchQuery) ||
+        (d.mobile || '').includes(todoKhataSearchQuery) ||
+        (d.place || '').toLowerCase().includes(todoKhataSearchQuery)
+      );
+    }
+    if (todoKhataFilterType === 'high') {
+      filteredKhata = filteredKhata.filter(d => d.amount >= 5000);
+    } else if (todoKhataFilterType === 'mid') {
+      filteredKhata = filteredKhata.filter(d => d.amount >= 1000 && d.amount < 5000);
+    } else if (todoKhataFilterType === 'low') {
+      filteredKhata = filteredKhata.filter(d => d.amount < 1000);
+    }
 
-  let filteredKhata = [...dueKhataItems];
-  if (todoKhataSearchQuery) {
-    filteredKhata = filteredKhata.filter(d =>
-      (d.name || '').toLowerCase().includes(todoKhataSearchQuery) ||
-      (d.mobile || '').includes(todoKhataSearchQuery) ||
-      (d.place || '').toLowerCase().includes(todoKhataSearchQuery)
-    );
-  }
-  if (todoKhataFilterType === 'high') {
-    filteredKhata = filteredKhata.filter(d => d.amount >= 5000);
-  } else if (todoKhataFilterType === 'mid') {
-    filteredKhata = filteredKhata.filter(d => d.amount >= 1000 && d.amount < 5000);
-  } else if (todoKhataFilterType === 'low') {
-    filteredKhata = filteredKhata.filter(d => d.amount < 1000);
-  }
-
-  if (khataListEl) {
-    if (filteredKhata.length === 0) {
-      khataListEl.innerHTML = `
+    if (khataListEl) {
+      if (filteredKhata.length === 0) {
+        khataListEl.innerHTML = `
           <div style="text-align:center; padding:18px; background:#fef2f2; border:1.5px dashed #fca5a5; border-radius:12px; color:#991b1b; font-size:0.88rem; font-weight:800;">
             ${dueKhataItems.length === 0 ? '🎉 शानदार! सभी हिसाब चुकता है। आज किसी से कोई उधारी नहीं लेनी है!' : '🔍 कोई खाता मैच नहीं हुआ। कृपया दूसरा नाम या नंबर सर्च करें।'}
           </div>
         `;
-    } else {
-      const totalKhataPages = Math.ceil(filteredKhata.length / todoKhataPageSize) || 1;
-      if (todoKhataCurrentPage > totalKhataPages) todoKhataCurrentPage = totalKhataPages;
-      if (todoKhataCurrentPage < 1) todoKhataCurrentPage = 1;
-      const startIdx = (todoKhataCurrentPage - 1) * todoKhataPageSize;
-      const pageKhataItems = filteredKhata.slice(startIdx, startIdx + todoKhataPageSize);
+      } else {
+        const totalKhataPages = Math.ceil(filteredKhata.length / todoKhataPageSize) || 1;
+        if (todoKhataCurrentPage > totalKhataPages) todoKhataCurrentPage = totalKhataPages;
+        if (todoKhataCurrentPage < 1) todoKhataCurrentPage = 1;
+        const startIdx = (todoKhataCurrentPage - 1) * todoKhataPageSize;
+        const pageKhataItems = filteredKhata.slice(startIdx, startIdx + todoKhataPageSize);
 
-      const khataCardsHtml = pageKhataItems.map(d => `
+        const khataCardsHtml = pageKhataItems.map(d => `
           <div style="background:#ffffff; border:2px solid #ef4444; border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; box-shadow:0 3px 10px rgba(220,38,38,0.06); margin-bottom:8px;">
             <div style="flex:1; min-width:200px;">
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -7485,116 +7485,116 @@ function renderTodoPlanner() {
           </div>
         `).join('');
 
-      const khataPagination = buildTodoPaginationUI(todoKhataCurrentPage, totalKhataPages, filteredKhata.length, 'changeTodoKhataPage', '#dc2626', '#fff1f2');
-      khataListEl.innerHTML = khataCardsHtml + khataPagination;
-    }
-  }
-
-  // --- BOX 2: GENERAL FOLLOWUPS (Truecaller-Style High-Performance Caller Rows) ---
-  const generalTasks = [];
-  entries.forEach(e => {
-    const cId = (e.id != null && String(e.id).trim() !== '') ? String(e.id).trim() : (sanitize10DigitMobile(e.mobile) || e.mobile || ('ct_' + Math.random().toString(36).substr(2, 6)));
-    const isAutoship = (e.type === 'autoship' || e.is_autoship) && (Number(e.autoship_month) >= 5);
-    const isToday = (e.next_followup_date === todayKey);
-    const isDone = Boolean(e.followup_done);
-
-    let badge = '⏳ पेंडिंग';
-    let badgeBg = '#fef3c7';
-    let badgeColor = '#b45309';
-    let badgeBorder = '#fde047';
-
-    if (isAutoship) {
-      badge = '🎁 ऑटो कंज्यूमर मुफ़्त गिफ्ट';
-      badgeBg = '#f3e8ff';
-      badgeColor = '#7e22ce';
-      badgeBorder = '#d8b4fe';
-    } else if (isDone) {
-      badge = '✅ कॉल संपन्न';
-      badgeBg = '#dcfce7';
-      badgeColor = '#15803d';
-      badgeBorder = '#86efac';
-    } else if (isToday) {
-      badge = '🎯 आज शेड्यूल्ड';
-      badgeBg = '#eff6ff';
-      badgeColor = '#1d4ed8';
-      badgeBorder = '#bfdbfe';
+        const khataPagination = buildTodoPaginationUI(todoKhataCurrentPage, totalKhataPages, filteredKhata.length, 'changeTodoKhataPage', '#dc2626', '#fff1f2');
+        khataListEl.innerHTML = khataCardsHtml + khataPagination;
+      }
     }
 
-    generalTasks.push({
-      contactId: cId,
-      contactType: e.type || 'customer',
-      type: isAutoship ? 'autoship' : 'followup',
-      followup_done: isDone,
-      is_today: isToday,
-      badge: badge,
-      badgeBg: badgeBg,
-      badgeColor: badgeColor,
-      badgeBorder: badgeBorder,
-      name: e.name || 'किसान साथी',
-      mobile: e.mobile || '',
-      place: e.place || 'स्थानीय',
-      need: isAutoship ? `महीना ${e.autoship_month} पूरा` : (e.need || 'कृषि / उत्पाद'),
-      activity_log: Array.isArray(e.activity_log) ? e.activity_log : [],
-      title: `${e.name} (📞 +91 ${e.mobile})`,
-      sub: `${e.place || 'स्थानीय'} • ${e.need || 'कृषि / उत्पाद'}`
+    // --- BOX 2: GENERAL FOLLOWUPS (Truecaller-Style High-Performance Caller Rows) ---
+    const generalTasks = [];
+    entries.forEach(e => {
+      const cId = (e.id != null && String(e.id).trim() !== '') ? String(e.id).trim() : (sanitize10DigitMobile(e.mobile) || e.mobile || ('ct_' + Math.random().toString(36).substr(2, 6)));
+      const isAutoship = (e.type === 'autoship' || e.is_autoship) && (Number(e.autoship_month) >= 5);
+      const isToday = (e.next_followup_date === todayKey);
+      const isDone = Boolean(e.followup_done);
+
+      let badge = '⏳ पेंडिंग';
+      let badgeBg = '#fef3c7';
+      let badgeColor = '#b45309';
+      let badgeBorder = '#fde047';
+
+      if (isAutoship) {
+        badge = '🎁 ऑटो कंज्यूमर मुफ़्त गिफ्ट';
+        badgeBg = '#f3e8ff';
+        badgeColor = '#7e22ce';
+        badgeBorder = '#d8b4fe';
+      } else if (isDone) {
+        badge = '✅ कॉल संपन्न';
+        badgeBg = '#dcfce7';
+        badgeColor = '#15803d';
+        badgeBorder = '#86efac';
+      } else if (isToday) {
+        badge = '🎯 आज शेड्यूल्ड';
+        badgeBg = '#eff6ff';
+        badgeColor = '#1d4ed8';
+        badgeBorder = '#bfdbfe';
+      }
+
+      generalTasks.push({
+        contactId: cId,
+        contactType: e.type || 'customer',
+        type: isAutoship ? 'autoship' : 'followup',
+        followup_done: isDone,
+        is_today: isToday,
+        badge: badge,
+        badgeBg: badgeBg,
+        badgeColor: badgeColor,
+        badgeBorder: badgeBorder,
+        name: e.name || 'किसान साथी',
+        mobile: e.mobile || '',
+        place: e.place || 'स्थानीय',
+        need: isAutoship ? `महीना ${e.autoship_month} पूरा` : (e.need || 'कृषि / उत्पाद'),
+        activity_log: Array.isArray(e.activity_log) ? e.activity_log : [],
+        title: `${e.name} (📞 +91 ${e.mobile})`,
+        sub: `${e.place || 'स्थानीय'} • ${e.need || 'कृषि / उत्पाद'}`
+      });
     });
-  });
 
-  let filteredGeneral = [...generalTasks];
-  if (todoGeneralSearchQuery) {
-    filteredGeneral = filteredGeneral.filter(t =>
-      (t.name || '').toLowerCase().includes(todoGeneralSearchQuery) ||
-      (t.mobile || '').includes(todoGeneralSearchQuery) ||
-      (t.place || '').toLowerCase().includes(todoGeneralSearchQuery) ||
-      (t.title || '').toLowerCase().includes(todoGeneralSearchQuery) ||
-      (t.sub || '').toLowerCase().includes(todoGeneralSearchQuery) ||
-      (t.badge || '').toLowerCase().includes(todoGeneralSearchQuery)
-    );
-  }
-  if (todoGeneralFilterType === 'today') {
-    filteredGeneral = filteredGeneral.filter(t => t.is_today || (t.badge && t.badge.includes('आज')));
-  } else if (todoGeneralFilterType === 'pending') {
-    filteredGeneral = filteredGeneral.filter(t => !t.followup_done);
-  } else if (todoGeneralFilterType === 'done') {
-    filteredGeneral = filteredGeneral.filter(t => t.followup_done);
-  } else if (todoGeneralFilterType === 'farmer') {
-    filteredGeneral = filteredGeneral.filter(t => t.contactType === 'customer' || (t.sub && (t.sub.includes('फसल') || t.sub.includes('कृषि'))));
-  } else if (todoGeneralFilterType === 'team') {
-    filteredGeneral = filteredGeneral.filter(t => t.contactType === 'team' || (t.sub && t.sub.includes('टीम')));
-  } else if (todoGeneralFilterType === 'autoship') {
-    filteredGeneral = filteredGeneral.filter(t => t.type === 'autoship');
-  }
+    let filteredGeneral = [...generalTasks];
+    if (todoGeneralSearchQuery) {
+      filteredGeneral = filteredGeneral.filter(t =>
+        (t.name || '').toLowerCase().includes(todoGeneralSearchQuery) ||
+        (t.mobile || '').includes(todoGeneralSearchQuery) ||
+        (t.place || '').toLowerCase().includes(todoGeneralSearchQuery) ||
+        (t.title || '').toLowerCase().includes(todoGeneralSearchQuery) ||
+        (t.sub || '').toLowerCase().includes(todoGeneralSearchQuery) ||
+        (t.badge || '').toLowerCase().includes(todoGeneralSearchQuery)
+      );
+    }
+    if (todoGeneralFilterType === 'today') {
+      filteredGeneral = filteredGeneral.filter(t => t.is_today || (t.badge && t.badge.includes('आज')));
+    } else if (todoGeneralFilterType === 'pending') {
+      filteredGeneral = filteredGeneral.filter(t => !t.followup_done);
+    } else if (todoGeneralFilterType === 'done') {
+      filteredGeneral = filteredGeneral.filter(t => t.followup_done);
+    } else if (todoGeneralFilterType === 'farmer') {
+      filteredGeneral = filteredGeneral.filter(t => t.contactType === 'customer' || (t.sub && (t.sub.includes('फसल') || t.sub.includes('कृषि'))));
+    } else if (todoGeneralFilterType === 'team') {
+      filteredGeneral = filteredGeneral.filter(t => t.contactType === 'team' || (t.sub && t.sub.includes('टीम')));
+    } else if (todoGeneralFilterType === 'autoship') {
+      filteredGeneral = filteredGeneral.filter(t => t.type === 'autoship');
+    }
 
-  // STAR / PIN SORTING: Starred contacts always come first!
-  filteredGeneral.sort((a, b) => {
-    const aStar = isContactStarred(a.contactId, a.mobile) ? 1 : 0;
-    const bStar = isContactStarred(b.contactId, b.mobile) ? 1 : 0;
-    if (bStar !== aStar) return bStar - aStar;
-    return 0;
-  });
+    // STAR / PIN SORTING: Starred contacts always come first!
+    filteredGeneral.sort((a, b) => {
+      const aStar = isContactStarred(a.contactId, a.mobile) ? 1 : 0;
+      const bStar = isContactStarred(b.contactId, b.mobile) ? 1 : 0;
+      if (bStar !== aStar) return bStar - aStar;
+      return 0;
+    });
 
-  if (todayListEl) {
-    if (filteredGeneral.length === 0) {
-      todayListEl.innerHTML = `
+    if (todayListEl) {
+      if (filteredGeneral.length === 0) {
+        todayListEl.innerHTML = `
           <div style="text-align:center; padding:18px; background:#f0fdf4; border:1.5px dashed #86efac; border-radius:12px; color:#14532d; font-size:0.88rem; font-weight:800;">
             ${generalTasks.length === 0 ? '🎉 शानदार! आज का कोई सामान्य कॉल पेंडिंग नहीं है। नई डायरी एंट्री करें या आगे बढ़ें!' : '🔍 कोई फॉलो-अप मैच नहीं हुआ। कृपया दूसरा नाम या फ़िल्टर चुनें।'}
           </div>
         `;
-    } else {
-      const totalGenPages = Math.ceil(filteredGeneral.length / todoGeneralPageSize) || 1;
-      if (todoGeneralCurrentPage > totalGenPages) todoGeneralCurrentPage = totalGenPages;
-      if (todoGeneralCurrentPage < 1) todoGeneralCurrentPage = 1;
-      const startIdx = (todoGeneralCurrentPage - 1) * todoGeneralPageSize;
-      const pageGenItems = filteredGeneral.slice(startIdx, startIdx + todoGeneralPageSize);
+      } else {
+        const totalGenPages = Math.ceil(filteredGeneral.length / todoGeneralPageSize) || 1;
+        if (todoGeneralCurrentPage > totalGenPages) todoGeneralCurrentPage = totalGenPages;
+        if (todoGeneralCurrentPage < 1) todoGeneralCurrentPage = 1;
+        const startIdx = (todoGeneralCurrentPage - 1) * todoGeneralPageSize;
+        const pageGenItems = filteredGeneral.slice(startIdx, startIdx + todoGeneralPageSize);
 
-      const genCardsHtml = pageGenItems.map(t => {
-        const isStarred = isContactStarred(t.contactId, t.mobile);
-        const initial = (t.name || 'क').trim().charAt(0);
-        const logs = Array.isArray(t.activity_log) ? t.activity_log : [];
-        const lastLog = logs.length > 0 ? logs[0] : null;
-        const cleanNeed = formatNeedBadge(t.need);
+        const genCardsHtml = pageGenItems.map(t => {
+          const isStarred = isContactStarred(t.contactId, t.mobile);
+          const initial = (t.name || 'क').trim().charAt(0);
+          const logs = Array.isArray(t.activity_log) ? t.activity_log : [];
+          const lastLog = logs.length > 0 ? logs[0] : null;
+          const cleanNeed = formatNeedBadge(t.need);
 
-        return `
+          return `
           <div class="caller-contact-card" style="background:#ffffff; border:1.5px solid ${isStarred ? '#f59e0b' : '#cbd5e1'}; border-left:5px solid ${isStarred ? '#f59e0b' : '#16a34a'}; border-radius:14px; padding:12px 14px; box-shadow:0 3px 10px rgba(0,0,0,0.05); margin-bottom:10px;">
             <!-- Top: Avatar + Full Name + Full Mobile Number -->
             <div style="display:flex; align-items:flex-start; gap:12px; margin-bottom:8px;">
@@ -7648,103 +7648,103 @@ function renderTodoPlanner() {
             </div>
           </div>
         `;
-      }).join('');
+        }).join('');
 
-      const genPagination = buildTodoPaginationUI(todoGeneralCurrentPage, totalGenPages, filteredGeneral.length, 'changeTodoGeneralPage', '#16a34a', '#dcfce7');
-      todayListEl.innerHTML = genCardsHtml + genPagination;
+        const genPagination = buildTodoPaginationUI(todoGeneralCurrentPage, totalGenPages, filteredGeneral.length, 'changeTodoGeneralPage', '#16a34a', '#dcfce7');
+        todayListEl.innerHTML = genCardsHtml + genPagination;
+      }
     }
-  }
 
     // 2. Compile Activity History
-  const historyItems = [];
-  entries.forEach(e => {
-    if (e.activity_log && Array.isArray(e.activity_log)) {
-      e.activity_log.forEach(log => {
-        historyItems.push({
-          name: e.name,
-          mobile: e.mobile,
-          type: log.type || 'call',
-          remark: log.remark,
-          target_amount: log.target_amount || e.target_amount || 0,
-          achieved_amount: log.achieved_amount || e.achieved_amount || 0,
-          rawTime: log.timestamp || new Date().toISOString(),
-          time: new Date(log.timestamp || Date.now()).toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' }),
-          date: new Date(log.timestamp || Date.now()).toLocaleDateString('hi-IN')
+    const historyItems = [];
+    entries.forEach(e => {
+      if (e.activity_log && Array.isArray(e.activity_log)) {
+        e.activity_log.forEach(log => {
+          historyItems.push({
+            name: e.name,
+            mobile: e.mobile,
+            type: log.type || 'call',
+            remark: log.remark,
+            target_amount: log.target_amount || e.target_amount || 0,
+            achieved_amount: log.achieved_amount || e.achieved_amount || 0,
+            rawTime: log.timestamp || new Date().toISOString(),
+            time: new Date(log.timestamp || Date.now()).toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' }),
+            date: new Date(log.timestamp || Date.now()).toLocaleDateString('hi-IN')
+          });
         });
-      });
-    }
-  });
+      }
+    });
 
-  if (historyListEl) {
-    if (historyItems.length === 0) {
-      historyListEl.innerHTML = `
+    if (historyListEl) {
+      if (historyItems.length === 0) {
+        historyListEl.innerHTML = `
           <div style="text-align:center; padding:20px; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:12px; color:#64748b; font-size:0.86rem; font-weight:700;">
             <div style="font-size:1.8rem; margin-bottom:4px;">📑</div>
             <span>अभी कोई हालिया कॉल, WhatsApp या संदेश हिस्ट्री नहीं है। ऊपर दिए गए संपर्कों पर कॉल या WhatsApp करें!</span>
           </div>
         `;
-    } else {
-      // Sort newest first
-      historyItems.sort((a, b) => new Date(b.rawTime || 0) - new Date(a.rawTime || 0));
+      } else {
+        // Sort newest first
+        historyItems.sort((a, b) => new Date(b.rawTime || 0) - new Date(a.rawTime || 0));
 
-      // Compressed 15-per-page Pagination
-      let filteredHistory = [...historyItems];
-      if (todoHistorySearchQuery) {
-        filteredHistory = filteredHistory.filter(h =>
-          (h.name || '').toLowerCase().includes(todoHistorySearchQuery) ||
-          (h.mobile || '').includes(todoHistorySearchQuery) ||
-          (h.remark || '').toLowerCase().includes(todoHistorySearchQuery)
-        );
-      }
-      if (todoHistoryFilterType === 'call') {
-        filteredHistory = filteredHistory.filter(h => h.type.includes('call') || h.type.includes('not_received') || h.type.includes('switched_off'));
-      } else if (todoHistoryFilterType === 'wa') {
-        filteredHistory = filteredHistory.filter(h => h.type.includes('whatsapp'));
-      } else if (todoHistoryFilterType === 'sms') {
-        filteredHistory = filteredHistory.filter(h => h.type.includes('sms'));
-      } else if (todoHistoryFilterType === 'target') {
-        filteredHistory = filteredHistory.filter(h => (h.target_amount > 0 || h.achieved_amount > 0));
-      }
-
-      const totalHistPages = Math.ceil(filteredHistory.length / todoHistoryPageSize) || 1;
-      if (todoHistoryCurrentPage > totalHistPages) todoHistoryCurrentPage = totalHistPages;
-      if (todoHistoryCurrentPage < 1) todoHistoryCurrentPage = 1;
-      const startIdx = (todoHistoryCurrentPage - 1) * todoHistoryPageSize;
-      const pageItems = filteredHistory.slice(startIdx, startIdx + todoHistoryPageSize);
-
-      const cardsHtml = pageItems.map(h => {
-        let badge = '📞 कॉल';
-        let badgeColor = '#d97706';
-        let badgeBg = '#fef3c7';
-        if (h.type.includes('whatsapp')) {
-          badge = '💬 WhatsApp';
-          badgeColor = '#16a34a';
-          badgeBg = '#dcfce7';
-        } else if (h.type.includes('sms')) {
-          badge = '📱 SMS';
-          badgeColor = '#0284c7';
-          badgeBg = '#e0f2fe';
-        } else if (h.type.includes('not_received')) {
-          badge = '📵 नहीं उठाया';
-          badgeColor = '#dc2626';
-          badgeBg = '#fee2e2';
-        } else if (h.type.includes('switched_off')) {
-          badge = '📴 स्विच ऑफ';
-          badgeColor = '#9a3412';
-          badgeBg = '#ffedd5';
+        // Compressed 15-per-page Pagination
+        let filteredHistory = [...historyItems];
+        if (todoHistorySearchQuery) {
+          filteredHistory = filteredHistory.filter(h =>
+            (h.name || '').toLowerCase().includes(todoHistorySearchQuery) ||
+            (h.mobile || '').includes(todoHistorySearchQuery) ||
+            (h.remark || '').toLowerCase().includes(todoHistorySearchQuery)
+          );
+        }
+        if (todoHistoryFilterType === 'call') {
+          filteredHistory = filteredHistory.filter(h => h.type.includes('call') || h.type.includes('not_received') || h.type.includes('switched_off'));
+        } else if (todoHistoryFilterType === 'wa') {
+          filteredHistory = filteredHistory.filter(h => h.type.includes('whatsapp'));
+        } else if (todoHistoryFilterType === 'sms') {
+          filteredHistory = filteredHistory.filter(h => h.type.includes('sms'));
+        } else if (todoHistoryFilterType === 'target') {
+          filteredHistory = filteredHistory.filter(h => (h.target_amount > 0 || h.achieved_amount > 0));
         }
 
-        let targetBadgeHtml = '';
-        if (h.target_amount > 0 || h.achieved_amount > 0) {
-          targetBadgeHtml = `
+        const totalHistPages = Math.ceil(filteredHistory.length / todoHistoryPageSize) || 1;
+        if (todoHistoryCurrentPage > totalHistPages) todoHistoryCurrentPage = totalHistPages;
+        if (todoHistoryCurrentPage < 1) todoHistoryCurrentPage = 1;
+        const startIdx = (todoHistoryCurrentPage - 1) * todoHistoryPageSize;
+        const pageItems = filteredHistory.slice(startIdx, startIdx + todoHistoryPageSize);
+
+        const cardsHtml = pageItems.map(h => {
+          let badge = '📞 कॉल';
+          let badgeColor = '#d97706';
+          let badgeBg = '#fef3c7';
+          if (h.type.includes('whatsapp')) {
+            badge = '💬 WhatsApp';
+            badgeColor = '#16a34a';
+            badgeBg = '#dcfce7';
+          } else if (h.type.includes('sms')) {
+            badge = '📱 SMS';
+            badgeColor = '#0284c7';
+            badgeBg = '#e0f2fe';
+          } else if (h.type.includes('not_received')) {
+            badge = '📵 नहीं उठाया';
+            badgeColor = '#dc2626';
+            badgeBg = '#fee2e2';
+          } else if (h.type.includes('switched_off')) {
+            badge = '📴 स्विच ऑफ';
+            badgeColor = '#9a3412';
+            badgeBg = '#ffedd5';
+          }
+
+          let targetBadgeHtml = '';
+          if (h.target_amount > 0 || h.achieved_amount > 0) {
+            targetBadgeHtml = `
               <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
                 ${h.target_amount > 0 ? `<span style="background:#f0fdf4; color:#15803d; font-size:0.75rem; font-weight:900; padding:2px 8px; border-radius:6px; border:1px solid #bbf7d0;">🎯 टारगेट: ₹${Number(h.target_amount).toLocaleString('hi-IN')}</span>` : ''}
                 ${h.achieved_amount > 0 ? `<span style="background:#eff6ff; color:#0284c7; font-size:0.75rem; font-weight:900; padding:2px 8px; border-radius:6px; border:1px solid #bfdbfe;">🏆 प्राप्त: ₹${Number(h.achieved_amount).toLocaleString('hi-IN')}</span>` : ''}
               </div>
             `;
-        }
+          }
 
-        return `
+          return `
             <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-left:4px solid ${badgeColor}; border-radius:10px; padding:10px 12px; margin-bottom:8px; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
                 <div>
@@ -7760,11 +7760,11 @@ function renderTodoPlanner() {
               ${targetBadgeHtml}
             </div>
           `;
-      }).join('');
+        }).join('');
 
-      const paginationControls = buildTodoPaginationUI(todoHistoryCurrentPage, totalHistPages, filteredHistory.length, 'changeTodoHistoryPage', '#1d4ed8', '#eff6ff');
+        const paginationControls = buildTodoPaginationUI(todoHistoryCurrentPage, totalHistPages, filteredHistory.length, 'changeTodoHistoryPage', '#1d4ed8', '#eff6ff');
 
-      historyListEl.innerHTML = `
+        historyListEl.innerHTML = `
           <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-around; align-items:center; text-align:center;">
             <div>
               <span style="font-size:0.75rem; color:#475569; font-weight:800; display:block;">💬 WhatsApp</span>
@@ -7787,94 +7787,94 @@ function renderTodoPlanner() {
           ${cardsHtml}
           ${paginationControls}
         `;
+      }
     }
   }
-}
 
-function handleTodoSubmit(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
-    if (typeof window.openGuestLoginModal === 'function') {
-      window.openGuestLoginModal(() => handleTodoSubmit(), { reason: 'To-Do कार्य जोड़ने के लिए कृपया अपना नाम व मोबाइल नंबर दर्ज करें।' });
+  function handleTodoSubmit(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+      if (typeof window.openGuestLoginModal === 'function') {
+        window.openGuestLoginModal(() => handleTodoSubmit(), { reason: 'To-Do कार्य जोड़ने के लिए कृपया अपना नाम व मोबाइल नंबर दर्ज करें।' });
+      }
+      return;
     }
-    return;
-  }
-  const input = document.getElementById('todoTaskInput');
-  if (!input) return;
-  const val = (input.value || '').trim();
-  if (!val) return;
-  let tasks = [];
-  try { tasks = JSON.parse(localStorage.getItem('AI_DIARY_TODO_TASKS') || '[]'); } catch (_) { }
-  tasks.unshift({
-    id: 'todo_' + Date.now(),
-    text: val,
-    completed: false,
-    created_at: new Date().toISOString()
-  });
-  localStorage.setItem('AI_DIARY_TODO_TASKS', JSON.stringify(tasks));
-  input.value = '';
-  renderTodoPlanner();
+    const input = document.getElementById('todoTaskInput');
+    if (!input) return;
+    const val = (input.value || '').trim();
+    if (!val) return;
+    let tasks = [];
+    try { tasks = JSON.parse(localStorage.getItem('AI_DIARY_TODO_TASKS') || '[]'); } catch (_) { }
+    tasks.unshift({
+      id: 'todo_' + Date.now(),
+      text: val,
+      completed: false,
+      created_at: new Date().toISOString()
+    });
+    localStorage.setItem('AI_DIARY_TODO_TASKS', JSON.stringify(tasks));
+    input.value = '';
+    renderTodoPlanner();
 
-  if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt === 'function') {
-    setTimeout(() => {
-      window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt();
-    }, 500);
+    if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt === 'function') {
+      setTimeout(() => {
+        window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt();
+      }, 500);
+    }
   }
-}
 
-function toggleTodoItemStatus(id) {
-  let tasks = [];
-  try { tasks = JSON.parse(localStorage.getItem('AI_DIARY_TODO_TASKS') || '[]'); } catch (_) { }
-  const task = tasks.find(t => t.id === id);
-  if (task) {
-    task.completed = !task.completed;
+  function toggleTodoItemStatus(id) {
+    let tasks = [];
+    try { tasks = JSON.parse(localStorage.getItem('AI_DIARY_TODO_TASKS') || '[]'); } catch (_) { }
+    const task = tasks.find(t => t.id === id);
+    if (task) {
+      task.completed = !task.completed;
+      localStorage.setItem('AI_DIARY_TODO_TASKS', JSON.stringify(tasks));
+      renderTodoPlanner();
+    }
+  }
+
+  function deleteTodoItem(id) {
+    let tasks = [];
+    try { tasks = JSON.parse(localStorage.getItem('AI_DIARY_TODO_TASKS') || '[]'); } catch (_) { }
+    tasks = tasks.filter(t => t.id !== id);
     localStorage.setItem('AI_DIARY_TODO_TASKS', JSON.stringify(tasks));
     renderTodoPlanner();
   }
-}
 
-function deleteTodoItem(id) {
-  let tasks = [];
-  try { tasks = JSON.parse(localStorage.getItem('AI_DIARY_TODO_TASKS') || '[]'); } catch (_) { }
-  tasks = tasks.filter(t => t.id !== id);
-  localStorage.setItem('AI_DIARY_TODO_TASKS', JSON.stringify(tasks));
-  renderTodoPlanner();
-}
+  // Autoship 6th Month Free Loyalty Radar Renderer
+  function renderAutoshipTracker() {
+    const listEl = document.getElementById('autoshipTrackerCardsList');
+    if (!listEl) return;
 
-// Autoship 6th Month Free Loyalty Radar Renderer
-function renderAutoshipTracker() {
-  const listEl = document.getElementById('autoshipTrackerCardsList');
-  if (!listEl) return;
+    const entries = getLocalDiaryEntries();
+    const autoshipEntries = entries.filter(e => e.type === 'autoship' || e.is_autoship === true);
 
-  const entries = getLocalDiaryEntries();
-  const autoshipEntries = entries.filter(e => e.type === 'autoship' || e.is_autoship === true);
-
-  if (autoshipEntries.length === 0) {
-    listEl.innerHTML = `
+    if (autoshipEntries.length === 0) {
+      listEl.innerHTML = `
         <div style="text-align:center; padding:24px; background:#091322; border:1px solid #1e3a8a; border-radius:12px; color:#94a3b8;">
           <div style="font-size:1.8rem; margin-bottom:6px;">🎁</div>
           <strong style="color:#cbd5e1; font-size:0.92rem; display:block;">कोई ऑटो कंज्यूमर (AC) दर्ज नहीं है</strong>
           <span style="font-size:0.76rem;">सरल एंट्री में 'ऑटो कंज्यूमर (AC)' चुनकर जोड़ें और 6-महीने का लॉयल्टी प्लान ट्रैक करें।</span>
         </div>
       `;
-    return;
-  }
+      return;
+    }
 
-  listEl.innerHTML = autoshipEntries.map(e => {
-    const currentMonth = Number(e.autoship_month) || 1;
-    const isFreeUnlocked = currentMonth >= 6;
-    const isNextFree = currentMonth === 5;
-    const freeGift = e.autoship_free_gift || 'Stimrich (1L) + Bio99';
-    const avgAmt = e.autoship_order || 2000;
+    listEl.innerHTML = autoshipEntries.map(e => {
+      const currentMonth = Number(e.autoship_month) || 1;
+      const isFreeUnlocked = currentMonth >= 6;
+      const isNextFree = currentMonth === 5;
+      const freeGift = e.autoship_free_gift || 'Stimrich (1L) + Bio99';
+      const avgAmt = e.autoship_order || 2000;
 
-    // 6-step progress bubbles
-    let stepsHtml = '';
-    for (let m = 1; m <= 6; m++) {
-      const isDone = m < currentMonth;
-      const isCurrent = m === currentMonth;
-      const color = isCurrent ? '#facc15' : (isDone ? '#10b981' : '#334155');
-      const icon = m === 6 ? '🎁' : `M${m}`;
-      stepsHtml += `
+      // 6-step progress bubbles
+      let stepsHtml = '';
+      for (let m = 1; m <= 6; m++) {
+        const isDone = m < currentMonth;
+        const isCurrent = m === currentMonth;
+        const color = isCurrent ? '#facc15' : (isDone ? '#10b981' : '#334155');
+        const icon = m === 6 ? '🎁' : `M${m}`;
+        stepsHtml += `
           <div style="display:flex; flex-direction:column; align-items:center; gap:2px; flex:1;">
             <div style="width:28px; height:28px; border-radius:50%; background:${color}; color:${isCurrent || isDone ? '#000' : '#94a3b8'}; font-weight:900; font-size:0.72rem; display:flex; align-items:center; justify-content:center; box-shadow:${isCurrent ? '0 0 10px #facc15' : 'none'};">
               ${icon}
@@ -7882,9 +7882,9 @@ function renderAutoshipTracker() {
             <span style="font-size:0.65rem; color:${isCurrent ? '#facc15' : '#94a3b8'}; font-weight:${isCurrent ? '800' : '400'};">माह ${m}</span>
           </div>
         `;
-    }
+      }
 
-    return `
+      return `
         <div style="background:#091322; border:1.5px solid ${isFreeUnlocked ? '#10b981' : (isNextFree ? '#f59e0b' : '#1e3a8a')}; border-radius:12px; padding:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <div>
@@ -7893,11 +7893,11 @@ function renderAutoshipTracker() {
             </div>
             <div>
               ${isFreeUnlocked
-        ? '<span style="background:#10b981; color:#000; font-weight:900; font-size:0.74rem; padding:3px 10px; border-radius:12px;">🎉 100% मुफ़्त गिफ्ट अनलॉक!</span>'
-        : (isNextFree
-          ? '<span style="background:#f59e0b; color:#000; font-weight:900; font-size:0.74rem; padding:3px 10px; border-radius:12px;">⚡ अगले माह मुफ़्त गिफ्ट!</span>'
-          : `<span style="background:#1e3a8a; color:#93c5fd; font-weight:800; font-size:0.74rem; padding:3px 10px; border-radius:12px;">महीना ${currentMonth}/6</span>`
-        )}
+          ? '<span style="background:#10b981; color:#000; font-weight:900; font-size:0.74rem; padding:3px 10px; border-radius:12px;">🎉 100% मुफ़्त गिफ्ट अनलॉक!</span>'
+          : (isNextFree
+            ? '<span style="background:#f59e0b; color:#000; font-weight:900; font-size:0.74rem; padding:3px 10px; border-radius:12px;">⚡ अगले माह मुफ़्त गिफ्ट!</span>'
+            : `<span style="background:#1e3a8a; color:#93c5fd; font-weight:800; font-size:0.74rem; padding:3px 10px; border-radius:12px;">महीना ${currentMonth}/6</span>`
+          )}
             </div>
           </div>
 
@@ -7920,104 +7920,104 @@ function renderAutoshipTracker() {
           </div>
         </div>
       `;
-  }).join('');
-}
-
-function sendAutoshipFreeAlert(id) {
-  const entries = getLocalDiaryEntries();
-  const e = entries.find(item => item.id === id);
-  if (!e) return;
-
-  const sName = getUserDisplayName();
-  const sMob = getUserMobile();
-  const currentMonth = Number(e.autoship_month) || 1;
-  const freeGift = e.autoship_free_gift || 'Stimrich (1L) + Bio99';
-
-  let msg = '';
-  if (currentMonth >= 6) {
-    msg = `*आरोग्यम इंडिया — बधाई संदेश (100% मुफ़्त गिफ्ट)* 🎁\n\nनमस्ते *${e.name}* जी! 🙏\n\nआपने लगातार 5 महीने आरोग्यम के जैविक उत्पादों का उपयोग कर अपने खेत व स्वास्थ्य को समृद्ध बनाया है।\n\n🎉 *आपके 6-महीने ऑटोशिप प्लान का मुफ़्त गिफ्ट अनलॉक हो चुका है:*\n👉 *${freeGift}* (100% FREE)\n\nकृपया अपना मुफ़्त गिफ्ट व इस महीने का ऑर्डर कन्फर्म करने हेतु संपर्क करें:\n— *${sName}* (${sMob})`;
-  } else if (currentMonth === 5) {
-    msg = `*आरोग्यम इंडिया — ऑटोशिप अलर्ट* 🎁\n\nनमस्ते *${e.name}* जी! 🙏\n\nबधाई हो! आपके 5 महीने के ऑर्डर्स पूरे हो चुके हैं। अगले महीने आपको *${freeGift}* 100% मुफ़्त मिलने वाला है!\n\nलगातार जुड़े रहने के लिए धन्यवाद!\n— *${sName}* (${sMob})`;
-  } else {
-    msg = `*आरोग्यम इंडिया — 6-महीने ऑटोशिप लॉयल्टी प्लान* 🎁\n\nनमस्ते *${e.name}* जी! 🙏\n\nआपके 6-महीने ऑटोशिप प्लान का महीना ${currentMonth} सफलतापूर्वक चल रहा है। 5 महीने पूरे होते ही 6वें महीने आपको *${freeGift}* मुफ़्त मिलेगा!\n\n— *${sName}* (${sMob})`;
+    }).join('');
   }
 
-  // Increment WA counter
-  let counts = JSON.parse(localStorage.getItem('AI_DIARY_TODAY_COUNTS') || '{}');
-  const todayKey = new Date().toISOString().split('T')[0];
-  if (counts.date !== todayKey) {
-    counts = { date: todayKey, wa: 0, sms: 0, call: 0 };
+  function sendAutoshipFreeAlert(id) {
+    const entries = getLocalDiaryEntries();
+    const e = entries.find(item => item.id === id);
+    if (!e) return;
+
+    const sName = getUserDisplayName();
+    const sMob = getUserMobile();
+    const currentMonth = Number(e.autoship_month) || 1;
+    const freeGift = e.autoship_free_gift || 'Stimrich (1L) + Bio99';
+
+    let msg = '';
+    if (currentMonth >= 6) {
+      msg = `*आरोग्यम इंडिया — बधाई संदेश (100% मुफ़्त गिफ्ट)* 🎁\n\nनमस्ते *${e.name}* जी! 🙏\n\nआपने लगातार 5 महीने आरोग्यम के जैविक उत्पादों का उपयोग कर अपने खेत व स्वास्थ्य को समृद्ध बनाया है।\n\n🎉 *आपके 6-महीने ऑटोशिप प्लान का मुफ़्त गिफ्ट अनलॉक हो चुका है:*\n👉 *${freeGift}* (100% FREE)\n\nकृपया अपना मुफ़्त गिफ्ट व इस महीने का ऑर्डर कन्फर्म करने हेतु संपर्क करें:\n— *${sName}* (${sMob})`;
+    } else if (currentMonth === 5) {
+      msg = `*आरोग्यम इंडिया — ऑटोशिप अलर्ट* 🎁\n\nनमस्ते *${e.name}* जी! 🙏\n\nबधाई हो! आपके 5 महीने के ऑर्डर्स पूरे हो चुके हैं। अगले महीने आपको *${freeGift}* 100% मुफ़्त मिलने वाला है!\n\nलगातार जुड़े रहने के लिए धन्यवाद!\n— *${sName}* (${sMob})`;
+    } else {
+      msg = `*आरोग्यम इंडिया — 6-महीने ऑटोशिप लॉयल्टी प्लान* 🎁\n\nनमस्ते *${e.name}* जी! 🙏\n\nआपके 6-महीने ऑटोशिप प्लान का महीना ${currentMonth} सफलतापूर्वक चल रहा है। 5 महीने पूरे होते ही 6वें महीने आपको *${freeGift}* मुफ़्त मिलेगा!\n\n— *${sName}* (${sMob})`;
+    }
+
+    // Increment WA counter
+    let counts = JSON.parse(localStorage.getItem('AI_DIARY_TODAY_COUNTS') || '{}');
+    const todayKey = new Date().toISOString().split('T')[0];
+    if (counts.date !== todayKey) {
+      counts = { date: todayKey, wa: 0, sms: 0, call: 0 };
+    }
+    counts.wa = (counts.wa || 0) + 1;
+    localStorage.setItem('AI_DIARY_TODAY_COUNTS', JSON.stringify(counts));
+
+    window.open(`https://api.whatsapp.com/send?phone=91${e.mobile}&text=${encodeURIComponent(msg)}`, '_blank');
   }
-  counts.wa = (counts.wa || 0) + 1;
-  localStorage.setItem('AI_DIARY_TODAY_COUNTS', JSON.stringify(counts));
-
-  window.open(`https://api.whatsapp.com/send?phone=91${e.mobile}&text=${encodeURIComponent(msg)}`, '_blank');
-}
 
 
 
 
-// =============================================================
-// 8-LEVEL DETAILED METADATA & INTERACTIVE GAMIFICATION ENGINE
-// =============================================================
-const EIGHT_LEVELS_META = [
-  {
-    lvl: 1, min: 0, max: 50, name: 'शुरुआत', icon: '🥉', color: '#38bdf8',
-    perks: 'शुरुआती फील्ड टूल्स, 30-सेकंड सरल डायरी एंट्री, डिजिटल खताबुक एक्सेस।',
-    tips: 'पहले 5 किसानों या साथियों की एंट्री दर्ज करें (+10 अंक प्रति किसान)।'
-  },
-  {
-    lvl: 2, min: 51, max: 150, name: 'फील्ड साथी', icon: '🥈', color: '#4ade80',
-    perks: '1-टैप ऑटोमेशन कतार, प्राथमिकता WhatsApp टेम्पलेट्स, बेसिक रिपोर्ट डाउनलोड।',
-    tips: '10 फॉलो-अप पूर्ण करें (+50 अंक) और 5 नए किसान जोड़ें (+50 अंक)।'
-  },
-  {
-    lvl: 3, min: 151, max: 300, name: 'एक्टिव प्रमोटर', icon: '🥇', color: '#facc15',
-    perks: '6-महीने ऑटोशिप ट्रैकर, कस्टम SMS शेड्यूलर, वीकली रिटेल स्लैब 10% बोनस।',
-    tips: '15 किसानों को बायोफिट जैविक उत्पाद व वीडियो शेयर करें (+75 अंक)।'
-  },
-  {
-    lvl: 4, min: 301, max: 500, name: 'स्टार डिस्ट्रीब्यूटर', icon: '💎', color: '#60a5fa',
-    perks: 'डिजिटल पेमेंट रसीद लिंक, उधारी ऑटो-रिकवरी रिमाइंडर, लीडरशिप टिप्स।',
-    tips: 'उधारी वसूली पूर्ण करें और 20 सक्रिय ग्राहक बनाएं।'
-  },
-  {
-    lvl: 5, min: 501, max: 800, name: 'सिल्वर लीडर', icon: '👑', color: '#f87171',
-    perks: 'टीम नेटवर्क मॉनिटर, डायरेक्ट क्लोजिंग रॉयल्टी, कंपनी ई-बुक्स फ्री एक्सेस।',
-    tips: 'टीम साथियों को गाइड करें और 50 नियमित फॉलो-अप करें।'
-  },
-  {
-    lvl: 6, min: 801, max: 1200, name: 'गोल्ड मास्टर', icon: '🏆', color: '#fbbf24',
-    perks: 'नेशनल टूर क्वालिफायर रडार, 15-दिवसीय क्लोजिंग बूस्ट, स्पेशल लीडरशिप बैज।',
-    tips: '15-दिन में ₹50,000 टर्नओवर अचीव करें और 30 नई एंट्रीज जोड़ें।'
-  },
-  {
-    lvl: 7, min: 1201, max: 2000, name: 'डायमंड मेंटर', icon: '🌟', color: '#c084fc',
-    perks: 'कार फंड क्लब मान्यता, वीआईपी डिजिटल सपोर्ट, लाइफटाइम 0-एग्रेस वॉल्ट।',
-    tips: 'नेटवर्क में 5 नए गोल्ड मास्टर्स तैयार करें।'
-  },
-  {
-    lvl: 8, min: 2001, max: 99999, name: 'क्राउन लीजेंड', icon: '🔱', color: '#fb7185',
-    perks: '₹8,19,250 हाईएस्ट 15-दिन कैप क्लब, नेशनल कन्वेंशन मुख्य वक्ता, हॉल ऑफ फेम।',
-    tips: 'आरोग्यम भारत के सर्वोच्च मार्गदर्शक! फील्ड लीजेंड।'
-  }
-];
+  // =============================================================
+  // 8-LEVEL DETAILED METADATA & INTERACTIVE GAMIFICATION ENGINE
+  // =============================================================
+  const EIGHT_LEVELS_META = [
+    {
+      lvl: 1, min: 0, max: 50, name: 'शुरुआत', icon: '🥉', color: '#38bdf8',
+      perks: 'शुरुआती फील्ड टूल्स, 30-सेकंड सरल डायरी एंट्री, डिजिटल खताबुक एक्सेस।',
+      tips: 'पहले 5 किसानों या साथियों की एंट्री दर्ज करें (+10 अंक प्रति किसान)।'
+    },
+    {
+      lvl: 2, min: 51, max: 150, name: 'फील्ड साथी', icon: '🥈', color: '#4ade80',
+      perks: '1-टैप ऑटोमेशन कतार, प्राथमिकता WhatsApp टेम्पलेट्स, बेसिक रिपोर्ट डाउनलोड।',
+      tips: '10 फॉलो-अप पूर्ण करें (+50 अंक) और 5 नए किसान जोड़ें (+50 अंक)।'
+    },
+    {
+      lvl: 3, min: 151, max: 300, name: 'एक्टिव प्रमोटर', icon: '🥇', color: '#facc15',
+      perks: '6-महीने ऑटोशिप ट्रैकर, कस्टम SMS शेड्यूलर, वीकली रिटेल स्लैब 10% बोनस।',
+      tips: '15 किसानों को बायोफिट जैविक उत्पाद व वीडियो शेयर करें (+75 अंक)।'
+    },
+    {
+      lvl: 4, min: 301, max: 500, name: 'स्टार डिस्ट्रीब्यूटर', icon: '💎', color: '#60a5fa',
+      perks: 'डिजिटल पेमेंट रसीद लिंक, उधारी ऑटो-रिकवरी रिमाइंडर, लीडरशिप टिप्स।',
+      tips: 'उधारी वसूली पूर्ण करें और 20 सक्रिय ग्राहक बनाएं।'
+    },
+    {
+      lvl: 5, min: 501, max: 800, name: 'सिल्वर लीडर', icon: '👑', color: '#f87171',
+      perks: 'टीम नेटवर्क मॉनिटर, डायरेक्ट क्लोजिंग रॉयल्टी, कंपनी ई-बुक्स फ्री एक्सेस।',
+      tips: 'टीम साथियों को गाइड करें और 50 नियमित फॉलो-अप करें।'
+    },
+    {
+      lvl: 6, min: 801, max: 1200, name: 'गोल्ड मास्टर', icon: '🏆', color: '#fbbf24',
+      perks: 'नेशनल टूर क्वालिफायर रडार, 15-दिवसीय क्लोजिंग बूस्ट, स्पेशल लीडरशिप बैज।',
+      tips: '15-दिन में ₹50,000 टर्नओवर अचीव करें और 30 नई एंट्रीज जोड़ें।'
+    },
+    {
+      lvl: 7, min: 1201, max: 2000, name: 'डायमंड मेंटर', icon: '🌟', color: '#c084fc',
+      perks: 'कार फंड क्लब मान्यता, वीआईपी डिजिटल सपोर्ट, लाइफटाइम 0-एग्रेस वॉल्ट।',
+      tips: 'नेटवर्क में 5 नए गोल्ड मास्टर्स तैयार करें।'
+    },
+    {
+      lvl: 8, min: 2001, max: 99999, name: 'क्राउन लीजेंड', icon: '🔱', color: '#fb7185',
+      perks: '₹8,19,250 हाईएस्ट 15-दिन कैप क्लब, नेशनल कन्वेंशन मुख्य वक्ता, हॉल ऑफ फेम।',
+      tips: 'आरोग्यम भारत के सर्वोच्च मार्गदर्शक! फील्ड लीजेंड।'
+    }
+  ];
 
-function render8LevelLockGrid() {
-  const gridEl = document.getElementById('diaryInteractiveLevelsGrid');
-  if (!gridEl) return;
+  function render8LevelLockGrid() {
+    const gridEl = document.getElementById('diaryInteractiveLevelsGrid');
+    if (!gridEl) return;
 
-  const currentPts = Number(localStorage.getItem('AI_DIARY_USER_POINTS') || '15');
+    const currentPts = Number(localStorage.getItem('AI_DIARY_USER_POINTS') || '15');
 
-  gridEl.innerHTML = EIGHT_LEVELS_META.map(item => {
-    const isUnlocked = currentPts >= item.min;
-    const statusIcon = isUnlocked ? '🔓' : '🔒';
-    const statusText = isUnlocked ? 'खुला है (सक्रिय)' : `लॉक (${item.min} अंक)`;
-    const statusColor = isUnlocked ? '#22c55e' : '#f8fafc';
-    const cardBorder = isUnlocked ? '2px solid #22c55e' : '1.5px solid #334155';
-    const cardBg = isUnlocked ? 'background:#1e293b' : 'background:#0f172a';
+    gridEl.innerHTML = EIGHT_LEVELS_META.map(item => {
+      const isUnlocked = currentPts >= item.min;
+      const statusIcon = isUnlocked ? '🔓' : '🔒';
+      const statusText = isUnlocked ? 'खुला है (सक्रिय)' : `लॉक (${item.min} अंक)`;
+      const statusColor = isUnlocked ? '#22c55e' : '#f8fafc';
+      const cardBorder = isUnlocked ? '2px solid #22c55e' : '1.5px solid #334155';
+      const cardBg = isUnlocked ? 'background:#1e293b' : 'background:#0f172a';
 
-    return `
+      return `
         <div style="${cardBg}; border:${cardBorder}; border-radius:12px; padding:12px; position:relative; box-shadow:0 3px 10px rgba(0,0,0,0.5);">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <span style="font-size:1.4rem;">${item.icon}</span>
@@ -8031,27 +8031,27 @@ function render8LevelLockGrid() {
           </div>
         </div>
       `;
-  }).join('');
-}
-
-function openLevelInfoModal(lvlNum) {
-  const item = EIGHT_LEVELS_META.find(x => x.lvl === Number(lvlNum));
-  if (!item) return;
-
-  const modal = document.getElementById('levelDetailInfoModal');
-  const titleEl = document.getElementById('lvlModalTitle');
-  const bodyEl = document.getElementById('lvlModalBody');
-  if (!modal) return;
-
-  const currentPts = Number(localStorage.getItem('AI_DIARY_USER_POINTS') || '15');
-  const isUnlocked = currentPts >= item.min;
-
-  if (titleEl) {
-    titleEl.innerHTML = `<span>${item.icon}</span> <span>लेवल ${item.lvl}: ${item.name} (${item.min} - ${item.max === 99999 ? 'अनंत' : item.max} अंक)</span>`;
+    }).join('');
   }
 
-  if (bodyEl) {
-    bodyEl.innerHTML = `
+  function openLevelInfoModal(lvlNum) {
+    const item = EIGHT_LEVELS_META.find(x => x.lvl === Number(lvlNum));
+    if (!item) return;
+
+    const modal = document.getElementById('levelDetailInfoModal');
+    const titleEl = document.getElementById('lvlModalTitle');
+    const bodyEl = document.getElementById('lvlModalBody');
+    if (!modal) return;
+
+    const currentPts = Number(localStorage.getItem('AI_DIARY_USER_POINTS') || '15');
+    const isUnlocked = currentPts >= item.min;
+
+    if (titleEl) {
+      titleEl.innerHTML = `<span>${item.icon}</span> <span>लेवल ${item.lvl}: ${item.name} (${item.min} - ${item.max === 99999 ? 'अनंत' : item.max} अंक)</span>`;
+    }
+
+    if (bodyEl) {
+      bodyEl.innerHTML = `
         <div style="background:#0f172a; border:1px solid #1e3a8a; border-radius:10px; padding:12px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:0.80rem; color:#94a3b8;">वर्तमान स्थिति:</span>
@@ -8071,664 +8071,664 @@ function openLevelInfoModal(lvlNum) {
           <p style="margin:0; color:#cbd5e1; font-size:0.82rem; line-height:1.6;">${item.tips}</p>
         </div>
       `;
+    }
+
+    modal.style.display = 'flex';
   }
 
-  modal.style.display = 'flex';
-}
+  function openUniversalShareModalFromHub() {
+    const previewEl = document.getElementById('hubMessagePreviewText');
+    const msg = previewEl ? previewEl.value : 'आरोग्यम मेरी डायरी';
+    const shareId = getAppUserShareId();
+    const refUrl = `https://aarogyamindia.online/?ref=${encodeURIComponent(shareId)}&share_id=${encodeURIComponent(shareId)}`;
 
-function openUniversalShareModalFromHub() {
-  const previewEl = document.getElementById('hubMessagePreviewText');
-  const msg = previewEl ? previewEl.value : 'आरोग्यम मेरी डायरी';
-  const shareId = getAppUserShareId();
-  const refUrl = `https://aarogyamindia.online/?ref=${encodeURIComponent(shareId)}&share_id=${encodeURIComponent(shareId)}`;
+    // NOTE: XP is NOT awarded on simple share; only on actual referral registration (+15 XP) and purchase (+25 XP)
+    const currentPts = Number(localStorage.getItem('AI_DIARY_USER_POINTS') || '15');
+    render8LevelLockGrid();
 
-  // NOTE: XP is NOT awarded on simple share; only on actual referral registration (+15 XP) and purchase (+25 XP)
-  const currentPts = Number(localStorage.getItem('AI_DIARY_USER_POINTS') || '15');
-  render8LevelLockGrid();
-
-  if (typeof window.openUniversalShareModal === 'function') {
-    window.openUniversalShareModal({
-      title: 'आरोग्यम मेरी डायरी — किसान व टीम डिजिटल असिस्टेंट',
-      text: msg,
-      url: refUrl
-    });
-  } else if (typeof window.triggerUniversalShare === 'function') {
-    window.triggerUniversalShare({
-      title: 'आरोग्यम मेरी डायरी',
-      text: msg,
-      url: refUrl
-    });
-  } else {
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-  }
-}
-
-// 15 Master FAQs Controller
-function toggleFaq(num) {
-  const ans = document.getElementById(`faqAnswer${num}`);
-  const arrow = document.getElementById(`faqArrow${num}`);
-  if (!ans) return;
-
-  if (ans.style.display === 'none' || ans.style.display === '') {
-    ans.style.display = 'block';
-    if (arrow) arrow.textContent = '▴';
-  } else {
-    ans.style.display = 'none';
-    if (arrow) arrow.textContent = '▾';
-  }
-}
-
-function filterFaqs(q) {
-  const term = (q || '').toLowerCase().trim();
-  document.querySelectorAll('.faq-accordion-item').forEach(item => {
-    const text = item.textContent.toLowerCase();
-    if (!term || text.includes(term)) {
-      item.style.display = 'block';
+    if (typeof window.openUniversalShareModal === 'function') {
+      window.openUniversalShareModal({
+        title: 'आरोग्यम मेरी डायरी — किसान व टीम डिजिटल असिस्टेंट',
+        text: msg,
+        url: refUrl
+      });
+    } else if (typeof window.triggerUniversalShare === 'function') {
+      window.triggerUniversalShare({
+        title: 'आरोग्यम मेरी डायरी',
+        text: msg,
+        url: refUrl
+      });
     } else {
-      item.style.display = 'none';
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
     }
-  });
-}
-
-function updateLiveAnnouncementTicker() {
-  const track = document.getElementById('home-live-ticker-track');
-  if (!track) return;
-  const entries = getLocalDiaryEntries();
-  let totalDebit = 0;
-  let autoshipCount = 0;
-  entries.forEach(e => {
-    const amt = Number(e.due_amount) || 0;
-    if (amt > 0) totalDebit += amt;
-    if (e.is_autoship || e.type === 'autoship') autoshipCount++;
-  });
-  const pts = Number(localStorage.getItem('AI_DIARY_USER_POINTS') || '15');
-  const rank = getRankByPoints(pts);
-
-  track.innerHTML = `⚡ <strong>मेरी डायरी लाइव:</strong> ${rank.name} (${pts} अंक) • 👥 कुल संपर्क: <strong>${entries.length}</strong> • 🔴 बाकी उधारी: <strong>₹${totalDebit.toLocaleString('hi-IN')}</strong> • 🎁 ऑटो कंज्यूमर (AC): <strong>${autoshipCount}</strong> • 🛡️ 100% सुरक्षित 0-एग्रेस लोकल सिक्योर वॉल्ट`;
-}
-
-
-
-// =============================================================
-// KHATABOOK PRO - 100% AUTHENTIC BLUE & WHITE LEDGER ENGINE
-// Zero Egress, Local-First, Calculator Keypad, khata.pe Passbook
-// =============================================================
-
-let kbPartyType = 'customer'; // 'customer' or 'supplier'
-let kbQuickFilter = 'all';    // 'all', 'dues', 'advance', 'upcoming'
-let kbSearchQuery = '';
-let activeKbCustomer = null;  // currently viewed customer object
-let activeKbTxMode = 'GAVE';  // 'GAVE' or 'GOT'
-let kbCalcExpr = '500';       // current calculator input
-let kbCalcMemory = 0;
-let kbActiveLocalFile = null; // compressed base64 local file
-
-// Helper: Reliable DB Client
-function getActiveDbClient() {
-  if (window.dbClient && typeof window.dbClient.from === 'function') {
-    return window.dbClient;
   }
-  if (window.supabase && typeof window.supabase.from === 'function') {
-    return window.supabase;
+
+  // 15 Master FAQs Controller
+  function toggleFaq(num) {
+    const ans = document.getElementById(`faqAnswer${num}`);
+    const arrow = document.getElementById(`faqArrow${num}`);
+    if (!ans) return;
+
+    if (ans.style.display === 'none' || ans.style.display === '') {
+      ans.style.display = 'block';
+      if (arrow) arrow.textContent = '▴';
+    } else {
+      ans.style.display = 'none';
+      if (arrow) arrow.textContent = '▾';
+    }
   }
-  if (window.supabaseClient && typeof window.supabaseClient.from === 'function') {
-    return window.supabaseClient;
+
+  function filterFaqs(q) {
+    const term = (q || '').toLowerCase().trim();
+    document.querySelectorAll('.faq-accordion-item').forEach(item => {
+      const text = item.textContent.toLowerCase();
+      if (!term || text.includes(term)) {
+        item.style.display = 'block';
+      } else {
+        item.style.display = 'none';
+      }
+    });
   }
-  const sbLib = (window.supabase && typeof window.supabase.createClient === 'function')
-    ? window.supabase
-    : ((window.supabaseClient && typeof window.supabaseClient.createClient === 'function') ? window.supabaseClient : null);
-  if (sbLib) {
-    try {
-      window.dbClient = sbLib.createClient(
-        "https://qjhjrzsnrtahmhswxyvb.supabase.co",
-        "sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU"
-      );
+
+  function updateLiveAnnouncementTicker() {
+    const track = document.getElementById('home-live-ticker-track');
+    if (!track) return;
+    const entries = getLocalDiaryEntries();
+    let totalDebit = 0;
+    let autoshipCount = 0;
+    entries.forEach(e => {
+      const amt = Number(e.due_amount) || 0;
+      if (amt > 0) totalDebit += amt;
+      if (e.is_autoship || e.type === 'autoship') autoshipCount++;
+    });
+    const pts = Number(localStorage.getItem('AI_DIARY_USER_POINTS') || '15');
+    const rank = getRankByPoints(pts);
+
+    track.innerHTML = `⚡ <strong>मेरी डायरी लाइव:</strong> ${rank.name} (${pts} अंक) • 👥 कुल संपर्क: <strong>${entries.length}</strong> • 🔴 बाकी उधारी: <strong>₹${totalDebit.toLocaleString('hi-IN')}</strong> • 🎁 ऑटो कंज्यूमर (AC): <strong>${autoshipCount}</strong> • 🛡️ 100% सुरक्षित 0-एग्रेस लोकल सिक्योर वॉल्ट`;
+  }
+
+
+
+  // =============================================================
+  // KHATABOOK PRO - 100% AUTHENTIC BLUE & WHITE LEDGER ENGINE
+  // Zero Egress, Local-First, Calculator Keypad, khata.pe Passbook
+  // =============================================================
+
+  let kbPartyType = 'customer'; // 'customer' or 'supplier'
+  let kbQuickFilter = 'all';    // 'all', 'dues', 'advance', 'upcoming'
+  let kbSearchQuery = '';
+  let activeKbCustomer = null;  // currently viewed customer object
+  let activeKbTxMode = 'GAVE';  // 'GAVE' or 'GOT'
+  let kbCalcExpr = '500';       // current calculator input
+  let kbCalcMemory = 0;
+  let kbActiveLocalFile = null; // compressed base64 local file
+
+  // Helper: Reliable DB Client
+  function getActiveDbClient() {
+    if (window.dbClient && typeof window.dbClient.from === 'function') {
       return window.dbClient;
-    } catch (err) {
-      console.warn('Direct client init error:', err);
+    }
+    if (window.supabase && typeof window.supabase.from === 'function') {
+      return window.supabase;
+    }
+    if (window.supabaseClient && typeof window.supabaseClient.from === 'function') {
+      return window.supabaseClient;
+    }
+    const sbLib = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase
+      : ((window.supabaseClient && typeof window.supabaseClient.createClient === 'function') ? window.supabaseClient : null);
+    if (sbLib) {
+      try {
+        window.dbClient = sbLib.createClient(
+          "https://qjhjrzsnrtahmhswxyvb.supabase.co",
+          "sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU"
+        );
+        return window.dbClient;
+      } catch (err) {
+        console.warn('Direct client init error:', err);
+      }
+    }
+    return null;
+  }
+
+  // Helper: User-Scoped Khatabook Storage Key
+  function getKbStorageKey() {
+    const mob = getUserMobile();
+    return mob ? ('AI_KHATABOOK_ENTRIES_' + mob) : 'AI_KHATABOOK_ENTRIES';
+  }
+
+  // Helper: Get or Init Khatabook Entries (NO FAKE / DUMMY SEEDS, USER SCOPED ONLY)
+  function getKbEntries() {
+    try {
+      const mob = getUserMobile();
+      const key = getKbStorageKey();
+      let entries = [];
+      const userRaw = localStorage.getItem(key);
+      if (userRaw && userRaw !== '[]') {
+        entries = JSON.parse(userRaw);
+      } else if (!mob) {
+        // Fallback ONLY for guest user without a phone number
+        const globalRaw = localStorage.getItem('AI_KHATABOOK_ENTRIES');
+        if (globalRaw && globalRaw !== '[]') {
+          entries = JSON.parse(globalRaw);
+        } else {
+          try {
+            const vault = JSON.parse(localStorage.getItem('AI_LOCAL_VAULT') || '{}');
+            if (Array.isArray(vault.khata_records) && vault.khata_records.length > 0) {
+              entries = vault.khata_records;
+            }
+          } catch (_) { }
+        }
+      }
+      if (!Array.isArray(entries)) entries = [];
+      // Clean filter to prevent any zombie seeds
+      return entries.filter(e => {
+        const cName = ((e.customer_name || e.name || '') + '').toLowerCase();
+        const amt = Number(e.amount) || 0;
+        const id = (e.id || '') + '';
+        const sc = (e.short_code || '') + '';
+        const isDummy = id.includes('seed') ||
+          cName.includes('netsurf customer') ||
+          cName.includes('rajesh') ||
+          (cName === 'aarogyam' && amt === 0) ||
+          amt === 124294 ||
+          sc === 'NC124K' ||
+          sc === 'AGM001';
+        return !isDummy;
+      });
+    } catch (_) {
+      return [];
     }
   }
-  return null;
-}
 
-// Helper: User-Scoped Khatabook Storage Key
-function getKbStorageKey() {
-  const mob = getUserMobile();
-  return mob ? ('AI_KHATABOOK_ENTRIES_' + mob) : 'AI_KHATABOOK_ENTRIES';
-}
-
-// Helper: Get or Init Khatabook Entries (NO FAKE / DUMMY SEEDS, USER SCOPED ONLY)
-function getKbEntries() {
-  try {
+  function saveKbEntries(entries) {
     const mob = getUserMobile();
     const key = getKbStorageKey();
-    let entries = [];
-    const userRaw = localStorage.getItem(key);
-    if (userRaw && userRaw !== '[]') {
-      entries = JSON.parse(userRaw);
-    } else if (!mob) {
-      // Fallback ONLY for guest user without a phone number
-      const globalRaw = localStorage.getItem('AI_KHATABOOK_ENTRIES');
-      if (globalRaw && globalRaw !== '[]') {
-        entries = JSON.parse(globalRaw);
-      } else {
+    localStorage.setItem(key, JSON.stringify(entries));
+    if (!mob) {
+      localStorage.setItem('AI_KHATABOOK_ENTRIES', JSON.stringify(entries));
+    }
+  }
+
+  // 6-Character Unique Short Code Generator (for /khata?k=...)
+  function generateShortCode(mobile) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = 'K';
+    const suffix = (mobile || '').replace(/\D/g, '').slice(-3);
+    code += suffix;
+    while (code.length < 6) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code.toUpperCase();
+  }
+
+  // UUID Generator for PostgreSQL UUID compatibility
+  function generateKbUUID() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      const r = Math.random() * 16 | 0;
+      const v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+
+  // Bidirectional Cloud Fetch: Load entries where user is Distributor OR Customer
+  async function loadKbEntriesFromSupabase() {
+    const sbUrl = "https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/khatabook_entries";
+    const sbKey = "sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU";
+
+    try {
+      let myMob = getUserMobile();
+      if (!myMob || myMob.length < 10) {
+        if (window.AarogyamSession && typeof window.AarogyamSession.getUserMobile === 'function') {
+          myMob = window.AarogyamSession.getUserMobile();
+        }
+      }
+      if (!myMob || myMob.length < 10) return;
+
+      console.log('🔄 Fetching live Khatabook entries from Supabase for mobile:', myMob);
+      let fetchedRows = null;
+
+      // Method 1: SDK Client
+      const client = getActiveDbClient();
+      if (client && typeof client.from === 'function') {
         try {
-          const vault = JSON.parse(localStorage.getItem('AI_LOCAL_VAULT') || '{}');
-          if (Array.isArray(vault.khata_records) && vault.khata_records.length > 0) {
-            entries = vault.khata_records;
+          const { data, error } = await client
+            .from('khatabook_entries')
+            .select('*')
+            .or('distributor_mobile.eq.' + myMob + ',customer_mobile.eq.' + myMob)
+            .order('created_at', { ascending: false });
+          if (!error && Array.isArray(data)) {
+            fetchedRows = data;
+          } else if (error) {
+            console.warn('SDK fetch notice:', error.message);
+          }
+        } catch (e) {
+          console.warn('SDK fetch error:', e);
+        }
+      }
+
+      // Method 2: Guaranteed Direct REST API Fallback
+      if (!fetchedRows && typeof fetch === 'function') {
+        try {
+          const queryUrl = sbUrl + '?or=(distributor_mobile.eq.' + myMob + ',customer_mobile.eq.' + myMob + ')&order=created_at.desc';
+          const res = await fetch(queryUrl, {
+            headers: {
+              'apikey': sbKey,
+              'Authorization': 'Bearer ' + sbKey
+            }
+          });
+          if (res.ok) {
+            fetchedRows = await res.json();
+          }
+        } catch (e) {
+          console.warn('Direct REST fetch error:', e);
+        }
+      }
+
+      if (Array.isArray(fetchedRows)) {
+        console.log('✅ Loaded ' + fetchedRows.length + ' live Khatabook entries from Supabase cloud!');
+        const local = getKbEntries();
+        const mergedMap = new Map();
+        local.forEach(e => {
+          const k = e.id || (e.tx_date + '_' + e.amount + '_' + e.customer_mobile + '_' + e.tx_type);
+          mergedMap.set(k, e);
+        });
+        fetchedRows.forEach(remote => {
+          mergedMap.set(remote.id, remote);
+        });
+        const merged = Array.from(mergedMap.values());
+        saveKbEntries(merged);
+        renderKhatabookPro();
+        const searchVal = document.getElementById('diaryPickerSearchInput')?.value || '';
+        if (typeof renderDiaryPickerList === 'function') {
+          renderDiaryPickerList(searchVal);
+        }
+      }
+    } catch (err) {
+      console.warn('loadKbEntriesFromSupabase error:', err);
+    }
+  }
+
+  // Real-Time 2-Way Sync from Supabase public.surveys into Local Diary (Rule XXIX: Zero Data Loss & Worldwide Multi-Device Sync)
+  async function loadCloudSurveysIntoDiary() {
+    try {
+      const myMob = getUserMobile();
+      if (!myMob) return;
+
+      const myShareId = getAppUserShareId();
+      const myProfileId = getAppUserProfileId();
+
+      const orConditions = [
+        `category_answers->>created_by_mobile.eq.${myMob}`,
+        `category_answers->>distributor_mobile.eq.${myMob}`
+      ];
+      if (myShareId) {
+        orConditions.push(`category_answers->>referred_by.eq.${myShareId}`);
+      }
+      if (myProfileId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(myProfileId)) {
+        orConditions.push(`profile_id.eq.${myProfileId}`);
+      }
+
+      let surveysData = null;
+
+      // Method 1: Direct REST Fetch
+      try {
+        const queryUrl = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/surveys?select=id,profile_id,name,mobile,district,village,state,occupation,selected_categories,category_answers,created_at&or=(${orConditions.join(',')})&order=created_at.desc&limit=150`;
+        const res = await fetch(queryUrl, {
+          method: 'GET',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json'
+          }
+        });
+        if (res.ok) {
+          surveysData = await res.json();
+        }
+      } catch (fErr) {
+        console.warn('REST fetch surveys err:', fErr);
+      }
+
+      // Method 2: SDK fallback
+      if (!surveysData && window.supabase && typeof window.supabase.createClient === 'function') {
+        try {
+          const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          const { data, error } = await client.from('surveys')
+            .select('id, profile_id, name, mobile, district, village, state, occupation, selected_categories, category_answers, created_at')
+            .or(orConditions.join(','))
+            .order('created_at', { ascending: false })
+            .limit(150);
+          if (!error && Array.isArray(data)) {
+            surveysData = data;
           }
         } catch (_) { }
       }
-    }
-    if (!Array.isArray(entries)) entries = [];
-    // Clean filter to prevent any zombie seeds
-    return entries.filter(e => {
-      const cName = ((e.customer_name || e.name || '') + '').toLowerCase();
-      const amt = Number(e.amount) || 0;
-      const id = (e.id || '') + '';
-      const sc = (e.short_code || '') + '';
-      const isDummy = id.includes('seed') ||
-        cName.includes('netsurf customer') ||
-        cName.includes('rajesh') ||
-        (cName === 'aarogyam' && amt === 0) ||
-        amt === 124294 ||
-        sc === 'NC124K' ||
-        sc === 'AGM001';
-      return !isDummy;
-    });
-  } catch (_) {
-    return [];
-  }
-}
 
-function saveKbEntries(entries) {
-  const mob = getUserMobile();
-  const key = getKbStorageKey();
-  localStorage.setItem(key, JSON.stringify(entries));
-  if (!mob) {
-    localStorage.setItem('AI_KHATABOOK_ENTRIES', JSON.stringify(entries));
-  }
-}
+      if (Array.isArray(surveysData) && surveysData.length > 0) {
+        const cloudList = [];
+        let localEntries = getLocalDiaryEntries();
+        let changed = false;
 
-// 6-Character Unique Short Code Generator (for /khata?k=...)
-function generateShortCode(mobile) {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = 'K';
-  const suffix = (mobile || '').replace(/\D/g, '').slice(-3);
-  code += suffix;
-  while (code.length < 6) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code.toUpperCase();
-}
+        surveysData.forEach(s => {
+          const sMob = sanitize10DigitMobile(s.mobile || '');
+          if (!sMob || sMob === myMob) return;
+          const ans = s.category_answers || {};
 
-// UUID Generator for PostgreSQL UUID compatibility
-function generateKbUUID() {
-  if (window.crypto && typeof window.crypto.randomUUID === 'function') {
-    return window.crypto.randomUUID();
-  }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-    const r = Math.random() * 16 | 0;
-    const v = c === 'x' ? r : (r & 0x3 | 0x8);
-    return v.toString(16);
-  });
-}
+          const cloudItem = {
+            id: s.id || ('surv_' + sMob),
+            name: s.name || 'किसान साथी',
+            mobile: sMob,
+            place: s.district || s.village || s.state || 'स्थानीय',
+            type: ans.type || ans.entity_type || (s.occupation && s.occupation.includes('टीम') ? 'team' : 'customer'),
+            team_status: ans.team_status || null,
+            need: ans.need || s.occupation || 'सामान्य संपर्क',
+            crop_name: ans.crop_name || '',
+            crop_problem: ans.crop_problem || '',
+            netsurf_id: ans.netsurf_id || '',
+            created_at: s.created_at || new Date().toISOString(),
+            source: 'smart_diary',
+            distributor_mobile: ans.distributor_mobile || myMob,
+            referred_by: ans.referred_by || myShareId
+          };
 
-// Bidirectional Cloud Fetch: Load entries where user is Distributor OR Customer
-async function loadKbEntriesFromSupabase() {
-  const sbUrl = "https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/khatabook_entries";
-  const sbKey = "sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU";
+          cloudList.push(cloudItem);
 
-  try {
-    let myMob = getUserMobile();
-    if (!myMob || myMob.length < 10) {
-      if (window.AarogyamSession && typeof window.AarogyamSession.getUserMobile === 'function') {
-        myMob = window.AarogyamSession.getUserMobile();
-      }
-    }
-    if (!myMob || myMob.length < 10) return;
-
-    console.log('🔄 Fetching live Khatabook entries from Supabase for mobile:', myMob);
-    let fetchedRows = null;
-
-    // Method 1: SDK Client
-    const client = getActiveDbClient();
-    if (client && typeof client.from === 'function') {
-      try {
-        const { data, error } = await client
-          .from('khatabook_entries')
-          .select('*')
-          .or('distributor_mobile.eq.' + myMob + ',customer_mobile.eq.' + myMob)
-          .order('created_at', { ascending: false });
-        if (!error && Array.isArray(data)) {
-          fetchedRows = data;
-        } else if (error) {
-          console.warn('SDK fetch notice:', error.message);
-        }
-      } catch (e) {
-        console.warn('SDK fetch error:', e);
-      }
-    }
-
-    // Method 2: Guaranteed Direct REST API Fallback
-    if (!fetchedRows && typeof fetch === 'function') {
-      try {
-        const queryUrl = sbUrl + '?or=(distributor_mobile.eq.' + myMob + ',customer_mobile.eq.' + myMob + ')&order=created_at.desc';
-        const res = await fetch(queryUrl, {
-          headers: {
-            'apikey': sbKey,
-            'Authorization': 'Bearer ' + sbKey
+          // Merge into Local Diary for cross-device worldwide visibility!
+          const existingIdx = localEntries.findIndex(e => sanitize10DigitMobile(e.mobile) === sMob);
+          if (existingIdx !== -1) {
+            // Update cloud id or any missing details
+            if (!localEntries[existingIdx].id || String(localEntries[existingIdx].id).startsWith('demo_')) {
+              localEntries[existingIdx].id = s.id;
+              changed = true;
+            }
+            if (s.name && (!localEntries[existingIdx].name || localEntries[existingIdx].name === 'किसान साथी')) {
+              localEntries[existingIdx].name = s.name;
+              changed = true;
+            }
+            if (cloudItem.netsurf_id && !localEntries[existingIdx].netsurf_id) {
+              localEntries[existingIdx].netsurf_id = cloudItem.netsurf_id;
+              changed = true;
+            }
+          } else {
+            // New contact saved on another device (Mobile or Laptop)! Add to local diary
+            localEntries.push(cloudItem);
+            changed = true;
           }
         });
-        if (res.ok) {
-          fetchedRows = await res.json();
+
+        localStorage.setItem('AI_CLOUD_SURVEYS_CACHE', JSON.stringify(cloudList));
+
+        if (changed) {
+          saveLocalDiaryEntries(localEntries);
+          if (typeof renderEntryPageContactList === 'function') renderEntryPageContactList(1);
+          if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
+          if (typeof renderDirectTeamCards === 'function') renderDirectTeamCards();
+          if (typeof updateHubQueueProgressUI === 'function') updateHubQueueProgressUI();
+          if (typeof updateLiveAnnouncementTicker === 'function') updateLiveAnnouncementTicker();
         }
-      } catch (e) {
-        console.warn('Direct REST fetch error:', e);
+        console.log(`✅ Synced ${surveysData.length} worldwide surveys into Local Diary & Cache!`);
       }
+    } catch (err) {
+      console.warn('loadCloudSurveysIntoDiary error:', err);
     }
-
-    if (Array.isArray(fetchedRows)) {
-      console.log('✅ Loaded ' + fetchedRows.length + ' live Khatabook entries from Supabase cloud!');
-      const local = getKbEntries();
-      const mergedMap = new Map();
-      local.forEach(e => {
-        const k = e.id || (e.tx_date + '_' + e.amount + '_' + e.customer_mobile + '_' + e.tx_type);
-        mergedMap.set(k, e);
-      });
-      fetchedRows.forEach(remote => {
-        mergedMap.set(remote.id, remote);
-      });
-      const merged = Array.from(mergedMap.values());
-      saveKbEntries(merged);
-      renderKhatabookPro();
-      const searchVal = document.getElementById('diaryPickerSearchInput')?.value || '';
-      if (typeof renderDiaryPickerList === 'function') {
-        renderDiaryPickerList(searchVal);
-      }
-    }
-  } catch (err) {
-    console.warn('loadKbEntriesFromSupabase error:', err);
   }
-}
 
-// Real-Time 2-Way Sync from Supabase public.surveys into Local Diary (Rule XXIX: Zero Data Loss & Worldwide Multi-Device Sync)
-async function loadCloudSurveysIntoDiary() {
-  try {
-    const myMob = getUserMobile();
-    if (!myMob) return;
+  // Purge any auto-injected cloud_survey items from local diary so only manually saved entries appear
+  function cleanupAutoInjectedDiaryEntries() {
+    // Disabled: Cloud surveys are real user diary entries that sync across all devices worldwide
+    return;
+  }
 
-    const myShareId = getAppUserShareId();
-    const myProfileId = getAppUserProfileId();
+  // Real-Time 2-Way Sync to Supabase public.khatabook_entries (Dual SDK + REST Engine)
+  async function syncKbEntryToSupabaseAsync(entry) {
+    const sbUrl = "https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/khatabook_entries";
+    const sbKey = "sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU";
 
-    const orConditions = [
-      `category_answers->>created_by_mobile.eq.${myMob}`,
-      `category_answers->>distributor_mobile.eq.${myMob}`
-    ];
-    if (myShareId) {
-      orConditions.push(`category_answers->>referred_by.eq.${myShareId}`);
-    }
-    if (myProfileId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(myProfileId)) {
-      orConditions.push(`profile_id.eq.${myProfileId}`);
-    }
-
-    let surveysData = null;
-
-    // Method 1: Direct REST Fetch
     try {
-      const queryUrl = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/surveys?select=id,profile_id,name,mobile,district,village,state,occupation,selected_categories,category_answers,created_at&or=(${orConditions.join(',')})&order=created_at.desc&limit=150`;
-      const res = await fetch(queryUrl, {
-        method: 'GET',
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': 'Bearer ' + SUPABASE_KEY,
-          'Content-Type': 'application/json'
-        }
-      });
-      if (res.ok) {
-        surveysData = await res.json();
+      const myMob = getUserMobile();
+      const payload = {
+        distributor_mobile: entry.distributor_mobile || myMob || '9999999999',
+        distributor_name: entry.distributor_name || getUserDisplayName(),
+        customer_mobile: entry.customer_mobile,
+        customer_name: entry.customer_name,
+        customer_place: entry.customer_place || '',
+        party_type: entry.party_type || 'customer',
+        tx_type: entry.tx_type,
+        amount: Number(entry.amount),
+        bill_details: entry.bill_details || '',
+        tx_date: entry.tx_date || new Date().toISOString().split('T')[0],
+        due_date: entry.due_date || null,
+        short_code: entry.short_code
+      };
+
+      // Only pass id if it is a valid UUID
+      if (entry.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(entry.id)) {
+        payload.id = entry.id;
       }
-    } catch (fErr) {
-      console.warn('REST fetch surveys err:', fErr);
-    }
 
-    // Method 2: SDK fallback
-    if (!surveysData && window.supabase && typeof window.supabase.createClient === 'function') {
-      try {
-        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        const { data, error } = await client.from('surveys')
-          .select('id, profile_id, name, mobile, district, village, state, occupation, selected_categories, category_answers, created_at')
-          .or(orConditions.join(','))
-          .order('created_at', { ascending: false })
-          .limit(150);
-        if (!error && Array.isArray(data)) {
-          surveysData = data;
-        }
-      } catch (_) { }
-    }
+      let syncedSuccessfully = false;
+      let returnedId = null;
 
-    if (Array.isArray(surveysData) && surveysData.length > 0) {
-      const cloudList = [];
-      let localEntries = getLocalDiaryEntries();
-      let changed = false;
-
-      surveysData.forEach(s => {
-        const sMob = sanitize10DigitMobile(s.mobile || '');
-        if (!sMob || sMob === myMob) return;
-        const ans = s.category_answers || {};
-
-        const cloudItem = {
-          id: s.id || ('surv_' + sMob),
-          name: s.name || 'किसान साथी',
-          mobile: sMob,
-          place: s.district || s.village || s.state || 'स्थानीय',
-          type: ans.type || ans.entity_type || (s.occupation && s.occupation.includes('टीम') ? 'team' : 'customer'),
-          team_status: ans.team_status || null,
-          need: ans.need || s.occupation || 'सामान्य संपर्क',
-          crop_name: ans.crop_name || '',
-          crop_problem: ans.crop_problem || '',
-          netsurf_id: ans.netsurf_id || '',
-          created_at: s.created_at || new Date().toISOString(),
-          source: 'smart_diary',
-          distributor_mobile: ans.distributor_mobile || myMob,
-          referred_by: ans.referred_by || myShareId
-        };
-
-        cloudList.push(cloudItem);
-
-        // Merge into Local Diary for cross-device worldwide visibility!
-        const existingIdx = localEntries.findIndex(e => sanitize10DigitMobile(e.mobile) === sMob);
-        if (existingIdx !== -1) {
-          // Update cloud id or any missing details
-          if (!localEntries[existingIdx].id || String(localEntries[existingIdx].id).startsWith('demo_')) {
-            localEntries[existingIdx].id = s.id;
-            changed = true;
-          }
-          if (s.name && (!localEntries[existingIdx].name || localEntries[existingIdx].name === 'किसान साथी')) {
-            localEntries[existingIdx].name = s.name;
-            changed = true;
-          }
-          if (cloudItem.netsurf_id && !localEntries[existingIdx].netsurf_id) {
-            localEntries[existingIdx].netsurf_id = cloudItem.netsurf_id;
-            changed = true;
-          }
-        } else {
-          // New contact saved on another device (Mobile or Laptop)! Add to local diary
-          localEntries.push(cloudItem);
-          changed = true;
-        }
-      });
-
-      localStorage.setItem('AI_CLOUD_SURVEYS_CACHE', JSON.stringify(cloudList));
-
-      if (changed) {
-        saveLocalDiaryEntries(localEntries);
-        if (typeof renderEntryPageContactList === 'function') renderEntryPageContactList(1);
-        if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
-        if (typeof renderDirectTeamCards === 'function') renderDirectTeamCards();
-        if (typeof updateHubQueueProgressUI === 'function') updateHubQueueProgressUI();
-        if (typeof updateLiveAnnouncementTicker === 'function') updateLiveAnnouncementTicker();
-      }
-      console.log(`✅ Synced ${surveysData.length} worldwide surveys into Local Diary & Cache!`);
-    }
-  } catch (err) {
-    console.warn('loadCloudSurveysIntoDiary error:', err);
-  }
-}
-
-// Purge any auto-injected cloud_survey items from local diary so only manually saved entries appear
-function cleanupAutoInjectedDiaryEntries() {
-  // Disabled: Cloud surveys are real user diary entries that sync across all devices worldwide
-  return;
-}
-
-// Real-Time 2-Way Sync to Supabase public.khatabook_entries (Dual SDK + REST Engine)
-async function syncKbEntryToSupabaseAsync(entry) {
-  const sbUrl = "https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/khatabook_entries";
-  const sbKey = "sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU";
-
-  try {
-    const myMob = getUserMobile();
-    const payload = {
-      distributor_mobile: entry.distributor_mobile || myMob || '9999999999',
-      distributor_name: entry.distributor_name || getUserDisplayName(),
-      customer_mobile: entry.customer_mobile,
-      customer_name: entry.customer_name,
-      customer_place: entry.customer_place || '',
-      party_type: entry.party_type || 'customer',
-      tx_type: entry.tx_type,
-      amount: Number(entry.amount),
-      bill_details: entry.bill_details || '',
-      tx_date: entry.tx_date || new Date().toISOString().split('T')[0],
-      due_date: entry.due_date || null,
-      short_code: entry.short_code
-    };
-
-    // Only pass id if it is a valid UUID
-    if (entry.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(entry.id)) {
-      payload.id = entry.id;
-    }
-
-    let syncedSuccessfully = false;
-    let returnedId = null;
-
-    // Method 1: Try SDK Client
-    const client = getActiveDbClient();
-    if (client && typeof client.from === 'function') {
-      try {
-        const { data, error } = await client
-          .from('khatabook_entries')
-          .insert([payload])
-          .select();
-        if (!error && data && data[0]) {
-          syncedSuccessfully = true;
-          returnedId = data[0].id;
-        } else if (error) {
-          console.warn('SDK sync error, falling back to direct REST:', error.message);
-        }
-      } catch (sdkErr) {
-        console.warn('SDK sync exception:', sdkErr);
-      }
-    }
-
-    // Method 2: Guaranteed Direct REST API Fallback
-    if (!syncedSuccessfully && typeof fetch === 'function') {
-      try {
-        const res = await fetch(sbUrl, {
-          method: 'POST',
-          headers: {
-            'apikey': sbKey,
-            'Authorization': 'Bearer ' + sbKey,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=representation'
-          },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data[0]) {
+      // Method 1: Try SDK Client
+      const client = getActiveDbClient();
+      if (client && typeof client.from === 'function') {
+        try {
+          const { data, error } = await client
+            .from('khatabook_entries')
+            .insert([payload])
+            .select();
+          if (!error && data && data[0]) {
             syncedSuccessfully = true;
             returnedId = data[0].id;
+          } else if (error) {
+            console.warn('SDK sync error, falling back to direct REST:', error.message);
           }
-        } else {
-          const errTxt = await res.text();
-          console.warn('REST API sync notice:', res.status, errTxt);
-        }
-      } catch (restErr) {
-        console.warn('REST API sync fetch error:', restErr);
-      }
-    }
-
-    if (syncedSuccessfully) {
-      console.log('✅ Khatabook entry synced LIVE to Supabase cloud!', returnedId);
-      if (typeof showToast === 'function') {
-        showToast('☁️ क्लाउड में लाइव सुरक्षित हो गया!', 'success');
-      }
-      if (returnedId) {
-        entry.id = returnedId;
-        const current = getKbEntries();
-        const idx = current.findIndex(e => e.short_code === entry.short_code);
-        if (idx !== -1) {
-          current[idx].id = returnedId;
-          saveKbEntries(current);
+        } catch (sdkErr) {
+          console.warn('SDK sync exception:', sdkErr);
         }
       }
-    } else {
-      console.log('ℹ️ Entry safely preserved in local vault (will auto-sync on next connect).');
+
+      // Method 2: Guaranteed Direct REST API Fallback
+      if (!syncedSuccessfully && typeof fetch === 'function') {
+        try {
+          const res = await fetch(sbUrl, {
+            method: 'POST',
+            headers: {
+              'apikey': sbKey,
+              'Authorization': 'Bearer ' + sbKey,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=representation'
+            },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data[0]) {
+              syncedSuccessfully = true;
+              returnedId = data[0].id;
+            }
+          } else {
+            const errTxt = await res.text();
+            console.warn('REST API sync notice:', res.status, errTxt);
+          }
+        } catch (restErr) {
+          console.warn('REST API sync fetch error:', restErr);
+        }
+      }
+
+      if (syncedSuccessfully) {
+        console.log('✅ Khatabook entry synced LIVE to Supabase cloud!', returnedId);
+        if (typeof showToast === 'function') {
+          showToast('☁️ क्लाउड में लाइव सुरक्षित हो गया!', 'success');
+        }
+        if (returnedId) {
+          entry.id = returnedId;
+          const current = getKbEntries();
+          const idx = current.findIndex(e => e.short_code === entry.short_code);
+          if (idx !== -1) {
+            current[idx].id = returnedId;
+            saveKbEntries(current);
+          }
+        }
+      } else {
+        console.log('ℹ️ Entry safely preserved in local vault (will auto-sync on next connect).');
+      }
+    } catch (err) {
+      console.warn('Khatabook Cloud offline fallback:', err);
     }
-  } catch (err) {
-    console.warn('Khatabook Cloud offline fallback:', err);
-  }
-}
-
-// Set Party Type (ग्राहक / सप्लायर)
-function setKhatabookPartyType(type) {
-  kbPartyType = type;
-  const custBtn = document.getElementById('kbTabCustomerBtn');
-  const suppBtn = document.getElementById('kbTabSupplierBtn');
-  if (custBtn && suppBtn) {
-    if (type === 'customer') {
-      custBtn.classList.add('active');
-      suppBtn.classList.remove('active');
-    } else {
-      suppBtn.classList.add('active');
-      custBtn.classList.remove('active');
-    }
-  }
-  renderKhatabookPro();
-}
-
-// Set Quick Filter (All, Dues, Advance, Upcoming)
-function setKhatabookQuickFilter(filter) {
-  kbQuickFilter = filter;
-  const chips = document.querySelectorAll('#kbFilterChipsRow .status-pill-btn');
-  chips.forEach(chip => {
-    if (chip.getAttribute('data-filter') === filter) chip.classList.add('active');
-    else chip.classList.remove('active');
-  });
-  renderKhatabookPro();
-}
-
-// Filter Search
-function filterKhatabookList(query) {
-  kbSearchQuery = (query || '').toLowerCase().trim();
-  renderKhatabookPro();
-}
-
-function toggleKhatabookFilter() {
-  const row = document.getElementById('kbFilterChipsRow');
-  if (row) {
-    row.style.display = (row.style.display === 'none') ? 'flex' : 'none';
-  }
-}
-
-// Render Khatabook Pro Main Dashboard View
-function renderKhatabookPro() {
-  const listEl = document.getElementById('kbCustomerList');
-  const creditEl = document.getElementById('kbSummaryCredit');
-  const debitEl = document.getElementById('kbSummaryDebit');
-  const bizNameEl = document.getElementById('kbHeaderBusinessName');
-  if (!listEl) return;
-
-  if (bizNameEl) {
-    const uName = getUserDisplayName();
-    bizNameEl.textContent = (uName && uName !== 'Aarogyam User') ? uName : 'Netsurf Networking';
   }
 
-  const allEntries = getKbEntries();
-  const myMob = getUserMobile();
-
-  // Group entries by Counterparty (bidirectional support: customer vs distributor)
-  const customerMap = new Map();
-  allEntries.forEach(e => {
-    const isMeCustomer = (myMob && e.customer_mobile === myMob && e.distributor_mobile !== myMob);
-    const partyMob = isMeCustomer ? (e.distributor_mobile || '0000000000') : (e.customer_mobile || '0000000000');
-    const partyName = isMeCustomer ? (e.distributor_name || 'दुकानदार / साथी') : (e.customer_name || 'ग्राहक');
-    const partyPlace = isMeCustomer ? '' : (e.customer_place || 'गाँव / शहर');
-    const partyType = isMeCustomer ? 'supplier' : (e.party_type || 'customer');
-
-    if (!customerMap.has(partyMob)) {
-      customerMap.set(partyMob, {
-        mobile: partyMob,
-        name: partyName,
-        place: partyPlace,
-        party_type: partyType,
-        short_code: e.short_code || generateShortCode(partyMob),
-        last_date: e.tx_date || '',
-        total_gave: 0,
-        total_got: 0,
-        entries: []
-      });
-    }
-    const c = customerMap.get(partyMob);
-    c.entries.push(e);
-
-    // If viewing as customer, distributor GAVE means customer owes (I will give / got)
-    if (isMeCustomer) {
-      if (e.tx_type === 'GAVE') c.total_got += Number(e.amount) || 0;
-      else if (e.tx_type === 'GOT') c.total_gave += Number(e.amount) || 0;
-    } else {
-      if (e.tx_type === 'GAVE') c.total_gave += Number(e.amount) || 0;
-      else if (e.tx_type === 'GOT') c.total_got += Number(e.amount) || 0;
-    }
-
-    if (e.tx_date && (!c.last_date || e.tx_date > c.last_date)) c.last_date = e.tx_date;
-    if (e.short_code) c.short_code = e.short_code;
-  });
-
-  let allParties = Array.from(customerMap.values());
-  const custCount = allParties.filter(c => c.party_type === 'customer').length;
-  const suppCount = allParties.filter(c => c.party_type === 'supplier').length;
-
-  const custBtn = document.getElementById('kbTabCustomerBtn');
-  const suppBtn = document.getElementById('kbTabSupplierBtn');
-  if (custBtn) custBtn.innerHTML = 'ग्राहक' + (custCount > 0 ? ' (' + custCount + ')' : '');
-  if (suppBtn) suppBtn.innerHTML = 'सप्लायर' + (suppCount > 0 ? ' (' + suppCount + ')' : '');
-
-  // Auto-select supplier tab if user has NO customer entries but HAS supplier entries!
-  if (custCount === 0 && suppCount > 0 && kbPartyType === 'customer') {
-    kbPartyType = 'supplier';
+  // Set Party Type (ग्राहक / सप्लायर)
+  function setKhatabookPartyType(type) {
+    kbPartyType = type;
+    const custBtn = document.getElementById('kbTabCustomerBtn');
+    const suppBtn = document.getElementById('kbTabSupplierBtn');
     if (custBtn && suppBtn) {
-      suppBtn.classList.add('active');
-      custBtn.classList.remove('active');
+      if (type === 'customer') {
+        custBtn.classList.add('active');
+        suppBtn.classList.remove('active');
+      } else {
+        suppBtn.classList.add('active');
+        custBtn.classList.remove('active');
+      }
+    }
+    renderKhatabookPro();
+  }
+
+  // Set Quick Filter (All, Dues, Advance, Upcoming)
+  function setKhatabookQuickFilter(filter) {
+    kbQuickFilter = filter;
+    const chips = document.querySelectorAll('#kbFilterChipsRow .status-pill-btn');
+    chips.forEach(chip => {
+      if (chip.getAttribute('data-filter') === filter) chip.classList.add('active');
+      else chip.classList.remove('active');
+    });
+    renderKhatabookPro();
+  }
+
+  // Filter Search
+  function filterKhatabookList(query) {
+    kbSearchQuery = (query || '').toLowerCase().trim();
+    renderKhatabookPro();
+  }
+
+  function toggleKhatabookFilter() {
+    const row = document.getElementById('kbFilterChipsRow');
+    if (row) {
+      row.style.display = (row.style.display === 'none') ? 'flex' : 'none';
     }
   }
 
-  let customers = allParties.filter(c => c.party_type === kbPartyType);
+  // Render Khatabook Pro Main Dashboard View
+  function renderKhatabookPro() {
+    const listEl = document.getElementById('kbCustomerList');
+    const creditEl = document.getElementById('kbSummaryCredit');
+    const debitEl = document.getElementById('kbSummaryDebit');
+    const bizNameEl = document.getElementById('kbHeaderBusinessName');
+    if (!listEl) return;
 
-  // Calculate Summary Totals
-  let totalWillGive = 0;  // You Will Give (आप देंगे - Credit/Got)
-  let totalWillGet = 0;   // You Will Get (आपको मिलेंगे - Debit/Gave)
+    if (bizNameEl) {
+      const uName = getUserDisplayName();
+      bizNameEl.textContent = (uName && uName !== 'Aarogyam User') ? uName : 'Netsurf Networking';
+    }
 
-  customers.forEach(c => {
-    const net = c.total_gave - c.total_got;
-    if (net > 0) totalWillGet += net;
-    else if (net < 0) totalWillGive += Math.abs(net);
-  });
+    const allEntries = getKbEntries();
+    const myMob = getUserMobile();
 
-  if (creditEl) creditEl.textContent = '₹ ' + totalWillGive.toLocaleString('hi-IN');
-  if (debitEl) debitEl.textContent = '₹ ' + totalWillGet.toLocaleString('hi-IN');
+    // Group entries by Counterparty (bidirectional support: customer vs distributor)
+    const customerMap = new Map();
+    allEntries.forEach(e => {
+      const isMeCustomer = (myMob && e.customer_mobile === myMob && e.distributor_mobile !== myMob);
+      const partyMob = isMeCustomer ? (e.distributor_mobile || '0000000000') : (e.customer_mobile || '0000000000');
+      const partyName = isMeCustomer ? (e.distributor_name || 'दुकानदार / साथी') : (e.customer_name || 'ग्राहक');
+      const partyPlace = isMeCustomer ? '' : (e.customer_place || 'गाँव / शहर');
+      const partyType = isMeCustomer ? 'supplier' : (e.party_type || 'customer');
 
-  // Filter by Search Query
-  if (kbSearchQuery) {
-    customers = customers.filter(c =>
-      (c.name && c.name.toLowerCase().includes(kbSearchQuery)) ||
-      (c.mobile && c.mobile.includes(kbSearchQuery)) ||
-      (c.place && c.place.toLowerCase().includes(kbSearchQuery))
-    );
-  }
+      if (!customerMap.has(partyMob)) {
+        customerMap.set(partyMob, {
+          mobile: partyMob,
+          name: partyName,
+          place: partyPlace,
+          party_type: partyType,
+          short_code: e.short_code || generateShortCode(partyMob),
+          last_date: e.tx_date || '',
+          total_gave: 0,
+          total_got: 0,
+          entries: []
+        });
+      }
+      const c = customerMap.get(partyMob);
+      c.entries.push(e);
 
-  // Filter by Quick Chips
-  if (kbQuickFilter === 'dues') {
-    customers = customers.filter(c => (c.total_gave - c.total_got) > 0);
-  } else if (kbQuickFilter === 'advance') {
-    customers = customers.filter(c => (c.total_gave - c.total_got) < 0);
-  } else if (kbQuickFilter === 'upcoming') {
-    customers = customers.filter(c => c.entries.some(e => e.due_date));
-  }
+      // If viewing as customer, distributor GAVE means customer owes (I will give / got)
+      if (isMeCustomer) {
+        if (e.tx_type === 'GAVE') c.total_got += Number(e.amount) || 0;
+        else if (e.tx_type === 'GOT') c.total_gave += Number(e.amount) || 0;
+      } else {
+        if (e.tx_type === 'GAVE') c.total_gave += Number(e.amount) || 0;
+        else if (e.tx_type === 'GOT') c.total_got += Number(e.amount) || 0;
+      }
 
-  if (customers.length === 0) {
-    listEl.innerHTML = `
+      if (e.tx_date && (!c.last_date || e.tx_date > c.last_date)) c.last_date = e.tx_date;
+      if (e.short_code) c.short_code = e.short_code;
+    });
+
+    let allParties = Array.from(customerMap.values());
+    const custCount = allParties.filter(c => c.party_type === 'customer').length;
+    const suppCount = allParties.filter(c => c.party_type === 'supplier').length;
+
+    const custBtn = document.getElementById('kbTabCustomerBtn');
+    const suppBtn = document.getElementById('kbTabSupplierBtn');
+    if (custBtn) custBtn.innerHTML = 'ग्राहक' + (custCount > 0 ? ' (' + custCount + ')' : '');
+    if (suppBtn) suppBtn.innerHTML = 'सप्लायर' + (suppCount > 0 ? ' (' + suppCount + ')' : '');
+
+    // Auto-select supplier tab if user has NO customer entries but HAS supplier entries!
+    if (custCount === 0 && suppCount > 0 && kbPartyType === 'customer') {
+      kbPartyType = 'supplier';
+      if (custBtn && suppBtn) {
+        suppBtn.classList.add('active');
+        custBtn.classList.remove('active');
+      }
+    }
+
+    let customers = allParties.filter(c => c.party_type === kbPartyType);
+
+    // Calculate Summary Totals
+    let totalWillGive = 0;  // You Will Give (आप देंगे - Credit/Got)
+    let totalWillGet = 0;   // You Will Get (आपको मिलेंगे - Debit/Gave)
+
+    customers.forEach(c => {
+      const net = c.total_gave - c.total_got;
+      if (net > 0) totalWillGet += net;
+      else if (net < 0) totalWillGive += Math.abs(net);
+    });
+
+    if (creditEl) creditEl.textContent = '₹ ' + totalWillGive.toLocaleString('hi-IN');
+    if (debitEl) debitEl.textContent = '₹ ' + totalWillGet.toLocaleString('hi-IN');
+
+    // Filter by Search Query
+    if (kbSearchQuery) {
+      customers = customers.filter(c =>
+        (c.name && c.name.toLowerCase().includes(kbSearchQuery)) ||
+        (c.mobile && c.mobile.includes(kbSearchQuery)) ||
+        (c.place && c.place.toLowerCase().includes(kbSearchQuery))
+      );
+    }
+
+    // Filter by Quick Chips
+    if (kbQuickFilter === 'dues') {
+      customers = customers.filter(c => (c.total_gave - c.total_got) > 0);
+    } else if (kbQuickFilter === 'advance') {
+      customers = customers.filter(c => (c.total_gave - c.total_got) < 0);
+    } else if (kbQuickFilter === 'upcoming') {
+      customers = customers.filter(c => c.entries.some(e => e.due_date));
+    }
+
+    if (customers.length === 0) {
+      listEl.innerHTML = `
         <div style="text-align:center; padding:36px 16px; color:#64748b; font-family:inherit;">
           <div style="font-size:2.2rem; margin-bottom:8px;">📖</div>
           <strong style="color:#0f172a; font-size:1.0rem; display:block;">कोई पार्टी नहीं मिली</strong>
@@ -8740,18 +8740,18 @@ function renderKhatabookPro() {
           </button>
         </div>
       `;
-    return;
-  }
+      return;
+    }
 
-  // Render Clean White Customer List (Matching Screenshot 0451085c)
-  listEl.innerHTML = customers.map(c => {
-    const net = c.total_gave - c.total_got;
-    const initials = (c.name || 'G').split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase();
+    // Render Clean White Customer List (Matching Screenshot 0451085c)
+    listEl.innerHTML = customers.map(c => {
+      const net = c.total_gave - c.total_got;
+      const initials = (c.name || 'G').split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase();
 
-    let balanceHtml = '';
-    if (net > 0) {
-      // Red Debit (आपको मिलेंगे)
-      balanceHtml = `
+      let balanceHtml = '';
+      if (net > 0) {
+        // Red Debit (आपको मिलेंगे)
+        balanceHtml = `
           <div style="text-align:right;">
             <div style="font-size:1.05rem; font-weight:900; color:#dc2626;">₹ ${net.toLocaleString('hi-IN')}</div>
             <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:3px;">
@@ -8764,9 +8764,9 @@ function renderKhatabookPro() {
             </div>
           </div>
         `;
-    } else if (net < 0) {
-      // Green Credit (आप देंगे / एडवांस)
-      balanceHtml = `
+      } else if (net < 0) {
+        // Green Credit (आप देंगे / एडवांस)
+        balanceHtml = `
           <div style="text-align:right;">
             <div style="font-size:1.05rem; font-weight:900; color:#16a34a;">₹ ${Math.abs(net).toLocaleString('hi-IN')}</div>
             <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:3px;">
@@ -8777,9 +8777,9 @@ function renderKhatabookPro() {
             </div>
           </div>
         `;
-    } else {
-      // Zero Balance
-      balanceHtml = `
+      } else {
+        // Zero Balance
+        balanceHtml = `
           <div style="text-align:right;">
             <div style="font-size:1.0rem; font-weight:800; color:#64748b;">₹ 0</div>
             <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:3px;">
@@ -8790,9 +8790,9 @@ function renderKhatabookPro() {
             </div>
           </div>
         `;
-    }
+      }
 
-    return `
+      return `
         <div class="kb-customer-item" onclick="window.AarogyamETailer.openCustomerLedger('${c.mobile}')">
           <div style="display:flex; align-items:center; gap:12px;">
             <div class="kb-avatar-circle">
@@ -8808,227 +8808,227 @@ function renderKhatabookPro() {
           ${balanceHtml}
         </div>
       `;
-  }).join('');
-}
-
-// Open & Close Add Party Modal (With Hardware Back Button & Popstate Support)
-function openAddPartyModal() {
-  if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
-    if (typeof window.openGuestLoginModal === 'function') {
-      window.openGuestLoginModal(() => openAddPartyModal(), { title: 'ग्राहक खाता जोड़ने हेतु लॉगिन करें' });
-    }
-    return;
-  }
-  const modal = document.getElementById('kbAddPartyModal');
-  if (modal) {
-    // Clean Form Reset: Never carry over stale data from previous user or entries
-    const form = document.getElementById('kbAddPartyForm');
-    if (form) form.reset();
-    const mobileInput = document.getElementById('kbPartyMobile');
-    if (mobileInput) mobileInput.value = '';
-    const nameInput = document.getElementById('kbPartyName');
-    if (nameInput) nameInput.value = '';
-    const placeInput = document.getElementById('kbPartyPlace');
-    if (placeInput) placeInput.value = '';
-    const hint = document.getElementById('kbMobileLookupHint');
-    if (hint) { hint.style.display = 'none'; hint.innerHTML = ''; }
-
-    modal.style.removeProperty('display');
-    modal.style.setProperty('display', 'flex', 'important');
-    modal.classList.add('show');
-    if (mobileInput) {
-      setTimeout(() => mobileInput.focus(), 120);
-    }
-  }
-}
-
-function closeAddPartyModal() {
-  const modal = document.getElementById('kbAddPartyModal');
-  if (modal) {
-    modal.classList.remove('show');
-    modal.style.setProperty('display', 'none', 'important');
-    modal.style.display = 'none';
-    const form = document.getElementById('kbAddPartyForm');
-    if (form) form.reset();
-    const mobileInput = document.getElementById('kbPartyMobile');
-    if (mobileInput) mobileInput.value = '';
-    const nameInput = document.getElementById('kbPartyName');
-    if (nameInput) nameInput.value = '';
-    const placeInput = document.getElementById('kbPartyPlace');
-    if (placeInput) placeInput.value = '';
-    const hint = document.getElementById('kbMobileLookupHint');
-    if (hint) { hint.style.display = 'none'; hint.innerHTML = ''; }
-  }
-}
-
-// Handle Add Party Submit
-function handleKbAddPartySubmit(e) {
-  e.preventDefault();
-  const name = (document.getElementById('kbPartyName')?.value || '').trim();
-  const mobile = sanitize10DigitMobile(document.getElementById('kbPartyMobile')?.value || '');
-  const place = (document.getElementById('kbPartyPlace')?.value || '').trim();
-  const radios = document.getElementsByName('kbPartyTypeRadio');
-  let partyType = 'customer';
-  for (const r of radios) {
-    if (r.checked) { partyType = r.value; break; }
+    }).join('');
   }
 
-  if (!name || mobile.length !== 10) {
-    alert('कृपया मान्य नाम और 10-अंकीय मोबाइल नंबर भरें!');
-    return;
-  }
-
-  const shortCode = generateShortCode(mobile);
-  const newEntry = {
-    id: 'kb_' + Date.now(),
-    distributor_mobile: getUserMobile(),
-    distributor_name: getUserDisplayName(),
-    customer_mobile: mobile,
-    customer_name: name,
-    customer_place: place || 'गाँव / शहर',
-    party_type: partyType,
-    tx_type: 'GAVE',
-    amount: 0,
-    bill_details: 'नया खाता सृजित',
-    tx_date: new Date().toISOString().split('T')[0],
-    due_date: '',
-    short_code: shortCode,
-    created_at: new Date().toISOString()
-  };
-
-  const entries = getKbEntries();
-  // Check if customer already exists
-  const exists = entries.some(item => item.customer_mobile === mobile);
-  if (!exists) {
-    entries.unshift(newEntry);
-    saveKbEntries(entries);
-
-    // Read selected categories
-    const selectedCats = [];
-    try {
-      document.querySelectorAll('input[name="kbPartyCategory"]:checked').forEach(c => selectedCats.push(c.value));
-    } catch (_) { }
-    const catLabel = selectedCats.length ? selectedCats.join(', ') : (partyType === 'supplier' ? 'सप्लायर' : 'खाता ग्राहक');
-
-    // Sync active lead to Supabase surveys (Zero-Duplicate Pipeline XXIX, Local-First Phonebook)
-    try {
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        const myShareId = getAppUserShareId() || 'AI000072';
-        const myProfileId = getAppUserProfileId();
-
-        const surveyPayload = {
-          profile_id: myProfileId,
-          name: name,
-          mobile: mobile,
-          occupation: catLabel || (partyType === 'supplier' ? 'सप्लायर' : 'खाता ग्राहक'),
-          state: place || 'मध्य प्रदेश',
-          district: place || 'स्थानीय',
-          village: place || 'स्थानीय',
-          selected_categories: selectedCats.length ? selectedCats : ['khatabook_party'],
-          category_answers: {
-            source: 'khatabook_party',
-            party_type: partyType,
-            referred_by: myShareId,
-            timestamp: new Date().toISOString()
-          }
-        };
-
-        client.from('surveys').insert([surveyPayload]).then(({ data, error }) => {
-          if (error) console.warn('KB Surveys insert error:', error.message);
-          else console.log('✅ KB Party synced into surveys table:', data);
-        }).catch((err) => { console.warn('KB Surveys insert exception:', err); });
+  // Open & Close Add Party Modal (With Hardware Back Button & Popstate Support)
+  function openAddPartyModal() {
+    if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+      if (typeof window.openGuestLoginModal === 'function') {
+        window.openGuestLoginModal(() => openAddPartyModal(), { title: 'ग्राहक खाता जोड़ने हेतु लॉगिन करें' });
       }
-    } catch (_) { }
-  }
+      return;
+    }
+    const modal = document.getElementById('kbAddPartyModal');
+    if (modal) {
+      // Clean Form Reset: Never carry over stale data from previous user or entries
+      const form = document.getElementById('kbAddPartyForm');
+      if (form) form.reset();
+      const mobileInput = document.getElementById('kbPartyMobile');
+      if (mobileInput) mobileInput.value = '';
+      const nameInput = document.getElementById('kbPartyName');
+      if (nameInput) nameInput.value = '';
+      const placeInput = document.getElementById('kbPartyPlace');
+      if (placeInput) placeInput.value = '';
+      const hint = document.getElementById('kbMobileLookupHint');
+      if (hint) { hint.style.display = 'none'; hint.innerHTML = ''; }
 
-  closeAddPartyModal();
-  renderKhatabookPro();
-  showToast('✓ ' + name + ' का खाता सफलतापूर्वक जुड़ गया!', 'success');
-  // Automatically open ledger for this customer
-  openCustomerLedger(mobile);
-
-  if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt === 'function') {
-    setTimeout(() => {
-      window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt();
-    }, 450);
-  }
-}
-
-function sendKbWelcomeWhatsApp(mobile, name, shortCode) {
-  const sName = getUserDisplayName();
-  const sMob = getUserMobile();
-  const passbookLink = 'https://aarogyamindia.online/pages/myteam-bahikhata.html?code=' + encodeURIComponent(shortCode);
-  const msg = '📕 *आरोग्यम डिजिटल बहीखाता* 🙏\n\n' +
-    'नमस्ते *' + (name || 'साथी') + ' जी*,\n' +
-    '*' + sName + '* (📞 ' + sMob + ') ने आपका डिजिटल खाता Aarogyam India में सुरक्षित रूप से शुरू किया है।\n\n' +
-    '📖 *अपनी पूरी डिजिटल पासबुक और लेन-देन हिसाब यहाँ देखें:*\n' +
-    passbookLink + '\n\n' +
-    '*(इस लिंक पर क्लिक करके आप अपना पूरा हिसाब कभी भी पारदर्शी रूप से देख सकते हैं)*\n\n' +
-    '— *' + sName + '* • Aarogyam India';
-  window.open('https://api.whatsapp.com/send?phone=91' + mobile + '&text=' + encodeURIComponent(msg), '_blank');
-}
-
-// Open Customer Detail / Ledger Passbook Modal
-function openCustomerLedger(mobile) {
-  const allEntries = getKbEntries();
-  const customerEntries = allEntries.filter(e => e.customer_mobile === mobile);
-  if (customerEntries.length === 0) return;
-
-  const first = customerEntries[0];
-  activeKbCustomer = {
-    mobile: mobile,
-    name: first.customer_name || 'ग्राहक',
-    place: first.customer_place || '',
-    party_type: first.party_type || 'customer',
-    short_code: first.short_code || generateShortCode(mobile),
-    entries: customerEntries
-  };
-
-  // Calculate totals
-  let gave = 0;
-  let got = 0;
-  customerEntries.forEach(e => {
-    if (e.tx_type === 'GAVE') gave += Number(e.amount) || 0;
-    else if (e.tx_type === 'GOT') got += Number(e.amount) || 0;
-  });
-
-  const net = gave - got;
-
-  // Update Header
-  const nameEl = document.getElementById('kbLedgerHeaderName');
-  const avatarEl = document.getElementById('kbLedgerHeaderAvatar');
-  const badgeEl = document.getElementById('kbLedgerHeaderBadge');
-  const secNameEl = document.getElementById('kbLedgerSecurityName');
-  const balEl = document.getElementById('kbLedgerNetBalance');
-
-  if (nameEl) nameEl.textContent = activeKbCustomer.name;
-  if (secNameEl) secNameEl.textContent = activeKbCustomer.name;
-  if (avatarEl) {
-    avatarEl.textContent = (activeKbCustomer.name || 'G').split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase();
-  }
-  if (badgeEl) {
-    badgeEl.textContent = activeKbCustomer.party_type === 'supplier' ? 'सप्लायर' : 'ग्राहक';
-  }
-
-  if (balEl) {
-    if (net > 0) {
-      balEl.textContent = '₹ ' + net.toLocaleString('hi-IN') + ' Dr (लेना है)';
-      balEl.style.color = '#dc2626';
-    } else if (net < 0) {
-      balEl.textContent = '₹ ' + Math.abs(net).toLocaleString('hi-IN') + ' Cr (देना है)';
-      balEl.style.color = '#16a34a';
-    } else {
-      balEl.textContent = '₹ 0 (हिसाब चुकता)';
-      balEl.style.color = '#64748b';
+      modal.style.removeProperty('display');
+      modal.style.setProperty('display', 'flex', 'important');
+      modal.classList.add('show');
+      if (mobileInput) {
+        setTimeout(() => mobileInput.focus(), 120);
+      }
     }
   }
 
-  // Render Transaction Feed
-  const feed = document.getElementById('kbLedgerFeedContainer');
-  if (feed) {
-    if (customerEntries.length === 0 || (customerEntries.length === 1 && customerEntries[0].amount === 0)) {
-      feed.innerHTML = `
+  function closeAddPartyModal() {
+    const modal = document.getElementById('kbAddPartyModal');
+    if (modal) {
+      modal.classList.remove('show');
+      modal.style.setProperty('display', 'none', 'important');
+      modal.style.display = 'none';
+      const form = document.getElementById('kbAddPartyForm');
+      if (form) form.reset();
+      const mobileInput = document.getElementById('kbPartyMobile');
+      if (mobileInput) mobileInput.value = '';
+      const nameInput = document.getElementById('kbPartyName');
+      if (nameInput) nameInput.value = '';
+      const placeInput = document.getElementById('kbPartyPlace');
+      if (placeInput) placeInput.value = '';
+      const hint = document.getElementById('kbMobileLookupHint');
+      if (hint) { hint.style.display = 'none'; hint.innerHTML = ''; }
+    }
+  }
+
+  // Handle Add Party Submit
+  function handleKbAddPartySubmit(e) {
+    e.preventDefault();
+    const name = (document.getElementById('kbPartyName')?.value || '').trim();
+    const mobile = sanitize10DigitMobile(document.getElementById('kbPartyMobile')?.value || '');
+    const place = (document.getElementById('kbPartyPlace')?.value || '').trim();
+    const radios = document.getElementsByName('kbPartyTypeRadio');
+    let partyType = 'customer';
+    for (const r of radios) {
+      if (r.checked) { partyType = r.value; break; }
+    }
+
+    if (!name || mobile.length !== 10) {
+      alert('कृपया मान्य नाम और 10-अंकीय मोबाइल नंबर भरें!');
+      return;
+    }
+
+    const shortCode = generateShortCode(mobile);
+    const newEntry = {
+      id: 'kb_' + Date.now(),
+      distributor_mobile: getUserMobile(),
+      distributor_name: getUserDisplayName(),
+      customer_mobile: mobile,
+      customer_name: name,
+      customer_place: place || 'गाँव / शहर',
+      party_type: partyType,
+      tx_type: 'GAVE',
+      amount: 0,
+      bill_details: 'नया खाता सृजित',
+      tx_date: new Date().toISOString().split('T')[0],
+      due_date: '',
+      short_code: shortCode,
+      created_at: new Date().toISOString()
+    };
+
+    const entries = getKbEntries();
+    // Check if customer already exists
+    const exists = entries.some(item => item.customer_mobile === mobile);
+    if (!exists) {
+      entries.unshift(newEntry);
+      saveKbEntries(entries);
+
+      // Read selected categories
+      const selectedCats = [];
+      try {
+        document.querySelectorAll('input[name="kbPartyCategory"]:checked').forEach(c => selectedCats.push(c.value));
+      } catch (_) { }
+      const catLabel = selectedCats.length ? selectedCats.join(', ') : (partyType === 'supplier' ? 'सप्लायर' : 'खाता ग्राहक');
+
+      // Sync active lead to Supabase surveys (Zero-Duplicate Pipeline XXIX, Local-First Phonebook)
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          const myShareId = getAppUserShareId() || 'AI000072';
+          const myProfileId = getAppUserProfileId();
+
+          const surveyPayload = {
+            profile_id: myProfileId,
+            name: name,
+            mobile: mobile,
+            occupation: catLabel || (partyType === 'supplier' ? 'सप्लायर' : 'खाता ग्राहक'),
+            state: place || 'मध्य प्रदेश',
+            district: place || 'स्थानीय',
+            village: place || 'स्थानीय',
+            selected_categories: selectedCats.length ? selectedCats : ['khatabook_party'],
+            category_answers: {
+              source: 'khatabook_party',
+              party_type: partyType,
+              referred_by: myShareId,
+              timestamp: new Date().toISOString()
+            }
+          };
+
+          client.from('surveys').insert([surveyPayload]).then(({ data, error }) => {
+            if (error) console.warn('KB Surveys insert error:', error.message);
+            else console.log('✅ KB Party synced into surveys table:', data);
+          }).catch((err) => { console.warn('KB Surveys insert exception:', err); });
+        }
+      } catch (_) { }
+    }
+
+    closeAddPartyModal();
+    renderKhatabookPro();
+    showToast('✓ ' + name + ' का खाता सफलतापूर्वक जुड़ गया!', 'success');
+    // Automatically open ledger for this customer
+    openCustomerLedger(mobile);
+
+    if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt === 'function') {
+      setTimeout(() => {
+        window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt();
+      }, 450);
+    }
+  }
+
+  function sendKbWelcomeWhatsApp(mobile, name, shortCode) {
+    const sName = getUserDisplayName();
+    const sMob = getUserMobile();
+    const passbookLink = 'https://aarogyamindia.online/pages/myteam-bahikhata.html?code=' + encodeURIComponent(shortCode);
+    const msg = '📕 *आरोग्यम डिजिटल बहीखाता* 🙏\n\n' +
+      'नमस्ते *' + (name || 'साथी') + ' जी*,\n' +
+      '*' + sName + '* (📞 ' + sMob + ') ने आपका डिजिटल खाता Aarogyam India में सुरक्षित रूप से शुरू किया है।\n\n' +
+      '📖 *अपनी पूरी डिजिटल पासबुक और लेन-देन हिसाब यहाँ देखें:*\n' +
+      passbookLink + '\n\n' +
+      '*(इस लिंक पर क्लिक करके आप अपना पूरा हिसाब कभी भी पारदर्शी रूप से देख सकते हैं)*\n\n' +
+      '— *' + sName + '* • Aarogyam India';
+    window.open('https://api.whatsapp.com/send?phone=91' + mobile + '&text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  // Open Customer Detail / Ledger Passbook Modal
+  function openCustomerLedger(mobile) {
+    const allEntries = getKbEntries();
+    const customerEntries = allEntries.filter(e => e.customer_mobile === mobile);
+    if (customerEntries.length === 0) return;
+
+    const first = customerEntries[0];
+    activeKbCustomer = {
+      mobile: mobile,
+      name: first.customer_name || 'ग्राहक',
+      place: first.customer_place || '',
+      party_type: first.party_type || 'customer',
+      short_code: first.short_code || generateShortCode(mobile),
+      entries: customerEntries
+    };
+
+    // Calculate totals
+    let gave = 0;
+    let got = 0;
+    customerEntries.forEach(e => {
+      if (e.tx_type === 'GAVE') gave += Number(e.amount) || 0;
+      else if (e.tx_type === 'GOT') got += Number(e.amount) || 0;
+    });
+
+    const net = gave - got;
+
+    // Update Header
+    const nameEl = document.getElementById('kbLedgerHeaderName');
+    const avatarEl = document.getElementById('kbLedgerHeaderAvatar');
+    const badgeEl = document.getElementById('kbLedgerHeaderBadge');
+    const secNameEl = document.getElementById('kbLedgerSecurityName');
+    const balEl = document.getElementById('kbLedgerNetBalance');
+
+    if (nameEl) nameEl.textContent = activeKbCustomer.name;
+    if (secNameEl) secNameEl.textContent = activeKbCustomer.name;
+    if (avatarEl) {
+      avatarEl.textContent = (activeKbCustomer.name || 'G').split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase();
+    }
+    if (badgeEl) {
+      badgeEl.textContent = activeKbCustomer.party_type === 'supplier' ? 'सप्लायर' : 'ग्राहक';
+    }
+
+    if (balEl) {
+      if (net > 0) {
+        balEl.textContent = '₹ ' + net.toLocaleString('hi-IN') + ' Dr (लेना है)';
+        balEl.style.color = '#dc2626';
+      } else if (net < 0) {
+        balEl.textContent = '₹ ' + Math.abs(net).toLocaleString('hi-IN') + ' Cr (देना है)';
+        balEl.style.color = '#16a34a';
+      } else {
+        balEl.textContent = '₹ 0 (हिसाब चुकता)';
+        balEl.style.color = '#64748b';
+      }
+    }
+
+    // Render Transaction Feed
+    const feed = document.getElementById('kbLedgerFeedContainer');
+    if (feed) {
+      if (customerEntries.length === 0 || (customerEntries.length === 1 && customerEntries[0].amount === 0)) {
+        feed.innerHTML = `
           <div style="text-align:center; padding:40px 16px; color:#64748b;">
             <div style="font-size:2rem; margin-bottom:8px;">🤝</div>
             <strong style="color:#0f172a; font-size:1.0rem; display:block;">${activeKbCustomer.name} के साथ लेन-देन जोड़ना शुरू करें</strong>
@@ -9038,14 +9038,14 @@ function openCustomerLedger(mobile) {
             <div style="font-size:1.8rem; color:#cbd5e1; animation:bounce 1.5s infinite;">↓</div>
           </div>
         `;
-    } else {
-      // Sort newest first
-      const sorted = [...customerEntries].filter(e => Number(e.amount) > 0).sort((a, b) => (b.tx_date || '').localeCompare(a.tx_date || ''));
+      } else {
+        // Sort newest first
+        const sorted = [...customerEntries].filter(e => Number(e.amount) > 0).sort((a, b) => (b.tx_date || '').localeCompare(a.tx_date || ''));
 
-      feed.innerHTML = sorted.map(e => {
-        const isGave = e.tx_type === 'GAVE';
-        const localThumb = e.bill_local_id ? localStorage.getItem('AI_KB_ATTACH_' + e.bill_local_id) : null;
-        return `
+        feed.innerHTML = sorted.map(e => {
+          const isGave = e.tx_type === 'GAVE';
+          const localThumb = e.bill_local_id ? localStorage.getItem('AI_KB_ATTACH_' + e.bill_local_id) : null;
+          return `
             <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:10px; box-shadow:0 1px 4px rgba(0,0,0,0.03);">
               <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                 <div>
@@ -9077,967 +9077,967 @@ function openCustomerLedger(mobile) {
               </div>
             </div>
           `;
-      }).join('');
+        }).join('');
+      }
+    }
+
+    const modal = document.getElementById('kbCustomerLedgerModal');
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function closeCustomerLedgerModal() {
+    const modal = document.getElementById('kbCustomerLedgerModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function callCurrentKbCustomer() {
+    if (activeKbCustomer && activeKbCustomer.mobile) {
+      window.location.href = 'tel:' + activeKbCustomer.mobile;
     }
   }
 
-  const modal = document.getElementById('kbCustomerLedgerModal');
-  if (modal) modal.style.display = 'flex';
-}
-
-function closeCustomerLedgerModal() {
-  const modal = document.getElementById('kbCustomerLedgerModal');
-  if (modal) modal.style.display = 'none';
-}
-
-function callCurrentKbCustomer() {
-  if (activeKbCustomer && activeKbCustomer.mobile) {
-    window.location.href = 'tel:' + activeKbCustomer.mobile;
-  }
-}
-
-// Open Add Transaction Screen with Calculator
-function openAddTxModal(mode) {
-  if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
-    if (typeof window.openGuestLoginModal === 'function') {
-      window.openGuestLoginModal(() => openAddTxModal(mode), { reason: 'लेन-देन (जमा / उधारी) जोड़ने के लिए कृपया अपना नाम व मोबाइल नंबर दर्ज करें।' });
+  // Open Add Transaction Screen with Calculator
+  function openAddTxModal(mode) {
+    if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+      if (typeof window.openGuestLoginModal === 'function') {
+        window.openGuestLoginModal(() => openAddTxModal(mode), { reason: 'लेन-देन (जमा / उधारी) जोड़ने के लिए कृपया अपना नाम व मोबाइल नंबर दर्ज करें।' });
+      }
+      return;
     }
-    return;
+    if (!activeKbCustomer) return;
+    activeKbTxMode = mode; // 'GAVE' or 'GOT'
+    kbCalcExpr = '500';
+    kbActiveLocalFile = null;
+
+    const header = document.getElementById('kbTxModalHeader');
+    const title = document.getElementById('kbTxModalTitle');
+    const saveBtn = document.getElementById('kbBtnSaveTx');
+    const amtInput = document.getElementById('kbTxAmountInput');
+    const dateInput = document.getElementById('kbTxDateInput');
+    const preview = document.getElementById('kbTxAttachmentPreview');
+
+    if (header && title && saveBtn) {
+      if (mode === 'GAVE') {
+        header.style.background = '#be123c';
+        title.textContent = `आपने ${activeKbCustomer.name} को दिए`;
+        saveBtn.style.background = '#be123c';
+        saveBtn.textContent = 'सेव करें (आपने दिए)';
+      } else {
+        header.style.background = '#15803d';
+        title.textContent = `आपको ${activeKbCustomer.name} से मिले`;
+        saveBtn.style.background = '#15803d';
+        saveBtn.textContent = 'सेव करें (आपको मिले)';
+      }
+    }
+
+    if (amtInput) amtInput.value = '500';
+    if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+    if (preview) preview.innerHTML = 'कोई बिल संलग्न नहीं है (डिवाइस में ही सुरक्षित रहेगा)';
+
+    const modal = document.getElementById('kbAddTxModal');
+    if (modal) modal.style.display = 'flex';
   }
-  if (!activeKbCustomer) return;
-  activeKbTxMode = mode; // 'GAVE' or 'GOT'
-  kbCalcExpr = '500';
-  kbActiveLocalFile = null;
 
-  const header = document.getElementById('kbTxModalHeader');
-  const title = document.getElementById('kbTxModalTitle');
-  const saveBtn = document.getElementById('kbBtnSaveTx');
-  const amtInput = document.getElementById('kbTxAmountInput');
-  const dateInput = document.getElementById('kbTxDateInput');
-  const preview = document.getElementById('kbTxAttachmentPreview');
+  function closeAddTxModal() {
+    const modal = document.getElementById('kbAddTxModal');
+    if (modal) modal.style.display = 'none';
+  }
 
-  if (header && title && saveBtn) {
-    if (mode === 'GAVE') {
-      header.style.background = '#be123c';
-      title.textContent = `आपने ${activeKbCustomer.name} को दिए`;
-      saveBtn.style.background = '#be123c';
-      saveBtn.textContent = 'सेव करें (आपने दिए)';
+  // In-Built Smart Calculator Keypad Handler
+  function kbCalcPress(key) {
+    const amtInput = document.getElementById('kbTxAmountInput');
+    if (!amtInput) return;
+
+    if (key === 'C') {
+      kbCalcExpr = '0';
+    } else if (key === 'DEL') {
+      kbCalcExpr = kbCalcExpr.length > 1 ? kbCalcExpr.slice(0, -1) : '0';
+    } else if (key === 'M+') {
+      try { kbCalcMemory += eval(kbCalcExpr.replace(/[^0-9+\-*/.]/g, '')) || 0; } catch (_) { }
+    } else if (key === 'M-') {
+      try { kbCalcMemory -= eval(kbCalcExpr.replace(/[^0-9+\-*/.]/g, '')) || 0; } catch (_) { }
+    } else if (key === '=') {
+      try {
+        kbCalcExpr = String(Math.round(res * 100) / 100);
+      } catch (_) { }
     } else {
-      header.style.background = '#15803d';
-      title.textContent = `आपको ${activeKbCustomer.name} से मिले`;
-      saveBtn.style.background = '#15803d';
-      saveBtn.textContent = 'सेव करें (आपको मिले)';
+      if (kbCalcExpr === '0' && key !== '.') {
+        kbCalcExpr = key;
+      } else {
+        kbCalcExpr += key;
+      }
     }
+
+    amtInput.value = kbCalcExpr;
   }
 
-  if (amtInput) amtInput.value = '500';
-  if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
-  if (preview) preview.innerHTML = 'कोई बिल संलग्न नहीं है (डिवाइस में ही सुरक्षित रहेगा)';
+  // Handle Local Bill Attachment (Canvas WebP Compression -> Local Storage)
+  function handleKbLocalAttachment(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    const preview = document.getElementById('kbTxAttachmentPreview');
 
-  const modal = document.getElementById('kbAddTxModal');
-  if (modal) modal.style.display = 'flex';
-}
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          // Offscreen Canvas Compression (600px max, 0.6 WebP quality = ~25 KB)
+          const canvas = document.createElement('canvas');
+          const maxDim = 600;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else if (h > maxDim) {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/webp', 0.6);
+          kbActiveLocalFile = compressedDataUrl;
 
-function closeAddTxModal() {
-  const modal = document.getElementById('kbAddTxModal');
-  if (modal) modal.style.display = 'none';
-}
-
-// In-Built Smart Calculator Keypad Handler
-function kbCalcPress(key) {
-  const amtInput = document.getElementById('kbTxAmountInput');
-  if (!amtInput) return;
-
-  if (key === 'C') {
-    kbCalcExpr = '0';
-  } else if (key === 'DEL') {
-    kbCalcExpr = kbCalcExpr.length > 1 ? kbCalcExpr.slice(0, -1) : '0';
-  } else if (key === 'M+') {
-    try { kbCalcMemory += eval(kbCalcExpr.replace(/[^0-9+\-*/.]/g, '')) || 0; } catch (_) { }
-  } else if (key === 'M-') {
-    try { kbCalcMemory -= eval(kbCalcExpr.replace(/[^0-9+\-*/.]/g, '')) || 0; } catch (_) { }
-  } else if (key === '=') {
-    try {
-      kbCalcExpr = String(Math.round(res * 100) / 100);
-    } catch (_) { }
-  } else {
-    if (kbCalcExpr === '0' && key !== '.') {
-      kbCalcExpr = key;
-    } else {
-      kbCalcExpr += key;
-    }
-  }
-
-  amtInput.value = kbCalcExpr;
-}
-
-// Handle Local Bill Attachment (Canvas WebP Compression -> Local Storage)
-function handleKbLocalAttachment(input) {
-  if (!input.files || !input.files[0]) return;
-  const file = input.files[0];
-  const preview = document.getElementById('kbTxAttachmentPreview');
-
-  if (file.type.startsWith('image/')) {
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      const img = new Image();
-      img.onload = function () {
-        // Offscreen Canvas Compression (600px max, 0.6 WebP quality = ~25 KB)
-        const canvas = document.createElement('canvas');
-        const maxDim = 600;
-        let w = img.width;
-        let h = img.height;
-        if (w > h && w > maxDim) {
-          h = Math.round((h * maxDim) / w);
-          w = maxDim;
-        } else if (h > maxDim) {
-          w = Math.round((w * maxDim) / h);
-          h = maxDim;
-        }
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        const compressedDataUrl = canvas.toDataURL('image/webp', 0.6);
-        kbActiveLocalFile = compressedDataUrl;
-
-        if (preview) {
-          preview.innerHTML = `
+          if (preview) {
+            preview.innerHTML = `
               <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
                 <img src="${compressedDataUrl}" style="width:40px; height:40px; object-fit:cover; border-radius:4px; border:1px solid #10b981;">
                 <span style="color:#15803d; font-weight:800; font-size:0.75rem;">✅ बिल फोटो सुरक्षित (~25KB, 0 सर्वर लोड)</span>
               </div>
             `;
-        }
+          }
+        };
+        img.src = e.target.result;
       };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  } else {
-    // PDF or other
-    if (preview) {
-      preview.innerHTML = `<span style="color:#0284c7; font-weight:800; font-size:0.75rem;">📄 ${file.name} (लोकल संलग्न)</span>`;
-    }
-  }
-}
-
-// Save Transaction
-function saveKbTransaction() {
-  if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
-    if (typeof window.openGuestLoginModal === 'function') {
-      window.openGuestLoginModal(() => saveKbTransaction(), { reason: 'लेन-देन सेव करने के लिए कृपया अपना नाम व मोबाइल नंबर दर्ज करें।' });
-    }
-    return;
-  }
-  if (!activeKbCustomer) return;
-  let amt = 0;
-  try {
-    amt = Math.abs(eval(kbCalcExpr.replace(/[^0-9+\-*/.]/g, ''))) || 0;
-  } catch (_) {
-    amt = Number(document.getElementById('kbTxAmountInput')?.value) || 0;
-  }
-
-  if (amt <= 0) {
-    alert('कृपया 0 से अधिक की राशि दर्ज करें!');
-    return;
-  }
-
-  const details = (document.getElementById('kbTxDetailsInput')?.value || '').trim();
-  const txDate = document.getElementById('kbTxDateInput')?.value || new Date().toISOString().split('T')[0];
-  const dueDate = document.getElementById('kbTxDueDateInput')?.value || '';
-
-  // Local Attachment ID
-  let localFileId = null;
-  if (kbActiveLocalFile) {
-    localFileId = 'att_' + Date.now();
-    try {
-      localStorage.setItem('AI_KB_ATTACH_' + localFileId, kbActiveLocalFile);
-    } catch (err) {
-      console.warn('Local attachment storage limit reached:', err);
-    }
-  }
-
-  const myMob = getUserMobile();
-  const custMob = activeKbCustomer.mobile;
-  const baseCode = generateShortCode(custMob);
-  // Ensure globally unique code for Supabase unique constraint
-  const uniqueTxCode = baseCode + '_' + Math.random().toString(36).slice(2, 6).toUpperCase();
-
-  const newTx = {
-    id: generateKbUUID(),
-    distributor_mobile: myMob || '7049294111',
-    distributor_name: getUserDisplayName(),
-    customer_mobile: custMob,
-    customer_name: activeKbCustomer.name,
-    customer_place: activeKbCustomer.place || '',
-    party_type: activeKbCustomer.party_type || 'customer',
-    tx_type: activeKbTxMode,
-    amount: amt,
-    bill_details: details,
-    bill_local_id: localFileId,
-    tx_date: txDate,
-    due_date: dueDate,
-    short_code: uniqueTxCode,
-    created_at: new Date().toISOString()
-  };
-
-  const entries = getKbEntries();
-  entries.unshift(newTx);
-  saveKbEntries(entries);
-
-  // Sync to Supabase in background
-  syncKbEntryToSupabaseAsync(newTx);
-
-  closeAddTxModal();
-  renderKhatabookPro();
-  openCustomerLedger(activeKbCustomer.mobile);
-
-  if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt === 'function') {
-    setTimeout(() => {
-      window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt();
-    }, 700);
-  }
-
-  // Offer to send WhatsApp receipt
-  const promptMsg = activeKbTxMode === 'GAVE'
-    ? `✅ ₹${amt} की प्रविष्टि दर्ज हो गई!\n\nक्या आप ${activeKbCustomer.name} को WhatsApp पर डिजिटल रसीद व पासबुक लिंक भेजना चाहते हैं?`
-    : `✅ ₹${amt} का जमा भुगतान दर्ज हो गया!\n\nक्या आप ${activeKbCustomer.name} को WhatsApp पर भुगतान रसीद भेजना चाहते हैं?`;
-
-  if (confirm(promptMsg)) {
-    sendKbWhatsAppReminderForCustomer(activeKbCustomer.mobile, newTx);
-  }
-}
-
-// Send WhatsApp Reminder / Statement with Short Link
-function sendKbWhatsAppReminder() {
-  if (!activeKbCustomer) return;
-  const allEntries = getKbEntries();
-  const customerEntries = allEntries.filter(e => e.customer_mobile === activeKbCustomer.mobile);
-  const today = new Date().toISOString().split('T')[0];
-  const latestTx = (customerEntries.length > 0 && customerEntries[0].tx_date === today) ? customerEntries[0] : null;
-  sendKbWhatsAppReminderForCustomer(activeKbCustomer.mobile, latestTx);
-}
-
-function shareKbTransaction(txId) {
-  const allEntries = getKbEntries();
-  const tx = allEntries.find(e => e.id === txId);
-  if (!tx) return;
-  sendKbWhatsAppReminderForCustomer(tx.customer_mobile, tx);
-}
-
-function sendKbWhatsAppReminderForCustomer(mobile, recentTx) {
-  const allEntries = getKbEntries();
-  const customerEntries = allEntries.filter(e => e.customer_mobile === mobile);
-  if (customerEntries.length === 0) return;
-
-  const first = customerEntries[0];
-  const sName = getUserDisplayName();
-  const sMob = getUserMobile();
-  const shareId = getAppUserShareId();
-
-  let gave = 0;
-  let got = 0;
-  customerEntries.forEach(e => {
-    if (e.tx_type === 'GAVE') gave += Number(e.amount) || 0;
-    else if (e.tx_type === 'GOT') got += Number(e.amount) || 0;
-  });
-
-  const net = gave - got;
-  const shortCode = (recentTx && recentTx.short_code) || first.short_code || generateShortCode(mobile);
-  const shortLink = 'https://aarogyamindia.online/pages/myteam-bahikhata.html?code=' + shortCode + '&ref=' + encodeURIComponent(shareId);
-
-  const custName = first.customer_name || 'किसान साथी';
-  let msg = '';
-
-  if (recentTx && recentTx.amount) {
-    // 1. Transaction Alert with BOTH Today's Entry AND Total Balance
-    const recentAmt = Number(recentTx.amount).toLocaleString('hi-IN');
-    const isGave = recentTx.tx_type === 'GAVE';
-    const txTypeText = isGave ? 'आपने सामान लिया / दिए' : 'भुगतान जमा मिला / आपने दिए';
-    const recentDate = recentTx.tx_date || new Date().toISOString().split('T')[0];
-    const statusText = net > 0 ? 'बाकी देना है' : (net < 0 ? 'एडवांस जमा है' : 'हिसाब चुकता');
-
-    msg = '🌾 *नमस्ते ' + custName + ' जी!* 🙏\n\n' +
-      'आज आपके खाते में नया लेन-देन दर्ज हुआ है:\n' +
-      '🔹 *आज की एंट्री:* ₹' + recentAmt + ' (' + txTypeText + ')\n' +
-      (recentTx.bill_details ? ('📝 *सामान/बिल विवरण:* ' + recentTx.bill_details + '\n') : '') +
-      '💰 *अब आपका कुल बकाया हिसाब:* *₹' + Math.abs(net).toLocaleString('hi-IN') + '* (' + statusText + ')\n\n' +
-      '📖 *अपनी पूरी डिजिटल पासबुक और बिल यहाँ देखें:*\n' +
-      shortLink + '\n\n' +
-      '*(इस लिंक पर क्लिक करके आप अपना पूरा हिसाब पारदर्शी रूप से देख सकते हैं)*\n\n' +
-      '— *' + sName + '* (' + sMob + ') • *Aarogyam India डिजिटल खाता बुक*';
-  } else {
-    // 2. General Ledger Statement Reminder
-    if (net > 0) {
-      msg = '📕 *आरोग्यम डिजिटल बहीखाता*\n' +
-        '━━━━━━━━━━━━━━━━━━━\n' +
-        '🌾 *नमस्ते ' + custName + ' जी!* 🙏\n\n' +
-        'आपके खाते में *' + sName + '* (📞 ' + sMob + ') का कुल हिसाब दर्ज है:\n\n' +
-        '💰 *कुल बकाया राशि:* *₹' + net.toLocaleString('hi-IN') + '* (बाकी देना है)\n' +
-        '━━━━━━━━━━━━━━━━━━━\n\n' +
-        '📖 *अपनी पूरी डिजिटल पासबुक और सभी बिल यहाँ देखें:*\n' +
-        '👉 ' + shortLink + '\n\n' +
-        '*(इस लिंक पर क्लिक करके आप अपना पूरा हिसाब पारदर्शी रूप से देख सकते हैं)*\n\n' +
-        'धन्यवाद! — *' + sName + '*';
+      reader.readAsDataURL(file);
     } else {
-      msg = '📕 *आरोग्यम डिजिटल बहीखाता*\n' +
-        '━━━━━━━━━━━━━━━━━━━\n' +
-        '🌾 *नमस्ते ' + custName + ' जी!* 🙏\n\n' +
-        '*' + sName + '* (📞 ' + sMob + ') के साथ आपका हिसाब चुकता है।\n\n' +
-        '📖 *अपनी पूरी डिजिटल पासबुक यहाँ देखें:*\n' +
-        '👉 ' + shortLink + '\n\n' +
-        'धन्यवाद! — *' + sName + '*';
-    }
-  }
-
-  window.open('https://api.whatsapp.com/send?phone=91' + mobile + '&text=' + encodeURIComponent(msg), '_blank');
-}
-
-// Send SMS Reminder
-function sendKbSmsReminder() {
-  if (!activeKbCustomer) return;
-  const allEntries = getKbEntries();
-  const customerEntries = allEntries.filter(e => e.customer_mobile === activeKbCustomer.mobile);
-  let gave = 0;
-  let got = 0;
-  customerEntries.forEach(e => {
-    if (e.tx_type === 'GAVE') gave += Number(e.amount) || 0;
-    else if (e.tx_type === 'GOT') got += Number(e.amount) || 0;
-  });
-  const net = gave - got;
-  const shortCode = activeKbCustomer.short_code || generateShortCode(activeKbCustomer.mobile);
-  const shortLink = `https://aarogyamindia.online/pages/myteam-bahikhata.html?code=${shortCode}`;
-  const sName = getUserDisplayName();
-  const text = `Namaste ${activeKbCustomer.name}! Aapka ${sName} ke pass kul bakaya Rs.${net} hai. Passbook dekhein: ${shortLink}`;
-  window.location.href = `sms:+91${activeKbCustomer.mobile}?body=${encodeURIComponent(text)}`;
-}
-
-// Open khata.pe Style Public Passbook View
-function openCustomerPassbookDirect() {
-  if (!activeKbCustomer) return;
-  openPublicPassbookByCode(activeKbCustomer.short_code || generateShortCode(activeKbCustomer.mobile));
-}
-
-async function openPublicPassbookByCode(shortCode) {
-  if (!shortCode) return;
-  const cleanCode = shortCode.trim();
-  const sbUrl = "https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/khatabook_entries";
-  const sbKey = "sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU";
-
-  console.log('📖 Opening Public Passbook for code:', cleanCode);
-
-  // 1. Locate the anchor entry (locally or from Supabase cloud)
-  const local = getKbEntries();
-  let anchorEntry = local.find(e => e.short_code === cleanCode);
-
-  if (!anchorEntry) {
-    try {
-      const res = await fetch(sbUrl + '?short_code=eq.' + encodeURIComponent(cleanCode) + '&limit=1', {
-        headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
-      });
-      if (res.ok) {
-        const rows = await res.json();
-        if (rows && rows.length > 0) anchorEntry = rows[0];
+      // PDF or other
+      if (preview) {
+        preview.innerHTML = `<span style="color:#0284c7; font-weight:800; font-size:0.75rem;">📄 ${file.name} (लोकल संलग्न)</span>`;
       }
-    } catch (err) {
-      console.warn('Initial short_code fetch notice:', err);
     }
   }
 
-  // Fallback: check by prefix (before _)
-  if (!anchorEntry && cleanCode.includes('_')) {
-    const prefix = cleanCode.split('_')[0];
-    anchorEntry = local.find(e => e.short_code && e.short_code.startsWith(prefix));
+  // Save Transaction
+  function saveKbTransaction() {
+    if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+      if (typeof window.openGuestLoginModal === 'function') {
+        window.openGuestLoginModal(() => saveKbTransaction(), { reason: 'लेन-देन सेव करने के लिए कृपया अपना नाम व मोबाइल नंबर दर्ज करें।' });
+      }
+      return;
+    }
+    if (!activeKbCustomer) return;
+    let amt = 0;
+    try {
+      amt = Math.abs(eval(kbCalcExpr.replace(/[^0-9+\-*/.]/g, ''))) || 0;
+    } catch (_) {
+      amt = Number(document.getElementById('kbTxAmountInput')?.value) || 0;
+    }
+
+    if (amt <= 0) {
+      alert('कृपया 0 से अधिक की राशि दर्ज करें!');
+      return;
+    }
+
+    const details = (document.getElementById('kbTxDetailsInput')?.value || '').trim();
+    const txDate = document.getElementById('kbTxDateInput')?.value || new Date().toISOString().split('T')[0];
+    const dueDate = document.getElementById('kbTxDueDateInput')?.value || '';
+
+    // Local Attachment ID
+    let localFileId = null;
+    if (kbActiveLocalFile) {
+      localFileId = 'att_' + Date.now();
+      try {
+        localStorage.setItem('AI_KB_ATTACH_' + localFileId, kbActiveLocalFile);
+      } catch (err) {
+        console.warn('Local attachment storage limit reached:', err);
+      }
+    }
+
+    const myMob = getUserMobile();
+    const custMob = activeKbCustomer.mobile;
+    const baseCode = generateShortCode(custMob);
+    // Ensure globally unique code for Supabase unique constraint
+    const uniqueTxCode = baseCode + '_' + Math.random().toString(36).slice(2, 6).toUpperCase();
+
+    const newTx = {
+      id: generateKbUUID(),
+      distributor_mobile: myMob || '7049294111',
+      distributor_name: getUserDisplayName(),
+      customer_mobile: custMob,
+      customer_name: activeKbCustomer.name,
+      customer_place: activeKbCustomer.place || '',
+      party_type: activeKbCustomer.party_type || 'customer',
+      tx_type: activeKbTxMode,
+      amount: amt,
+      bill_details: details,
+      bill_local_id: localFileId,
+      tx_date: txDate,
+      due_date: dueDate,
+      short_code: uniqueTxCode,
+      created_at: new Date().toISOString()
+    };
+
+    const entries = getKbEntries();
+    entries.unshift(newTx);
+    saveKbEntries(entries);
+
+    // Sync to Supabase in background
+    syncKbEntryToSupabaseAsync(newTx);
+
+    closeAddTxModal();
+    renderKhatabookPro();
+    openCustomerLedger(activeKbCustomer.mobile);
+
+    if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt === 'function') {
+      setTimeout(() => {
+        window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt();
+      }, 700);
+    }
+
+    // Offer to send WhatsApp receipt
+    const promptMsg = activeKbTxMode === 'GAVE'
+      ? `✅ ₹${amt} की प्रविष्टि दर्ज हो गई!\n\nक्या आप ${activeKbCustomer.name} को WhatsApp पर डिजिटल रसीद व पासबुक लिंक भेजना चाहते हैं?`
+      : `✅ ₹${amt} का जमा भुगतान दर्ज हो गया!\n\nक्या आप ${activeKbCustomer.name} को WhatsApp पर भुगतान रसीद भेजना चाहते हैं?`;
+
+    if (confirm(promptMsg)) {
+      sendKbWhatsAppReminderForCustomer(activeKbCustomer.mobile, newTx);
+    }
+  }
+
+  // Send WhatsApp Reminder / Statement with Short Link
+  function sendKbWhatsAppReminder() {
+    if (!activeKbCustomer) return;
+    const allEntries = getKbEntries();
+    const customerEntries = allEntries.filter(e => e.customer_mobile === activeKbCustomer.mobile);
+    const today = new Date().toISOString().split('T')[0];
+    const latestTx = (customerEntries.length > 0 && customerEntries[0].tx_date === today) ? customerEntries[0] : null;
+    sendKbWhatsAppReminderForCustomer(activeKbCustomer.mobile, latestTx);
+  }
+
+  function shareKbTransaction(txId) {
+    const allEntries = getKbEntries();
+    const tx = allEntries.find(e => e.id === txId);
+    if (!tx) return;
+    sendKbWhatsAppReminderForCustomer(tx.customer_mobile, tx);
+  }
+
+  function sendKbWhatsAppReminderForCustomer(mobile, recentTx) {
+    const allEntries = getKbEntries();
+    const customerEntries = allEntries.filter(e => e.customer_mobile === mobile);
+    if (customerEntries.length === 0) return;
+
+    const first = customerEntries[0];
+    const sName = getUserDisplayName();
+    const sMob = getUserMobile();
+    const shareId = getAppUserShareId();
+
+    let gave = 0;
+    let got = 0;
+    customerEntries.forEach(e => {
+      if (e.tx_type === 'GAVE') gave += Number(e.amount) || 0;
+      else if (e.tx_type === 'GOT') got += Number(e.amount) || 0;
+    });
+
+    const net = gave - got;
+    const shortCode = (recentTx && recentTx.short_code) || first.short_code || generateShortCode(mobile);
+    const shortLink = 'https://aarogyamindia.online/pages/myteam-bahikhata.html?code=' + shortCode + '&ref=' + encodeURIComponent(shareId);
+
+    const custName = first.customer_name || 'किसान साथी';
+    let msg = '';
+
+    if (recentTx && recentTx.amount) {
+      // 1. Transaction Alert with BOTH Today's Entry AND Total Balance
+      const recentAmt = Number(recentTx.amount).toLocaleString('hi-IN');
+      const isGave = recentTx.tx_type === 'GAVE';
+      const txTypeText = isGave ? 'आपने सामान लिया / दिए' : 'भुगतान जमा मिला / आपने दिए';
+      const recentDate = recentTx.tx_date || new Date().toISOString().split('T')[0];
+      const statusText = net > 0 ? 'बाकी देना है' : (net < 0 ? 'एडवांस जमा है' : 'हिसाब चुकता');
+
+      msg = '🌾 *नमस्ते ' + custName + ' जी!* 🙏\n\n' +
+        'आज आपके खाते में नया लेन-देन दर्ज हुआ है:\n' +
+        '🔹 *आज की एंट्री:* ₹' + recentAmt + ' (' + txTypeText + ')\n' +
+        (recentTx.bill_details ? ('📝 *सामान/बिल विवरण:* ' + recentTx.bill_details + '\n') : '') +
+        '💰 *अब आपका कुल बकाया हिसाब:* *₹' + Math.abs(net).toLocaleString('hi-IN') + '* (' + statusText + ')\n\n' +
+        '📖 *अपनी पूरी डिजिटल पासबुक और बिल यहाँ देखें:*\n' +
+        shortLink + '\n\n' +
+        '*(इस लिंक पर क्लिक करके आप अपना पूरा हिसाब पारदर्शी रूप से देख सकते हैं)*\n\n' +
+        '— *' + sName + '* (' + sMob + ') • *Aarogyam India डिजिटल खाता बुक*';
+    } else {
+      // 2. General Ledger Statement Reminder
+      if (net > 0) {
+        msg = '📕 *आरोग्यम डिजिटल बहीखाता*\n' +
+          '━━━━━━━━━━━━━━━━━━━\n' +
+          '🌾 *नमस्ते ' + custName + ' जी!* 🙏\n\n' +
+          'आपके खाते में *' + sName + '* (📞 ' + sMob + ') का कुल हिसाब दर्ज है:\n\n' +
+          '💰 *कुल बकाया राशि:* *₹' + net.toLocaleString('hi-IN') + '* (बाकी देना है)\n' +
+          '━━━━━━━━━━━━━━━━━━━\n\n' +
+          '📖 *अपनी पूरी डिजिटल पासबुक और सभी बिल यहाँ देखें:*\n' +
+          '👉 ' + shortLink + '\n\n' +
+          '*(इस लिंक पर क्लिक करके आप अपना पूरा हिसाब पारदर्शी रूप से देख सकते हैं)*\n\n' +
+          'धन्यवाद! — *' + sName + '*';
+      } else {
+        msg = '📕 *आरोग्यम डिजिटल बहीखाता*\n' +
+          '━━━━━━━━━━━━━━━━━━━\n' +
+          '🌾 *नमस्ते ' + custName + ' जी!* 🙏\n\n' +
+          '*' + sName + '* (📞 ' + sMob + ') के साथ आपका हिसाब चुकता है।\n\n' +
+          '📖 *अपनी पूरी डिजिटल पासबुक यहाँ देखें:*\n' +
+          '👉 ' + shortLink + '\n\n' +
+          'धन्यवाद! — *' + sName + '*';
+      }
+    }
+
+    window.open('https://api.whatsapp.com/send?phone=91' + mobile + '&text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  // Send SMS Reminder
+  function sendKbSmsReminder() {
+    if (!activeKbCustomer) return;
+    const allEntries = getKbEntries();
+    const customerEntries = allEntries.filter(e => e.customer_mobile === activeKbCustomer.mobile);
+    let gave = 0;
+    let got = 0;
+    customerEntries.forEach(e => {
+      if (e.tx_type === 'GAVE') gave += Number(e.amount) || 0;
+      else if (e.tx_type === 'GOT') got += Number(e.amount) || 0;
+    });
+    const net = gave - got;
+    const shortCode = activeKbCustomer.short_code || generateShortCode(activeKbCustomer.mobile);
+    const shortLink = `https://aarogyamindia.online/pages/myteam-bahikhata.html?code=${shortCode}`;
+    const sName = getUserDisplayName();
+    const text = `Namaste ${activeKbCustomer.name}! Aapka ${sName} ke pass kul bakaya Rs.${net} hai. Passbook dekhein: ${shortLink}`;
+    window.location.href = `sms:+91${activeKbCustomer.mobile}?body=${encodeURIComponent(text)}`;
+  }
+
+  // Open khata.pe Style Public Passbook View
+  function openCustomerPassbookDirect() {
+    if (!activeKbCustomer) return;
+    openPublicPassbookByCode(activeKbCustomer.short_code || generateShortCode(activeKbCustomer.mobile));
+  }
+
+  async function openPublicPassbookByCode(shortCode) {
+    if (!shortCode) return;
+    const cleanCode = shortCode.trim();
+    const sbUrl = "https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/khatabook_entries";
+    const sbKey = "sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU";
+
+    console.log('📖 Opening Public Passbook for code:', cleanCode);
+
+    // 1. Locate the anchor entry (locally or from Supabase cloud)
+    const local = getKbEntries();
+    let anchorEntry = local.find(e => e.short_code === cleanCode);
+
     if (!anchorEntry) {
       try {
-        const res = await fetch(sbUrl + '?short_code=like.' + encodeURIComponent(prefix) + '%25&limit=1', {
+        const res = await fetch(sbUrl + '?short_code=eq.' + encodeURIComponent(cleanCode) + '&limit=1', {
           headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
         });
         if (res.ok) {
           const rows = await res.json();
           if (rows && rows.length > 0) anchorEntry = rows[0];
         }
-      } catch (_) { }
-    }
-  }
-
-  if (!anchorEntry) {
-    alert('पासबुक रिकॉर्ड लोड नहीं हो सका या लिंक अमान्य है।');
-    return;
-  }
-
-  // 2. CRITICAL FIX: Load ALL transactions between this Customer & Distributor (Complete Statement!)
-  const custMob = anchorEntry.customer_mobile;
-  const distMob = anchorEntry.distributor_mobile;
-
-  let fullStatement = [];
-
-  // A) Local matches
-  const localStatement = local.filter(e => e.customer_mobile === custMob && e.distributor_mobile === distMob);
-  fullStatement = [...localStatement];
-
-  // B) Supabase remote matches
-  try {
-    const qUrl = sbUrl + '?customer_mobile=eq.' + encodeURIComponent(custMob) + '&distributor_mobile=eq.' + encodeURIComponent(distMob) + '&order=tx_date.asc,created_at.asc';
-    const res = await fetch(qUrl, {
-      headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
-    });
-    if (res.ok) {
-      const remoteRows = await res.json();
-      if (Array.isArray(remoteRows) && remoteRows.length > 0) {
-        const mergedMap = new Map();
-        fullStatement.forEach(r => mergedMap.set(r.id || (r.tx_date + '_' + r.amount + '_' + r.tx_type), r));
-        remoteRows.forEach(r => mergedMap.set(r.id, r));
-        fullStatement = Array.from(mergedMap.values());
+      } catch (err) {
+        console.warn('Initial short_code fetch notice:', err);
       }
     }
-  } catch (e) {
-    console.warn('Full statement remote fetch notice:', e);
-  }
 
-  if (fullStatement.length === 0) {
-    fullStatement = [anchorEntry];
-  }
-
-  // 3. Render the Complete, Beautiful, Fully-Responsive Passbook!
-  renderPassbookModalWithEntries(fullStatement);
-}
-
-function renderPassbookModalWithEntries(entries) {
-  if (!entries || entries.length === 0) return;
-  const first = entries[0];
-  const distNameEl = document.getElementById('kbPassbookDistributorName');
-  const distDetEl = document.getElementById('kbPassbookDistributorDetails');
-  const totDebEl = document.getElementById('kbPassbookTotalDebit');
-  const totCredEl = document.getElementById('kbPassbookTotalCredit');
-  const netBalEl = document.getElementById('kbPassbookNetBalance');
-  const tableBody = document.getElementById('kbPassbookTableBody');
-  const dateRangeEl = document.getElementById('kbPassbookDateRange');
-
-  let totalGave = 0;
-  let totalGot = 0;
-
-  // Sort chronologically (oldest to newest for accurate running balance)
-  const sorted = [...entries].sort((a, b) => {
-    const dA = (a.tx_date || '') + ' ' + (a.created_at || '');
-    const dB = (b.tx_date || '') + ' ' + (b.created_at || '');
-    return dA.localeCompare(dB);
-  });
-
-  let runningBalance = 0;
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-  const formatKhataDate = function (dStr) {
-    if (!dStr) return 'आज';
-    const parts = dStr.split('-');
-    if (parts.length !== 3) return dStr;
-    const day = parts[2].padStart(2, '0');
-    const mIdx = parseInt(parts[1], 10) - 1;
-    const mName = monthNames[mIdx] || parts[1];
-    return day + ' ' + mName;
-  };
-
-  const formatFullDate = function (dStr) {
-    if (!dStr) return '';
-    const parts = dStr.split('-');
-    if (parts.length !== 3) return dStr;
-    const day = parts[2].padStart(2, '0');
-    const mIdx = parseInt(parts[1], 10) - 1;
-    const mName = monthNames[mIdx] || parts[1];
-    return day + ' ' + mName + ' ' + parts[0];
-  };
-
-  // Calculate running balance per entry
-  const entriesWithBalance = sorted.map((e) => {
-    const isGave = e.tx_type === 'GAVE';
-    const amt = Number(e.amount) || 0;
-    if (isGave) {
-      totalGave += amt;
-      runningBalance += amt;
-    } else {
-      totalGot += amt;
-      runningBalance -= amt;
-    }
-    return {
-      entry: e,
-      isGave: isGave,
-      amount: amt,
-      balanceAfter: runningBalance
-    };
-  });
-
-  // Display latest entries on top (like Khatabook)
-  const reversed = [...entriesWithBalance].reverse();
-
-  const rowsHtml = reversed.map((item, idx) => {
-    const e = item.entry;
-    const isGave = item.isGave;
-    const amt = item.amount;
-    const bal = item.balanceAfter;
-    const dateFormatted = formatKhataDate(e.tx_date);
-    const isLatest = (idx === 0);
-
-    const balStr = bal > 0
-      ? (bal.toLocaleString('hi-IN') + ' Dr')
-      : (bal < 0 ? (Math.abs(bal).toLocaleString('hi-IN') + ' Cr') : '0');
-
-    const detailsNote = (e.bill_details && e.bill_details.trim() && e.bill_details !== 'नया खाता सृजित')
-      ? e.bill_details.trim()
-      : '';
-
-    return '<tr>' +
-      // Column 1: Date (White Background with 'Latest' badge on top row)
-      '<td style="border:1px solid #e5e7eb; padding:8px 6px; text-align:left; background:#ffffff; vertical-align:middle;">' +
-      (isLatest ? '<div style="font-size:0.65rem; font-weight:800; color:#dc2626; line-height:1; margin-bottom:2px;">Latest</div>' : '') +
-      '<div style="font-size:0.84rem; font-weight:600; color:#111827; white-space:nowrap;">' + dateFormatted + '</div>' +
-      (detailsNote ? ('<div style="font-size:0.68rem; color:#6b7280; font-weight:500; margin-top:2px; line-height:1.2; word-break:break-word;">' + detailsNote + '</div>') : '') +
-      '</td>' +
-      // Column 2: Debit(-) (Signature Khatabook Light Pink Background #fdf2f2)
-      '<td style="border:1px solid #e5e7eb; padding:8px 6px; text-align:right; background:#fdf2f2; vertical-align:middle; font-weight:600; color:#111827; font-size:0.86rem; white-space:nowrap;">' +
-      (isGave ? amt.toLocaleString('hi-IN') : '') +
-      '</td>' +
-      // Column 3: Credit(+) (Signature Khatabook Light Green Background #f0fdf4)
-      '<td style="border:1px solid #e5e7eb; padding:8px 6px; text-align:right; background:#f0fdf4; vertical-align:middle; font-weight:600; color:#111827; font-size:0.86rem; white-space:nowrap;">' +
-      (!isGave ? amt.toLocaleString('hi-IN') : '') +
-      '</td>' +
-      // Column 4: Balance (White Background with red text if Dr)
-      '<td style="border:1px solid #e5e7eb; padding:8px 6px; text-align:right; background:#ffffff; vertical-align:middle; font-weight:600; color:' + (bal > 0 ? '#b91c1c' : (bal < 0 ? '#15803d' : '#6b7280')) + '; font-size:0.84rem; white-space:nowrap;">' +
-      balStr +
-      '</td>' +
-      '</tr>';
-  }).join('');
-
-  if (distNameEl) distNameEl.textContent = first.distributor_name || 'Avnish Mishra';
-  if (distDetEl) {
-    distDetEl.textContent = (first.distributor_mobile || '7049294111') + ' • ग्राहक: ' + (first.customer_name || 'साथी');
-  }
-  if (totDebEl) totDebEl.textContent = '₹' + totalGave.toLocaleString('hi-IN');
-  if (totCredEl) totCredEl.textContent = '₹' + totalGot.toLocaleString('hi-IN');
-
-  const net = totalGave - totalGot;
-  const netMeaningEl = document.getElementById('kbPassbookNetBalanceMeaning');
-  if (netBalEl) {
-    if (net > 0) {
-      netBalEl.textContent = '₹' + net.toLocaleString('hi-IN') + ' Dr';
-      netBalEl.style.color = '#dc2626';
-      if (netMeaningEl) {
-        netMeaningEl.textContent = '(बाकी लेना है)';
-        netMeaningEl.style.color = '#dc2626';
-      }
-    } else if (net < 0) {
-      netBalEl.textContent = '₹' + Math.abs(net).toLocaleString('hi-IN') + ' Cr';
-      netBalEl.style.color = '#15803d';
-      if (netMeaningEl) {
-        netMeaningEl.textContent = '(एडवांस जमा है)';
-        netMeaningEl.style.color = '#15803d';
-      }
-    } else {
-      netBalEl.textContent = '₹0';
-      netBalEl.style.color = '#6b7280';
-      if (netMeaningEl) {
-        netMeaningEl.textContent = '(हिसाब चुकता)';
-        netMeaningEl.style.color = '#6b7280';
+    // Fallback: check by prefix (before _)
+    if (!anchorEntry && cleanCode.includes('_')) {
+      const prefix = cleanCode.split('_')[0];
+      anchorEntry = local.find(e => e.short_code && e.short_code.startsWith(prefix));
+      if (!anchorEntry) {
+        try {
+          const res = await fetch(sbUrl + '?short_code=like.' + encodeURIComponent(prefix) + '%25&limit=1', {
+            headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
+          });
+          if (res.ok) {
+            const rows = await res.json();
+            if (rows && rows.length > 0) anchorEntry = rows[0];
+          }
+        } catch (_) { }
       }
     }
-  }
 
-  if (dateRangeEl && sorted.length > 0) {
-    const earliest = sorted[0].tx_date;
-    const latest = sorted[sorted.length - 1].tx_date;
+    if (!anchorEntry) {
+      alert('पासबुक रिकॉर्ड लोड नहीं हो सका या लिंक अमान्य है।');
+      return;
+    }
 
-    dateRangeEl.textContent = '(' + formatFullDate(earliest) + ' - ' + formatFullDate(latest) + ')';
-  }
+    // 2. CRITICAL FIX: Load ALL transactions between this Customer & Distributor (Complete Statement!)
+    const custMob = anchorEntry.customer_mobile;
+    const distMob = anchorEntry.distributor_mobile;
 
-  if (tableBody) tableBody.innerHTML = rowsHtml;
+    let fullStatement = [];
 
-  // Referral Locking for viral growth
-  const params = new URLSearchParams(window.location.search);
-  const ref = params.get('ref');
-  if (ref) {
+    // A) Local matches
+    const localStatement = local.filter(e => e.customer_mobile === custMob && e.distributor_mobile === distMob);
+    fullStatement = [...localStatement];
+
+    // B) Supabase remote matches
     try {
-      localStorage.setItem('AAROGYAM_REF_ID', ref);
-      document.cookie = 'AAROGYAM_REF_ID=' + encodeURIComponent(ref) + ';path=/;max-age=31536000';
-    } catch (_) { }
-  }
-
-  const modal = document.getElementById('kbPublicPassbookModal');
-  if (modal) modal.style.display = 'flex';
-}
-
-function closePublicPassbookModal() {
-  const modal = document.getElementById('kbPublicPassbookModal');
-  if (modal) modal.style.display = 'none';
-}
-
-function callPassbookSupport() {
-  const sMob = getUserMobile();
-  window.location.href = 'tel:' + sMob;
-}
-
-function whatsappPassbookSupport() {
-  const sMob = getUserMobile();
-  const msg = `नमस्ते! मैं अपनी आरोग्यम खाता पासबुक के संबंध में संपर्क कर रहा हूँ।`;
-  window.open(`https://api.whatsapp.com/send?phone=91${sMob}&text=${encodeURIComponent(msg)}`, '_blank');
-}
-
-function downloadPassbookPdf() {
-  window.print();
-}
-
-function openCashbookModal() {
-  alert('💵 दैनिक कैश बुक: आज कुल ₹' + (document.getElementById('kbSummaryDebit')?.textContent || '0') + ' का लेन-देन हुआ है।');
-}
-
-// Check URL Parameter ?k=XXXXXX or ?code=XXXXXX on page load
-function checkIncomingKhataShortCode() {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const kCode = params.get('k') || params.get('code');
-    if (kCode) {
-      setTimeout(() => {
-        openPublicPassbookByCode(kCode.trim());
-      }, 500);
-    }
-  } catch (_) { }
-}
-
-
-// Instant Zero-Egress Auto-Lookup by Mobile Number in Khatabook (Diary -> Phonebook -> Khata -> Local Cache -> 1-Time Supabase)
-let kbLookupDebounceTimer = null;
-// Universal 10-Digit Mobile Sanitizer (+91, leading 0, spaces, dashes auto-clean)
-function sanitize10DigitMobile(raw) {
-  if (!raw) return '';
-  let str = String(raw).trim();
-  let digits = str.replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) {
-    digits = digits.slice(2);
-  } else if (digits.length === 11 && digits.startsWith('0')) {
-    digits = digits.slice(1);
-  } else if (digits.length > 10) {
-    if (digits.startsWith('91') && digits.length === 12) {
-      digits = digits.slice(2);
-    } else {
-      digits = digits.slice(-10);
-    }
-  }
-  return digits.slice(0, 10);
-}
-
-function handleMobileInputSanitize(inputEl) {
-  if (!inputEl) return '';
-  const raw = inputEl.value || '';
-  if (!raw) return '';
-  const clean = sanitize10DigitMobile(raw);
-  if (/\D/.test(raw) || (raw.startsWith('0') && raw.length > 1) || raw.length > 10 || (clean.length === 10 && raw !== clean)) {
-    inputEl.value = clean;
-  }
-  return clean;
-}
-
-async function handleKbMobileAutoLookup(val, el) {
-  const inputEl = el || document.getElementById('kbPartyMobile');
-  const clean = handleMobileInputSanitize(inputEl) || sanitize10DigitMobile(val);
-  const hintEl = document.getElementById('kbMobileLookupHint');
-  const nameInput = document.getElementById('kbPartyName');
-  const placeInput = document.getElementById('kbPartyPlace');
-
-  if (clean.length !== 10) {
-    if (hintEl) hintEl.style.display = 'none';
-    return;
-  }
-
-  // --- ZERO-EGRESS LOCAL STORES (100% Offline / 0ms) ---
-  // 1. Search Local Diary
-  const diary = getLocalDiaryEntries();
-  let match = diary.find(e => (e.mobile || '').replace(/\D/g, '').slice(-10) === clean);
-
-  // 2. Search Phonebook Cache
-  if (!match) {
-    try {
-      const pb = JSON.parse(localStorage.getItem('AI_PHONEBOOK_CACHE') || '[]');
-      match = pb.find(p => (p.mobile || '').replace(/\D/g, '').slice(-10) === clean);
-    } catch (_) { }
-  }
-
-  // 3. Search Khatabook Entries
-  if (!match) {
-    const kb = getKbEntries();
-    const kbMatch = kb.find(e => (e.customer_mobile || '').replace(/\D/g, '').slice(-10) === clean);
-    if (kbMatch) {
-      match = { name: kbMatch.customer_name, place: kbMatch.customer_place };
-    }
-  }
-
-  // 4. Search Local Profiles Lookup Cache
-  if (!match) {
-    try {
-      const profCache = JSON.parse(localStorage.getItem('AI_PROFILE_LOOKUP_CACHE') || '{}');
-      if (profCache[clean]) {
-        match = profCache[clean];
-      }
-    } catch (_) { }
-  }
-
-  // If found locally, immediately populate UI with ZERO NETWORK CALLS (0 Egress)
-  if (match && match.name) {
-    if (nameInput) nameInput.value = match.name;
-    if (placeInput && match.place) {
-      placeInput.value = match.place;
-      const detailsEl = placeInput.closest('details');
-      if (detailsEl) detailsEl.open = true;
-    }
-    if (hintEl) {
-      hintEl.style.display = 'block';
-      hintEl.style.background = '#f0fdf4';
-      hintEl.style.color = '#15803d';
-      hintEl.style.border = '1px solid #bbf7d0';
-      const badge = match.is_registered_member ? '🌟 आरोग्यम रजिस्टर्ड सदस्य:' : '✅ खाता मिला:';
-      hintEl.innerHTML = `${badge} <b>${match.name}</b> ${match.place ? '(' + match.place + ')' : ''} — नाम स्वतः लोड हुआ!`;
-    }
-    return;
-  }
-
-  // --- DEBOUNCED 1-TIME SUPABASE PROFILES LOOKUP (Zero Egress Spike) ---
-  if (kbLookupDebounceTimer) clearTimeout(kbLookupDebounceTimer);
-  kbLookupDebounceTimer = setTimeout(async () => {
-    const client = window.dbClient || window.supabaseClient || (window.supabase && typeof window.supabase.from === 'function' ? window.supabase : null);
-    if (!client) return;
-
-    try {
-      const { data, error } = await client
-        .from('profiles')
-        .select('full_name, mobile, district, address')
-        .eq('mobile', clean)
-        .limit(1);
-
-      let liveMatch = null;
-      if (!error && data && data.length > 0 && data[0].full_name) {
-        liveMatch = {
-          name: data[0].full_name,
-          place: data[0].district || data[0].address || '',
-          is_registered_member: true
-        };
-      } else {
-        // Check with +91 prefix
-        const { data: data91 } = await client
-          .from('profiles')
-          .select('full_name, mobile, district, address')
-          .eq('mobile', '+91' + clean)
-          .limit(1);
-        if (data91 && data91.length > 0 && data91[0].full_name) {
-          liveMatch = {
-            name: data91[0].full_name,
-            place: data91[0].district || data91[0].address || '',
-            is_registered_member: true
-          };
+      const qUrl = sbUrl + '?customer_mobile=eq.' + encodeURIComponent(custMob) + '&distributor_mobile=eq.' + encodeURIComponent(distMob) + '&order=tx_date.asc,created_at.asc';
+      const res = await fetch(qUrl, {
+        headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
+      });
+      if (res.ok) {
+        const remoteRows = await res.json();
+        if (Array.isArray(remoteRows) && remoteRows.length > 0) {
+          const mergedMap = new Map();
+          fullStatement.forEach(r => mergedMap.set(r.id || (r.tx_date + '_' + r.amount + '_' + r.tx_type), r));
+          remoteRows.forEach(r => mergedMap.set(r.id, r));
+          fullStatement = Array.from(mergedMap.values());
         }
       }
+    } catch (e) {
+      console.warn('Full statement remote fetch notice:', e);
+    }
 
-      // Cache result locally so this number is NEVER queried again across the entire session
+    if (fullStatement.length === 0) {
+      fullStatement = [anchorEntry];
+    }
+
+    // 3. Render the Complete, Beautiful, Fully-Responsive Passbook!
+    renderPassbookModalWithEntries(fullStatement);
+  }
+
+  function renderPassbookModalWithEntries(entries) {
+    if (!entries || entries.length === 0) return;
+    const first = entries[0];
+    const distNameEl = document.getElementById('kbPassbookDistributorName');
+    const distDetEl = document.getElementById('kbPassbookDistributorDetails');
+    const totDebEl = document.getElementById('kbPassbookTotalDebit');
+    const totCredEl = document.getElementById('kbPassbookTotalCredit');
+    const netBalEl = document.getElementById('kbPassbookNetBalance');
+    const tableBody = document.getElementById('kbPassbookTableBody');
+    const dateRangeEl = document.getElementById('kbPassbookDateRange');
+
+    let totalGave = 0;
+    let totalGot = 0;
+
+    // Sort chronologically (oldest to newest for accurate running balance)
+    const sorted = [...entries].sort((a, b) => {
+      const dA = (a.tx_date || '') + ' ' + (a.created_at || '');
+      const dB = (b.tx_date || '') + ' ' + (b.created_at || '');
+      return dA.localeCompare(dB);
+    });
+
+    let runningBalance = 0;
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    const formatKhataDate = function (dStr) {
+      if (!dStr) return 'आज';
+      const parts = dStr.split('-');
+      if (parts.length !== 3) return dStr;
+      const day = parts[2].padStart(2, '0');
+      const mIdx = parseInt(parts[1], 10) - 1;
+      const mName = monthNames[mIdx] || parts[1];
+      return day + ' ' + mName;
+    };
+
+    const formatFullDate = function (dStr) {
+      if (!dStr) return '';
+      const parts = dStr.split('-');
+      if (parts.length !== 3) return dStr;
+      const day = parts[2].padStart(2, '0');
+      const mIdx = parseInt(parts[1], 10) - 1;
+      const mName = monthNames[mIdx] || parts[1];
+      return day + ' ' + mName + ' ' + parts[0];
+    };
+
+    // Calculate running balance per entry
+    const entriesWithBalance = sorted.map((e) => {
+      const isGave = e.tx_type === 'GAVE';
+      const amt = Number(e.amount) || 0;
+      if (isGave) {
+        totalGave += amt;
+        runningBalance += amt;
+      } else {
+        totalGot += amt;
+        runningBalance -= amt;
+      }
+      return {
+        entry: e,
+        isGave: isGave,
+        amount: amt,
+        balanceAfter: runningBalance
+      };
+    });
+
+    // Display latest entries on top (like Khatabook)
+    const reversed = [...entriesWithBalance].reverse();
+
+    const rowsHtml = reversed.map((item, idx) => {
+      const e = item.entry;
+      const isGave = item.isGave;
+      const amt = item.amount;
+      const bal = item.balanceAfter;
+      const dateFormatted = formatKhataDate(e.tx_date);
+      const isLatest = (idx === 0);
+
+      const balStr = bal > 0
+        ? (bal.toLocaleString('hi-IN') + ' Dr')
+        : (bal < 0 ? (Math.abs(bal).toLocaleString('hi-IN') + ' Cr') : '0');
+
+      const detailsNote = (e.bill_details && e.bill_details.trim() && e.bill_details !== 'नया खाता सृजित')
+        ? e.bill_details.trim()
+        : '';
+
+      return '<tr>' +
+        // Column 1: Date (White Background with 'Latest' badge on top row)
+        '<td style="border:1px solid #e5e7eb; padding:8px 6px; text-align:left; background:#ffffff; vertical-align:middle;">' +
+        (isLatest ? '<div style="font-size:0.65rem; font-weight:800; color:#dc2626; line-height:1; margin-bottom:2px;">Latest</div>' : '') +
+        '<div style="font-size:0.84rem; font-weight:600; color:#111827; white-space:nowrap;">' + dateFormatted + '</div>' +
+        (detailsNote ? ('<div style="font-size:0.68rem; color:#6b7280; font-weight:500; margin-top:2px; line-height:1.2; word-break:break-word;">' + detailsNote + '</div>') : '') +
+        '</td>' +
+        // Column 2: Debit(-) (Signature Khatabook Light Pink Background #fdf2f2)
+        '<td style="border:1px solid #e5e7eb; padding:8px 6px; text-align:right; background:#fdf2f2; vertical-align:middle; font-weight:600; color:#111827; font-size:0.86rem; white-space:nowrap;">' +
+        (isGave ? amt.toLocaleString('hi-IN') : '') +
+        '</td>' +
+        // Column 3: Credit(+) (Signature Khatabook Light Green Background #f0fdf4)
+        '<td style="border:1px solid #e5e7eb; padding:8px 6px; text-align:right; background:#f0fdf4; vertical-align:middle; font-weight:600; color:#111827; font-size:0.86rem; white-space:nowrap;">' +
+        (!isGave ? amt.toLocaleString('hi-IN') : '') +
+        '</td>' +
+        // Column 4: Balance (White Background with red text if Dr)
+        '<td style="border:1px solid #e5e7eb; padding:8px 6px; text-align:right; background:#ffffff; vertical-align:middle; font-weight:600; color:' + (bal > 0 ? '#b91c1c' : (bal < 0 ? '#15803d' : '#6b7280')) + '; font-size:0.84rem; white-space:nowrap;">' +
+        balStr +
+        '</td>' +
+        '</tr>';
+    }).join('');
+
+    if (distNameEl) distNameEl.textContent = first.distributor_name || 'Avnish Mishra';
+    if (distDetEl) {
+      distDetEl.textContent = (first.distributor_mobile || '7049294111') + ' • ग्राहक: ' + (first.customer_name || 'साथी');
+    }
+    if (totDebEl) totDebEl.textContent = '₹' + totalGave.toLocaleString('hi-IN');
+    if (totCredEl) totCredEl.textContent = '₹' + totalGot.toLocaleString('hi-IN');
+
+    const net = totalGave - totalGot;
+    const netMeaningEl = document.getElementById('kbPassbookNetBalanceMeaning');
+    if (netBalEl) {
+      if (net > 0) {
+        netBalEl.textContent = '₹' + net.toLocaleString('hi-IN') + ' Dr';
+        netBalEl.style.color = '#dc2626';
+        if (netMeaningEl) {
+          netMeaningEl.textContent = '(बाकी लेना है)';
+          netMeaningEl.style.color = '#dc2626';
+        }
+      } else if (net < 0) {
+        netBalEl.textContent = '₹' + Math.abs(net).toLocaleString('hi-IN') + ' Cr';
+        netBalEl.style.color = '#15803d';
+        if (netMeaningEl) {
+          netMeaningEl.textContent = '(एडवांस जमा है)';
+          netMeaningEl.style.color = '#15803d';
+        }
+      } else {
+        netBalEl.textContent = '₹0';
+        netBalEl.style.color = '#6b7280';
+        if (netMeaningEl) {
+          netMeaningEl.textContent = '(हिसाब चुकता)';
+          netMeaningEl.style.color = '#6b7280';
+        }
+      }
+    }
+
+    if (dateRangeEl && sorted.length > 0) {
+      const earliest = sorted[0].tx_date;
+      const latest = sorted[sorted.length - 1].tx_date;
+
+      dateRangeEl.textContent = '(' + formatFullDate(earliest) + ' - ' + formatFullDate(latest) + ')';
+    }
+
+    if (tableBody) tableBody.innerHTML = rowsHtml;
+
+    // Referral Locking for viral growth
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (ref) {
+      try {
+        localStorage.setItem('AAROGYAM_REF_ID', ref);
+        document.cookie = 'AAROGYAM_REF_ID=' + encodeURIComponent(ref) + ';path=/;max-age=31536000';
+      } catch (_) { }
+    }
+
+    const modal = document.getElementById('kbPublicPassbookModal');
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function closePublicPassbookModal() {
+    const modal = document.getElementById('kbPublicPassbookModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function callPassbookSupport() {
+    const sMob = getUserMobile();
+    window.location.href = 'tel:' + sMob;
+  }
+
+  function whatsappPassbookSupport() {
+    const sMob = getUserMobile();
+    const msg = `नमस्ते! मैं अपनी आरोग्यम खाता पासबुक के संबंध में संपर्क कर रहा हूँ।`;
+    window.open(`https://api.whatsapp.com/send?phone=91${sMob}&text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function downloadPassbookPdf() {
+    window.print();
+  }
+
+  function openCashbookModal() {
+    alert('💵 दैनिक कैश बुक: आज कुल ₹' + (document.getElementById('kbSummaryDebit')?.textContent || '0') + ' का लेन-देन हुआ है।');
+  }
+
+  // Check URL Parameter ?k=XXXXXX or ?code=XXXXXX on page load
+  function checkIncomingKhataShortCode() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const kCode = params.get('k') || params.get('code');
+      if (kCode) {
+        setTimeout(() => {
+          openPublicPassbookByCode(kCode.trim());
+        }, 500);
+      }
+    } catch (_) { }
+  }
+
+
+  // Instant Zero-Egress Auto-Lookup by Mobile Number in Khatabook (Diary -> Phonebook -> Khata -> Local Cache -> 1-Time Supabase)
+  let kbLookupDebounceTimer = null;
+  // Universal 10-Digit Mobile Sanitizer (+91, leading 0, spaces, dashes auto-clean)
+  function sanitize10DigitMobile(raw) {
+    if (!raw) return '';
+    let str = String(raw).trim();
+    let digits = str.replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('91')) {
+      digits = digits.slice(2);
+    } else if (digits.length === 11 && digits.startsWith('0')) {
+      digits = digits.slice(1);
+    } else if (digits.length > 10) {
+      if (digits.startsWith('91') && digits.length === 12) {
+        digits = digits.slice(2);
+      } else {
+        digits = digits.slice(-10);
+      }
+    }
+    return digits.slice(0, 10);
+  }
+
+  function handleMobileInputSanitize(inputEl) {
+    if (!inputEl) return '';
+    const raw = inputEl.value || '';
+    if (!raw) return '';
+    const clean = sanitize10DigitMobile(raw);
+    if (/\D/.test(raw) || (raw.startsWith('0') && raw.length > 1) || raw.length > 10 || (clean.length === 10 && raw !== clean)) {
+      inputEl.value = clean;
+    }
+    return clean;
+  }
+
+  async function handleKbMobileAutoLookup(val, el) {
+    const inputEl = el || document.getElementById('kbPartyMobile');
+    const clean = handleMobileInputSanitize(inputEl) || sanitize10DigitMobile(val);
+    const hintEl = document.getElementById('kbMobileLookupHint');
+    const nameInput = document.getElementById('kbPartyName');
+    const placeInput = document.getElementById('kbPartyPlace');
+
+    if (clean.length !== 10) {
+      if (hintEl) hintEl.style.display = 'none';
+      return;
+    }
+
+    // --- ZERO-EGRESS LOCAL STORES (100% Offline / 0ms) ---
+    // 1. Search Local Diary
+    const diary = getLocalDiaryEntries();
+    let match = diary.find(e => (e.mobile || '').replace(/\D/g, '').slice(-10) === clean);
+
+    // 2. Search Phonebook Cache
+    if (!match) {
+      try {
+        const pb = JSON.parse(localStorage.getItem('AI_PHONEBOOK_CACHE') || '[]');
+        match = pb.find(p => (p.mobile || '').replace(/\D/g, '').slice(-10) === clean);
+      } catch (_) { }
+    }
+
+    // 3. Search Khatabook Entries
+    if (!match) {
+      const kb = getKbEntries();
+      const kbMatch = kb.find(e => (e.customer_mobile || '').replace(/\D/g, '').slice(-10) === clean);
+      if (kbMatch) {
+        match = { name: kbMatch.customer_name, place: kbMatch.customer_place };
+      }
+    }
+
+    // 4. Search Local Profiles Lookup Cache
+    if (!match) {
       try {
         const profCache = JSON.parse(localStorage.getItem('AI_PROFILE_LOOKUP_CACHE') || '{}');
-        profCache[clean] = liveMatch || { not_found: true };
-        localStorage.setItem('AI_PROFILE_LOOKUP_CACHE', JSON.stringify(profCache));
+        if (profCache[clean]) {
+          match = profCache[clean];
+        }
       } catch (_) { }
+    }
 
-      if (liveMatch && liveMatch.name) {
-        if (nameInput) nameInput.value = liveMatch.name;
-        if (placeInput && liveMatch.place) {
-          placeInput.value = liveMatch.place;
-          const detailsEl = placeInput.closest('details');
-          if (detailsEl) detailsEl.open = true;
-        }
-        if (hintEl) {
-          hintEl.style.display = 'block';
-          hintEl.style.background = '#f0fdf4';
-          hintEl.style.color = '#15803d';
-          hintEl.style.border = '1px solid #bbf7d0';
-          hintEl.innerHTML = `🌟 आरोग्यम रजिस्टर्ड सदस्य: <b>${liveMatch.name}</b> ${liveMatch.place ? '(' + liveMatch.place + ')' : ''} — नाम स्वतः लोड हुआ!`;
-        }
-      } else {
-        if (hintEl) {
-          hintEl.style.display = 'block';
-          hintEl.style.background = '#f8fafc';
-          hintEl.style.color = '#475569';
-          hintEl.style.border = '1px solid #cbd5e1';
-          hintEl.innerHTML = 'ℹ️ नया ग्राहक/नंबर: नाम नीचे दर्ज करें।';
-        }
+    // If found locally, immediately populate UI with ZERO NETWORK CALLS (0 Egress)
+    if (match && match.name) {
+      if (nameInput) nameInput.value = match.name;
+      if (placeInput && match.place) {
+        placeInput.value = match.place;
+        const detailsEl = placeInput.closest('details');
+        if (detailsEl) detailsEl.open = true;
       }
-    } catch (err) {
-      console.warn('Profile auto-lookup notice:', err);
+      if (hintEl) {
+        hintEl.style.display = 'block';
+        hintEl.style.background = '#f0fdf4';
+        hintEl.style.color = '#15803d';
+        hintEl.style.border = '1px solid #bbf7d0';
+        const badge = match.is_registered_member ? '🌟 आरोग्यम रजिस्टर्ड सदस्य:' : '✅ खाता मिला:';
+        hintEl.innerHTML = `${badge} <b>${match.name}</b> ${match.place ? '(' + match.place + ')' : ''} — नाम स्वतः लोड हुआ!`;
+      }
+      return;
     }
-  }, 280);
-}
 
-// Open & Close Edit Party Modal
-function openEditPartyModal() {
-  if (!activeKbCustomer) return;
-  const nameInput = document.getElementById('kbEditPartyName');
-  const placeInput = document.getElementById('kbEditPartyPlace');
-  const radios = document.getElementsByName('kbEditPartyTypeRadio');
+    // --- DEBOUNCED 1-TIME SUPABASE PROFILES LOOKUP (Zero Egress Spike) ---
+    if (kbLookupDebounceTimer) clearTimeout(kbLookupDebounceTimer);
+    kbLookupDebounceTimer = setTimeout(async () => {
+      const client = window.dbClient || window.supabaseClient || (window.supabase && typeof window.supabase.from === 'function' ? window.supabase : null);
+      if (!client) return;
 
-  if (nameInput) nameInput.value = activeKbCustomer.name || '';
-  if (placeInput) placeInput.value = activeKbCustomer.place || '';
-  for (const r of radios) {
-    r.checked = (r.value === activeKbCustomer.party_type);
+      try {
+        const { data, error } = await client
+          .from('profiles')
+          .select('full_name, mobile, district, address')
+          .eq('mobile', clean)
+          .limit(1);
+
+        let liveMatch = null;
+        if (!error && data && data.length > 0 && data[0].full_name) {
+          liveMatch = {
+            name: data[0].full_name,
+            place: data[0].district || data[0].address || '',
+            is_registered_member: true
+          };
+        } else {
+          // Check with +91 prefix
+          const { data: data91 } = await client
+            .from('profiles')
+            .select('full_name, mobile, district, address')
+            .eq('mobile', '+91' + clean)
+            .limit(1);
+          if (data91 && data91.length > 0 && data91[0].full_name) {
+            liveMatch = {
+              name: data91[0].full_name,
+              place: data91[0].district || data91[0].address || '',
+              is_registered_member: true
+            };
+          }
+        }
+
+        // Cache result locally so this number is NEVER queried again across the entire session
+        try {
+          const profCache = JSON.parse(localStorage.getItem('AI_PROFILE_LOOKUP_CACHE') || '{}');
+          profCache[clean] = liveMatch || { not_found: true };
+          localStorage.setItem('AI_PROFILE_LOOKUP_CACHE', JSON.stringify(profCache));
+        } catch (_) { }
+
+        if (liveMatch && liveMatch.name) {
+          if (nameInput) nameInput.value = liveMatch.name;
+          if (placeInput && liveMatch.place) {
+            placeInput.value = liveMatch.place;
+            const detailsEl = placeInput.closest('details');
+            if (detailsEl) detailsEl.open = true;
+          }
+          if (hintEl) {
+            hintEl.style.display = 'block';
+            hintEl.style.background = '#f0fdf4';
+            hintEl.style.color = '#15803d';
+            hintEl.style.border = '1px solid #bbf7d0';
+            hintEl.innerHTML = `🌟 आरोग्यम रजिस्टर्ड सदस्य: <b>${liveMatch.name}</b> ${liveMatch.place ? '(' + liveMatch.place + ')' : ''} — नाम स्वतः लोड हुआ!`;
+          }
+        } else {
+          if (hintEl) {
+            hintEl.style.display = 'block';
+            hintEl.style.background = '#f8fafc';
+            hintEl.style.color = '#475569';
+            hintEl.style.border = '1px solid #cbd5e1';
+            hintEl.innerHTML = 'ℹ️ नया ग्राहक/नंबर: नाम नीचे दर्ज करें।';
+          }
+        }
+      } catch (err) {
+        console.warn('Profile auto-lookup notice:', err);
+      }
+    }, 280);
   }
 
-  const modal = document.getElementById('kbEditPartyModal');
-  if (modal) modal.style.display = 'flex';
-}
+  // Open & Close Edit Party Modal
+  function openEditPartyModal() {
+    if (!activeKbCustomer) return;
+    const nameInput = document.getElementById('kbEditPartyName');
+    const placeInput = document.getElementById('kbEditPartyPlace');
+    const radios = document.getElementsByName('kbEditPartyTypeRadio');
 
-function closeEditPartyModal() {
-  const modal = document.getElementById('kbEditPartyModal');
-  if (modal) modal.style.display = 'none';
-}
-
-// Handle Edit Party Submit
-function handleKbEditPartySubmit(e) {
-  e.preventDefault();
-  if (!activeKbCustomer) return;
-  const newName = (document.getElementById('kbEditPartyName')?.value || '').trim();
-  const newPlace = (document.getElementById('kbEditPartyPlace')?.value || '').trim();
-  const radios = document.getElementsByName('kbEditPartyTypeRadio');
-  let newType = 'customer';
-  for (const r of radios) {
-    if (r.checked) { newType = r.value; break; }
-  }
-
-  if (!newName) {
-    alert('कृपया मान्य पार्टी नाम भरें!');
-    return;
-  }
-
-  let entries = getKbEntries();
-  entries.forEach(item => {
-    if (item.customer_mobile === activeKbCustomer.mobile) {
-      item.customer_name = newName;
-      item.customer_place = newPlace;
-      item.party_type = newType;
+    if (nameInput) nameInput.value = activeKbCustomer.name || '';
+    if (placeInput) placeInput.value = activeKbCustomer.place || '';
+    for (const r of radios) {
+      r.checked = (r.value === activeKbCustomer.party_type);
     }
-  });
-  saveKbEntries(entries);
 
-  // Update activeKbCustomer
-  activeKbCustomer.name = newName;
-  activeKbCustomer.place = newPlace;
-  activeKbCustomer.party_type = newType;
-
-  closeEditPartyModal();
-  renderKhatabookPro();
-  openCustomerLedger(activeKbCustomer.mobile);
-  alert('✅ पार्टी विवरण सफलतापूर्वक अपडेट हो गया!');
-}
-
-// Delete Entire Customer Account & All Transactions
-function deleteCurrentKbCustomer() {
-  if (!activeKbCustomer) return;
-  const confirmed = confirm(`⚠️ क्या आप "${activeKbCustomer.name}" का पूरा खाता और सभी लेन-देन डिलीट करना चाहते हैं?\n\nयह क्रिया वापस नहीं हो सकती!`);
-  if (!confirmed) return;
-
-  const targetName = activeKbCustomer.name;
-  const targetMob = activeKbCustomer.mobile;
-  let entries = getKbEntries();
-  entries = entries.filter(item =>
-    item.customer_mobile !== targetMob &&
-    item.distributor_mobile !== targetMob &&
-    item.customer_name !== targetName
-  );
-  saveKbEntries(entries);
-
-  // Delete from Supabase in background
-  const client = getActiveDbClient();
-  if (client && typeof client.from === 'function') {
-    client
-      .from('khatabook_entries')
-      .delete()
-      .or(`customer_mobile.eq.${targetMob},distributor_mobile.eq.${targetMob}`)
-      .then(() => console.log('Deleted customer from Supabase'))
-      .catch(err => console.warn('Supabase delete error:', err));
+    const modal = document.getElementById('kbEditPartyModal');
+    if (modal) modal.style.display = 'flex';
   }
 
-  closeCustomerLedgerModal();
-  renderKhatabookPro();
-  alert(`✅ "${activeKbCustomer.name}" का खाता और हिसाब डिलीट कर दिया गया!`);
-}
-
-// Delete Single Transaction
-function deleteKbTransaction(txId) {
-  if (!txId) return;
-  const confirmed = confirm('क्या आप इस लेन-देन को डिलीट करना चाहते हैं?');
-  if (!confirmed) return;
-
-  let entries = getKbEntries();
-  entries = entries.filter(e => e.id !== txId);
-  saveKbEntries(entries);
-
-  // Delete from Supabase
-  const client = getActiveDbClient();
-  if (client && typeof client.from === 'function') {
-    client
-      .from('khatabook_entries')
-      .delete()
-      .eq('id', txId)
-      .then(() => console.log('Transaction deleted from cloud'))
-      .catch(err => console.warn('Supabase delete tx error:', err));
+  function closeEditPartyModal() {
+    const modal = document.getElementById('kbEditPartyModal');
+    if (modal) modal.style.display = 'none';
   }
 
-  if (activeKbCustomer) {
+  // Handle Edit Party Submit
+  function handleKbEditPartySubmit(e) {
+    e.preventDefault();
+    if (!activeKbCustomer) return;
+    const newName = (document.getElementById('kbEditPartyName')?.value || '').trim();
+    const newPlace = (document.getElementById('kbEditPartyPlace')?.value || '').trim();
+    const radios = document.getElementsByName('kbEditPartyTypeRadio');
+    let newType = 'customer';
+    for (const r of radios) {
+      if (r.checked) { newType = r.value; break; }
+    }
+
+    if (!newName) {
+      alert('कृपया मान्य पार्टी नाम भरें!');
+      return;
+    }
+
+    let entries = getKbEntries();
+    entries.forEach(item => {
+      if (item.customer_mobile === activeKbCustomer.mobile) {
+        item.customer_name = newName;
+        item.customer_place = newPlace;
+        item.party_type = newType;
+      }
+    });
+    saveKbEntries(entries);
+
+    // Update activeKbCustomer
+    activeKbCustomer.name = newName;
+    activeKbCustomer.place = newPlace;
+    activeKbCustomer.party_type = newType;
+
+    closeEditPartyModal();
+    renderKhatabookPro();
     openCustomerLedger(activeKbCustomer.mobile);
+    alert('✅ पार्टी विवरण सफलतापूर्वक अपडेट हो गया!');
   }
-  renderKhatabookPro();
-}
 
+  // Delete Entire Customer Account & All Transactions
+  function deleteCurrentKbCustomer() {
+    if (!activeKbCustomer) return;
+    const confirmed = confirm(`⚠️ क्या आप "${activeKbCustomer.name}" का पूरा खाता और सभी लेन-देन डिलीट करना चाहते हैं?\n\nयह क्रिया वापस नहीं हो सकती!`);
+    if (!confirmed) return;
 
-// Universal Android & Mobile Hardware Back Button Handler for Modals
-window.addEventListener('popstate', function (e) {
-  const modalIds = [
-    'kbAddPartyModal',
-    'kbCustomerLedgerModal',
-    'kbAddTxModal',
-    'kbPublicPassbookModal',
-    'kbEditPartyModal',
-    'diaryContactPickerModal',
-    'smartETailerTutorialModal',
-    'callRemarkModal'
-  ];
-  modalIds.forEach(id => {
-    const el = document.getElementById(id);
-    if (el && el.style.display !== 'none' && el.style.display !== '') {
-      el.style.display = 'none';
+    const targetName = activeKbCustomer.name;
+    const targetMob = activeKbCustomer.mobile;
+    let entries = getKbEntries();
+    entries = entries.filter(item =>
+      item.customer_mobile !== targetMob &&
+      item.distributor_mobile !== targetMob &&
+      item.customer_name !== targetName
+    );
+    saveKbEntries(entries);
+
+    // Delete from Supabase in background
+    const client = getActiveDbClient();
+    if (client && typeof client.from === 'function') {
+      client
+        .from('khatabook_entries')
+        .delete()
+        .or(`customer_mobile.eq.${targetMob},distributor_mobile.eq.${targetMob}`)
+        .then(() => console.log('Deleted customer from Supabase'))
+        .catch(err => console.warn('Supabase delete error:', err));
     }
-  });
-});
 
-
-function openAchievedBreakdownModal() {
-  const entries = getLocalDiaryEntries();
-  const radarTargets = getRadarTargets();
-  const cleanNum = (val, def = 0) => {
-    const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
-    return (!isNaN(n) && n > 0) ? n : def;
-  };
-  const masterTarget = cleanNum(radarTargets.salesTarget, 200000);
-  const contactAchieved = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
-  const manualAchieved = cleanNum(radarTargets.salesAchieved, 0);
-  const autoshipItems = entries.filter(e => e.type === 'autoship' || e.is_autoship);
-  const autoshipCount = autoshipItems.length;
-  const autoshipAchieved = autoshipItems.reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
-  const totalAchieved = contactAchieved + manualAchieved + autoshipAchieved;
-  const overallPct = masterTarget > 0 ? Math.round((totalAchieved / masterTarget) * 100) : 0;
-
-
-
-  let modal = document.getElementById('achievedBreakdownModal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'achievedBreakdownModal';
-    modal.className = 'game-modal-overlay';
-    modal.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:2147483647; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;';
-    document.body.appendChild(modal);
+    closeCustomerLedgerModal();
+    renderKhatabookPro();
+    alert(`✅ "${activeKbCustomer.name}" का खाता और हिसाब डिलीट कर दिया गया!`);
   }
 
-  modal.innerHTML = `
+  // Delete Single Transaction
+  function deleteKbTransaction(txId) {
+    if (!txId) return;
+    const confirmed = confirm('क्या आप इस लेन-देन को डिलीट करना चाहते हैं?');
+    if (!confirmed) return;
+
+    let entries = getKbEntries();
+    entries = entries.filter(e => e.id !== txId);
+    saveKbEntries(entries);
+
+    // Delete from Supabase
+    const client = getActiveDbClient();
+    if (client && typeof client.from === 'function') {
+      client
+        .from('khatabook_entries')
+        .delete()
+        .eq('id', txId)
+        .then(() => console.log('Transaction deleted from cloud'))
+        .catch(err => console.warn('Supabase delete tx error:', err));
+    }
+
+    if (activeKbCustomer) {
+      openCustomerLedger(activeKbCustomer.mobile);
+    }
+    renderKhatabookPro();
+  }
+
+
+  // Universal Android & Mobile Hardware Back Button Handler for Modals
+  window.addEventListener('popstate', function (e) {
+    const modalIds = [
+      'kbAddPartyModal',
+      'kbCustomerLedgerModal',
+      'kbAddTxModal',
+      'kbPublicPassbookModal',
+      'kbEditPartyModal',
+      'diaryContactPickerModal',
+      'smartETailerTutorialModal',
+      'callRemarkModal'
+    ];
+    modalIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.style.display !== 'none' && el.style.display !== '') {
+        el.style.display = 'none';
+      }
+    });
+  });
+
+
+  function openAchievedBreakdownModal() {
+    const entries = getLocalDiaryEntries();
+    const radarTargets = getRadarTargets();
+    const cleanNum = (val, def = 0) => {
+      const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
+      return (!isNaN(n) && n > 0) ? n : def;
+    };
+    const masterTarget = cleanNum(radarTargets.salesTarget, 200000);
+    const contactAchieved = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
+    const manualAchieved = cleanNum(radarTargets.salesAchieved, 0);
+    const autoshipItems = entries.filter(e => e.type === 'autoship' || e.is_autoship);
+    const autoshipCount = autoshipItems.length;
+    const autoshipAchieved = autoshipItems.reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
+    const totalAchieved = contactAchieved + manualAchieved + autoshipAchieved;
+    const overallPct = masterTarget > 0 ? Math.round((totalAchieved / masterTarget) * 100) : 0;
+
+
+
+    let modal = document.getElementById('achievedBreakdownModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'achievedBreakdownModal';
+      modal.className = 'game-modal-overlay';
+      modal.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:2147483647; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;';
+      document.body.appendChild(modal);
+    }
+
+    modal.innerHTML = `
     <div style="background:#ffffff; border:2px solid #000000; border-radius:14px; width:100%; max-width:440px; padding:18px; color:#000000; font-family:inherit; box-shadow:0 16px 40px rgba(0,0,0,0.5); margin:auto; max-height:90vh; overflow-y:auto; box-sizing:border-box;">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #000000; padding-bottom:8px; margin-bottom:14px;">
         <h3 style="margin:0; font-size:1.08rem; font-weight:900; color:#000000; display:flex; align-items:center; gap:6px;">
@@ -10097,1149 +10097,1149 @@ function openAchievedBreakdownModal() {
     </div>
   `;
 
-  modal.style.removeProperty('display');
-  modal.style.setProperty('display', 'flex', 'important');
-}
-
-function closeAchievedBreakdownModal() {
-  const modal = document.getElementById('achievedBreakdownModal');
-  if (modal) {
     modal.style.removeProperty('display');
-    modal.style.setProperty('display', 'none', 'important');
+    modal.style.setProperty('display', 'flex', 'important');
   }
-}
 
-window.AarogyamETailer = {
-  handleKbMobileAutoLookup: handleKbMobileAutoLookup,
-  openEditPartyModal: openEditPartyModal,
-  closeEditPartyModal: closeEditPartyModal,
-  handleKbEditPartySubmit: handleKbEditPartySubmit,
-  deleteCurrentKbCustomer: deleteCurrentKbCustomer,
-  deleteKbTransaction: deleteKbTransaction,
-
-  // Khatabook Pro Exports
-  setKhatabookPartyType: setKhatabookPartyType,
-  setKhatabookQuickFilter: setKhatabookQuickFilter,
-  filterKhatabookList: filterKhatabookList,
-  toggleKhatabookFilter: toggleKhatabookFilter,
-  renderKhatabookPro: renderKhatabookPro,
-  loadKbEntriesFromSupabase: loadKbEntriesFromSupabase,
-  openAddPartyModal: openAddPartyModal,
-  closeAddPartyModal: closeAddPartyModal,
-  handleKbAddPartySubmit: handleKbAddPartySubmit,
-  openCustomerLedger: openCustomerLedger,
-  closeCustomerLedgerModal: closeCustomerLedgerModal,
-  callCurrentKbCustomer: callCurrentKbCustomer,
-  openAddTxModal: openAddTxModal,
-  closeAddTxModal: closeAddTxModal,
-  kbCalcPress: kbCalcPress,
-  handleKbLocalAttachment: handleKbLocalAttachment,
-  saveKbTransaction: saveKbTransaction,
-  sendKbWhatsAppReminder: sendKbWhatsAppReminder,
-  sendKbWhatsAppReminderForCustomer: sendKbWhatsAppReminderForCustomer,
-  shareKbTransaction: shareKbTransaction,
-  sendKbSmsReminder: sendKbSmsReminder,
-  openCustomerPassbookDirect: openCustomerPassbookDirect,
-  openPublicPassbookByCode: openPublicPassbookByCode,
-  closePublicPassbookModal: closePublicPassbookModal,
-  callPassbookSupport: callPassbookSupport,
-  whatsappPassbookSupport: whatsappPassbookSupport,
-  downloadPassbookPdf: downloadPassbookPdf,
-  openCashbookModal: openCashbookModal,
-
-  handleVcfFileImport: handleVcfFileImport,
-  render8LevelLockGrid: render8LevelLockGrid,
-  openLevelInfoModal: openLevelInfoModal,
-  openUniversalShareModalFromHub: openUniversalShareModalFromHub,
-  toggleFaq: toggleFaq,
-  filterFaqs: filterFaqs,
-  updateLiveAnnouncementTicker: updateLiveAnnouncementTicker,
-  renderDiaryLedger: renderDiaryLedger,
-  handleTab2KhataSubmit: handleTab2KhataSubmit,
-  sendKhataStatementWhatsApp: sendKhataStatementWhatsApp,
-  openDiaryContactPicker: openDiaryContactPicker,
-  closeDiaryContactPicker: closeDiaryContactPicker,
-  pickDeviceContacts: pickDeviceContacts,
-  triggerVcfImport: triggerVcfImport,
-  directFillToEntryForm: directFillToEntryForm,
-  directFillToKhataForm: directFillToKhataForm,
-  switchPickerCategory: switchPickerCategory,
-  filterDiaryPickerContacts: filterDiaryPickerContacts,
-  selectContactFromDiary: selectContactFromDiary,
-  handleMobileInputSanitize: handleMobileInputSanitize,
-  sanitize10DigitMobile: sanitize10DigitMobile,
-  pickFromPhonebook: pickFromPhonebook,
-  setAutomationMode: setAutomationMode,
-  handleMainSubjectChange: handleMainSubjectChange,
-  handleSubItemChange: handleSubItemChange,
-  handleImageAttach: handleImageAttach,
-  removeAttachedImage: removeAttachedImage,
-  sendAndNext: sendAndNext,
-  sendBroadcastToWhatsApp: sendBroadcastToWhatsApp,
-  callAndRemarkActiveTarget: callAndRemarkActiveTarget,
-  skipToNextTarget: skipToNextTarget,
-  copyMessageText: copyMessageText,
-  updateHubQueueProgressUI: updateHubQueueProgressUI,
-  resetHubQueue: resetHubQueue,
-  // Master Smart Diary Upgrades
-  toggleAccordion: toggleAccordion,
-  playStepAudio: playStepAudio,
-  toggleSelectAll: toggleSelectAll,
-  toggleContactSelect: toggleContactSelect,
-  handleDateFilter: handleDateFilter,
-  startQueue: startQueue,
-  stepQueueNext: stepQueueNext,
-  openCallQueue: openCallQueue,
-  closeCallRemarkModal: closeCallRemarkModal,
-  openWriteCustomMessageMode: openWriteCustomMessageMode,
-  insertCustomMsgPlaceholder: insertCustomMsgPlaceholder,
-  getSavedCustomMessages: getSavedCustomMessages,
-  saveCurrentCustomMessage: saveCurrentCustomMessage,
-  loadSavedCustomMessage: loadSavedCustomMessage,
-  renderSavedMessagesDropdown: renderSavedMessagesDropdown,
-  openContactHistoryModal: openContactHistoryModal,
-  openRemarkAndPlanModal: openRemarkAndPlanModal,
-  saveRemarkAndPlanSubmit: saveRemarkAndPlanSubmit,
-  downloadMasterUniversalBackup: downloadMasterUniversalBackup,
-  handleBackupFileRestore: handleBackupFileRestore,
-  addContactDirectToDiary: addContactDirectToDiary,
-  recordQuickCallOutcome: recordQuickCallOutcome,
-  addCustomFilter: addCustomFilter,
-  openAddCustomFilterModal: openAddCustomFilterModal,
-  getCustomFiltersList: getCustomFiltersList,
-  populateCustomFilterDropdowns: populateCustomFilterDropdowns,
-  setFollowupQuickFilter: setFollowupQuickFilter,
-  toggleFollowupMultiFilter: toggleFollowupMultiFilter,
-  openCallRemarkModalForContact: openCallRemarkModalForContact,
-  changeFollowupPage: changeFollowupPage,
-  changeTodoHistoryPage: changeTodoHistoryPage,
-  changeTodoKhataPage: changeTodoKhataPage,
-  setTodoKhataFilter: setTodoKhataFilter,
-  handleTodoKhataSearch: handleTodoKhataSearch,
-  setTodoGeneralFilter: setTodoGeneralFilter,
-  handleTodoGeneralSearch: handleTodoGeneralSearch,
-  setTodoHistoryFilter: setTodoHistoryFilter,
-  handleTodoHistorySearch: handleTodoHistorySearch,
-  changeTodoGeneralPage: changeTodoGeneralPage,
-  openKhataForContact: openKhataForContact,
-  ensureAarogyamTeamId: ensureAarogyamTeamId,
-  incrementTodayActionCount: incrementTodayActionCount,
-  openRadarTargetModal: openRadarTargetModal,
-  openAchievedBreakdownModal: openAchievedBreakdownModal,
-  closeAchievedBreakdownModal: closeAchievedBreakdownModal,
-  closeRadarTargetModal: closeRadarTargetModal,
-  saveRadarTargetModal: saveRadarTargetModal,
-  getRadarTargets: getRadarTargets,
-  saveRadarTargets: saveRadarTargets,
-  saveCallRemark: saveCallRemark,
-  openEditCategoryModal: openEditCategoryModal,
-  closeEditCategoryModal: closeEditCategoryModal,
-  handleEditTypeChange: handleEditTypeChange,
-  saveEditedContact: saveEditedContact,
-  hideDiaryEntry: hideDiaryEntry,
-  unhideAllContacts: unhideAllContacts,
-  saveCallRemark: saveCallRemark,
-  closeCallRemarkModal: closeCallRemarkModal,
-  renderTodoPlanner: renderTodoPlanner,
-  toggleStarContact: toggleStarContact,
-  isContactStarred: isContactStarred,
-  handleTodoSubmit: handleTodoSubmit,
-  toggleTodoItemStatus: toggleTodoItemStatus,
-  deleteTodoItem: deleteTodoItem,
-  isUserAccountActive: isUserAccountActive,
-  renderAutoshipTracker: renderAutoshipTracker,
-  renderDirectTeamCards: renderDirectTeamCards,
-  renderTeamCardsHtml: renderTeamCardsHtml,
-  openLevelRoadmapModal: openLevelRoadmapModal,
-  sendAutoshipFreeAlert: sendAutoshipFreeAlert,
-  getAppUserShareId: getAppUserShareId,
-  openSmartFollowupPicker: openSmartFollowupPicker,
-  closeSmartFollowupPicker: closeSmartFollowupPicker,
-  sendSmartFollowupOption: sendSmartFollowupOption,
-  acceptIncomingKhata: acceptIncomingKhata,
-  checkIncomingKhataShare: checkIncomingKhataShare,
-  setFollowupFilter: setFollowupFilter,
-  renderDiaryFollowups: renderDiaryFollowups,
-  renderGrowthProjection: renderGrowthProjection,
-  // Smart Business Diary API
-  setEntityType: setEntityType,
-  setTeamStatus: setTeamStatus,
-  setNeedCategory: setNeedCategory,
-  handleDiaryMainSubjectChange: handleDiaryMainSubjectChange,
-  handleDiarySubItemChange: handleDiarySubItemChange,
-  populateDiarySubItemDropdown: populateDiarySubItemDropdown,
-  applyFollowupMultiFilters: applyFollowupMultiFilters,
-  resetFollowupMultiFilters: resetFollowupMultiFilters,
-  changeFollowupPage: changeFollowupPage,
-  handleEditMainSubjectChange: handleEditMainSubjectChange,
-  populateEditSubItemDropdown: populateEditSubItemDropdown,
-  handleDiaryFormSubmit: handleDiaryFormSubmit,
-  setLedgerFilter: setLedgerFilter,
-  filterLedgerEntries: filterLedgerEntries,
-  deleteDiaryEntry: deleteDiaryEntry,
-  renderEntryPageContactList: renderEntryPageContactList,
-  getAppUserProfileId: getAppUserProfileId,
-  downloadDiaryReport: downloadDiaryReport,
-  setIncomeTarget: setIncomeTarget,
-  handleCashflowSubmit: handleCashflowSubmit,
-  toggleExpenseCategories: toggleExpenseCategories,
-  toggleLegacyTools: toggleLegacyTools,
-  markFollowupDone: markFollowupDone,
-
-  switchTab: switchTab,
-
-  toggleTheme: function () {
-    const isLight = document.body.classList.contains('light-theme');
-    const nextTheme = isLight ? 'dark' : 'light';
-    localStorage.setItem('AI_THEME', nextTheme);
-    applyTheme(nextTheme);
-    showToast(nextTheme === 'light' ? '🌞 लाइट मोड सक्रिय!' : '🌙 डार्क मोड सक्रिय!', 'success');
-  },
-
-  selectCategory: function (catId) {
-    activeCategory = catId;
-    selectedProblem = null;
-    renderSurveyCategories();
-  },
-
-  selectProblem: function (probId) {
-    const currentCat = (catalogData && catalogData.categories || []).find(c => c.id === activeCategory);
-    if (currentCat && currentCat.problems) {
-      selectedProblem = currentCat.problems.find(p => p.id === probId);
-    }
-    renderCategoryProblems();
-  },
-
-  sendSolutionWhatsApp: function (probId) {
-    if (!selectedProblem) return;
-    let msg = selectedProblem.whatsapp_msg || '';
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-  },
-
-  openAddToKhataModal: function (probId) {
-    const modal = document.getElementById('addKhataModal');
-    if (modal) modal.classList.add('show');
-  },
-
-  openManualKhataModal: function () {
-    const modal = document.getElementById('addKhataModal');
-    if (modal) modal.classList.add('show');
-  },
-
-  closeKhataModal: function () {
-    const modal = document.getElementById('addKhataModal');
-    if (modal) modal.classList.remove('show');
-  },
-
-  saveKhataEntry: function (e) {
-    e.preventDefault();
-    const name = document.getElementById('khataModalName').value.trim();
-    const phone = document.getElementById('khataModalPhone').value.trim();
-    const prods = document.getElementById('khataModalProducts').value.trim();
-    const bill = Number(document.getElementById('khataModalBill').value) || 0;
-    const cash = Number(document.getElementById('khataModalCash').value) || 0;
-    const udhar = Math.max(0, bill - cash);
-
-    if (!name || bill <= 0) {
-      alert("कृपया ग्राहक का नाम और बिल राशि दर्ज करें।");
-      return;
-    }
-
-    if (!vault.khata_records) vault.khata_records = [];
-    vault.khata_records.unshift({
-      id: 'kh_' + Date.now(),
-      customer_name: name,
-      mobile: phone,
-      products_detail: prods,
-      bill_amount: bill,
-      cash_paid: cash,
-      udhar_balance: udhar,
-      date: new Date().toISOString().split('T')[0]
-    });
-
-    vault.friday_retail_total = (vault.friday_retail_total || 0) + bill;
-    vault.fortnight_turnover = (vault.fortnight_turnover || 0) + bill;
-    saveLocalVault();
-
-    window.AarogyamETailer.closeKhataModal();
-    renderAllViews();
-    showToast("🎉 खाता एंट्री दर्ज हो गई!", "success");
-    document.getElementById('khataEntryForm').reset();
-
-    if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt === 'function') {
-      setTimeout(() => {
-        window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt();
-      }, 600);
-    }
-  },
-
-  deleteKhataEntry: function (idx) {
-    if (confirm("क्या आप वाकई इस प्रविष्टि को हटाना चाहते हैं?")) {
-      vault.khata_records.splice(idx, 1);
-      saveLocalVault();
-      renderKhataLedger();
-      renderClosingStats();
-    }
-  },
-
-  openIncomeLogModal: function () {
-    const modal = document.getElementById('addIncomeLogModal');
-    if (modal) modal.classList.add('show');
-  },
-
-  closeIncomeLogModal: function () {
-    const modal = document.getElementById('addIncomeLogModal');
-    if (modal) modal.classList.remove('show');
-  },
-
-  saveIncomeLogEntry: function (e) {
-    e.preventDefault();
-    const cycleName = document.getElementById('incomeLogCycleName').value.trim();
-    const total = Number(document.getElementById('incomeLogTotal').value) || 0;
-
-    if (!cycleName || total <= 0) {
-      alert("कृपया विवरण और राशि दर्ज करें।");
-      return;
-    }
-
-    vault.xp = (vault.xp || 0) + 50;
-    vault.fortnight_turnover = (vault.fortnight_turnover || 0) + total;
-    saveLocalVault();
-
-    window.AarogyamETailer.closeIncomeLogModal();
-    renderAllViews();
-    showToast("🎉 कमाई दर्ज हुई!", "success");
-    document.getElementById('incomeLogForm').reset();
-  },
-
-  openTutorialModal: function () {
-    const modal = document.getElementById('smartETailerTutorialModal');
+  function closeAchievedBreakdownModal() {
+    const modal = document.getElementById('achievedBreakdownModal');
     if (modal) {
-      try {
-        const tut = JSON.parse(localStorage.getItem('AI_ADMIN_TUTORIAL_CONFIG') || '{}');
-        if (tut.video_url) {
-          const iframe = document.getElementById('tutorialVideoIframe');
-          if (iframe) iframe.src = tut.video_url;
-        }
-        if (tut.steps && Array.isArray(tut.steps) && tut.steps.length) {
-          const guideBox = modal.querySelector('#tutorialModalContent ol');
-          if (guideBox) {
-            guideBox.innerHTML = tut.steps.map(s => `<li style="margin-bottom:6px;">${s}</li>`).join('');
-          }
-        }
-      } catch (e) { }
-      modal.classList.add('show');
+      modal.style.removeProperty('display');
+      modal.style.setProperty('display', 'none', 'important');
     }
-  },
+  }
 
-  closeTutorialModal: function () {
-    const modal = document.getElementById('smartETailerTutorialModal');
-    if (modal) {
-      modal.classList.remove('show');
-      modal.style.display = 'none';
-    }
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-    const audioEl = document.getElementById('globalVoiceNarrationAudio');
-    if (audioEl) {
-      audioEl.pause();
-    }
-    const iframe = document.getElementById('tutorialVideoIframe');
-    if (iframe) {
-      iframe.src = iframe.src;
-    }
-  },
+  window.AarogyamETailer = {
+    handleKbMobileAutoLookup: handleKbMobileAutoLookup,
+    openEditPartyModal: openEditPartyModal,
+    closeEditPartyModal: closeEditPartyModal,
+    handleKbEditPartySubmit: handleKbEditPartySubmit,
+    deleteCurrentKbCustomer: deleteCurrentKbCustomer,
+    deleteKbTransaction: deleteKbTransaction,
 
-  completeCareerRank: function (rankId, rewardXp) {
-    if (!vault.completed_ranks) vault.completed_ranks = [];
-    if (!vault.completed_ranks.includes(rankId)) {
-      vault.completed_ranks.push(rankId);
-      vault.xp = (vault.xp || 0) + (rewardXp || 200);
-      saveLocalVault();
-      renderCareerLadderAndSuccessPath();
-      showToast(`🏆 मुकाम पूरा हुआ! +${rewardXp} XP मिला!`, "success");
-    }
-  },
+    // Khatabook Pro Exports
+    setKhatabookPartyType: setKhatabookPartyType,
+    setKhatabookQuickFilter: setKhatabookQuickFilter,
+    filterKhatabookList: filterKhatabookList,
+    toggleKhatabookFilter: toggleKhatabookFilter,
+    renderKhatabookPro: renderKhatabookPro,
+    loadKbEntriesFromSupabase: loadKbEntriesFromSupabase,
+    openAddPartyModal: openAddPartyModal,
+    closeAddPartyModal: closeAddPartyModal,
+    handleKbAddPartySubmit: handleKbAddPartySubmit,
+    openCustomerLedger: openCustomerLedger,
+    closeCustomerLedgerModal: closeCustomerLedgerModal,
+    callCurrentKbCustomer: callCurrentKbCustomer,
+    openAddTxModal: openAddTxModal,
+    closeAddTxModal: closeAddTxModal,
+    kbCalcPress: kbCalcPress,
+    handleKbLocalAttachment: handleKbLocalAttachment,
+    saveKbTransaction: saveKbTransaction,
+    sendKbWhatsAppReminder: sendKbWhatsAppReminder,
+    sendKbWhatsAppReminderForCustomer: sendKbWhatsAppReminderForCustomer,
+    shareKbTransaction: shareKbTransaction,
+    sendKbSmsReminder: sendKbSmsReminder,
+    openCustomerPassbookDirect: openCustomerPassbookDirect,
+    openPublicPassbookByCode: openPublicPassbookByCode,
+    closePublicPassbookModal: closePublicPassbookModal,
+    callPassbookSupport: callPassbookSupport,
+    whatsappPassbookSupport: whatsappPassbookSupport,
+    downloadPassbookPdf: downloadPassbookPdf,
+    openCashbookModal: openCashbookModal,
 
-  // ---------------------------------------------------------
-  // REAL-TIME AUDIO CONTROLLER WITH LIVE PROGRESS BAR & SEEK
-  // ---------------------------------------------------------
-  playAudioWithProgressBar: function (id, title, speaker, text, audioUrl) {
-    window.AarogyamETailer.stopAllAudio();
-    currentPlayingLessonId = id;
-    audioState.currentTitle = title || 'ऑडियो लेसन';
-    audioState.currentSpeaker = speaker || 'आरोग्यम ट्रेनर';
-    audioState.currentTime = 0;
+    handleVcfFileImport: handleVcfFileImport,
+    render8LevelLockGrid: render8LevelLockGrid,
+    openLevelInfoModal: openLevelInfoModal,
+    openUniversalShareModalFromHub: openUniversalShareModalFromHub,
+    toggleFaq: toggleFaq,
+    filterFaqs: filterFaqs,
+    updateLiveAnnouncementTicker: updateLiveAnnouncementTicker,
+    renderDiaryLedger: renderDiaryLedger,
+    handleTab2KhataSubmit: handleTab2KhataSubmit,
+    sendKhataStatementWhatsApp: sendKhataStatementWhatsApp,
+    openDiaryContactPicker: openDiaryContactPicker,
+    closeDiaryContactPicker: closeDiaryContactPicker,
+    pickDeviceContacts: pickDeviceContacts,
+    triggerVcfImport: triggerVcfImport,
+    directFillToEntryForm: directFillToEntryForm,
+    directFillToKhataForm: directFillToKhataForm,
+    switchPickerCategory: switchPickerCategory,
+    filterDiaryPickerContacts: filterDiaryPickerContacts,
+    selectContactFromDiary: selectContactFromDiary,
+    handleMobileInputSanitize: handleMobileInputSanitize,
+    sanitize10DigitMobile: sanitize10DigitMobile,
+    pickFromPhonebook: pickFromPhonebook,
+    setAutomationMode: setAutomationMode,
+    handleMainSubjectChange: handleMainSubjectChange,
+    handleSubItemChange: handleSubItemChange,
+    handleImageAttach: handleImageAttach,
+    removeAttachedImage: removeAttachedImage,
+    sendAndNext: sendAndNext,
+    sendBroadcastToWhatsApp: sendBroadcastToWhatsApp,
+    callAndRemarkActiveTarget: callAndRemarkActiveTarget,
+    skipToNextTarget: skipToNextTarget,
+    copyMessageText: copyMessageText,
+    updateHubQueueProgressUI: updateHubQueueProgressUI,
+    resetHubQueue: resetHubQueue,
+    // Master Smart Diary Upgrades
+    toggleAccordion: toggleAccordion,
+    playStepAudio: playStepAudio,
+    toggleSelectAll: toggleSelectAll,
+    toggleContactSelect: toggleContactSelect,
+    handleDateFilter: handleDateFilter,
+    startQueue: startQueue,
+    stepQueueNext: stepQueueNext,
+    openCallQueue: openCallQueue,
+    closeCallRemarkModal: closeCallRemarkModal,
+    openWriteCustomMessageMode: openWriteCustomMessageMode,
+    insertCustomMsgPlaceholder: insertCustomMsgPlaceholder,
+    getSavedCustomMessages: getSavedCustomMessages,
+    saveCurrentCustomMessage: saveCurrentCustomMessage,
+    loadSavedCustomMessage: loadSavedCustomMessage,
+    renderSavedMessagesDropdown: renderSavedMessagesDropdown,
+    openContactHistoryModal: openContactHistoryModal,
+    openRemarkAndPlanModal: openRemarkAndPlanModal,
+    saveRemarkAndPlanSubmit: saveRemarkAndPlanSubmit,
+    downloadMasterUniversalBackup: downloadMasterUniversalBackup,
+    handleBackupFileRestore: handleBackupFileRestore,
+    addContactDirectToDiary: addContactDirectToDiary,
+    recordQuickCallOutcome: recordQuickCallOutcome,
+    addCustomFilter: addCustomFilter,
+    openAddCustomFilterModal: openAddCustomFilterModal,
+    getCustomFiltersList: getCustomFiltersList,
+    populateCustomFilterDropdowns: populateCustomFilterDropdowns,
+    setFollowupQuickFilter: setFollowupQuickFilter,
+    toggleFollowupMultiFilter: toggleFollowupMultiFilter,
+    openCallRemarkModalForContact: openCallRemarkModalForContact,
+    changeFollowupPage: changeFollowupPage,
+    changeTodoHistoryPage: changeTodoHistoryPage,
+    changeTodoKhataPage: changeTodoKhataPage,
+    setTodoKhataFilter: setTodoKhataFilter,
+    handleTodoKhataSearch: handleTodoKhataSearch,
+    setTodoGeneralFilter: setTodoGeneralFilter,
+    handleTodoGeneralSearch: handleTodoGeneralSearch,
+    setTodoHistoryFilter: setTodoHistoryFilter,
+    handleTodoHistorySearch: handleTodoHistorySearch,
+    changeTodoGeneralPage: changeTodoGeneralPage,
+    openKhataForContact: openKhataForContact,
+    ensureAarogyamTeamId: ensureAarogyamTeamId,
+    incrementTodayActionCount: incrementTodayActionCount,
+    openRadarTargetModal: openRadarTargetModal,
+    openAchievedBreakdownModal: openAchievedBreakdownModal,
+    closeAchievedBreakdownModal: closeAchievedBreakdownModal,
+    closeRadarTargetModal: closeRadarTargetModal,
+    saveRadarTargetModal: saveRadarTargetModal,
+    getRadarTargets: getRadarTargets,
+    saveRadarTargets: saveRadarTargets,
+    saveCallRemark: saveCallRemark,
+    openEditCategoryModal: openEditCategoryModal,
+    closeEditCategoryModal: closeEditCategoryModal,
+    handleEditTypeChange: handleEditTypeChange,
+    saveEditedContact: saveEditedContact,
+    hideDiaryEntry: hideDiaryEntry,
+    unhideAllContacts: unhideAllContacts,
+    saveCallRemark: saveCallRemark,
+    closeCallRemarkModal: closeCallRemarkModal,
+    renderTodoPlanner: renderTodoPlanner,
+    toggleStarContact: toggleStarContact,
+    isContactStarred: isContactStarred,
+    handleTodoSubmit: handleTodoSubmit,
+    toggleTodoItemStatus: toggleTodoItemStatus,
+    deleteTodoItem: deleteTodoItem,
+    isUserAccountActive: isUserAccountActive,
+    renderAutoshipTracker: renderAutoshipTracker,
+    renderDirectTeamCards: renderDirectTeamCards,
+    renderTeamCardsHtml: renderTeamCardsHtml,
+    openLevelRoadmapModal: openLevelRoadmapModal,
+    sendAutoshipFreeAlert: sendAutoshipFreeAlert,
+    getAppUserShareId: getAppUserShareId,
+    openSmartFollowupPicker: openSmartFollowupPicker,
+    closeSmartFollowupPicker: closeSmartFollowupPicker,
+    sendSmartFollowupOption: sendSmartFollowupOption,
+    acceptIncomingKhata: acceptIncomingKhata,
+    checkIncomingKhataShare: checkIncomingKhataShare,
+    setFollowupFilter: setFollowupFilter,
+    renderDiaryFollowups: renderDiaryFollowups,
+    renderGrowthProjection: renderGrowthProjection,
+    // Smart Business Diary API
+    setEntityType: setEntityType,
+    setTeamStatus: setTeamStatus,
+    setNeedCategory: setNeedCategory,
+    handleDiaryMainSubjectChange: handleDiaryMainSubjectChange,
+    handleDiarySubItemChange: handleDiarySubItemChange,
+    populateDiarySubItemDropdown: populateDiarySubItemDropdown,
+    applyFollowupMultiFilters: applyFollowupMultiFilters,
+    resetFollowupMultiFilters: resetFollowupMultiFilters,
+    changeFollowupPage: changeFollowupPage,
+    handleEditMainSubjectChange: handleEditMainSubjectChange,
+    populateEditSubItemDropdown: populateEditSubItemDropdown,
+    handleDiaryFormSubmit: handleDiaryFormSubmit,
+    setLedgerFilter: setLedgerFilter,
+    filterLedgerEntries: filterLedgerEntries,
+    deleteDiaryEntry: deleteDiaryEntry,
+    renderEntryPageContactList: renderEntryPageContactList,
+    getAppUserProfileId: getAppUserProfileId,
+    downloadDiaryReport: downloadDiaryReport,
+    setIncomeTarget: setIncomeTarget,
+    handleCashflowSubmit: handleCashflowSubmit,
+    toggleExpenseCategories: toggleExpenseCategories,
+    toggleLegacyTools: toggleLegacyTools,
+    markFollowupDone: markFollowupDone,
 
-    const cleanedText = cleanTextForSpeech(text || title || '');
-    // Estimate duration based on Hindi word count (approx 2.2 words per sec for steady confidence)
-    const wordCount = cleanedText.split(/\s+/).length;
-    audioState.totalDuration = Math.max(25, Math.round(wordCount / 2.2));
-    audioState.isPlaying = true;
-    audioState.isPaused = false;
+    switchTab: switchTab,
 
-    // Update UI elements
-    const titleEl = document.getElementById('activePlayerTitle');
-    const spkEl = document.getElementById('activePlayerSpeaker');
-    const eqEl = document.getElementById('activePlayerEqualizer');
-    const iconEl = document.getElementById('universalPlayPauseIcon');
-    const totalDurEl = document.getElementById('audioTotalDurationDisplay');
+    toggleTheme: function () {
+      const isLight = document.body.classList.contains('light-theme');
+      const nextTheme = isLight ? 'dark' : 'light';
+      localStorage.setItem('AI_THEME', nextTheme);
+      applyTheme(nextTheme);
+      showToast(nextTheme === 'light' ? '🌞 लाइट मोड सक्रिय!' : '🌙 डार्क मोड सक्रिय!', 'success');
+    },
 
-    if (titleEl) titleEl.textContent = `🎙️ ${audioState.currentTitle}`;
-    if (spkEl) spkEl.textContent = `🎙️ ${audioState.currentSpeaker}`;
-    if (eqEl) eqEl.classList.add('playing');
-    if (iconEl) iconEl.textContent = '⏸️ पॉज़ करें';
-    if (totalDurEl) {
-      const mins = Math.floor(audioState.totalDuration / 60);
-      const secs = audioState.totalDuration % 60;
-      totalDurEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-    }
+    selectCategory: function (catId) {
+      activeCategory = catId;
+      selectedProblem = null;
+      renderSurveyCategories();
+    },
 
-    // Background MediaSession API Integration (Lock screen & Notification bar playback widget)
-    if ('mediaSession' in navigator) {
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: audioState.currentTitle,
-          artist: audioState.currentSpeaker,
-          album: 'आरोग्यम स्मार्ट ई-टेलर 2026',
-          artwork: [
-            { src: '/images/aarogyam-logo.png', sizes: '96x96', type: 'image/png' },
-            { src: '/images/aarogyam-logo.png', sizes: '192x192', type: 'image/png' },
-            { src: '/images/aarogyam-logo.png', sizes: '512x512', type: 'image/png' }
-          ]
-        });
-        navigator.mediaSession.playbackState = 'playing';
-
-        navigator.mediaSession.setActionHandler('play', () => {
-          window.AarogyamETailer.togglePlayPauseAudio();
-        });
-        navigator.mediaSession.setActionHandler('pause', () => {
-          window.AarogyamETailer.togglePlayPauseAudio();
-        });
-        navigator.mediaSession.setActionHandler('stop', () => {
-          window.AarogyamETailer.stopAllAudio();
-        });
-        navigator.mediaSession.setActionHandler('nexttrack', () => {
-          window.AarogyamETailer.playNextAudio();
-        });
-        navigator.mediaSession.setActionHandler('previoustrack', () => {
-          window.AarogyamETailer.playPrevAudio();
-        });
-        navigator.mediaSession.setActionHandler('seekbackward', () => {
-          audioState.currentTime = Math.max(0, audioState.currentTime - 10);
-          window.AarogyamETailer.updateAudioProgressUI();
-        });
-        navigator.mediaSession.setActionHandler('seekforward', () => {
-          audioState.currentTime = Math.min(audioState.totalDuration, audioState.currentTime + 10);
-          window.AarogyamETailer.updateAudioProgressUI();
-        });
-      } catch (e) { }
-    }
-
-    // If audio file URL is available, play via Audio element
-    if (audioUrl && audioUrl.startsWith('http')) {
-      audioPlayer.src = audioUrl;
-      audioPlayer.loop = false;
-      audioPlayer.play().catch(() => { });
-      audioPlayer.ontimeupdate = () => {
-        if (audioPlayer.duration) {
-          audioState.currentTime = Math.round(audioPlayer.currentTime);
-          audioState.totalDuration = Math.round(audioPlayer.duration);
-          window.AarogyamETailer.updateAudioProgressUI();
-        }
-      };
-      audioPlayer.onended = () => {
-        autoPlayNextAudio();
-      };
-    } else if ('speechSynthesis' in window && cleanedText) {
-      // Continuous Background Audio Keep-Alive Channel (Locks audio session so OS does not sleep when screen locked)
-      try {
-        audioPlayer.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-        audioPlayer.loop = true;
-        audioPlayer.volume = 0.01;
-        audioPlayer.play().catch(() => { });
-      } catch (e) { }
-
-      // High-Confidence Natural Hindi Speech Synthesis
-      const u = new SpeechSynthesisUtterance(cleanedText);
-      u.lang = 'hi-IN';
-      u.rate = 0.95; // Steady and assertive leadership tempo
-      u.pitch = 1.0; // Firm pitch to eliminate voice tremor/jitter
-
-      const hiVoice = getHighConfidenceHindiVoice();
-      if (hiVoice) u.voice = hiVoice;
-
-      u.onend = () => {
-        autoPlayNextAudio();
-      };
-
-      u.onerror = (err) => {
-        console.warn("Audio speech playback notice:", err);
-        window.AarogyamETailer.stopAllAudio();
-      };
-
-      audioState.speechUtterance = u;
-      window.speechSynthesis.speak(u);
-
-      // Progress bar tick interval (every 250ms)
-      if (audioState.timerInterval) clearInterval(audioState.timerInterval);
-      audioState.timerInterval = setInterval(() => {
-        if (audioState.isPlaying && !audioState.isPaused) {
-          audioState.currentTime += 0.25;
-          if (audioState.currentTime >= audioState.totalDuration) {
-            audioState.currentTime = audioState.totalDuration;
-          }
-          window.AarogyamETailer.updateAudioProgressUI();
-        }
-      }, 250);
-    }
-
-    showToast(`🔊 '${audioState.currentTitle}' शुरू हुआ!`, "info");
-  },
-
-  updateAudioProgressUI: function () {
-    const fillEl = document.getElementById('universalAudioProgressFill');
-    const curTimeEl = document.getElementById('audioCurrentTimeDisplay');
-
-    const pct = Math.min(100, (audioState.currentTime / Math.max(1, audioState.totalDuration)) * 100);
-    if (fillEl) fillEl.style.width = `${pct}%`;
-
-    if (curTimeEl) {
-      const curSec = Math.floor(audioState.currentTime);
-      const mins = Math.floor(curSec / 60);
-      const secs = curSec % 60;
-      curTimeEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-    }
-  },
-
-  togglePlayPauseAudio: function () {
-    if (!audioState.isPlaying) {
-      // Start Master audio if none is playing
-      window.AarogyamETailer.playTutorialMasterAudio();
-      return;
-    }
-
-    const iconEl = document.getElementById('universalPlayPauseIcon');
-    const eqEl = document.getElementById('activePlayerEqualizer');
-
-    if (audioState.isPaused) {
-      // Resume
-      if ('speechSynthesis' in window && window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-      } else if (audioPlayer.src) {
-        audioPlayer.play();
+    selectProblem: function (probId) {
+      const currentCat = (catalogData && catalogData.categories || []).find(c => c.id === activeCategory);
+      if (currentCat && currentCat.problems) {
+        selectedProblem = currentCat.problems.find(p => p.id === probId);
       }
+      renderCategoryProblems();
+    },
+
+    sendSolutionWhatsApp: function (probId) {
+      if (!selectedProblem) return;
+      let msg = selectedProblem.whatsapp_msg || '';
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+    },
+
+    openAddToKhataModal: function (probId) {
+      const modal = document.getElementById('addKhataModal');
+      if (modal) modal.classList.add('show');
+    },
+
+    openManualKhataModal: function () {
+      const modal = document.getElementById('addKhataModal');
+      if (modal) modal.classList.add('show');
+    },
+
+    closeKhataModal: function () {
+      const modal = document.getElementById('addKhataModal');
+      if (modal) modal.classList.remove('show');
+    },
+
+    saveKhataEntry: function (e) {
+      e.preventDefault();
+      const name = document.getElementById('khataModalName').value.trim();
+      const phone = document.getElementById('khataModalPhone').value.trim();
+      const prods = document.getElementById('khataModalProducts').value.trim();
+      const bill = Number(document.getElementById('khataModalBill').value) || 0;
+      const cash = Number(document.getElementById('khataModalCash').value) || 0;
+      const udhar = Math.max(0, bill - cash);
+
+      if (!name || bill <= 0) {
+        alert("कृपया ग्राहक का नाम और बिल राशि दर्ज करें।");
+        return;
+      }
+
+      if (!vault.khata_records) vault.khata_records = [];
+      vault.khata_records.unshift({
+        id: 'kh_' + Date.now(),
+        customer_name: name,
+        mobile: phone,
+        products_detail: prods,
+        bill_amount: bill,
+        cash_paid: cash,
+        udhar_balance: udhar,
+        date: new Date().toISOString().split('T')[0]
+      });
+
+      vault.friday_retail_total = (vault.friday_retail_total || 0) + bill;
+      vault.fortnight_turnover = (vault.fortnight_turnover || 0) + bill;
+      saveLocalVault();
+
+      window.AarogyamETailer.closeKhataModal();
+      renderAllViews();
+      showToast("🎉 खाता एंट्री दर्ज हो गई!", "success");
+      document.getElementById('khataEntryForm').reset();
+
+      if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt === 'function') {
+        setTimeout(() => {
+          window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt();
+        }, 600);
+      }
+    },
+
+    deleteKhataEntry: function (idx) {
+      if (confirm("क्या आप वाकई इस प्रविष्टि को हटाना चाहते हैं?")) {
+        vault.khata_records.splice(idx, 1);
+        saveLocalVault();
+        renderKhataLedger();
+        renderClosingStats();
+      }
+    },
+
+    openIncomeLogModal: function () {
+      const modal = document.getElementById('addIncomeLogModal');
+      if (modal) modal.classList.add('show');
+    },
+
+    closeIncomeLogModal: function () {
+      const modal = document.getElementById('addIncomeLogModal');
+      if (modal) modal.classList.remove('show');
+    },
+
+    saveIncomeLogEntry: function (e) {
+      e.preventDefault();
+      const cycleName = document.getElementById('incomeLogCycleName').value.trim();
+      const total = Number(document.getElementById('incomeLogTotal').value) || 0;
+
+      if (!cycleName || total <= 0) {
+        alert("कृपया विवरण और राशि दर्ज करें।");
+        return;
+      }
+
+      vault.xp = (vault.xp || 0) + 50;
+      vault.fortnight_turnover = (vault.fortnight_turnover || 0) + total;
+      saveLocalVault();
+
+      window.AarogyamETailer.closeIncomeLogModal();
+      renderAllViews();
+      showToast("🎉 कमाई दर्ज हुई!", "success");
+      document.getElementById('incomeLogForm').reset();
+    },
+
+    openTutorialModal: function () {
+      const modal = document.getElementById('smartETailerTutorialModal');
+      if (modal) {
+        try {
+          const tut = JSON.parse(localStorage.getItem('AI_ADMIN_TUTORIAL_CONFIG') || '{}');
+          if (tut.video_url) {
+            const iframe = document.getElementById('tutorialVideoIframe');
+            if (iframe) iframe.src = tut.video_url;
+          }
+          if (tut.steps && Array.isArray(tut.steps) && tut.steps.length) {
+            const guideBox = modal.querySelector('#tutorialModalContent ol');
+            if (guideBox) {
+              guideBox.innerHTML = tut.steps.map(s => `<li style="margin-bottom:6px;">${s}</li>`).join('');
+            }
+          }
+        } catch (e) { }
+        modal.classList.add('show');
+      }
+    },
+
+    closeTutorialModal: function () {
+      const modal = document.getElementById('smartETailerTutorialModal');
+      if (modal) {
+        modal.classList.remove('show');
+        modal.style.display = 'none';
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      const audioEl = document.getElementById('globalVoiceNarrationAudio');
+      if (audioEl) {
+        audioEl.pause();
+      }
+      const iframe = document.getElementById('tutorialVideoIframe');
+      if (iframe) {
+        iframe.src = iframe.src;
+      }
+    },
+
+    completeCareerRank: function (rankId, rewardXp) {
+      if (!vault.completed_ranks) vault.completed_ranks = [];
+      if (!vault.completed_ranks.includes(rankId)) {
+        vault.completed_ranks.push(rankId);
+        vault.xp = (vault.xp || 0) + (rewardXp || 200);
+        saveLocalVault();
+        renderCareerLadderAndSuccessPath();
+        showToast(`🏆 मुकाम पूरा हुआ! +${rewardXp} XP मिला!`, "success");
+      }
+    },
+
+    // ---------------------------------------------------------
+    // REAL-TIME AUDIO CONTROLLER WITH LIVE PROGRESS BAR & SEEK
+    // ---------------------------------------------------------
+    playAudioWithProgressBar: function (id, title, speaker, text, audioUrl) {
+      window.AarogyamETailer.stopAllAudio();
+      currentPlayingLessonId = id;
+      audioState.currentTitle = title || 'ऑडियो लेसन';
+      audioState.currentSpeaker = speaker || 'आरोग्यम ट्रेनर';
+      audioState.currentTime = 0;
+
+      const cleanedText = cleanTextForSpeech(text || title || '');
+      // Estimate duration based on Hindi word count (approx 2.2 words per sec for steady confidence)
+      const wordCount = cleanedText.split(/\s+/).length;
+      audioState.totalDuration = Math.max(25, Math.round(wordCount / 2.2));
+      audioState.isPlaying = true;
       audioState.isPaused = false;
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.playbackState = 'playing';
-      }
-      if (iconEl) iconEl.textContent = '⏸️ पॉज़ करें';
+
+      // Update UI elements
+      const titleEl = document.getElementById('activePlayerTitle');
+      const spkEl = document.getElementById('activePlayerSpeaker');
+      const eqEl = document.getElementById('activePlayerEqualizer');
+      const iconEl = document.getElementById('universalPlayPauseIcon');
+      const totalDurEl = document.getElementById('audioTotalDurationDisplay');
+
+      if (titleEl) titleEl.textContent = `🎙️ ${audioState.currentTitle}`;
+      if (spkEl) spkEl.textContent = `🎙️ ${audioState.currentSpeaker}`;
       if (eqEl) eqEl.classList.add('playing');
-      showToast("▶️ ऑडियो पुनः शुरू", "info");
-    } else {
-      // Pause
-      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-        window.speechSynthesis.pause();
-      } else if (audioPlayer.src) {
-        audioPlayer.pause();
+      if (iconEl) iconEl.textContent = '⏸️ पॉज़ करें';
+      if (totalDurEl) {
+        const mins = Math.floor(audioState.totalDuration / 60);
+        const secs = audioState.totalDuration % 60;
+        totalDurEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
       }
-      audioState.isPaused = true;
+
+      // Background MediaSession API Integration (Lock screen & Notification bar playback widget)
       if ('mediaSession' in navigator) {
-        navigator.mediaSession.playbackState = 'paused';
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: audioState.currentTitle,
+            artist: audioState.currentSpeaker,
+            album: 'आरोग्यम स्मार्ट ई-टेलर 2026',
+            artwork: [
+              { src: '/images/aarogyam-logo.png', sizes: '96x96', type: 'image/png' },
+              { src: '/images/aarogyam-logo.png', sizes: '192x192', type: 'image/png' },
+              { src: '/images/aarogyam-logo.png', sizes: '512x512', type: 'image/png' }
+            ]
+          });
+          navigator.mediaSession.playbackState = 'playing';
+
+          navigator.mediaSession.setActionHandler('play', () => {
+            window.AarogyamETailer.togglePlayPauseAudio();
+          });
+          navigator.mediaSession.setActionHandler('pause', () => {
+            window.AarogyamETailer.togglePlayPauseAudio();
+          });
+          navigator.mediaSession.setActionHandler('stop', () => {
+            window.AarogyamETailer.stopAllAudio();
+          });
+          navigator.mediaSession.setActionHandler('nexttrack', () => {
+            window.AarogyamETailer.playNextAudio();
+          });
+          navigator.mediaSession.setActionHandler('previoustrack', () => {
+            window.AarogyamETailer.playPrevAudio();
+          });
+          navigator.mediaSession.setActionHandler('seekbackward', () => {
+            audioState.currentTime = Math.max(0, audioState.currentTime - 10);
+            window.AarogyamETailer.updateAudioProgressUI();
+          });
+          navigator.mediaSession.setActionHandler('seekforward', () => {
+            audioState.currentTime = Math.min(audioState.totalDuration, audioState.currentTime + 10);
+            window.AarogyamETailer.updateAudioProgressUI();
+          });
+        } catch (e) { }
       }
+
+      // If audio file URL is available, play via Audio element
+      if (audioUrl && audioUrl.startsWith('http')) {
+        audioPlayer.src = audioUrl;
+        audioPlayer.loop = false;
+        audioPlayer.play().catch(() => { });
+        audioPlayer.ontimeupdate = () => {
+          if (audioPlayer.duration) {
+            audioState.currentTime = Math.round(audioPlayer.currentTime);
+            audioState.totalDuration = Math.round(audioPlayer.duration);
+            window.AarogyamETailer.updateAudioProgressUI();
+          }
+        };
+        audioPlayer.onended = () => {
+          autoPlayNextAudio();
+        };
+      } else if ('speechSynthesis' in window && cleanedText) {
+        // Continuous Background Audio Keep-Alive Channel (Locks audio session so OS does not sleep when screen locked)
+        try {
+          audioPlayer.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+          audioPlayer.loop = true;
+          audioPlayer.volume = 0.01;
+          audioPlayer.play().catch(() => { });
+        } catch (e) { }
+
+        // High-Confidence Natural Hindi Speech Synthesis
+        const u = new SpeechSynthesisUtterance(cleanedText);
+        u.lang = 'hi-IN';
+        u.rate = 0.95; // Steady and assertive leadership tempo
+        u.pitch = 1.0; // Firm pitch to eliminate voice tremor/jitter
+
+        const hiVoice = getHighConfidenceHindiVoice();
+        if (hiVoice) u.voice = hiVoice;
+
+        u.onend = () => {
+          autoPlayNextAudio();
+        };
+
+        u.onerror = (err) => {
+          console.warn("Audio speech playback notice:", err);
+          window.AarogyamETailer.stopAllAudio();
+        };
+
+        audioState.speechUtterance = u;
+        window.speechSynthesis.speak(u);
+
+        // Progress bar tick interval (every 250ms)
+        if (audioState.timerInterval) clearInterval(audioState.timerInterval);
+        audioState.timerInterval = setInterval(() => {
+          if (audioState.isPlaying && !audioState.isPaused) {
+            audioState.currentTime += 0.25;
+            if (audioState.currentTime >= audioState.totalDuration) {
+              audioState.currentTime = audioState.totalDuration;
+            }
+            window.AarogyamETailer.updateAudioProgressUI();
+          }
+        }, 250);
+      }
+
+      showToast(`🔊 '${audioState.currentTitle}' शुरू हुआ!`, "info");
+    },
+
+    updateAudioProgressUI: function () {
+      const fillEl = document.getElementById('universalAudioProgressFill');
+      const curTimeEl = document.getElementById('audioCurrentTimeDisplay');
+
+      const pct = Math.min(100, (audioState.currentTime / Math.max(1, audioState.totalDuration)) * 100);
+      if (fillEl) fillEl.style.width = `${pct}%`;
+
+      if (curTimeEl) {
+        const curSec = Math.floor(audioState.currentTime);
+        const mins = Math.floor(curSec / 60);
+        const secs = curSec % 60;
+        curTimeEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+    },
+
+    togglePlayPauseAudio: function () {
+      if (!audioState.isPlaying) {
+        // Start Master audio if none is playing
+        window.AarogyamETailer.playTutorialMasterAudio();
+        return;
+      }
+
+      const iconEl = document.getElementById('universalPlayPauseIcon');
+      const eqEl = document.getElementById('activePlayerEqualizer');
+
+      if (audioState.isPaused) {
+        // Resume
+        if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        } else if (audioPlayer.src) {
+          audioPlayer.play();
+        }
+        audioState.isPaused = false;
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.playbackState = 'playing';
+        }
+        if (iconEl) iconEl.textContent = '⏸️ पॉज़ करें';
+        if (eqEl) eqEl.classList.add('playing');
+        showToast("▶️ ऑडियो पुनः शुरू", "info");
+      } else {
+        // Pause
+        if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+          window.speechSynthesis.pause();
+        } else if (audioPlayer.src) {
+          audioPlayer.pause();
+        }
+        audioState.isPaused = true;
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.playbackState = 'paused';
+        }
+        if (iconEl) iconEl.textContent = '▶️ चलाएं';
+        if (eqEl) eqEl.classList.remove('playing');
+        showToast("⏸️ ऑडियो पॉज़ किया गया", "info");
+      }
+    },
+
+    seekAudioProgress: function (event, containerEl) {
+      if (!audioState.isPlaying) return;
+      const rect = containerEl.getBoundingClientRect();
+      const clickX = event.clientX - rect.left;
+      const pct = Math.max(0, Math.min(1, clickX / rect.width));
+      audioState.currentTime = pct * audioState.totalDuration;
+      window.AarogyamETailer.updateAudioProgressUI();
+      showToast(`⏱️ समय: ${Math.round(pct * 100)}% पर सेट`, "info");
+    },
+
+    stopAllAudio: function () {
+      audioState.isPlaying = false;
+      audioState.isPaused = false;
+      audioState.currentTime = 0;
+      if (audioState.timerInterval) {
+        clearInterval(audioState.timerInterval);
+        audioState.timerInterval = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (audioPlayer) {
+        audioPlayer.pause();
+        audioPlayer.loop = false;
+        audioPlayer.currentTime = 0;
+      }
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'none';
+      }
+      const fillEl = document.getElementById('universalAudioProgressFill');
+      const curTimeEl = document.getElementById('audioCurrentTimeDisplay');
+      const iconEl = document.getElementById('universalPlayPauseIcon');
+      const eqEl = document.getElementById('activePlayerEqualizer');
+
+      if (fillEl) fillEl.style.width = '0%';
+      if (curTimeEl) curTimeEl.textContent = '00:00';
       if (iconEl) iconEl.textContent = '▶️ चलाएं';
       if (eqEl) eqEl.classList.remove('playing');
-      showToast("⏸️ ऑडियो पॉज़ किया गया", "info");
-    }
-  },
+    },
 
-  seekAudioProgress: function (event, containerEl) {
-    if (!audioState.isPlaying) return;
-    const rect = containerEl.getBoundingClientRect();
-    const clickX = event.clientX - rect.left;
-    const pct = Math.max(0, Math.min(1, clickX / rect.width));
-    audioState.currentTime = pct * audioState.totalDuration;
-    window.AarogyamETailer.updateAudioProgressUI();
-    showToast(`⏱️ समय: ${Math.round(pct * 100)}% पर सेट`, "info");
-  },
+    toggleAudioLesson: function (id, url, summary) {
+      window.AarogyamETailer.playAudioWithProgressBar(id, 'ट्रेनिंग लेसन', 'आरोग्यम लीडर', summary, url);
+    },
 
-  stopAllAudio: function () {
-    audioState.isPlaying = false;
-    audioState.isPaused = false;
-    audioState.currentTime = 0;
-    if (audioState.timerInterval) {
-      clearInterval(audioState.timerInterval);
-      audioState.timerInterval = null;
-    }
-    if ('speechSynthesis' in window) {
+    playTutorialMasterAudio: function () {
+      if (!('speechSynthesis' in window)) {
+        alert('आपके ब्राउज़र में आवाज़ (Text-to-Speech) सपोर्ट नहीं है।');
+        return;
+      }
+
+      const btnText = document.getElementById('masterAudioPlayText');
+      const btnIcon = document.getElementById('masterAudioPlayIcon');
+
+      if (window.speechSynthesis.speaking && window._masterAudioPlaying) {
+        window.speechSynthesis.cancel();
+        window._masterAudioPlaying = false;
+        if (btnText) btnText.textContent = 'मास्टर ऑडियो सुनें';
+        if (btnIcon) btnIcon.textContent = '▶️';
+        return;
+      }
+
       window.speechSynthesis.cancel();
+      window._masterAudioPlaying = true;
+      if (btnText) btnText.textContent = '⏸️ ऑडियो रोकें';
+      if (btnIcon) btnIcon.textContent = '⏸️';
+
+      const p = (window.location.pathname || '').toLowerCase();
+      let text = "";
+
+      if (p.includes('dairy') || (document.getElementById('diaryGrowthProjectionBox') !== null) || (document.getElementById('acRadarSpeedometerContainer') !== null)) {
+        text = "नमस्ते साथियों! भारत की सबसे एडवांस डायरी का यह विशेष पेज है, जिसमें आप Auto Consumer यानी AC रडार से अपने मासिक व दैनिक लक्ष्य सेट कर सकते हैं। और यहाँ हम आपको बताएंगे कि आपने जिनको कॉल किया, WhatsApp किया या उधारी वसूली की, उसका पूरा हिसाब और स्पीडोमीटर कैसे लाइव काम करता है। ऊपर स्पीडोमीटर आपकी कुल बिक्री और वसूली की लाइव रफ्तार दिखाता है। पाँच सब-मीटर्स आपकी रोज़ाना की कॉल्स और WhatsApp को नापते हैं, और छह महीने ऑटोशिप से हर नियमित किसान को छठवें महीने सौ प्रतिशत मुफ़्त उपहार और दवा का लाभ मिलता है!";
+      } else if (p.includes('bahikhata') || (document.getElementById('kbCustomerList') !== null)) {
+        text = "नमस्ते साथियों! आरोग्यम डिजिटल बहीखाता आपका 100% मुफ़्त और सुरक्षित खाता-बुक है। नीचे लाल रंग के '+ ग्राहक जोड़ें' बटन से ग्राहक का नाम व मोबाइल नंबर जोड़ें। ग्राहक के नाम पर क्लिक करके 'आपने दिए' यानी उधार या 'आपको मिले' यानी जमा दर्ज करें। WhatsApp रिमाइंडर बटन से ग्राहक को तुरंत डिजिटल हिसाब और पुष्टि लिंक जाती है, और पासबुक देखें बटन से ग्राहक की पूरी ऑनलाइन पासबुक कभी भी देख सकते हैं!";
+      } else if (p.includes('todo') || (document.getElementById('todoKhataMasterBox') !== null)) {
+        text = "नमस्ते साथियों! यह आपका आज का दैनिक टू-डू और एक्शन प्लानर है। यहाँ तीन बड़े मास्टर बॉक्स हैं: सबसे ऊपर लाल बॉक्स में आज की उधारी वसूली और बहीखाता फॉलो-अप है, बीच में हरे बॉक्स में आज किसको कॉल या WhatsApp करना है उसकी प्राथमिकता सूची है, और नीचे नीले बॉक्स में आपकी बातचीत का पूरा रिमार्क पासबुक सुरक्षित रहता है। हर काम 15-15 नामों के पेज और फ़िल्टर के साथ बेहद आसान है!";
+      } else if (p.includes('followup') || (document.getElementById('tab-diary-followup') !== null)) {
+        text = "नमस्ते साथियों! यह आपका 1-टैप स्मार्ट फॉलो-अप CRM इंजन है। यहाँ आपके सभी किसान और टीम साथी एक कतार में सेट होते हैं। विषय और उत्पाद चुनते ही आपका हिंदी संदेश खुद तैयार हो जाता है। केवल हरा बटन दबाते ही किसान को WhatsApp जाएगा और अगला नाम तुरंत स्क्रीन पर आ जाएगा। कॉल के बाद आप तुरंत बातचीत का रिमार्क भी दर्ज कर सकते हैं!";
+      } else {
+        // default myteam.html entry page
+        text = "नमस्ते लीडर साथियों! माय टीम में आपका स्वागत है। यहाँ आप मात्र 30 सेकंड में किसी भी नए किसान या टीम साथी की सरल एंट्री कर सकते हैं। फ़ोन बुक या डायरी बटन से नंबर स्वतः भरें, श्रेणी चुनें और सुरक्षित करें। सुरक्षित करते ही आपका डेटा तुरंत फॉलो-अप, बहीखाता और रडार में जुड़ जाता है और आपको गेमिंग पॉइंट्स मिलते हैं!";
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'hi-IN';
+      utterance.rate = 0.95;
+
+      const voices = window.speechSynthesis.getVoices();
+      const hiVoice = voices.find(v => v.lang && (v.lang.includes('hi') || v.lang.includes('HI')));
+      if (hiVoice) utterance.voice = hiVoice;
+
+      utterance.onend = function () {
+        window._masterAudioPlaying = false;
+        if (btnText) btnText.textContent = 'मास्टर ऑडियो सुनें';
+        if (btnIcon) btnIcon.textContent = '▶️';
+      };
+
+      utterance.onerror = function () {
+        window._masterAudioPlaying = false;
+        if (btnText) btnText.textContent = 'मास्टर ऑडियो सुनें';
+        if (btnIcon) btnIcon.textContent = '▶️';
+      };
+
+      window.speechSynthesis.speak(utterance);
+    },
+
+    playCustomAudio: function (lessonId) {
+      let lessons = (publishedAudioLessons && publishedAudioLessons.length) ? publishedAudioLessons : ((catalogData && catalogData.audio_training_lessons) || []);
+      try {
+        const adminLessons = JSON.parse(localStorage.getItem('AI_ADMIN_AUDIO_LESSONS') || '[]');
+        if (Array.isArray(adminLessons) && adminLessons.length) {
+          lessons = adminLessons;
+        }
+      } catch (e) { }
+
+      const found = lessons.find(l => l.id === lessonId);
+      if (found && (found.summary || found.title)) {
+        window.AarogyamETailer.playAudioWithProgressBar(lessonId, found.title, found.speaker || 'ट्रेनर', found.summary || found.title, found.audio_url || '');
+      } else {
+        showToast("⚠️ ऑडियो लोड हो रहा है...", "info");
+      }
+    },
+
+    // ---------------------------------------------------------
+    // GOOGLE VOICE / SPEECH-TO-TEXT (बोलकर डेटा टाइप करें)
+    // ---------------------------------------------------------
+    startVoiceInput: function (targetInputId, micButtonId) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("⚠️ आपके ब्राउज़र में Google Voice Typing (Speech Recognition) सपोर्ट उपलब्ध नहीं है। कृपया Chrome/Edge का उपयोग करें।");
+        return;
+      }
+
+      const inputEl = document.getElementById(targetInputId);
+      const btnEl = micButtonId ? document.getElementById(micButtonId) : null;
+      if (!inputEl) return;
+
+      if (isVoiceRecording && voiceRecognition) {
+        voiceRecognition.stop();
+        isVoiceRecording = false;
+        if (btnEl) btnEl.classList.remove('listening');
+        showToast("🛑 माइक बंद हुआ", "info");
+        return;
+      }
+
+      try {
+        voiceRecognition = new SpeechRecognition();
+        voiceRecognition.lang = 'hi-IN'; // Default Hindi (also recognizes mixed Hinglish/English)
+        voiceRecognition.continuous = false;
+        voiceRecognition.interimResults = false;
+
+        if (btnEl) btnEl.classList.add('listening');
+        isVoiceRecording = true;
+        showToast("🎙️ बोलिए... (हिंदी/English में)", "success");
+
+        voiceRecognition.onresult = function (event) {
+          const transcript = event.results[0][0].transcript;
+          if (transcript) {
+            if (inputEl.value) {
+              inputEl.value = inputEl.value + ' ' + transcript;
+            } else {
+              inputEl.value = transcript;
+            }
+            showToast(`✅ टाइप हुआ: "${transcript}"`, "success");
+          }
+        };
+
+        voiceRecognition.onerror = function (event) {
+          console.warn("Voice input error:", event.error);
+          isVoiceRecording = false;
+          if (btnEl) btnEl.classList.remove('listening');
+          showToast("⚠️ आवाज़ स्पष्ट नहीं थी, पुनः बोलें", "info");
+        };
+
+        voiceRecognition.onend = function () {
+          isVoiceRecording = false;
+          if (btnEl) btnEl.classList.remove('listening');
+        };
+
+        voiceRecognition.start();
+      } catch (err) {
+        console.error("SpeechRecognition start error:", err);
+        isVoiceRecording = false;
+        if (btnEl) btnEl.classList.remove('listening');
+      }
+    },
+
+    playNextAudio: function () {
+      autoPlayNextAudio();
+    },
+
+    playPrevAudio: function () {
+      const prevLesson = getPrevAudioLesson(currentPlayingLessonId);
+      if (prevLesson) {
+        window.AarogyamETailer.playAudioWithProgressBar(
+          prevLesson.id,
+          prevLesson.title,
+          prevLesson.speaker || 'आरोग्यम लीडर',
+          prevLesson.summary || prevLesson.title,
+          prevLesson.audio_url || ''
+        );
+      } else {
+        showToast("ℹ️ यह पहला पाठ है", "info");
+      }
+    },
+
+    filterTrainingHub: function (cat) {
+      renderTrainingHub(cat);
+    },
+
+    renderTrainingHub: function () {
+      renderTrainingHub();
+    },
+
+    shareTrainingWhatsApp: function (title, summary, lessonId) {
+      const id = lessonId || currentPlayingLessonId || 'al_company_profile';
+      const baseUrl = getPublicShareBaseUrl();
+      const shareUrl = `${baseUrl}?audio=${encodeURIComponent(id)}&ref=${encodeURIComponent(vault.share_id || 'AI000004')}`;
+      const msg = `🎧 *आरोग्यम लीडरशिप मास्टरक्लास*\n\n📌 *${title || 'आरोग्यम मास्टरक्लास'}*\n\n${summary || ''}\n\n👉 *यहाँ क्लिक करके सीधे फ्री ऑडियो सुनें:*\n${shareUrl}`;
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+    },
+
+    shareTrainingNative: function (title, summary, lessonId) {
+      const id = lessonId || currentPlayingLessonId || 'al_company_profile';
+      const baseUrl = getPublicShareBaseUrl();
+      const shareUrl = `${baseUrl}?audio=${encodeURIComponent(id)}&ref=${encodeURIComponent(vault.share_id || 'AI000004')}`;
+      const msg = `🎧 *आरोग्यम लीडरशिप मास्टरक्लास*\n\n📌 *${title || 'आरोग्यम मास्टरक्लास'}*\n\n${summary || ''}\n\n👉 *यहाँ क्लिक करके सीधे फ्री ऑडियो सुनें:*\n${shareUrl}`;
+      if (navigator.share) {
+        navigator.share({
+          title: title || 'आरोग्यम मास्टरक्लास',
+          text: msg,
+          url: shareUrl
+        }).catch(() => { });
+      } else {
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+      }
+    },
+
+    sendSolutionNative: function (probId) {
+      if (!selectedProblem) return;
+      const msg = selectedProblem.whatsapp_msg || `${selectedProblem.title}\n${(selectedProblem.products || []).join(' + ')}`;
+      const shareUrl = getPublicShareBaseUrl();
+      if (navigator.share) {
+        navigator.share({
+          title: selectedProblem.title || 'आरोग्यम नुस्खा',
+          text: msg,
+          url: shareUrl
+        }).catch(() => { });
+      } else {
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+      }
+    },
+
+    startPendingAudioPlay: function () {
+      startPendingAudioPlay();
+    },
+
+    submitLeadAndPlayAudio: function (event) {
+      submitLeadAndPlayAudio(event);
+    },
+
+    closeLeadCaptureModal: function () {
+      const modal = document.getElementById('leadCaptureAudioModal');
+      if (modal) modal.classList.remove('show');
+    },
+
+    sendAutoshipAlertWhatsApp: function (name, phone, month, gift) {
+      const msg = `नमस्ते ${name} जी!\n\n🎁 आपके 6-Month Autoship का ${month}वां महीना पूरा हो रहा है। अगले महीने आपको *${gift}* 100% मुफ़्त मिलेगा!`;
+      window.open(`https://api.whatsapp.com/send?phone=91${phone}&text=${encodeURIComponent(msg)}`, '_blank');
+    },
+
+    incrementDsr: function (key, val) {
+      if (!vault.dsr_counters) vault.dsr_counters = {};
+      vault.dsr_counters[key] = (vault.dsr_counters[key] || 0) + val;
+      saveLocalVault();
+      renderDsrCounters();
+    },
+
+    toggleTodoTask: function (idx) {
+      if (vault.todo_tasks && vault.todo_tasks[idx]) {
+        vault.todo_tasks[idx].done = !vault.todo_tasks[idx].done;
+        saveLocalVault();
+        renderTodoList();
+      }
+    },
+
+    deleteTodoTask: function (idx) {
+      if (vault.todo_tasks) {
+        vault.todo_tasks.splice(idx, 1);
+        saveLocalVault();
+        renderTodoList();
+      }
+    },
+
+    addTodoPrompt: function () {
+      const title = prompt("नया टास्क दर्ज करें:");
+      if (title && title.trim()) {
+        vault.todo_tasks.unshift({
+          id: 'td_' + Date.now(),
+          title: title.trim(),
+          date: new Date().toISOString().split('T')[0],
+          done: false
+        });
+        saveLocalVault();
+        renderTodoList();
+      }
+    },
+
+    filterSurveyProblems: function (query) {
+      renderCategoryProblems(query);
+    },
+
+    setCustomCycleDate: function (val) {
+      vault.custom_cycle_end_date = val;
+      saveLocalVault();
+      updateClosingTimers();
+    },
+
+    // Marketing Engine Actions
+    selectMktLandingPage: function (lpId) {
+      selectedMktLpId = lpId;
+      renderMktLandingPages();
+      updateMktMessagePreview();
+      showToast("✅ लैंडिंग पेज चुना गया!", "info");
+    },
+
+    onMktCategoryChange: function (catId) {
+      populateMktHookTemplatesDropdown(catId);
+      updateMktMessagePreview();
+    },
+
+    onMktTemplateSelect: function (tmplId) {
+      updateMktMessagePreview();
+    },
+
+    shareMktWhatsAppBroadcast: function () {
+      const msg = document.getElementById('mktMessageBox')?.value || '';
+      if (!msg.trim()) {
+        showToast("⚠️ संदेश खाली है", "info");
+        return;
+      }
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+    },
+
+    shareMktNative: function () {
+      const msg = document.getElementById('mktMessageBox')?.value || '';
+      const link = document.getElementById('mktReferralLinkDisplay')?.value || window.location.href;
+      if (navigator.share) {
+        navigator.share({
+          title: 'आरोग्यम इंडिया — स्मार्ट ई-टेलर बिज़नेस',
+          text: msg,
+          url: link
+        }).catch(() => { });
+      } else {
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+      }
+    },
+
+    copyMktFullMessage: function () {
+      const msg = document.getElementById('mktMessageBox')?.value || '';
+      if (!msg) return;
+      navigator.clipboard.writeText(msg).then(() => {
+        showToast("📋 पूरा संदेश कॉपी हो गया!", "success");
+      }).catch(() => {
+        showToast("📋 मैसेज कॉपी हुआ", "info");
+      });
+    },
+
+    copyMktReferralLink: function () {
+      const link = document.getElementById('mktReferralLinkDisplay')?.value || '';
+      if (!link) return;
+      navigator.clipboard.writeText(link).then(() => {
+        showToast("📋 रेफरल लिंक कॉपी हो गया!", "success");
+      }).catch(() => {
+        showToast("📋 लिंक कॉपी हुआ", "info");
+      });
+    },
+
+    previewMktLandingPage: function () {
+      const link = document.getElementById('mktReferralLinkDisplay')?.value || '';
+      if (link) {
+        window.open(link, '_blank');
+      }
+    },
+
+    filterMktRecipients: function (cat) {
+      renderMktRecipients(cat);
+    },
+
+    sendMktToIndividual: function (phone, name) {
+      const msg = document.getElementById('mktMessageBox')?.value || '';
+      let personalizedMsg = msg;
+      if (name) {
+        personalizedMsg = personalizedMsg.replace('किसान मित्र', name).replace('{name}', name);
+      }
+      const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
+      const url = cleanPhone ?
+        `https://api.whatsapp.com/send?phone=91${cleanPhone}&text=${encodeURIComponent(personalizedMsg)}` :
+        `https://api.whatsapp.com/send?text=${encodeURIComponent(personalizedMsg)}`;
+      window.open(url, '_blank');
+    },
+
+    manualSyncNow: function () {
+      syncVaultToCloud(false);
     }
-    if (audioPlayer) {
-      audioPlayer.pause();
-      audioPlayer.loop = false;
-      audioPlayer.currentTime = 0;
-    }
-    if ('mediaSession' in navigator) {
-      navigator.mediaSession.playbackState = 'none';
-    }
-    const fillEl = document.getElementById('universalAudioProgressFill');
-    const curTimeEl = document.getElementById('audioCurrentTimeDisplay');
-    const iconEl = document.getElementById('universalPlayPauseIcon');
-    const eqEl = document.getElementById('activePlayerEqualizer');
+  };
 
-    if (fillEl) fillEl.style.width = '0%';
-    if (curTimeEl) curTimeEl.textContent = '00:00';
-    if (iconEl) iconEl.textContent = '▶️ चलाएं';
-    if (eqEl) eqEl.classList.remove('playing');
-  },
-
-  toggleAudioLesson: function (id, url, summary) {
-    window.AarogyamETailer.playAudioWithProgressBar(id, 'ट्रेनिंग लेसन', 'आरोग्यम लीडर', summary, url);
-  },
-
-  playTutorialMasterAudio: function () {
-    if (!('speechSynthesis' in window)) {
-      alert('आपके ब्राउज़र में आवाज़ (Text-to-Speech) सपोर्ट नहीं है।');
-      return;
-    }
-
-    const btnText = document.getElementById('masterAudioPlayText');
-    const btnIcon = document.getElementById('masterAudioPlayIcon');
-
-    if (window.speechSynthesis.speaking && window._masterAudioPlaying) {
-      window.speechSynthesis.cancel();
-      window._masterAudioPlaying = false;
-      if (btnText) btnText.textContent = 'मास्टर ऑडियो सुनें';
-      if (btnIcon) btnIcon.textContent = '▶️';
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-    window._masterAudioPlaying = true;
-    if (btnText) btnText.textContent = '⏸️ ऑडियो रोकें';
-    if (btnIcon) btnIcon.textContent = '⏸️';
-
-    const p = (window.location.pathname || '').toLowerCase();
-    let text = "";
-
-    if (p.includes('dairy') || (document.getElementById('diaryGrowthProjectionBox') !== null) || (document.getElementById('acRadarSpeedometerContainer') !== null)) {
-      text = "नमस्ते साथियों! भारत की सबसे एडवांस डायरी का यह विशेष पेज है, जिसमें आप Auto Consumer यानी AC रडार से अपने मासिक व दैनिक लक्ष्य सेट कर सकते हैं। और यहाँ हम आपको बताएंगे कि आपने जिनको कॉल किया, WhatsApp किया या उधारी वसूली की, उसका पूरा हिसाब और स्पीडोमीटर कैसे लाइव काम करता है। ऊपर स्पीडोमीटर आपकी कुल बिक्री और वसूली की लाइव रफ्तार दिखाता है। पाँच सब-मीटर्स आपकी रोज़ाना की कॉल्स और WhatsApp को नापते हैं, और छह महीने ऑटोशिप से हर नियमित किसान को छठवें महीने सौ प्रतिशत मुफ़्त उपहार और दवा का लाभ मिलता है!";
-    } else if (p.includes('bahikhata') || (document.getElementById('kbCustomerList') !== null)) {
-      text = "नमस्ते साथियों! आरोग्यम डिजिटल बहीखाता आपका 100% मुफ़्त और सुरक्षित खाता-बुक है। नीचे लाल रंग के '+ ग्राहक जोड़ें' बटन से ग्राहक का नाम व मोबाइल नंबर जोड़ें। ग्राहक के नाम पर क्लिक करके 'आपने दिए' यानी उधार या 'आपको मिले' यानी जमा दर्ज करें। WhatsApp रिमाइंडर बटन से ग्राहक को तुरंत डिजिटल हिसाब और पुष्टि लिंक जाती है, और पासबुक देखें बटन से ग्राहक की पूरी ऑनलाइन पासबुक कभी भी देख सकते हैं!";
-    } else if (p.includes('todo') || (document.getElementById('todoKhataMasterBox') !== null)) {
-      text = "नमस्ते साथियों! यह आपका आज का दैनिक टू-डू और एक्शन प्लानर है। यहाँ तीन बड़े मास्टर बॉक्स हैं: सबसे ऊपर लाल बॉक्स में आज की उधारी वसूली और बहीखाता फॉलो-अप है, बीच में हरे बॉक्स में आज किसको कॉल या WhatsApp करना है उसकी प्राथमिकता सूची है, और नीचे नीले बॉक्स में आपकी बातचीत का पूरा रिमार्क पासबुक सुरक्षित रहता है। हर काम 15-15 नामों के पेज और फ़िल्टर के साथ बेहद आसान है!";
-    } else if (p.includes('followup') || (document.getElementById('tab-diary-followup') !== null)) {
-      text = "नमस्ते साथियों! यह आपका 1-टैप स्मार्ट फॉलो-अप CRM इंजन है। यहाँ आपके सभी किसान और टीम साथी एक कतार में सेट होते हैं। विषय और उत्पाद चुनते ही आपका हिंदी संदेश खुद तैयार हो जाता है। केवल हरा बटन दबाते ही किसान को WhatsApp जाएगा और अगला नाम तुरंत स्क्रीन पर आ जाएगा। कॉल के बाद आप तुरंत बातचीत का रिमार्क भी दर्ज कर सकते हैं!";
-    } else {
-      // default myteam.html entry page
-      text = "नमस्ते लीडर साथियों! माय टीम में आपका स्वागत है। यहाँ आप मात्र 30 सेकंड में किसी भी नए किसान या टीम साथी की सरल एंट्री कर सकते हैं। फ़ोन बुक या डायरी बटन से नंबर स्वतः भरें, श्रेणी चुनें और सुरक्षित करें। सुरक्षित करते ही आपका डेटा तुरंत फॉलो-अप, बहीखाता और रडार में जुड़ जाता है और आपको गेमिंग पॉइंट्स मिलते हैं!";
-    }
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'hi-IN';
-    utterance.rate = 0.95;
-
-    const voices = window.speechSynthesis.getVoices();
-    const hiVoice = voices.find(v => v.lang && (v.lang.includes('hi') || v.lang.includes('HI')));
-    if (hiVoice) utterance.voice = hiVoice;
-
-    utterance.onend = function () {
-      window._masterAudioPlaying = false;
-      if (btnText) btnText.textContent = 'मास्टर ऑडियो सुनें';
-      if (btnIcon) btnIcon.textContent = '▶️';
-    };
-
-    utterance.onerror = function () {
-      window._masterAudioPlaying = false;
-      if (btnText) btnText.textContent = 'मास्टर ऑडियो सुनें';
-      if (btnIcon) btnIcon.textContent = '▶️';
-    };
-
-    window.speechSynthesis.speak(utterance);
-  },
-
-  playCustomAudio: function (lessonId) {
-    let lessons = (publishedAudioLessons && publishedAudioLessons.length) ? publishedAudioLessons : ((catalogData && catalogData.audio_training_lessons) || []);
+  // -------------------------------------------------------------
+  // 15.1 REMOTE ADMIN CONFIG & CLOSING DATE SYNC (ZERO EGRESS)
+  // -------------------------------------------------------------
+  async function syncRemoteAdminSettings() {
     try {
-      const adminLessons = JSON.parse(localStorage.getItem('AI_ADMIN_AUDIO_LESSONS') || '[]');
-      if (Array.isArray(adminLessons) && adminLessons.length) {
-        lessons = adminLessons;
+      const client = getActiveDbClient();
+      if (client) {
+        const { data } = await client
+          .from('site_configs')
+          .select('key, value');
+
+        if (data && Array.isArray(data)) {
+          data.forEach(row => {
+            if (row.key === 'smart_etailer_config' && row.value) {
+              const remoteConfig = row.value;
+              localStorage.setItem('AI_ADMIN_SMART_ETAILER_CONFIG', JSON.stringify(remoteConfig));
+              if (remoteConfig.official_cycle_end_date) {
+                vault.custom_cycle_end_date = remoteConfig.official_cycle_end_date.split('T')[0];
+                const customCycleInput = document.getElementById('customCycleDateInput');
+                if (customCycleInput) customCycleInput.value = vault.custom_cycle_end_date;
+                updateClosingTimers();
+              }
+              if (remoteConfig.announcement_ticker) {
+                const tickerEl = document.getElementById('liveAnnouncementTicker');
+                const tickerElTrack = document.getElementById('home-live-ticker-track');
+                if (tickerEl) tickerEl.textContent = remoteConfig.announcement_ticker;
+                if (tickerElTrack) tickerElTrack.textContent = remoteConfig.announcement_ticker;
+              }
+            } else if (row.key === 'custom_business_plans' && row.value) {
+              localStorage.setItem('AI_ADMIN_CUSTOM_PLANS', JSON.stringify(row.value));
+              renderCustomPlansAndOffers();
+            } else if (row.key === 'marketing_categories' && row.value) {
+              localStorage.setItem('AI_ADMIN_MARKETING_CATEGORIES', JSON.stringify(row.value));
+              if (document.getElementById('tab-marketing')?.classList.contains('active')) {
+                renderMarketingModule();
+              }
+            } else if (row.key === 'audio_lessons' && row.value) {
+              localStorage.setItem('AI_ADMIN_AUDIO_LESSONS', JSON.stringify(row.value));
+            }
+          });
+        }
+      }
+    } catch (err) { }
+  }
+
+  // -------------------------------------------------------------
+  // 16. INIT ENGINE CALL ON DOM READY
+  // -------------------------------------------------------------
+  async function initEngine() {
+    loadLocalVault();
+    // Comprehensive Auto-Purge of Legacy Test / Dummy Seeds across ALL localStorage keys
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith('AI_KHATABOOK') || k.startsWith('AAROGYAM_') || k.startsWith('AI_KB_') || k.startsWith('AI_DIARY_'))) {
+          try {
+            const raw = localStorage.getItem(k);
+            if (raw && (raw.startsWith('[') || raw.startsWith('{'))) {
+              let items = JSON.parse(raw);
+              if (Array.isArray(items)) {
+                const cleaned = items.filter(it => {
+                  const cName = ((it.customer_name || it.name || '') + '').toLowerCase();
+                  const mob = ((it.customer_mobile || it.mobile || '') + '').replace(/\D/g, '');
+                  const amt = Number(it.amount) || 0;
+                  const id = (it.id || '') + '';
+                  const sc = (it.short_code || '') + '';
+                  const isDummy = id.includes('seed') ||
+                    cName.includes('netsurf customer') ||
+                    cName.includes('rajesh') ||
+                    (cName === 'aarogyam' && amt === 0) ||
+                    amt === 124294 ||
+                    mob === '7976655444' || mob === '7976655443' || mob === '9999999999' ||
+                    sc === 'NC124K' || sc === 'AGM001';
+                  return !isDummy;
+                });
+                localStorage.setItem(k, JSON.stringify(cleaned));
+              }
+            }
+          } catch (_) { }
+        }
+      }
+    } catch (_) { }
+    // Initialize Smart Business Diary Components
+    cleanupAutoInjectedDiaryEntries();
+    updateDiaryHeroLevel();
+    render8LevelLockGrid();
+    renderEntryPageContactList(1);
+    renderDiaryLedger();
+    loadKbEntriesFromSupabase();
+    loadCloudSurveysIntoDiary();
+    renderDirectTeamCards();
+    renderDiaryFollowups();
+    setTimeout(() => {
+      handleMainSubjectChange('crop_doctor');
+      populateDiarySubItemDropdown('crop_doctor');
+      updateHubQueueProgressUI();
+    }, 200);
+    populateCustomFilterDropdowns();
+    renderTodoPlanner();
+    renderIncomeTarget();
+    renderCashflowSummary();
+    initTheme();
+    initUserProfile();
+    await loadDiagnosisCatalog();
+    initDualTimers();
+    renderAllViews();
+    setupMidnightAutoSyncSchedule();
+    syncRemoteAdminSettings();
+
+    checkIncomingKhataShortCode();
+    // Check URL search parameters for initial tab routing & Smart Deep-Links (Zero reload lag)
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab');
+      const audioParam = params.get('audio');
+      const refParam = params.get('ref');
+
+      if (refParam && !vault.share_id) {
+        vault.share_id = refParam;
+        saveLocalVault();
+      }
+
+      if (audioParam) {
+        switchTab('tab-training');
+        setTimeout(() => {
+          handleDeepLinkedAudio(audioParam);
+        }, 400);
+      } else if (tab) {
+        const targetTabId = tab.startsWith('tab-') ? tab : ('tab-' + tab);
+        switchTab(targetTabId);
+      }
+
+      // Handle Direct Contact Auto-Fill from Phonebook Navigation
+      const autofillMobile = params.get('autofillMobile');
+      const autofillName = params.get('autofillName');
+      const autofillPlace = params.get('autofillPlace');
+      const openAddParty = params.get('openAddParty');
+      const openCust = params.get('openCustomer') || params.get('customer');
+      if (openCust && typeof openCustomerLedger === 'function') {
+        setTimeout(() => {
+          openCustomerLedger(openCust);
+        }, 400);
+      }
+
+      if (autofillMobile || autofillName) {
+        setTimeout(() => {
+          if (openAddParty && typeof openAddPartyModal === 'function') {
+            openAddPartyModal();
+            if (document.getElementById('kbPartyMobile')) document.getElementById('kbPartyMobile').value = autofillMobile || '';
+            if (document.getElementById('kbPartyName')) document.getElementById('kbPartyName').value = autofillName || '';
+            if (document.getElementById('kbPartyPlace')) document.getElementById('kbPartyPlace').value = autofillPlace || '';
+            if (autofillMobile && typeof handleKbMobileAutoLookup === 'function') {
+              handleKbMobileAutoLookup(autofillMobile);
+            }
+          } else {
+            if (document.getElementById('diaryInputMobile')) document.getElementById('diaryInputMobile').value = autofillMobile || '';
+            if (document.getElementById('diaryInputName')) document.getElementById('diaryInputName').value = autofillName || '';
+            if (document.getElementById('diaryInputPlace')) document.getElementById('diaryInputPlace').value = autofillPlace || '';
+            const diaryForm = document.getElementById('smartDiaryForm');
+            if (diaryForm) {
+              diaryForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+          // Clean query parameters from URL so browser refreshes do NOT re-fill stale data
+          try {
+            const cleanUrl = window.location.pathname + (window.location.hash || '');
+            window.history.replaceState({}, document.title, cleanUrl);
+          } catch (_) { }
+        }, 500);
       }
     } catch (e) { }
-
-    const found = lessons.find(l => l.id === lessonId);
-    if (found && (found.summary || found.title)) {
-      window.AarogyamETailer.playAudioWithProgressBar(lessonId, found.title, found.speaker || 'ट्रेनर', found.summary || found.title, found.audio_url || '');
-    } else {
-      showToast("⚠️ ऑडियो लोड हो रहा है...", "info");
-    }
-  },
-
-  // ---------------------------------------------------------
-  // GOOGLE VOICE / SPEECH-TO-TEXT (बोलकर डेटा टाइप करें)
-  // ---------------------------------------------------------
-  startVoiceInput: function (targetInputId, micButtonId) {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      alert("⚠️ आपके ब्राउज़र में Google Voice Typing (Speech Recognition) सपोर्ट उपलब्ध नहीं है। कृपया Chrome/Edge का उपयोग करें।");
-      return;
-    }
-
-    const inputEl = document.getElementById(targetInputId);
-    const btnEl = micButtonId ? document.getElementById(micButtonId) : null;
-    if (!inputEl) return;
-
-    if (isVoiceRecording && voiceRecognition) {
-      voiceRecognition.stop();
-      isVoiceRecording = false;
-      if (btnEl) btnEl.classList.remove('listening');
-      showToast("🛑 माइक बंद हुआ", "info");
-      return;
-    }
-
-    try {
-      voiceRecognition = new SpeechRecognition();
-      voiceRecognition.lang = 'hi-IN'; // Default Hindi (also recognizes mixed Hinglish/English)
-      voiceRecognition.continuous = false;
-      voiceRecognition.interimResults = false;
-
-      if (btnEl) btnEl.classList.add('listening');
-      isVoiceRecording = true;
-      showToast("🎙️ बोलिए... (हिंदी/English में)", "success");
-
-      voiceRecognition.onresult = function (event) {
-        const transcript = event.results[0][0].transcript;
-        if (transcript) {
-          if (inputEl.value) {
-            inputEl.value = inputEl.value + ' ' + transcript;
-          } else {
-            inputEl.value = transcript;
-          }
-          showToast(`✅ टाइप हुआ: "${transcript}"`, "success");
-        }
-      };
-
-      voiceRecognition.onerror = function (event) {
-        console.warn("Voice input error:", event.error);
-        isVoiceRecording = false;
-        if (btnEl) btnEl.classList.remove('listening');
-        showToast("⚠️ आवाज़ स्पष्ट नहीं थी, पुनः बोलें", "info");
-      };
-
-      voiceRecognition.onend = function () {
-        isVoiceRecording = false;
-        if (btnEl) btnEl.classList.remove('listening');
-      };
-
-      voiceRecognition.start();
-    } catch (err) {
-      console.error("SpeechRecognition start error:", err);
-      isVoiceRecording = false;
-      if (btnEl) btnEl.classList.remove('listening');
-    }
-  },
-
-  playNextAudio: function () {
-    autoPlayNextAudio();
-  },
-
-  playPrevAudio: function () {
-    const prevLesson = getPrevAudioLesson(currentPlayingLessonId);
-    if (prevLesson) {
-      window.AarogyamETailer.playAudioWithProgressBar(
-        prevLesson.id,
-        prevLesson.title,
-        prevLesson.speaker || 'आरोग्यम लीडर',
-        prevLesson.summary || prevLesson.title,
-        prevLesson.audio_url || ''
-      );
-    } else {
-      showToast("ℹ️ यह पहला पाठ है", "info");
-    }
-  },
-
-  filterTrainingHub: function (cat) {
-    renderTrainingHub(cat);
-  },
-
-  renderTrainingHub: function () {
-    renderTrainingHub();
-  },
-
-  shareTrainingWhatsApp: function (title, summary, lessonId) {
-    const id = lessonId || currentPlayingLessonId || 'al_company_profile';
-    const baseUrl = getPublicShareBaseUrl();
-    const shareUrl = `${baseUrl}?audio=${encodeURIComponent(id)}&ref=${encodeURIComponent(vault.share_id || 'AI000004')}`;
-    const msg = `🎧 *आरोग्यम लीडरशिप मास्टरक्लास*\n\n📌 *${title || 'आरोग्यम मास्टरक्लास'}*\n\n${summary || ''}\n\n👉 *यहाँ क्लिक करके सीधे फ्री ऑडियो सुनें:*\n${shareUrl}`;
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-  },
-
-  shareTrainingNative: function (title, summary, lessonId) {
-    const id = lessonId || currentPlayingLessonId || 'al_company_profile';
-    const baseUrl = getPublicShareBaseUrl();
-    const shareUrl = `${baseUrl}?audio=${encodeURIComponent(id)}&ref=${encodeURIComponent(vault.share_id || 'AI000004')}`;
-    const msg = `🎧 *आरोग्यम लीडरशिप मास्टरक्लास*\n\n📌 *${title || 'आरोग्यम मास्टरक्लास'}*\n\n${summary || ''}\n\n👉 *यहाँ क्लिक करके सीधे फ्री ऑडियो सुनें:*\n${shareUrl}`;
-    if (navigator.share) {
-      navigator.share({
-        title: title || 'आरोग्यम मास्टरक्लास',
-        text: msg,
-        url: shareUrl
-      }).catch(() => { });
-    } else {
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-    }
-  },
-
-  sendSolutionNative: function (probId) {
-    if (!selectedProblem) return;
-    const msg = selectedProblem.whatsapp_msg || `${selectedProblem.title}\n${(selectedProblem.products || []).join(' + ')}`;
-    const shareUrl = getPublicShareBaseUrl();
-    if (navigator.share) {
-      navigator.share({
-        title: selectedProblem.title || 'आरोग्यम नुस्खा',
-        text: msg,
-        url: shareUrl
-      }).catch(() => { });
-    } else {
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-    }
-  },
-
-  startPendingAudioPlay: function () {
-    startPendingAudioPlay();
-  },
-
-  submitLeadAndPlayAudio: function (event) {
-    submitLeadAndPlayAudio(event);
-  },
-
-  closeLeadCaptureModal: function () {
-    const modal = document.getElementById('leadCaptureAudioModal');
-    if (modal) modal.classList.remove('show');
-  },
-
-  sendAutoshipAlertWhatsApp: function (name, phone, month, gift) {
-    const msg = `नमस्ते ${name} जी!\n\n🎁 आपके 6-Month Autoship का ${month}वां महीना पूरा हो रहा है। अगले महीने आपको *${gift}* 100% मुफ़्त मिलेगा!`;
-    window.open(`https://api.whatsapp.com/send?phone=91${phone}&text=${encodeURIComponent(msg)}`, '_blank');
-  },
-
-  incrementDsr: function (key, val) {
-    if (!vault.dsr_counters) vault.dsr_counters = {};
-    vault.dsr_counters[key] = (vault.dsr_counters[key] || 0) + val;
-    saveLocalVault();
-    renderDsrCounters();
-  },
-
-  toggleTodoTask: function (idx) {
-    if (vault.todo_tasks && vault.todo_tasks[idx]) {
-      vault.todo_tasks[idx].done = !vault.todo_tasks[idx].done;
-      saveLocalVault();
-      renderTodoList();
-    }
-  },
-
-  deleteTodoTask: function (idx) {
-    if (vault.todo_tasks) {
-      vault.todo_tasks.splice(idx, 1);
-      saveLocalVault();
-      renderTodoList();
-    }
-  },
-
-  addTodoPrompt: function () {
-    const title = prompt("नया टास्क दर्ज करें:");
-    if (title && title.trim()) {
-      vault.todo_tasks.unshift({
-        id: 'td_' + Date.now(),
-        title: title.trim(),
-        date: new Date().toISOString().split('T')[0],
-        done: false
-      });
-      saveLocalVault();
-      renderTodoList();
-    }
-  },
-
-  filterSurveyProblems: function (query) {
-    renderCategoryProblems(query);
-  },
-
-  setCustomCycleDate: function (val) {
-    vault.custom_cycle_end_date = val;
-    saveLocalVault();
-    updateClosingTimers();
-  },
-
-  // Marketing Engine Actions
-  selectMktLandingPage: function (lpId) {
-    selectedMktLpId = lpId;
-    renderMktLandingPages();
-    updateMktMessagePreview();
-    showToast("✅ लैंडिंग पेज चुना गया!", "info");
-  },
-
-  onMktCategoryChange: function (catId) {
-    populateMktHookTemplatesDropdown(catId);
-    updateMktMessagePreview();
-  },
-
-  onMktTemplateSelect: function (tmplId) {
-    updateMktMessagePreview();
-  },
-
-  shareMktWhatsAppBroadcast: function () {
-    const msg = document.getElementById('mktMessageBox')?.value || '';
-    if (!msg.trim()) {
-      showToast("⚠️ संदेश खाली है", "info");
-      return;
-    }
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-  },
-
-  shareMktNative: function () {
-    const msg = document.getElementById('mktMessageBox')?.value || '';
-    const link = document.getElementById('mktReferralLinkDisplay')?.value || window.location.href;
-    if (navigator.share) {
-      navigator.share({
-        title: 'आरोग्यम इंडिया — स्मार्ट ई-टेलर बिज़नेस',
-        text: msg,
-        url: link
-      }).catch(() => { });
-    } else {
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-    }
-  },
-
-  copyMktFullMessage: function () {
-    const msg = document.getElementById('mktMessageBox')?.value || '';
-    if (!msg) return;
-    navigator.clipboard.writeText(msg).then(() => {
-      showToast("📋 पूरा संदेश कॉपी हो गया!", "success");
-    }).catch(() => {
-      showToast("📋 मैसेज कॉपी हुआ", "info");
-    });
-  },
-
-  copyMktReferralLink: function () {
-    const link = document.getElementById('mktReferralLinkDisplay')?.value || '';
-    if (!link) return;
-    navigator.clipboard.writeText(link).then(() => {
-      showToast("📋 रेफरल लिंक कॉपी हो गया!", "success");
-    }).catch(() => {
-      showToast("📋 लिंक कॉपी हुआ", "info");
-    });
-  },
-
-  previewMktLandingPage: function () {
-    const link = document.getElementById('mktReferralLinkDisplay')?.value || '';
-    if (link) {
-      window.open(link, '_blank');
-    }
-  },
-
-  filterMktRecipients: function (cat) {
-    renderMktRecipients(cat);
-  },
-
-  sendMktToIndividual: function (phone, name) {
-    const msg = document.getElementById('mktMessageBox')?.value || '';
-    let personalizedMsg = msg;
-    if (name) {
-      personalizedMsg = personalizedMsg.replace('किसान मित्र', name).replace('{name}', name);
-    }
-    const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
-    const url = cleanPhone ?
-      `https://api.whatsapp.com/send?phone=91${cleanPhone}&text=${encodeURIComponent(personalizedMsg)}` :
-      `https://api.whatsapp.com/send?text=${encodeURIComponent(personalizedMsg)}`;
-    window.open(url, '_blank');
-  },
-
-  manualSyncNow: function () {
-    syncVaultToCloud(false);
   }
-};
 
-// -------------------------------------------------------------
-// 15.1 REMOTE ADMIN CONFIG & CLOSING DATE SYNC (ZERO EGRESS)
-// -------------------------------------------------------------
-async function syncRemoteAdminSettings() {
-  try {
-    const client = getActiveDbClient();
-    if (client) {
-      const { data } = await client
-        .from('site_configs')
-        .select('key, value');
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEngine);
+  } else {
+    initEngine();
+  }
 
-      if (data && Array.isArray(data)) {
-        data.forEach(row => {
-          if (row.key === 'smart_etailer_config' && row.value) {
-            const remoteConfig = row.value;
-            localStorage.setItem('AI_ADMIN_SMART_ETAILER_CONFIG', JSON.stringify(remoteConfig));
-            if (remoteConfig.official_cycle_end_date) {
-              vault.custom_cycle_end_date = remoteConfig.official_cycle_end_date.split('T')[0];
-              const customCycleInput = document.getElementById('customCycleDateInput');
-              if (customCycleInput) customCycleInput.value = vault.custom_cycle_end_date;
-              updateClosingTimers();
-            }
-            if (remoteConfig.announcement_ticker) {
-              const tickerEl = document.getElementById('liveAnnouncementTicker');
-              const tickerElTrack = document.getElementById('home-live-ticker-track');
-              if (tickerEl) tickerEl.textContent = remoteConfig.announcement_ticker;
-              if (tickerElTrack) tickerElTrack.textContent = remoteConfig.announcement_ticker;
-            }
-          } else if (row.key === 'custom_business_plans' && row.value) {
-            localStorage.setItem('AI_ADMIN_CUSTOM_PLANS', JSON.stringify(row.value));
-            renderCustomPlansAndOffers();
-          } else if (row.key === 'marketing_categories' && row.value) {
-            localStorage.setItem('AI_ADMIN_MARKETING_CATEGORIES', JSON.stringify(row.value));
-            if (document.getElementById('tab-marketing')?.classList.contains('active')) {
-              renderMarketingModule();
-            }
-          } else if (row.key === 'audio_lessons' && row.value) {
-            localStorage.setItem('AI_ADMIN_AUDIO_LESSONS', JSON.stringify(row.value));
-          }
-        });
-      }
-    }
-  } catch (err) { }
-}
-
-// -------------------------------------------------------------
-// 16. INIT ENGINE CALL ON DOM READY
-// -------------------------------------------------------------
-async function initEngine() {
-  loadLocalVault();
-  // Comprehensive Auto-Purge of Legacy Test / Dummy Seeds across ALL localStorage keys
-  try {
-    for (let i = localStorage.length - 1; i >= 0; i--) {
-      const k = localStorage.key(i);
-      if (k && (k.startsWith('AI_KHATABOOK') || k.startsWith('AAROGYAM_') || k.startsWith('AI_KB_') || k.startsWith('AI_DIARY_'))) {
-        try {
-          const raw = localStorage.getItem(k);
-          if (raw && (raw.startsWith('[') || raw.startsWith('{'))) {
-            let items = JSON.parse(raw);
-            if (Array.isArray(items)) {
-              const cleaned = items.filter(it => {
-                const cName = ((it.customer_name || it.name || '') + '').toLowerCase();
-                const mob = ((it.customer_mobile || it.mobile || '') + '').replace(/\D/g, '');
-                const amt = Number(it.amount) || 0;
-                const id = (it.id || '') + '';
-                const sc = (it.short_code || '') + '';
-                const isDummy = id.includes('seed') ||
-                  cName.includes('netsurf customer') ||
-                  cName.includes('rajesh') ||
-                  (cName === 'aarogyam' && amt === 0) ||
-                  amt === 124294 ||
-                  mob === '7976655444' || mob === '7976655443' || mob === '9999999999' ||
-                  sc === 'NC124K' || sc === 'AGM001';
-                return !isDummy;
-              });
-              localStorage.setItem(k, JSON.stringify(cleaned));
-            }
-          }
-        } catch (_) { }
-      }
-    }
-  } catch (_) { }
-  // Initialize Smart Business Diary Components
-  cleanupAutoInjectedDiaryEntries();
-  updateDiaryHeroLevel();
-  render8LevelLockGrid();
-  renderEntryPageContactList(1);
-  renderDiaryLedger();
-  loadKbEntriesFromSupabase();
-  loadCloudSurveysIntoDiary();
-  renderDirectTeamCards();
-  renderDiaryFollowups();
-  setTimeout(() => {
-    handleMainSubjectChange('crop_doctor');
-    populateDiarySubItemDropdown('crop_doctor');
-    updateHubQueueProgressUI();
-  }, 200);
-  populateCustomFilterDropdowns();
-  renderTodoPlanner();
-  renderIncomeTarget();
-  renderCashflowSummary();
-  initTheme();
-  initUserProfile();
-  await loadDiagnosisCatalog();
-  initDualTimers();
-  renderAllViews();
-  setupMidnightAutoSyncSchedule();
-  syncRemoteAdminSettings();
-
-  checkIncomingKhataShortCode();
-  // Check URL search parameters for initial tab routing & Smart Deep-Links (Zero reload lag)
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const tab = params.get('tab');
-    const audioParam = params.get('audio');
-    const refParam = params.get('ref');
-
-    if (refParam && !vault.share_id) {
-      vault.share_id = refParam;
-      saveLocalVault();
-    }
-
-    if (audioParam) {
-      switchTab('tab-training');
-      setTimeout(() => {
-        handleDeepLinkedAudio(audioParam);
-      }, 400);
-    } else if (tab) {
-      const targetTabId = tab.startsWith('tab-') ? tab : ('tab-' + tab);
-      switchTab(targetTabId);
-    }
-
-    // Handle Direct Contact Auto-Fill from Phonebook Navigation
-    const autofillMobile = params.get('autofillMobile');
-    const autofillName = params.get('autofillName');
-    const autofillPlace = params.get('autofillPlace');
-    const openAddParty = params.get('openAddParty');
-    const openCust = params.get('openCustomer') || params.get('customer');
-    if (openCust && typeof openCustomerLedger === 'function') {
-      setTimeout(() => {
-        openCustomerLedger(openCust);
-      }, 400);
-    }
-
-    if (autofillMobile || autofillName) {
-      setTimeout(() => {
-        if (openAddParty && typeof openAddPartyModal === 'function') {
-          openAddPartyModal();
-          if (document.getElementById('kbPartyMobile')) document.getElementById('kbPartyMobile').value = autofillMobile || '';
-          if (document.getElementById('kbPartyName')) document.getElementById('kbPartyName').value = autofillName || '';
-          if (document.getElementById('kbPartyPlace')) document.getElementById('kbPartyPlace').value = autofillPlace || '';
-          if (autofillMobile && typeof handleKbMobileAutoLookup === 'function') {
-            handleKbMobileAutoLookup(autofillMobile);
-          }
-        } else {
-          if (document.getElementById('diaryInputMobile')) document.getElementById('diaryInputMobile').value = autofillMobile || '';
-          if (document.getElementById('diaryInputName')) document.getElementById('diaryInputName').value = autofillName || '';
-          if (document.getElementById('diaryInputPlace')) document.getElementById('diaryInputPlace').value = autofillPlace || '';
-          const diaryForm = document.getElementById('smartDiaryForm');
-          if (diaryForm) {
-            diaryForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-        }
-        // Clean query parameters from URL so browser refreshes do NOT re-fill stale data
-        try {
-          const cleanUrl = window.location.pathname + (window.location.hash || '');
-          window.history.replaceState({}, document.title, cleanUrl);
-        } catch (_) { }
-      }, 500);
-    }
-  } catch (e) { }
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initEngine);
-} else {
-  initEngine();
-}
-
-}) (window, document);
+})(window, document);
 
 
 // Auto-play page audio greeting (with interaction fallback)
