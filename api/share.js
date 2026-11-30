@@ -5,7 +5,7 @@ const path = require('path');
 
 const SUPABASE_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
-const DEFAULT_FALLBACK_IMAGE = 'https://aarogyamindia.online/images/banners/og_image-bk015-sec_audio-ba-436589-2buf.webp';
+const DEFAULT_FALLBACK_IMAGE = 'https://aarogyamindia.online/images/banners/aarogyam-home-og.jpg';
 const HOST_ORIGIN = 'https://aarogyamindia.online';
 
 function readJsonSafely(filePath) {
