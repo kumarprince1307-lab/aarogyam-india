@@ -6284,22 +6284,11 @@ function sendAndNext(forcedMode) {
   const msg = document.getElementById('hubMessagePreviewText')?.value || '';
 
   if (mode === 'whatsapp') {
-    // If an image is attached, trigger native file share with WhatsApp!
-    if (hubAttachedImageFile && navigator.canShare && navigator.canShare({ files: [hubAttachedImageFile] })) {
-      if (typeof showToast === 'function') showToast('📸 फ़ोटो व संदेश तैयार! शेयर मेनू में WhatsApp चुनें।', 'info');
-      navigator.share({
-        files: [hubAttachedImageFile],
-        text: msg,
-        title: 'Aarogyam India'
-      }).catch(() => {
-        window.open(`https://api.whatsapp.com/send?phone=91${target.mobile}&text=${encodeURIComponent(msg)}`, '_blank');
-      });
-    } else {
-      if (hubAttachedImageFile && typeof showToast === 'function') {
-        showToast('💬 WhatsApp खुल रहा है! कृपया अटैचमेंट से फ़ोटो चुनें।', 'info');
-      }
-      window.open(`https://api.whatsapp.com/send?phone=91${target.mobile}&text=${encodeURIComponent(msg)}`, '_blank');
+    // Always open target contact's WhatsApp directly so 1-by-1 sequential queue works seamlessly
+    if (hubAttachedImageFile && typeof showToast === 'function') {
+      showToast('💬 WhatsApp खुल रहा है! कृपया अटैचमेंट (+) से फ़ोटो चुनें।', 'info');
     }
+    window.open(`https://api.whatsapp.com/send?phone=91${target.mobile}&text=${encodeURIComponent(msg)}`, '_blank');
     incrementTodayActionCount('wa');
   } else {
     window.location.href = `sms:${target.mobile}?body=${encodeURIComponent(msg)}`;
