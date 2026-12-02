@@ -510,13 +510,10 @@ function getWebinarOrVideoData(id, type, query) {
       thumb = `${HOST_ORIGIN}/${thumb}`;
     }
 
-    const isShortFormat = found?.format === 'short_reel' || String(found?.id || vidId).startsWith('VID_S') || cleanType === 'short' || found?.category === 'Shorts & Reels';
-    const defaultDesc = isShortFormat
-      ? `${found?.speaker || 'आरोग्यम विशेषज्ञ'} — 1-मिनट का प्रैक्टिकल कृषि वीडियो। AarogyamTube पर अभी देखें।`
-      : `${found?.speaker || 'आरोग्यम विशेषज्ञ'} — संपूर्ण कृषि मास्टरक्लास ट्रेनिंग गाइड। AarogyamTube पर अभी देखें।`;
+    const defaultDesc = (found?.speaker || 'AarogyamTube').trim();
 
     const title = (query.title || found?.title || 'AarogyamTube — कृषि वीडियो').trim();
-    const description = (query.desc || query.msg || query.message || found?.description || defaultDesc).replace(/\s+/g, ' ').trim();
+    const description = (query.desc || query.msg || query.message || found?.description || found?.desc || defaultDesc).replace(/\s+/g, ' ').trim();
 
     return {
       is_video: true,
