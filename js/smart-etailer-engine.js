@@ -3596,6 +3596,320 @@ ${link}
     closeRadarTargetModal();
   }
 
+  let isAllocatedTargetsListOpen = false;
+
+  function formatHindiTargetDate(dateStr) {
+    if (!dateStr || typeof dateStr !== 'string') return '';
+    const parts = dateStr.trim().split('-');
+    if (parts.length !== 3) return dateStr;
+    const yr = Number(parts[0]);
+    const mo = Number(parts[1]);
+    const dy = Number(parts[2]);
+    if (!yr || !mo || !dy || mo < 1 || mo > 12) return dateStr;
+    const months = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+    return `${String(dy).padStart(2, '0')} ${months[mo - 1]} ${yr}`;
+  }
+
+  function getTargetDaysRemainingInfo(endDateStr) {
+    if (!endDateStr || typeof endDateStr !== 'string') return { diffDays: null, badgeText: '', msgText: '' };
+    const parts = endDateStr.trim().split('-');
+    if (parts.length !== 3) return { diffDays: null, badgeText: '', msgText: '' };
+    const endD = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (isNaN(endD.getTime())) return { diffDays: null, badgeText: '', msgText: '' };
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const diffDays = Math.round((endD.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays > 1) {
+      return {
+        diffDays: diffDays,
+        badgeText: `⏳ ${diffDays} दिन शेष`,
+        msgText: `मात्र ${diffDays} दिन लक्ष्य के बचे हैं`
+      };
+    }
+    if (diffDays === 1) {
+      return {
+        diffDays: 1,
+        badgeText: '⚡ कल अंतिम दिन',
+        msgText: 'मात्र 1 दिन (कल अंतिम तारीख) लक्ष्य का बचा है'
+      };
+    }
+    if (diffDays === 0) {
+      return {
+        diffDays: 0,
+        badgeText: '🔥 आज अंतिम दिन',
+        msgText: 'आज लक्ष्य का अंतिम दिन है'
+      };
+    }
+    return {
+      diffDays: diffDays,
+      badgeText: `⚠️ ${Math.abs(diffDays)} दिन ओवरड्यू`,
+      msgText: `लक्ष्य की अंतिम तारीख ${Math.abs(diffDays)} दिन पहले बीत चुकी है`
+    };
+  }
+
+  function getEffectiveTargetDates(entry, radarTargets) {
+    const rt = radarTargets || getRadarTargets();
+    const useCustom = Boolean(entry && entry.target_dates_custom);
+    const startDate = (useCustom && entry.target_start_date) ? entry.target_start_date : (rt.startDate || (entry && entry.target_start_date) || '');
+    const endDate = (useCustom && entry.target_end_date) ? entry.target_end_date : (rt.endDate || (entry && entry.target_end_date) || '');
+    return { startDate, endDate };
+  }
+
+  function buildTargetFollowupWhatsAppMessage(entry, overrides = {}) {
+    const name = ((entry && entry.name) ? entry.name : 'साथी').trim();
+    const rt = getRadarTargets();
+    const effDates = getEffectiveTargetDates(entry, rt);
+    const startDateStr = overrides.startDate !== undefined && overrides.startDate !== '' ? overrides.startDate : effDates.startDate;
+    const endDateStr = overrides.endDate !== undefined && overrides.endDate !== '' ? overrides.endDate : effDates.endDate;
+    const targetAmt = overrides.targetAmount !== undefined ? Number(overrides.targetAmount) || 0 : (Number(entry && entry.target_amount) || 0);
+    const achievedAmt = overrides.achievedAmount !== undefined ? Number(overrides.achievedAmount) || 0 : (Number(entry && entry.achieved_amount) || 0);
+    const remainingAmt = Math.max(0, targetAmt - achievedAmt);
+    const pct = targetAmt > 0 ? Math.min(999, Math.round((achievedAmt / targetAmt) * 100)) : 0;
+
+    const startFmt = formatHindiTargetDate(startDateStr);
+    const endFmt = formatHindiTargetDate(endDateStr);
+    let periodText = 'इस माह';
+    if (startFmt && endFmt) periodText = `${startFmt} से ${endFmt}`;
+    else if (endFmt) periodText = endFmt;
+    else if (startFmt) periodText = `${startFmt} से`;
+
+    const daysInfo = getTargetDaysRemainingInfo(endDateStr);
+    const myName = getUserDisplayName();
+
+    let msg = `🙏 *नमस्कार ${name} जी,*\n\n`;
+    msg += `आपसे हमारी बात हुई थी जिसमें आपने *${periodText}* तक *₹${targetAmt.toLocaleString('hi-IN')}* के बिज़नेस का लक्ष्य तय किया था।\n\n`;
+    msg += `📊 *आपके लक्ष्य की ताज़ा रिपोर्ट:*\n`;
+    msg += `• 🎯 तय लक्ष्य: *₹${targetAmt.toLocaleString('hi-IN')}*\n`;
+    msg += `• 🏆 अब तक प्राप्त: *₹${achievedAmt.toLocaleString('hi-IN')} (${pct}%)*\n`;
+    msg += `• ⏳ बाकी लक्ष्य: *₹${remainingAmt.toLocaleString('hi-IN')}*\n`;
+    if (daysInfo.msgText) {
+      msg += `• 📅 समय शेष: *${daysInfo.msgText}*\n`;
+    }
+    msg += `\n`;
+    if (remainingAmt === 0 && achievedAmt > 0) {
+      msg += `🎉 *बधाई हो!* आपने अपना लक्ष्य पूरा कर लिया है। आगे की ग्रोथ के लिए भी मैं आपके साथ हूँ!\n\n`;
+    } else {
+      msg += `🤝 कृपया बताएं यदि आपको मेरी कोई मदद या सपोर्ट चाहिए — हमें मिलकर यह लक्ष्य हर हाल में पूरा करना है!\n\n`;
+    }
+    msg += `आपका शुभचिंतक,\n*${myName}*`;
+    return msg;
+  }
+
+  function shareTargetForContactOnWhatsApp(id, mobile, overrides = null) {
+    const cleanId = String(id || '').trim();
+    const cleanMob = sanitize10DigitMobile(mobile || id || '');
+    const entries = getLocalDiaryEntries();
+    const entry = entries.find(e =>
+      (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
+      (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
+    );
+    if (!entry) {
+      if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
+      return;
+    }
+
+    const effTarget = (overrides && overrides.targetAmount !== undefined) ? (Number(overrides.targetAmount) || 0) : (Number(entry.target_amount) || 0);
+    if (!(effTarget > 0)) {
+      if (typeof showToast === 'function') showToast('⚠️ कृपया पहले टारगेट राशि (₹) दर्ज करें!', 'warning');
+      else alert('कृपया पहले टारगेट राशि (₹) दर्ज करें!');
+      return;
+    }
+
+    const msg = buildTargetFollowupWhatsAppMessage(entry, overrides || {});
+    const targetMob = sanitize10DigitMobile(entry.mobile || cleanMob);
+    const waUrl = targetMob
+      ? `https://api.whatsapp.com/send?phone=91${targetMob}&text=${encodeURIComponent(msg)}`
+      : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+    window.open(waUrl, '_blank');
+
+    try {
+      if (!entry.activity_log) entry.activity_log = [];
+      entry.activity_log.unshift({
+        type: 'whatsapp',
+        remark: `🎯 टारगेट फॉलो-अप WhatsApp शेयर (₹${effTarget.toLocaleString('hi-IN')})`,
+        timestamp: new Date().toISOString()
+      });
+      saveLocalDiaryEntries(entries);
+      syncDiaryToVaultAsync(entries);
+      incrementTodayActionCount('wa');
+      if (typeof renderTodoPlanner === 'function') renderTodoPlanner();
+      if (typeof renderGrowthProjection === 'function') renderGrowthProjection();
+    } catch (_) { }
+  }
+
+  function shareTargetRemarkOnWhatsApp() {
+    const activeTarget = (typeof hubCurrentQueueIndex !== 'undefined') ? getHubQueueList()[hubCurrentQueueIndex] : null;
+    const rawId = document.getElementById('callRemarkContactId')?.value;
+    const targetId = rawId || activeTarget?.id || activeTarget?.mobile;
+    if (!targetId) {
+      if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
+      return;
+    }
+
+    const entries = getLocalDiaryEntries();
+    const entry = entries.find(item => (targetId && (item.id === targetId || sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(targetId))) || (activeTarget && sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(activeTarget.mobile)));
+    if (!entry) {
+      if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
+      return;
+    }
+
+    const inputTargetAmt = Number(document.getElementById('callRemarkTargetAmount')?.value) || 0;
+    const inputAchievedAmt = Number(document.getElementById('callRemarkAchievedAmount')?.value) || 0;
+    const inputStartDate = document.getElementById('callRemarkTargetStartDate')?.value || '';
+    const inputEndDate = document.getElementById('callRemarkTargetEndDate')?.value || '';
+
+    const finalTargetAmt = inputTargetAmt > 0 ? inputTargetAmt : (Number(entry.target_amount) || 0);
+    const totalAchievedAmt = (Number(entry.achieved_amount) || 0) + inputAchievedAmt;
+
+    shareTargetForContactOnWhatsApp(entry.id || entry.mobile, entry.mobile, {
+      targetAmount: finalTargetAmt,
+      achievedAmount: totalAchievedAmt,
+      startDate: inputStartDate,
+      endDate: inputEndDate
+    });
+  }
+
+  function toggleAllocatedTargetsList() {
+    isAllocatedTargetsListOpen = !isAllocatedTargetsListOpen;
+    renderAllocatedTargetsList();
+    if (isAllocatedTargetsListOpen) {
+      const container = document.getElementById('acRadarAllocatedListContainer');
+      if (container) {
+        setTimeout(() => {
+          container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 60);
+      }
+    }
+  }
+
+  function renderAllocatedTargetsList() {
+    const container = document.getElementById('acRadarAllocatedListContainer');
+    if (!container) return;
+
+    if (!isAllocatedTargetsListOpen) {
+      container.style.display = 'none';
+      container.innerHTML = '';
+      return;
+    }
+
+    container.style.display = 'block';
+    const entries = getLocalDiaryEntries();
+    const radarTargets = getRadarTargets();
+    const targetContacts = entries.filter(e => Number(e.target_amount) > 0);
+
+    // Pin/Starred first, then highest target amount
+    targetContacts.sort((a, b) => {
+      const aStar = isContactStarred(a.id, a.mobile) ? 1 : 0;
+      const bStar = isContactStarred(b.id, b.mobile) ? 1 : 0;
+      if (bStar !== aStar) return bStar - aStar;
+      return (Number(b.target_amount) || 0) - (Number(a.target_amount) || 0);
+    });
+
+    const headerHtml = `
+      <div style="background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border:1.5px solid #3b82f6; border-left:6px solid #0052cc; border-radius:12px; padding:10px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:1.25rem;">🎯</span>
+          <div>
+            <h4 style="margin:0; font-size:1.0rem; font-weight:900; color:#1e3a8a;">संपर्कों पर आवंटित टारगेट सूची (${targetContacts.length})</h4>
+            <span style="font-size:0.74rem; color:#1d4ed8; font-weight:700;">सीधे कॉल, रिमार्क व WhatsApp फॉलो-अप करें</span>
+          </div>
+        </div>
+        <button type="button" onclick="window.AarogyamETailer.toggleAllocatedTargetsList()"
+          style="background:#ffffff; color:#1e3a8a; border:1.5px solid #3b82f6; padding:4px 10px; border-radius:8px; font-size:0.78rem; font-weight:900; cursor:pointer;">✕ बंद करें</button>
+      </div>
+    `;
+
+    if (targetContacts.length === 0) {
+      container.innerHTML = headerHtml + `
+        <div style="text-align:center; padding:18px; background:#f8fafc; border:1.5px dashed #93c5fd; border-radius:12px; color:#1e3a8a; font-size:0.86rem; font-weight:800;">
+          📝 अभी किसी भी संपर्क पर टारगेट राशि आवंटित नहीं की गई है। किसी संपर्क के "📝 रिमार्क" मोडल में टारगेट राशि दर्ज करें!
+        </div>
+      `;
+      return;
+    }
+
+    const cardsHtml = targetContacts.map(e => {
+      const cId = (e.id != null && String(e.id).trim() !== '') ? String(e.id).trim() : (sanitize10DigitMobile(e.mobile) || e.mobile || '');
+      const isStarred = isContactStarred(cId, e.mobile);
+      const initial = (e.name || 'क').trim().charAt(0);
+      const logs = Array.isArray(e.activity_log) ? e.activity_log : [];
+      const lastLog = logs.length > 0 ? logs[0] : null;
+      const cleanNeed = formatNeedBadge(e.need);
+      const targetAmt = Number(e.target_amount) || 0;
+      const achievedAmt = Number(e.achieved_amount) || 0;
+      const remainingAmt = Math.max(0, targetAmt - achievedAmt);
+      const pct = targetAmt > 0 ? Math.min(999, Math.round((achievedAmt / targetAmt) * 100)) : 0;
+      const effDates = getEffectiveTargetDates(e, radarTargets);
+      const daysInfo = getTargetDaysRemainingInfo(effDates.endDate);
+      const startFmt = formatHindiTargetDate(effDates.startDate);
+      const endFmt = formatHindiTargetDate(effDates.endDate);
+      const periodLabel = (startFmt && endFmt) ? `${startFmt} से ${endFmt}` : (endFmt || startFmt || 'मासिक लक्ष्य');
+
+      return `
+        <div class="caller-contact-card" style="background:#ffffff; border:1.5px solid ${isStarred ? '#f59e0b' : '#cbd5e1'}; border-left:5px solid ${isStarred ? '#f59e0b' : '#0052cc'}; border-radius:14px; padding:12px 14px; box-shadow:0 3px 10px rgba(0,0,0,0.05); margin-bottom:10px;">
+          <div style="display:flex; align-items:flex-start; gap:12px; margin-bottom:8px;">
+            <div style="width:44px; height:44px; border-radius:50%; background:${isStarred ? 'linear-gradient(135deg, #fef3c7, #fde047)' : 'linear-gradient(135deg, #eff6ff, #dbeafe)'}; color:${isStarred ? '#b45309' : '#1d4ed8'}; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.15rem; flex-shrink:0; border:1.5px solid ${isStarred ? '#f59e0b' : '#93c5fd'}; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+              ${isStarred ? '⭐' : initial}
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:3px;">
+                <strong style="font-size:1.02rem; color:#0f172a; font-weight:900; line-height:1.35; word-break:break-word;">${e.name || 'संपर्क साथी'}</strong>
+                ${isStarred ? '<span style="font-size:0.70rem; background:#fef3c7; color:#b45309; font-weight:900; padding:2px 7px; border-radius:6px; border:1px solid #fde047;">📌 PINNED</span>' : ''}
+                ${daysInfo.badgeText ? `<span style="font-size:0.70rem; background:#eff6ff; color:#1d4ed8; font-weight:800; padding:2px 7px; border-radius:6px; border:1px solid #bfdbfe;">${daysInfo.badgeText}</span>` : ''}
+              </div>
+              <div style="font-size:0.86rem; color:#334155; font-weight:800; margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span style="white-space:nowrap; color:#0f172a; font-weight:900;">📞 +91 ${e.mobile}</span>
+                <span style="color:#64748b; font-weight:700;">• 📍 ${e.place || 'स्थानीय'}</span>
+                ${cleanNeed ? `<span style="font-size:0.75rem; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; padding:2px 7px; border-radius:6px; font-weight:800;">${cleanNeed}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; border:1px solid #dbeafe; border-radius:8px; padding:7px 10px; margin-bottom:8px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; font-size:0.77rem;">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <span style="color:#0052cc; font-weight:900;">🎯 लक्ष्य: ₹${targetAmt.toLocaleString('hi-IN')}</span>
+              <span style="color:#15803d; font-weight:900;">🏆 प्राप्त: ₹${achievedAmt.toLocaleString('hi-IN')} (${pct}%)</span>
+              <span style="color:${remainingAmt > 0 ? '#c2410c' : '#15803d'}; font-weight:900;">⏳ बाकी: ₹${remainingAmt.toLocaleString('hi-IN')}</span>
+            </div>
+            <span style="color:#475569; font-weight:700; font-size:0.72rem;">📅 ${periodLabel}</span>
+          </div>
+
+          ${lastLog ? `
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #0052cc; border-radius:6px; padding:6px 10px; margin-bottom:10px; font-size:0.78rem; color:#334155; line-height:1.35;">
+              <span style="font-weight:900; color:#0f172a;">📜 हालिया बातचीत:</span> ${lastLog.remark || 'कॉल / संपर्क गतिविधि'}
+              <span style="font-size:0.70rem; color:#64748b; margin-left:4px; font-weight:700;">(${new Date(lastLog.timestamp || Date.now()).toLocaleDateString('hi-IN')})</span>
+            </div>
+          ` : ''}
+
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; border-top:1px solid #f1f5f9; padding-top:10px;">
+            <button type="button" onclick="window.AarogyamETailer.openCallQueue('${cId}', '${e.mobile || ''}')"
+              style="flex:1; min-width:68px; min-height:36px; background:#16a34a; color:#ffffff; border:none; border-radius:8px; font-size:0.82rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer; box-shadow:0 2px 6px rgba(22,163,74,0.3);">
+              <span>📞</span> <span>कॉल</span>
+            </button>
+            <button type="button" onclick="window.AarogyamETailer.openContactHistoryModal('${cId}', '${e.mobile || ''}')"
+              style="flex:1; min-width:74px; min-height:36px; background:#eff6ff; color:#0052cc; border:1.5px solid #bfdbfe; border-radius:8px; font-size:0.80rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;">
+              <span>📜</span> <span>हिस्ट्री ${logs.length > 0 ? `(${logs.length})` : ''}</span>
+            </button>
+            <button type="button" onclick="window.AarogyamETailer.openRemarkAndPlanModal('${cId}', '${e.mobile || ''}')"
+              style="flex:1; min-width:74px; min-height:36px; background:#f0fdf4; color:#15803d; border:1.5px solid #86efac; border-radius:8px; font-size:0.80rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;">
+              <span>📝</span> <span>रिमार्क</span>
+            </button>
+            <button type="button" onclick="window.AarogyamETailer.shareTargetForContactOnWhatsApp('${cId}', '${e.mobile || ''}')"
+              style="flex:1; min-width:74px; min-height:36px; background:#25d366; color:#ffffff; border:none; border-radius:8px; font-size:0.80rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;">
+              <span>💬</span> <span>शेयर</span>
+            </button>
+            <button type="button" onclick="window.AarogyamETailer.toggleStarContact('${cId}', '${e.mobile || ''}')"
+              style="width:40px; min-height:36px; background:${isStarred ? '#fef3c7' : '#f8fafc'}; color:${isStarred ? '#d97706' : '#94a3b8'}; border:1.5px solid ${isStarred ? '#f59e0b' : '#cbd5e1'}; border-radius:8px; font-size:1.05rem; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">
+              ${isStarred ? '⭐' : '☆'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = headerHtml + cardsHtml;
+  }
+
   // Growth & Closing Projection Engine (Speedometer Cockpit, KPI Boxes Themed & Bahi Khata Due)
   function renderGrowthProjection() {
     const box = document.getElementById('diaryGrowthProjectionBox');
@@ -3807,9 +4121,13 @@ ${link}
             <div style="font-size:0.70rem; color:#166534; font-weight:700;">हासिल प्राप्ति (${overallPct}%)</div>
           </div>
 
-          <!-- Card 3: Allocated Target -->
-          <div style="background:#ffffff; border:2px solid #0052cc; border-radius:10px; padding:10px; text-align:center;">
-            <div style="font-size:0.74rem; color:#0052cc; font-weight:800;">📝 संपर्कों पर आवंटित</div>
+          <!-- Card 3: Allocated Target (Clickable List) -->
+          <div onclick="window.AarogyamETailer.toggleAllocatedTargetsList()"
+            style="background:#ffffff; border:2px solid #0052cc; border-radius:10px; padding:10px; text-align:center; cursor:pointer;"
+            title="क्लिक करके टारगेट दिए गए सभी संपर्कों की सूची देखें">
+            <div style="font-size:0.74rem; color:#0052cc; font-weight:800; display:flex; align-items:center; justify-content:center; gap:3px;">
+              <span>📝 संपर्कों पर आवंटित</span> <span style="font-size:0.65rem; text-decoration:underline;">🔍</span>
+            </div>
             <div style="font-size:1.15rem; font-weight:900; color:#0052cc; margin-top:2px;">₹${allocatedTarget.toLocaleString('hi-IN')}</div>
             <div style="font-size:0.70rem; color:#475569; font-weight:700;">टीम/ग्राहकों पर चढ़ा टारगेट</div>
           </div>
@@ -3895,6 +4213,7 @@ ${link}
           </div>
         </div>
       `;
+      if (isAllocatedTargetsListOpen) renderAllocatedTargetsList();
     }
 
     if (!box) return;
@@ -6336,6 +6655,11 @@ ${link}
       if (targetAmtEl) targetAmtEl.value = target.target_amount || '';
       const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
       if (achievedAmtEl) achievedAmtEl.value = '';
+      const effDates = getEffectiveTargetDates(target);
+      const tStartEl = document.getElementById('callRemarkTargetStartDate');
+      if (tStartEl) tStartEl.value = effDates.startDate || '';
+      const tEndEl = document.getElementById('callRemarkTargetEndDate');
+      if (tEndEl) tEndEl.value = effDates.endDate || '';
       if (nextDate) {
         const tom = new Date();
         tom.setDate(tom.getDate() + 1);
@@ -6720,6 +7044,7 @@ ${link}
     closeCallRemarkModal();
     if (typeof renderTodoPlanner === 'function') renderTodoPlanner();
     if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
+    if (typeof renderGrowthProjection === 'function') renderGrowthProjection();
 
     // Auto-advance Follow-up Hub Queue immediately on quick outcome to next contact
     if (typeof hubCurrentQueueIndex !== 'undefined') {
@@ -6760,6 +7085,10 @@ ${link}
     if (targetAmtEl) targetAmtEl.value = '';
     const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
     if (achievedAmtEl) achievedAmtEl.value = '';
+    const tStartEl = document.getElementById('callRemarkTargetStartDate');
+    if (tStartEl) tStartEl.value = '';
+    const tEndEl = document.getElementById('callRemarkTargetEndDate');
+    if (tEndEl) tEndEl.value = '';
     const remarkText = document.getElementById('callRemarkText');
     if (remarkText) remarkText.value = '';
   }
@@ -6780,6 +7109,13 @@ ${link}
     const nextDate = document.getElementById('callRemarkNextDate')?.value || '';
     const targetAmt = Number(document.getElementById('callRemarkTargetAmount')?.value) || 0;
     const achievedAmt = Number(document.getElementById('callRemarkAchievedAmount')?.value) || 0;
+    const targetStartDate = document.getElementById('callRemarkTargetStartDate')?.value || '';
+    const targetEndDate = document.getElementById('callRemarkTargetEndDate')?.value || '';
+    const radarTargets = getRadarTargets();
+    const isCustomTargetDates = Boolean(
+      (targetStartDate && targetStartDate !== (radarTargets.startDate || '')) ||
+      (targetEndDate && targetEndDate !== (radarTargets.endDate || ''))
+    );
 
     const entries = getLocalDiaryEntries();
     const entry = entries.find(item => (targetId && (item.id === targetId || sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(targetId))) || (activeTarget && sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(activeTarget.mobile)));
@@ -6790,11 +7126,23 @@ ${link}
         remark: finalRemark,
         target_amount: targetAmt,
         achieved_amount: achievedAmt,
+        target_start_date: targetStartDate || radarTargets.startDate || '',
+        target_end_date: targetEndDate || radarTargets.endDate || '',
         timestamp: new Date().toISOString(),
         next_followup_date: nextDate
       });
       if (nextDate) entry.next_followup_date = nextDate;
-      if (targetAmt > 0) entry.target_amount = targetAmt;
+      if (targetAmt > 0) {
+        entry.target_amount = targetAmt;
+        entry.target_dates_custom = isCustomTargetDates;
+        if (isCustomTargetDates) {
+          entry.target_start_date = targetStartDate;
+          entry.target_end_date = targetEndDate;
+        } else {
+          entry.target_start_date = '';
+          entry.target_end_date = '';
+        }
+      }
       if (achievedAmt > 0) entry.achieved_amount = (Number(entry.achieved_amount) || 0) + achievedAmt;
       entry.followup_done = true;
       saveLocalDiaryEntries(entries);
@@ -6807,6 +7155,7 @@ ${link}
     closeCallRemarkModal();
     renderDiaryFollowups();
     renderTodoPlanner();
+    if (typeof renderGrowthProjection === 'function') renderGrowthProjection();
 
     // Auto-advance Follow-up Hub Queue to next contact immediately
     if (typeof hubCurrentQueueIndex !== 'undefined') {
@@ -7165,12 +7514,17 @@ ${link}
       const nextDate = document.getElementById('callRemarkNextDate');
       const targetAmtEl = document.getElementById('callRemarkTargetAmount');
       const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
+      const tStartEl = document.getElementById('callRemarkTargetStartDate');
+      const tEndEl = document.getElementById('callRemarkTargetEndDate');
 
       if (targetIdInput) targetIdInput.value = entry.id || entry.mobile;
       if (targetNameEl) targetNameEl.textContent = `${entry.name} (+91 ${entry.mobile})`;
       if (remarkText) remarkText.value = '';
       if (targetAmtEl) targetAmtEl.value = entry.target_amount || '';
       if (achievedAmtEl) achievedAmtEl.value = '';
+      const effDates = getEffectiveTargetDates(entry);
+      if (tStartEl) tStartEl.value = effDates.startDate || '';
+      if (tEndEl) tEndEl.value = effDates.endDate || '';
       if (nextDate) {
         const tom = new Date();
         tom.setDate(tom.getDate() + 1);
@@ -7534,6 +7888,11 @@ ${link}
         mobile: e.mobile || '',
         place: e.place || 'स्थानीय',
         need: isAutoship ? `महीना ${e.autoship_month} पूरा` : (e.need || 'कृषि / उत्पाद'),
+        target_amount: Number(e.target_amount) || 0,
+        achieved_amount: Number(e.achieved_amount) || 0,
+        target_start_date: e.target_start_date || '',
+        target_end_date: e.target_end_date || '',
+        target_dates_custom: Boolean(e.target_dates_custom),
         activity_log: Array.isArray(e.activity_log) ? e.activity_log : [],
         title: `${e.name} (📞 +91 ${e.mobile})`,
         sub: `${e.place || 'स्थानीय'} • ${e.need || 'कृषि / उत्पाद'}`
@@ -7563,6 +7922,8 @@ ${link}
       filteredGeneral = filteredGeneral.filter(t => t.contactType === 'team' || (t.sub && t.sub.includes('टीम')));
     } else if (todoGeneralFilterType === 'autoship') {
       filteredGeneral = filteredGeneral.filter(t => t.type === 'autoship');
+    } else if (todoGeneralFilterType === 'target') {
+      filteredGeneral = filteredGeneral.filter(t => Number(t.target_amount) > 0);
     }
 
     // STAR / PIN SORTING: Starred contacts always come first!
@@ -7593,6 +7954,15 @@ ${link}
           const logs = Array.isArray(t.activity_log) ? t.activity_log : [];
           const lastLog = logs.length > 0 ? logs[0] : null;
           const cleanNeed = formatNeedBadge(t.need);
+          const tTargetAmt = Number(t.target_amount) || 0;
+          const tAchievedAmt = Number(t.achieved_amount) || 0;
+          const tRemainingAmt = Math.max(0, tTargetAmt - tAchievedAmt);
+          const tPct = tTargetAmt > 0 ? Math.min(999, Math.round((tAchievedAmt / tTargetAmt) * 100)) : 0;
+          const tEffDates = tTargetAmt > 0 ? getEffectiveTargetDates(t) : { startDate: '', endDate: '' };
+          const tDaysInfo = tTargetAmt > 0 ? getTargetDaysRemainingInfo(tEffDates.endDate) : { badgeText: '' };
+          const tStartFmt = tTargetAmt > 0 ? formatHindiTargetDate(tEffDates.startDate) : '';
+          const tEndFmt = tTargetAmt > 0 ? formatHindiTargetDate(tEffDates.endDate) : '';
+          const tPeriodLabel = (tStartFmt && tEndFmt) ? `${tStartFmt} से ${tEndFmt}` : (tEndFmt || tStartFmt || '');
 
           return `
           <div class="caller-contact-card" style="background:#ffffff; border:1.5px solid ${isStarred ? '#f59e0b' : '#cbd5e1'}; border-left:5px solid ${isStarred ? '#f59e0b' : '#16a34a'}; border-radius:14px; padding:12px 14px; box-shadow:0 3px 10px rgba(0,0,0,0.05); margin-bottom:10px;">
@@ -7615,6 +7985,17 @@ ${link}
               </div>
             </div>
 
+            ${tTargetAmt > 0 ? `
+              <div style="background:#f8fafc; border:1px solid #dbeafe; border-radius:8px; padding:7px 10px; margin-bottom:8px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; font-size:0.77rem;">
+                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                  <span style="color:#0052cc; font-weight:900;">🎯 लक्ष्य: ₹${tTargetAmt.toLocaleString('hi-IN')}</span>
+                  <span style="color:#15803d; font-weight:900;">🏆 प्राप्त: ₹${tAchievedAmt.toLocaleString('hi-IN')} (${tPct}%)</span>
+                  <span style="color:${tRemainingAmt > 0 ? '#c2410c' : '#15803d'}; font-weight:900;">⏳ बाकी: ₹${tRemainingAmt.toLocaleString('hi-IN')}</span>
+                </div>
+                <span style="color:#475569; font-weight:700; font-size:0.72rem;">${tPeriodLabel ? `📅 ${tPeriodLabel}` : ''}${tDaysInfo.badgeText ? ` (${tDaysInfo.badgeText})` : ''}</span>
+              </div>
+            ` : ''}
+
             <!-- Recent activity/remark preview if present -->
             ${lastLog ? `
               <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #0052cc; border-radius:6px; padding:6px 10px; margin-bottom:10px; font-size:0.78rem; color:#334155; line-height:1.35;">
@@ -7623,23 +8004,30 @@ ${link}
               </div>
             ` : ''}
 
-            <!-- Bottom: Action Buttons Row (📞 कॉल, 📜 हिस्ट्री, 📝 रिमार्क, ⭐ Star) -->
-            <div style="display:flex; align-items:center; gap:8px; border-top:1px solid #f1f5f9; padding-top:10px;">
+            <!-- Bottom: Action Buttons Row (📞 कॉल, 📜 हिस्ट्री, 📝 रिमार्क, 💬 शेयर, ⭐ Star) -->
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; border-top:1px solid #f1f5f9; padding-top:10px;">
               <button type="button" onclick="window.AarogyamETailer.openCallQueue('${t.contactId || ''}', '${t.mobile || ''}')" 
-                style="flex:1; min-height:36px; background:#16a34a; color:#ffffff; border:none; border-radius:8px; font-size:0.84rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; box-shadow:0 2px 6px rgba(22,163,74,0.3);" 
+                style="flex:1; min-width:66px; min-height:36px; background:#16a34a; color:#ffffff; border:none; border-radius:8px; font-size:0.84rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; box-shadow:0 2px 6px rgba(22,163,74,0.3);" 
                 title="कॉल करें">
                 <span>📞</span> <span>कॉल</span>
               </button>
               <button type="button" onclick="window.AarogyamETailer.openContactHistoryModal('${t.contactId || ''}', '${t.mobile || ''}')" 
-                style="flex:1; min-height:36px; background:#eff6ff; color:#0052cc; border:1.5px solid #bfdbfe; border-radius:8px; font-size:0.82rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;" 
+                style="flex:1; min-width:74px; min-height:36px; background:#eff6ff; color:#0052cc; border:1.5px solid #bfdbfe; border-radius:8px; font-size:0.82rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;" 
                 title="पूरी हिस्ट्री देखें">
                 <span>📜</span> <span>हिस्ट्री ${logs.length > 0 ? `(${logs.length})` : ''}</span>
               </button>
               <button type="button" onclick="window.AarogyamETailer.openRemarkAndPlanModal('${t.contactId || ''}', '${t.mobile || ''}')" 
-                style="flex:1; min-height:36px; background:#f0fdf4; color:#15803d; border:1.5px solid #86efac; border-radius:8px; font-size:0.82rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;" 
+                style="flex:1; min-width:74px; min-height:36px; background:#f0fdf4; color:#15803d; border:1.5px solid #86efac; border-radius:8px; font-size:0.82rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;" 
                 title="रिमार्क / योजना जोड़ें">
                 <span>📝</span> <span>रिमार्क</span>
               </button>
+              ${tTargetAmt > 0 ? `
+                <button type="button" onclick="window.AarogyamETailer.shareTargetForContactOnWhatsApp('${t.contactId || ''}', '${t.mobile || ''}')"
+                  style="flex:1; min-width:74px; min-height:36px; background:#25d366; color:#ffffff; border:none; border-radius:8px; font-size:0.82rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;"
+                  title="टारगेट रिपोर्ट WhatsApp पर शेयर करें">
+                  <span>💬</span> <span>शेयर</span>
+                </button>
+              ` : ''}
               <button type="button" onclick="window.AarogyamETailer.toggleStarContact('${t.contactId || ''}', '${t.mobile || ''}')" 
                 style="width:42px; min-height:36px; background:${isStarred ? '#fef3c7' : '#f8fafc'}; color:${isStarred ? '#d97706' : '#94a3b8'}; border:1.5px solid ${isStarred ? '#f59e0b' : '#cbd5e1'}; border-radius:8px; font-size:1.05rem; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;" 
                 title="${isStarred ? 'अनपिन करें' : 'पिन / स्टार करें'}">
@@ -10231,6 +10619,10 @@ ${link}
     saveRadarTargetModal: saveRadarTargetModal,
     getRadarTargets: getRadarTargets,
     saveRadarTargets: saveRadarTargets,
+    shareTargetRemarkOnWhatsApp: shareTargetRemarkOnWhatsApp,
+    shareTargetForContactOnWhatsApp: shareTargetForContactOnWhatsApp,
+    toggleAllocatedTargetsList: toggleAllocatedTargetsList,
+    renderAllocatedTargetsList: renderAllocatedTargetsList,
     saveCallRemark: saveCallRemark,
     openEditCategoryModal: openEditCategoryModal,
     closeEditCategoryModal: closeEditCategoryModal,

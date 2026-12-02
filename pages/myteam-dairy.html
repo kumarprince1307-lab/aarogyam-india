@@ -225,6 +225,10 @@
           <!-- Dynamically populated via renderGrowthProjection() with Speedometer & Gauges -->
         </div>
 
+        <div id="acRadarAllocatedListContainer" style="display:none; margin-top:14px;">
+          <!-- Dynamically populated when clicking 'संपर्कों पर आवंटित' card -->
+        </div>
+
         <!-- Dynamic Formula Targets (Retained hidden for backward compatibility) -->
         <div style="display:none;" id="acRadarDynamicFormulaGrid">
           <span id="acTargetBiofit"></span>
@@ -968,7 +972,7 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261124_v705_no_admin_links"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261130_v87_wa_queue_image"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261202_v88_target_dates_wa"></script>
   <script src="/js/myteam-tour.js?v=20261121_v21"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->
   <div class="game-modal-overlay" id="editCategoryModal"
@@ -1135,13 +1139,30 @@
             style="width:100%; padding:8px 10px; border:2px solid #000000; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; color:#0284c7; font-size:0.95rem;">
         </div>
       </div>
+      <div style="margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div>
+          <label style="display:block; font-size:0.82rem; font-weight:900; color:#000000; margin-bottom:4px;">📅 टारगेट
+            कब से:</label>
+          <input type="date" id="callRemarkTargetStartDate"
+            style="width:100%; padding:8px 10px; border:2px solid #000000; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; color:#000000; font-size:0.90rem;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.82rem; font-weight:900; color:#000000; margin-bottom:4px;">🏁 टारगेट
+            कब तक:</label>
+          <input type="date" id="callRemarkTargetEndDate"
+            style="width:100%; padding:8px 10px; border:2px solid #000000; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; color:#000000; font-size:0.90rem;">
+        </div>
+      </div>
       <div style="margin-bottom:14px;">
         <label style="display:block; font-size:0.86rem; font-weight:900; color:#000000; margin-bottom:4px;">अगली फॉलो-अप
           तारीख:</label>
         <input type="date" id="callRemarkNextDate"
           style="width:100%; padding:8px 10px; border:2px solid #000000; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; color:#000000; font-size:0.95rem;">
       </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+        <button type="button" onclick="window.AarogyamETailer.shareTargetRemarkOnWhatsApp()"
+          style="background:#25d366; color:#ffffff; border:2px solid #000000; padding:9px 12px; border-radius:6px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">💬
+          WhatsApp शेयर</button>
         <button type="button" onclick="window.AarogyamETailer.closeCallRemarkModal()"
           style="background:#f1f5f9; color:#000000; border:2px solid #000000; padding:9px 16px; border-radius:6px; font-weight:900; cursor:pointer;">रद्द
           करें</button>
