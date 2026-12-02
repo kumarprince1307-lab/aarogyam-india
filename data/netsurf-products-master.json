@@ -1,6 +1,6 @@
 {
   "version": "2026.3",
-  "updated_at": "2026-12-02T19:06:49.835Z",
+  "updated_at": "2026-12-02T19:38:26.256Z",
   "total_products": 60,
   "categories": [
     {
@@ -168,7 +168,7 @@
       "mrp": 600,
       "discount_pct": 0,
       "discounted_price": 600,
-      "image": "/images/products/product-biofit-vam-359042-03hr.webp",
+      "image": "/images/products/product-biofit-vam-232990-nmh8.webp",
       "description": "Biofit VAM एक फंगल बायो-फ़र्टिलाइज़र (Vesicular-Arbuscular Mycorrhiza) है जो पौधों की जड़ों के साथ सहजीवी संबंध बनाकर जड़ों का फैलाव व द्रव्यमान बढ़ाता है। यह मिट्टी में अघुलनशील पोषक तत्वों को घुलनशील बनाकर पौधों को उपलब्ध कराता है, जिससे जड़ों का मजबूत विकास, बेहतर फूल-फल, जड़ जनित रोगों से सुरक्षा और सूखे/तनाव सहन करने की क्षमता बढ़ती है।",
       "ingredients": "वेसिकुलर आर्बस्कुलर माइकोराइजा (Vesicular-Arbuscular Mycorrhiza - VAM) लाभकारी फंगल बीजाणु व जैविक संवर्धन माध्यम।",
       "dose": "बीज उपचार: 10 ग्राम प्रति 1 किग्रा बीज को पर्याप्त पानी में मिलाकर बुवाई से ठीक पहले उपचारित करें। ड्रिप व ड्रेंचिंग (मृदा प्रयोग): 100–200 ग्राम प्रति एकड़ को 200 लीटर पानी में मिलाकर खड़ी फसल के जड़ क्षेत्र के पास दें। वृक्ष उपचार: 5–10 ग्राम प्रति लीटर पानी में मिलाकर पेड़ की जड़ों के पास डालें।",
@@ -185,8 +185,8 @@
         "netsurf-products"
       ],
       "gallery_images": [
-        "/images/products/product-biofit-vam-_g3962_1-353963-xogl.webp",
-        "/images/products/product-biofit-vam-_g5897_1-365897-lxu3.webp"
+        "/images/products/product-biofit-vam-_g5725_1-245726-prz9.webp",
+        "/images/products/product-biofit-vam-_g8395_1-268395-trpq.webp"
       ]
     },
     {
