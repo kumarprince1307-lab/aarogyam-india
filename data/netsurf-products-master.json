@@ -1,6 +1,6 @@
 {
   "version": "2026.3",
-  "updated_at": "2026-12-02T19:38:26.102Z",
+  "updated_at": "2026-12-02T20:35:11.488Z",
   "total_products": 60,
   "categories": [
     {
@@ -183,10 +183,6 @@
         "medicinal-farming",
         "index",
         "netsurf-products"
-      ],
-      "gallery_images": [
-        "/images/products/product-biofit-vam-_g5725_1-245726-prz9.webp",
-        "/images/products/product-biofit-vam-_g8395_1-268395-trpq.webp"
       ]
     },
     {
