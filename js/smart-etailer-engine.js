@@ -5926,54 +5926,54 @@ ${link}
     ],
     // 1. किसान व जैविक फसल सुरक्षा (Biofit)
     all_products: [
-      { id: "ns_agri_stimrich", title: "🌾 स्टीमरिच (Biofit Stimrich) — 25-40% अधिक फुटाव व चमक", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_stimrich", benefit: "बीज अंकुरण, फुटाव, शाखाएं और उपज में 25-40% बढ़ोत्तरी करता है।" },
-      { id: "ns_agri_bio99", title: "💧 बायो-99 (Biofit Bio-99) — 100% सिलिकॉन स्प्रेडर व स्टीकर", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_bio99", benefit: "दवा को पत्तियों पर चिपकाता है और दवा की बर्बादी 40% कम करता है।" },
-      { id: "ns_health_joint", title: "🦵 नेचुरामोरे जॉइंट केयर (घुटनों, जोड़ों व कमर दर्द से मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_joint", benefit: "कार्टिलेज को मजबूत कर जोड़ों के पुराने दर्द और सूजन में चमत्कारी राहत देता है।" },
-      { id: "ns_prod_68977", title: "👩 महिलाओं का संपूर्ण पोषण (Multi-Vitamin For Women)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_68977", benefit: "महिलाओं की कमजोरी, थकान, कमर दर्द और हार्मोनल असंतुलन को दूर करता है।" },
-      { id: "ns_cattle_cfc", title: "🐄 Pet-Vet CFC Plus 1 KG (गाय-भैंस का दूध व फैट वर्धक)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_cattle_cfc", benefit: "दूध में 1 से 2 लीटर की वृद्धि, फैट में बढ़ोत्तरी और पशु को स्वस्थ रखता है।" },
-      { id: "ns_prod_98099", title: "🌸 स्पॉट इरेज़र एंटी-पिग्मेंटेशन क्रीम (झाइयां व काले धब्बे मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_98099", benefit: "चेहरे की झाइयों, डार्क स्पॉट्स और काले धब्बों को जड़ से हटाकर प्राकृतिक निखार देती है।" }
+      { id: "ns_agri_stimrich", title: "🌾 स्टीमरिच (Biofit Stimrich) — 25-40% अधिक फुटाव व चमक", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_stimrich", benefit: "बीज अंकुरण, फुटाव, शाखाएं और उपज में 25-40% बढ़ोत्तरी करता है।" },
+      { id: "ns_agri_bio99", title: "💧 बायो-99 (Biofit Bio-99) — 100% सिलिकॉन स्प्रेडर व स्टीकर", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_bio99", benefit: "दवा को पत्तियों पर चिपकाता है और दवा की बर्बादी 40% कम करता है।" },
+      { id: "ns_health_joint", title: "🦵 नेचुरामोरे जॉइंट केयर (घुटनों, जोड़ों व कमर दर्द से मुक्ति)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_joint", benefit: "कार्टिलेज को मजबूत कर जोड़ों के पुराने दर्द और सूजन में चमत्कारी राहत देता है।" },
+      { id: "ns_prod_68977", title: "👩 महिलाओं का संपूर्ण पोषण (Multi-Vitamin For Women)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_68977", benefit: "महिलाओं की कमजोरी, थकान, कमर दर्द और हार्मोनल असंतुलन को दूर करता है।" },
+      { id: "ns_cattle_cfc", title: "🐄 Pet-Vet CFC Plus 1 KG (गाय-भैंस का दूध व फैट वर्धक)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_cattle_cfc", benefit: "दूध में 1 से 2 लीटर की वृद्धि, फैट में बढ़ोत्तरी और पशु को स्वस्थ रखता है।" },
+      { id: "ns_prod_98099", title: "🌸 स्पॉट इरेज़र एंटी-पिग्मेंटेशन क्रीम (झाइयां व काले धब्बे मुक्ति)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_98099", benefit: "चेहरे की झाइयों, डार्क स्पॉट्स और काले धब्बों को जड़ से हटाकर प्राकृतिक निखार देती है।" }
     ],
 
     crop_doctor: [
-      { id: "ns_agri_stimrich", title: "🌱 स्टीमरिच (Biofit Stimrich) — 25-40% अधिक फुटाव व चमक", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_stimrich", benefit: "बीज अंकुरण, फुटाव, शाखाएं और उपज में 25-40% बढ़ोत्तरी करता है।" },
-      { id: "ns_agri_bio99", title: "💧 बायो-99 (Biofit Bio-99) — 100% सिलिकॉन स्प्रेडर व स्टीकर", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_bio99", benefit: "दवा को पत्तियों पर चिपकाता है और दवा की बर्बादी 40% कम करता है।" },
-      { id: "ns_agri_shet", title: "🌍 शेत (Biofit Shet) — मिट्टी को भुरभुरी व उपजाऊ बनाने वाला", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_shet", benefit: "मिट्टी के मित्र जीवाणुओं को जगाकर जमीन को उपजाऊ और नरम बनाता है।" },
-      { id: "ns_agri_wrapup", title: "🛡️ रैपअप (Biofit Wrapup) — फफूंद व रोग सुरक्षा कवच", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_wrapup", benefit: "फसल पर प्राकृतिक सुरक्षा कवच बनाकर फफूंद और रोगों से बचाता है।" },
-      { id: "ns_agri_npk", title: "🧪 एनपीके बायो-फर्टिलाइजर (Biofit NPK) — यूरिया/डीएपी का 50% विकल्प", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_npk", benefit: "नाइट्रोजन, फास्फोरस व पोटाश को जमीन से पौधों तक पहुंचाता है।" },
-      { id: "ns_agri_culture", title: "🍂 बायो-कल्चर (Compost Decomposer) — 45 दिन में शक्तिशाली जैविक खाद", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_agri_culture", benefit: "गोबर और फसल अवशेषों को तेजी से सड़ाकर सुपर-खाद बनाता है।" }
+      { id: "ns_agri_stimrich", title: "🌱 स्टीमरिच (Biofit Stimrich) — 25-40% अधिक फुटाव व चमक", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_stimrich", benefit: "बीज अंकुरण, फुटाव, शाखाएं और उपज में 25-40% बढ़ोत्तरी करता है।" },
+      { id: "ns_agri_bio99", title: "💧 बायो-99 (Biofit Bio-99) — 100% सिलिकॉन स्प्रेडर व स्टीकर", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_bio99", benefit: "दवा को पत्तियों पर चिपकाता है और दवा की बर्बादी 40% कम करता है।" },
+      { id: "ns_agri_shet", title: "🌍 शेत (Biofit Shet) — मिट्टी को भुरभुरी व उपजाऊ बनाने वाला", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_shet", benefit: "मिट्टी के मित्र जीवाणुओं को जगाकर जमीन को उपजाऊ और नरम बनाता है।" },
+      { id: "ns_agri_wrapup", title: "🛡️ रैपअप (Biofit Wrapup) — फफूंद व रोग सुरक्षा कवच", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_wrapup", benefit: "फसल पर प्राकृतिक सुरक्षा कवच बनाकर फफूंद और रोगों से बचाता है।" },
+      { id: "ns_agri_npk", title: "🧪 एनपीके बायो-फर्टिलाइजर (Biofit NPK) — यूरिया/डीएपी का 50% विकल्प", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_npk", benefit: "नाइट्रोजन, फास्फोरस व पोटाश को जमीन से पौधों तक पहुंचाता है।" },
+      { id: "ns_agri_culture", title: "🍂 बायो-कल्चर (Compost Decomposer) — 45 दिन में शक्तिशाली जैविक खाद", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_culture", benefit: "गोबर और फसल अवशेषों को तेजी से सड़ाकर सुपर-खाद बनाता है।" }
     ],
 
     // 2. महिला सौंदर्य व स्किनकेयर (Herbs & More)
     beauty_care: [
-      { id: "ns_prod_98099", title: "🌸 स्पॉट इरेज़र एंटी-पिग्मेंटेशन क्रीम (झाइयां व काले धब्बे मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_98099", benefit: "चेहरे की झाइयों, डार्क स्पॉट्स और काले धब्बों को जड़ से हटाकर प्राकृतिक निखार देती है।" },
-      { id: "ns_herbs_antiacne", title: "✨ एंटी एक्ने जेल (मुंहासे व पिम्पल्स समाधान)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_antiacne", benefit: "मुंहासों, दानों और तैलीय त्वचा से 100% प्राकृतिक सुरक्षा प्रदान करता है।" },
-      { id: "ns_herbs_undereye", title: "👁️ अंडर आई रिजुवेनेटिंग जेल (आंखों के काले घेरे व सूजन)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_undereye", benefit: "आंखों के नीचे के काले घेरों (Dark Circles) और थकान को दूर करता है।" },
-      { id: "ns_herbs_hairoil", title: "💇 स्कैल्प न्यूट्रिमेंट हेयर ऑयल (बालों का झड़ना रोके व घना बनाए)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_hairoil", benefit: "बालों की जड़ों को पोषण देकर बालों का गिरना रोकता है और नए बाल उगाता है।" },
-      { id: "ns_herbs_shampoo", title: "🧴 एंटी-डैंड्रफ व एंटी-हेयरफॉल हर्बल शैम्पू", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_shampoo", benefit: "रूसी (Dandruff) को जड़ से खत्म करता है और बालों को रेशमी बनाता है।" },
-      { id: "ns_herbs_facewash", title: "🌿 एंटी पॉल्यूशन फेस वॉश (धूल-मिट्टी व मैल से मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_facewash", benefit: "चेहरे की रोमछिद्रों की गहरी सफाई कर दिन भर ताजगी देता है।" },
-      { id: "ns_herbs_toothpaste", title: "🦷 हर्बल डेंटल पेस्ट (मसूड़ों से खून, पायरिया व बदबू मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_toothpaste", benefit: "दांतों का पीलापन, संवेदनशीलता और सांसों की दुर्गंध को दूर करता है।" },
-      { id: "ns_herbs_soap", title: "🧼 मॉइस्चराइजिंग सोप (त्वचा को कोमल व चमकदार बनाए)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_herbs_soap", benefit: "शुद्ध जड़ी-बूटियों से बना साबुन जो त्वचा को सूखा नहीं होने देता।" }
+      { id: "ns_prod_98099", title: "🌸 स्पॉट इरेज़र एंटी-पिग्मेंटेशन क्रीम (झाइयां व काले धब्बे मुक्ति)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_98099", benefit: "चेहरे की झाइयों, डार्क स्पॉट्स और काले धब्बों को जड़ से हटाकर प्राकृतिक निखार देती है।" },
+      { id: "ns_herbs_antiacne", title: "✨ एंटी एक्ने जेल (मुंहासे व पिम्पल्स समाधान)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_antiacne", benefit: "मुंहासों, दानों और तैलीय त्वचा से 100% प्राकृतिक सुरक्षा प्रदान करता है।" },
+      { id: "ns_herbs_undereye", title: "👁️ अंडर आई रिजुवेनेटिंग जेल (आंखों के काले घेरे व सूजन)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_undereye", benefit: "आंखों के नीचे के काले घेरों (Dark Circles) और थकान को दूर करता है।" },
+      { id: "ns_herbs_hairoil", title: "💇 स्कैल्प न्यूट्रिमेंट हेयर ऑयल (बालों का झड़ना रोके व घना बनाए)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_hairoil", benefit: "बालों की जड़ों को पोषण देकर बालों का गिरना रोकता है और नए बाल उगाता है।" },
+      { id: "ns_herbs_shampoo", title: "🧴 एंटी-डैंड्रफ व एंटी-हेयरफॉल हर्बल शैम्पू", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_shampoo", benefit: "रूसी (Dandruff) को जड़ से खत्म करता है और बालों को रेशमी बनाता है।" },
+      { id: "ns_herbs_facewash", title: "🌿 एंटी पॉल्यूशन फेस वॉश (धूल-मिट्टी व मैल से मुक्ति)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_facewash", benefit: "चेहरे की रोमछिद्रों की गहरी सफाई कर दिन भर ताजगी देता है।" },
+      { id: "ns_herbs_toothpaste", title: "🦷 हर्बल डेंटल पेस्ट (मसूड़ों से खून, पायरिया व बदबू मुक्ति)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_toothpaste", benefit: "दांतों का पीलापन, संवेदनशीलता और सांसों की दुर्गंध को दूर करता है।" },
+      { id: "ns_herbs_soap", title: "🧼 मॉइस्चराइजिंग सोप (त्वचा को कोमल व चमकदार बनाए)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_soap", benefit: "शुद्ध जड़ी-बूटियों से बना साबुन जो त्वचा को सूखा नहीं होने देता।" }
     ],
 
     // 3. स्वास्थ्य, पोषण व रोग समाधान (Naturamore)
     health_wellness: [
-      { id: "ns_health_joint", title: "🦵 नेचुरामोरे जॉइंट केयर (घुटनों, जोड़ों व कमर दर्द से मुक्ति)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_joint", benefit: "कार्टिलेज को मजबूत कर जोड़ों के पुराने दर्द और सूजन में चमत्कारी राहत देता है।" },
-      { id: "ns_prod_68977", title: "👩 महिलाओं का संपूर्ण पोषण (Multi-Vitamin For Women)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_68977", benefit: "महिलाओं की कमजोरी, थकान, कमर दर्द और हार्मोनल असंतुलन को दूर करता है।" },
-      { id: "ns_health_men", title: "💪 पुरुषों का ऊर्जा व स्टैमिना (Men's Wellness Capsules)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_men", benefit: "शारीरिक दुर्बलता दूर कर दिन भर चुस्ती, फुर्ती और ताकत बनाए रखता है।" },
-      { id: "ns_health_kids", title: "🧒 बच्चों का विकास व स्मृति (Naturamore For Kids)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_kids", benefit: "बच्चों की लंबाई, वजन, रोग प्रतिरोधक क्षमता (Immunity) और याददाश्त बढ़ाता है।" },
-      { id: "ns_prod_66758", title: "🔥 गैस व एसिडिटी समाधान (Klear Cdt Acidity Remedy)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_66758", benefit: "खट्टी डकारें, सीने में जलन और पुरानी एसिडिटी से तुरंत राहत देता है।" },
-      { id: "ns_prod_03157", title: "🍯 खांसी, कफ व गले की खराश (Klearkof Cough Remedy)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_03157", benefit: "बिना सुस्ती लाए सूखी और बलगम वाली खांसी को ठीक करता है।" },
-      { id: "ns_health_sugar", title: "🩸 शुगर व डायबिटीज केयर (Lifestyle Plus Capsules)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_health_sugar", benefit: "ब्लड शुगर लेवल को सामान्य रखने और पैंक्रियाज को सक्रिय करने में मददगार।" },
-      { id: "ns_prod_85933", title: "🫀 लिवर सुरक्षा व फैटी लिवर (Nutriliver Capsules)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_85933", benefit: "लिवर को डिटॉक्स कर भूख बढ़ाता है और फैटी लिवर में राहत देता है।" },
-      { id: "ns_prod_56695", title: "✨ ब्लड प्यूरिफायर (Blood Detox — कील, मुंहासे व चर्म रोग)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_56695", benefit: "खून को साफ कर त्वचा के रोगों, खुजली और एलर्जी से रक्षा करता है।" },
-      { id: "ns_prod_32472", title: "❤️ दिल की सुरक्षा व ओमेगा-3 (Omega Triple Strength)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_32472", benefit: "कोलेस्ट्रॉल को नियंत्रित कर दिल और नसों को स्वस्थ रखता है।" }
+      { id: "ns_health_joint", title: "🦵 नेचुरामोरे जॉइंट केयर (घुटनों, जोड़ों व कमर दर्द से मुक्ति)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_joint", benefit: "कार्टिलेज को मजबूत कर जोड़ों के पुराने दर्द और सूजन में चमत्कारी राहत देता है।" },
+      { id: "ns_prod_68977", title: "👩 महिलाओं का संपूर्ण पोषण (Multi-Vitamin For Women)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_68977", benefit: "महिलाओं की कमजोरी, थकान, कमर दर्द और हार्मोनल असंतुलन को दूर करता है।" },
+      { id: "ns_health_men", title: "💪 पुरुषों का ऊर्जा व स्टैमिना (Men's Wellness Capsules)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_men", benefit: "शारीरिक दुर्बलता दूर कर दिन भर चुस्ती, फुर्ती और ताकत बनाए रखता है।" },
+      { id: "ns_health_kids", title: "🧒 बच्चों का विकास व स्मृति (Naturamore For Kids)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_kids", benefit: "बच्चों की लंबाई, वजन, रोग प्रतिरोधक क्षमता (Immunity) और याददाश्त बढ़ाता है।" },
+      { id: "ns_prod_66758", title: "🔥 गैस व एसिडिटी समाधान (Klear Cdt Acidity Remedy)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_66758", benefit: "खट्टी डकारें, सीने में जलन और पुरानी एसिडिटी से तुरंत राहत देता है।" },
+      { id: "ns_prod_03157", title: "🍯 खांसी, कफ व गले की खराश (Klearkof Cough Remedy)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_03157", benefit: "बिना सुस्ती लाए सूखी और बलगम वाली खांसी को ठीक करता है।" },
+      { id: "ns_health_sugar", title: "🩸 शुगर व डायबिटीज केयर (Lifestyle Plus Capsules)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_sugar", benefit: "ब्लड शुगर लेवल को सामान्य रखने और पैंक्रियाज को सक्रिय करने में मददगार।" },
+      { id: "ns_prod_85933", title: "🫀 लिवर सुरक्षा व फैटी लिवर (Nutriliver Capsules)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_85933", benefit: "लिवर को डिटॉक्स कर भूख बढ़ाता है और फैटी लिवर में राहत देता है।" },
+      { id: "ns_prod_56695", title: "✨ ब्लड प्यूरिफायर (Blood Detox — कील, मुंहासे व चर्म रोग)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_56695", benefit: "खून को साफ कर त्वचा के रोगों, खुजली और एलर्जी से रक्षा करता है।" },
+      { id: "ns_prod_32472", title: "❤️ दिल की सुरक्षा व ओमेगा-3 (Omega Triple Strength)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_32472", benefit: "कोलेस्ट्रॉल को नियंत्रित कर दिल और नसों को स्वस्थ रखता है।" }
     ],
 
     // 4. पशुपालन, दूध व फैट वृद्धि (CFC Plus)
     pashupalan: [
-      { id: "ns_cattle_cfc", title: "🐄 Pet-Vet CFC Plus 1 KG (गाय-भैंस का दूध व फैट वर्धक)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_cattle_cfc", benefit: "दूध में 1 से 2 लीटर की वृद्धि, फैट में बढ़ोत्तरी और पशु को स्वस्थ रखता है।" },
-      { id: "ns_cattle_cfc_1kg", title: "🥛 Pet-Vet CFC Plus 500g (पशु पोषण पूरक)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_cattle_cfc_1kg", benefit: "पशु की पाचन शक्ति बढ़ाता है और समय पर गाभिन होने में मदद करता है।" },
-      { id: "ns_prod_00027", title: "🐕 Pet-Vet Breed 500g (पशु प्रजनन व स्वास्थ्य केयर)", link: "https://aarogyamindia.online/netsurf-products.html?prod=ns_prod_00027", benefit: "पशुओं की रोग प्रतिरोधक क्षमता और संपूर्ण शारीरिक शक्ति बढ़ाता है।" }
+      { id: "ns_cattle_cfc", title: "🐄 Pet-Vet CFC Plus 1 KG (गाय-भैंस का दूध व फैट वर्धक)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_cattle_cfc", benefit: "दूध में 1 से 2 लीटर की वृद्धि, फैट में बढ़ोत्तरी और पशु को स्वस्थ रखता है।" },
+      { id: "ns_cattle_cfc_1kg", title: "🥛 Pet-Vet CFC Plus 500g (पशु पोषण पूरक)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_cattle_cfc_1kg", benefit: "पशु की पाचन शक्ति बढ़ाता है और समय पर गाभिन होने में मदद करता है।" },
+      { id: "ns_prod_00027", title: "🐕 Pet-Vet Breed 500g (पशु प्रजनन व स्वास्थ्य केयर)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_00027", benefit: "पशुओं की रोग प्रतिरोधक क्षमता और संपूर्ण शारीरिक शक्ति बढ़ाता है।" }
     ],
 
     // 5. यूट्यूब वीडियो (Aarogyam Tube Verified Videos & Shorts)
@@ -5997,13 +5997,13 @@ ${link}
       { id: "WP_PANCHANG", title: "📅 दैनिक मौसम व डिजिटल कृषि पंचांग", link: "https://aarogyamindia.online/krishi-panchang.html", benefit: "लाइव मौसम अलर्ट, नक्षत्र बुवाई व सटीक कृषि सुझाव।" },
       { id: "WP_MANDI", title: "📊 देश की प्रमुख मंडियों के लाइव थोक भाव", link: "https://aarogyamindia.online/mandi.html", benefit: "नीमच, मंदसौर, नासिक सहित सभी फसलों के आज के ताजा मंडी भाव।" },
       { id: "WP_TUBE", title: "🎥 आरोग्यम ट्यूब — किसान परिणाम व ट्रेनिंग वीडियो", link: "https://aarogyamindia.online/tube.html", benefit: "सफल किसानों के वास्तविक वीडियो, स्प्रे डेमो व इंटरव्यू।" },
-      { id: 'page_cat', title: '🌾 संपूर्ण जैविक उत्पाद कैटलॉग व डिस्काउंट ऑफर', link: 'https://aarogyamindia.online/netsurf-products.html', benefit: 'सभी बायोफिट, नेचुरामोरे व पर्सनल केयर उत्पादों की विस्तृत जानकारी व ऑर्डर।' },
-      { id: 'page_health', title: '🩺 संपूर्ण हेल्थ केयर, पोषण व रोग मुक्ति पोर्टल', link: 'https://aarogyamindia.online/health.html', benefit: 'जोड़ों के दर्द, डायबिटीज, गैस-एसिडिटी व महिलाओं के स्वास्थ्य का समाधान।' },
+      { id: 'page_cat', title: '🌾 संपूर्ण जैविक उत्पाद कैटलॉग व डिस्काउंट ऑफर', link: 'https://aarogyamindia.online/categories/netsurf-products.html', benefit: 'सभी बायोफिट, नेचुरामोरे व पर्सनल केयर उत्पादों की विस्तृत जानकारी व ऑर्डर।' },
+      { id: 'page_health', title: '🩺 संपूर्ण हेल्थ केयर, पोषण व रोग मुक्ति पोर्टल', link: 'https://aarogyamindia.online/categories/health.html', benefit: 'जोड़ों के दर्द, डायबिटीज, गैस-एसिडिटी व महिलाओं के स्वास्थ्य का समाधान।' },
       { id: 'page_pashu', title: '🐄 पशुपालन, उन्नत डेयरी बुलेटिन व दूध वृद्धि', link: 'https://aarogyamindia.online/pashu-palan.html', benefit: 'पशुओं की नस्ल सुधार, दूध वृद्धि, फैट और समय पर गाभिन होने की जानकारी।' },
       { id: 'page_panchang', title: '🗓️ कृषि पंचांग, मौसम व बुवाई कैलेंडर 2026', link: 'https://aarogyamindia.online/krishi-panchang.html', benefit: 'वैज्ञानिक बुवाई तारीखें, नक्षत्र व मौसम अनुसार कृषि योजना।' },
       { id: 'page_weather', title: '🌦️ आज का मौसम व सटीक 7-दिवसीय पूर्वानुमान', link: 'https://aarogyamindia.online/weather.html', benefit: 'बारिश, तापमान, आर्द्रता व आंधी-तूफान का सटीक गाँव-वार अलर्ट।' },
       { id: 'page_mandi', title: '📊 लाइव मंडी भाव व प्रमुख कृषि उपज दरें', link: 'https://aarogyamindia.online/mandi.html', benefit: 'मध्य प्रदेश व देश की प्रमुख मंडियों के ताज़ा न्यूनतम व अधिकतम भाव।' },
-      { id: 'page_netsurf', title: '💼 नेट्सर्फ़ संपूर्ण बिज़नेस व प्रोडक्ट पोर्टल', link: 'https://aarogyamindia.online/netsurf.html', benefit: 'नेट्सर्फ़ बिज़नेस प्लान, कमीशन स्लैब और डायरेक्ट सेलिंग टूल्स।' },
+      { id: 'page_netsurf', title: '💼 नेट्सर्फ़ संपूर्ण बिज़नेस व प्रोडक्ट पोर्टल', link: 'https://aarogyamindia.online/categories/netsurf.html', benefit: 'नेट्सर्फ़ बिज़नेस प्लान, कमीशन स्लैब और डायरेक्ट सेलिंग टूल्स।' },
       { id: 'page_ebooks', title: '📚 डिजिटल कृषि व स्वास्थ्य ई-लाइब्रेरी', link: 'https://aarogyamindia.online/ebooks/index.html', benefit: 'प्रमाणित कृषि, पशुपालन व स्वास्थ्य ई-बुक्स का डिजिटल संग्रह।' },
       { id: 'page_diary', title: '📕 आरोग्यम बहीखाता (100% मुफ़्त डिजिटल लेज़र)', link: 'https://aarogyamindia.online/pages/smart-etailer.html', benefit: 'उधारी-जमा का पक्का हिसाब, ऑटो पासबुक व तकादा प्रणाली।' }
     ],
@@ -6012,7 +6012,7 @@ ${link}
     ebooks_guides: [
       { id: 'eb_kharif', title: '📘 खरीफ मास्टर फसल सुरक्षा ई-बुक 2026', link: 'https://aarogyamindia.online/ebooks/kharif-master-guide-2026.html', benefit: 'सोयाबीन, मक्का, धान व कपास की कीट व रोग मुक्ति संपूर्ण वैज्ञानिक गाइड।' },
       { id: 'eb_pashu', title: '📕 उन्नत पशुपालन व 5-लीटर दूध वृद्धि ई-बुक', link: 'https://aarogyamindia.online/pashu-palan.html', benefit: 'डेयरी व्यापार को मुनाफ़े में बदलने और पशुओं को स्वस्थ रखने के गुप्त सूत्र।' },
-      { id: 'eb_health', title: '📗 प्राकृतिक स्वास्थ्य, निरोगी जीवन व आयुर्वेद ई-बुक', link: 'https://aarogyamindia.online/health.html', benefit: 'जीवनशैली के रोगों से बिना साइड-इफेक्ट मुक्ति पाने की घरेलू व आयुर्वेदिक विधियां।' }
+      { id: 'eb_health', title: '📗 प्राकृतिक स्वास्थ्य, निरोगी जीवन व आयुर्वेद ई-बुक', link: 'https://aarogyamindia.online/categories/health.html', benefit: 'जीवनशैली के रोगों से बिना साइड-इफेक्ट मुक्ति पाने की घरेलू व आयुर्वेदिक विधियां।' }
     ],
 
     // 8. सुविचार, शायरी व प्रेरणा संदेश (From Admin Marketing Templates)
@@ -6286,6 +6286,13 @@ ${link}
 
   let hubAttachedImageFile = null;
 
+  function updateHubSendButtonLabel() {
+    const btnSpan = document.querySelector('#btnHubSendWa span');
+    if (btnSpan) {
+      btnSpan.textContent = hubAttachedImageFile ? '📤 Share (Image + Msg) & Next ➔' : 'WhatsApp & Next ➔';
+    }
+  }
+
   function handleImageAttach(input) {
     const lbl = document.getElementById('hubImageAttachedLabel');
     const previewContainer = document.getElementById('hubImagePreviewContainer');
@@ -6296,17 +6303,19 @@ ${link}
     if (input.files && input.files[0]) {
       hubAttachedImageFile = input.files[0];
       attachedImageFileName = input.files[0].name;
-      if (lbl) lbl.textContent = `✓ फ़ोटो संलग्न: ${attachedImageFileName}`;
+      if (lbl) lbl.textContent = `✓ फ़ोटो संलग्न: ${attachedImageFileName} (Native Share सक्रिय)`;
       if (previewContainer && previewImg) {
         const reader = new FileReader();
         reader.onload = (e) => {
           previewImg.src = e.target.result;
           if (previewTitle) previewTitle.textContent = attachedImageFileName;
-          if (previewSize) previewSize.textContent = `${(hubAttachedImageFile.size / 1024).toFixed(1)} KB • WhatsApp पर शेयर होगी`;
+          if (previewSize) previewSize.textContent = `${(hubAttachedImageFile.size / 1024).toFixed(1)} KB • Native Share से इमेज + संदेश साथ जाएंगे`;
           previewContainer.style.display = 'flex';
         };
         reader.readAsDataURL(hubAttachedImageFile);
       }
+      updateHubSendButtonLabel();
+      updateHubPreviewText();
     } else {
       removeAttachedImage();
     }
@@ -6321,6 +6330,8 @@ ${link}
     if (lbl) lbl.textContent = '';
     const previewContainer = document.getElementById('hubImagePreviewContainer');
     if (previewContainer) previewContainer.style.display = 'none';
+    updateHubSendButtonLabel();
+    updateHubPreviewText();
   }
 
   function normalizeNeedKey(need) {
@@ -6432,7 +6443,9 @@ ${link}
     const shareId = getAppUserShareId();
     const items = hubCatalogData[mainSubj] || [];
     const item = items.find(i => i.id === subItemId) || items[0] || {};
-    const prodLink = (item.link || 'https://aarogyamindia.online') + '?ref=' + shareId + '&share_id=' + shareId;
+    const baseItemUrl = item.link || 'https://aarogyamindia.online';
+    const linkSep = baseItemUrl.includes('?') ? '&' : '?';
+    const prodLink = baseItemUrl + linkSep + 'ref=' + encodeURIComponent(shareId) + '&share_id=' + encodeURIComponent(shareId);
 
     // Check if custom message mode is active or user typed custom message:
     const customInput = document.getElementById('hubCustomMessageInput');
@@ -6580,7 +6593,21 @@ ${link}
       }
     }
 
+    if (hubAttachedImageFile) {
+      msg = stripPersonalGreetingForImageShare(msg, target);
+    }
     previewEl.value = msg;
+  }
+
+  function stripPersonalGreetingForImageShare(msg, target) {
+    let clean = String(msg || '');
+    if (target && target.name) {
+      const escaped = String(target.name).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (escaped) {
+        clean = clean.replace(new RegExp(`\\s*${escaped}\\s*`, 'g'), ' ');
+      }
+    }
+    return clean.replace(/नमस्ते\s+जी/g, 'नमस्ते जी').replace(/राम राम\s+जी/g, 'राम राम जी').trim();
   }
 
   function sendAndNext(forcedMode) {
@@ -6603,9 +6630,36 @@ ${link}
     const msg = document.getElementById('hubMessagePreviewText')?.value || '';
 
     if (mode === 'whatsapp') {
-      // Always open target contact's WhatsApp directly so 1-by-1 sequential queue works seamlessly
-      if (hubAttachedImageFile && typeof showToast === 'function') {
-        showToast('💬 WhatsApp खुल रहा है! कृपया अटैचमेंट (+) से फ़ोटो चुनें।', 'info');
+      if (hubAttachedImageFile) {
+        const shareMsg = stripPersonalGreetingForImageShare(msg, target);
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [hubAttachedImageFile] })) {
+          navigator.share({
+            files: [hubAttachedImageFile],
+            title: 'Aarogyam India',
+            text: shareMsg
+          }).then(() => {
+            incrementTodayActionCount('wa');
+            hubSentCount++;
+            hubCurrentQueueIndex++;
+            updateHubQueueProgressUI();
+            renderTodoPlanner();
+          }).catch((err) => {
+            if (err && err.name === 'AbortError') return;
+            if (typeof showToast === 'function') {
+              showToast('💬 Native Share उपलब्ध नहीं, WhatsApp खुल रहा है।', 'info');
+            }
+            window.open(`https://api.whatsapp.com/send?phone=91${target.mobile}&text=${encodeURIComponent(msg)}`, '_blank');
+            incrementTodayActionCount('wa');
+            hubSentCount++;
+            hubCurrentQueueIndex++;
+            updateHubQueueProgressUI();
+            renderTodoPlanner();
+          });
+          return;
+        }
+        if (typeof showToast === 'function') {
+          showToast('ℹ️ इस डिवाइस पर सीधे फ़ोटो शेयर सपोर्ट नहीं है — WhatsApp में (+) से फ़ोटो चुनें।', 'info');
+        }
       }
       window.open(`https://api.whatsapp.com/send?phone=91${target.mobile}&text=${encodeURIComponent(msg)}`, '_blank');
       incrementTodayActionCount('wa');

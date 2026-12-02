@@ -116,13 +116,37 @@
       background: #ef4444;
       color: #fff;
     }
+    body.cart-page-body {
+      padding-top: 0 !important;
+      margin: 0 !important;
+    }
+    body.cart-page-body .header-tiranga-animated .header-container {
+      height: auto !important;
+      min-height: 0 !important;
+      padding: 6px 12px !important;
+      gap: 8px !important;
+    }
+    body.cart-page-body .header-tiranga-animated .header-brand-wrap img {
+      height: 34px !important;
+      width: auto !important;
+    }
+    @media (max-width: 600px) {
+      .cart-item-row {
+        grid-template-columns: 64px 1fr;
+        gap: 10px 12px;
+      }
+      .cart-item-thumb {
+        width: 64px;
+        height: 86px;
+      }
+    }
   </style>
   <link rel="stylesheet" href="/css/user-notifications.css">
   <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261123_v703_final">
   <link rel="stylesheet" href="/css/home-revamp.css?v=20261125_v210">
 </head>
 
-<body>
+<body class="cart-page-body">
   <!-- =========================================
        1. STICKY LIVE REAL-TIME SOCIAL PROOF TICKER
   ========================================== -->
@@ -170,76 +194,6 @@
         </button>
       </div>
 
-    </div>
-  </header>
-
-  <!-- =========================================
-       1. BREAKING NEWS LIVE TICKER BAR
-  ========================================== -->
-  <div class="news-ticker-container">
-    <div class="ticker-badge-wrap">
-      <span class="ticker-pulse"></span>
-      <span>🚨 SPECIAL OFFERS</span>
-    </div>
-    <div class="ticker-content-track">
-      <div class="ticker-marquee-text">
-        🛒 आज ही आर्डर करें और ₹1,999 की VIP Pro मेम्बरशिप व 24×7 WhatsApp AI डॉक्टर सहायता 100% बिल्कुल FREE पाएं!   ✦   📢 10,000+ किसानों का पहला भरोसेमंद मंच!
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================
-       2. UNIVERSAL STORE HEADER
-  ========================================== -->
-  <header class="ebook-header" style="background: linear-gradient(90deg, #14532d 0%, #15803d 50%, #166534 100%);">
-    <div class="header-container">
-      <!-- Universal Left Drawer Trigger (Desktop & Mobile) -->
-      <button type="button" class="menu-button" onclick="window.openUniversalDrawer()" title="मेनू खोलें" style="background:transparent;border:none;color:#ffffff;font-size:1.5rem;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:6px;margin-right:10px;">
-        <i class="fa-solid fa-bars"></i>
-      </button>
-
-      <!-- Logo -->
-      <div class="logo">
-        <a href="ebook.html" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
-          <img src="../images/logo/logo.png" alt="Aarogyam India Logo" style="height:44px;width:auto;">
-          <span style="color:#ffffff;font-weight:900;font-size:1.15rem;letter-spacing:-0.5px;font-family:'Outfit',sans-serif;">
-            AAROGYAM <span style="color:#fde047;">CART</span>
-          </span>
-        </a>
-      </div>
-
-      <!-- Navigation Links (Desktop) -->
-      <nav class="ebook-navigation">
-        <ul>
-          <li><a href="../index.html">🏠 मुख्य पृष्ठ</a></li>
-          <li><a href="ebook.html">📚 ई-बुक स्टोर</a></li>
-          <li><a href="agriculture.html">🌱 कृषि गाइड</a></li>
-          <li><a href="wishlist.html">❤️ विशलिस्ट</a></li>
-          <li><a href="my-library.html">📖 मेरी लाइब्रेरी</a></li>
-        </ul>
-      </nav>
-
-      <!-- Header Right (Icons & User Profile) -->
-      <div class="header-right">
-        <!-- User Profile Box / Login -->
-        <div id="header-user-profile-box">
-          <a href="/pages/profile.html" class="header-icon" title="यूजर प्रोफ़ाइल">
-            <i class="fa-solid fa-user" style="color:#fff;"></i>
-          </a>
-        </div>
-
-        <!-- Wishlist Icon with Live Counter -->
-        <a href="wishlist.html" class="header-icon" title="विशलिस्ट" style="position:relative;">
-          <i class="fa-solid fa-heart" style="color:#fff;"></i>
-          <span id="wishlist-count-badge" class="cart-count" style="display:none;background:#ef4444;">0</span>
-        </a>
-
-        <!-- Cart Icon with Live Counter -->
-        <a href="cart.html" class="header-icon" title="शॉपिंग कार्ट" style="position:relative;">
-          <i class="fa-solid fa-cart-shopping" style="color:#fff;"></i>
-          <span id="cart-count-badge" class="cart-count">0</span>
-        </a>
-      </div>
     </div>
   </header>
 
@@ -396,8 +350,6 @@
   <script src="/js/universal-nav-drawer.js?v=20261123_v703_final"></script>
   <script src="/js/recent-purchase-toast.js"></script>
   <script src="../js/book-marketing-card.js"></script>
-  <script src="../js/cart.js"></script>
+  <script src="../js/cart.js?v=20261203_v2"></script>
 </body>
-</html>
-
 </html>

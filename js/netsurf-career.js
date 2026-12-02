@@ -596,12 +596,17 @@
       try {
         const res = await fetch(pUrl, { cache: 'no-store' });
         if (res.ok) {
-          const remoteData = await res.json();
+          const rawRemote = await res.json();
+          const remoteData = (typeof window.resolveLatestMasterCatalogData === 'function')
+            ? window.resolveLatestMasterCatalogData(rawRemote)
+            : rawRemote;
           if (remoteData && Array.isArray(remoteData.products) && remoteData.products.length > 0) {
             productsData = remoteData;
-            try {
-              localStorage.setItem('aim_netsurf_products_master', JSON.stringify(remoteData));
-            } catch (e) {}
+            if (remoteData === rawRemote) {
+              try {
+                localStorage.setItem('aim_netsurf_products_master', JSON.stringify(remoteData));
+              } catch (e) {}
+            }
             break;
           }
         }
@@ -619,6 +624,10 @@
     }
 
     if (productsData && productsData.products && productsData.products.length > 0) {
+      const quickCatLbl = document.getElementById('nsQuickCatalogCountLabel');
+      if (quickCatLbl) {
+        quickCatLbl.textContent = `${productsData.products.length} उत्पाद कैटलॉग व PDF`;
+      }
       // Dynamically render category tabs
       if (tabsContainer && productsData.categories && productsData.categories.length > 0) {
         let tabsHtml = `
@@ -638,7 +647,9 @@
       }
 
       // Dynamically render product cards
-      const targetPhone = currentSponsor.isPersonalized ? currentSponsor.phone : DEFAULT_SUPPORT_PHONE;
+      const resolvedAdv = (typeof window.getDualWhatsAppAdvisor === 'function') ? window.getDualWhatsAppAdvisor() : null;
+      const targetPhone = (resolvedAdv && resolvedAdv.phone) ? resolvedAdv.phone : (currentSponsor.isPersonalized ? currentSponsor.phone : DEFAULT_SUPPORT_PHONE);
+      const advisorDisplayName = (resolvedAdv && resolvedAdv.name) ? resolvedAdv.name : currentSponsor.name;
       let gridHtml = '';
 
       productsData.products.forEach(p => {
@@ -647,14 +658,25 @@
         const offerPrice = p.discounted_price || (discountPct ? Math.round(mrp * (1 - discountPct / 100)) : mrp);
         const imgSrc = resolveProductImg(p.image);
 
-        const waMsg = encodeURIComponent(`नमस्ते ${currentSponsor.name} जी! मुझे नेटसर्फ उत्पाद: *${p.name}* (MRP: ₹${mrp}, ऑफर रेट: ₹${offerPrice}, ${discountPct}% छूट) की जानकारी चाहिए व ऑर्डर करना है।`);
+        const waMsg = encodeURIComponent(`नमस्ते ${advisorDisplayName} जी! मुझे नेटसर्फ उत्पाद: *${p.name}* (MRP: ₹${mrp}, ऑफर रेट: ₹${offerPrice}, ${discountPct}% छूट) की जानकारी चाहिए व ऑर्डर करना है।`);
         const waOrderUrl = `https://api.whatsapp.com/send?phone=${targetPhone}&text=${waMsg}`;
+        const safeProdId = String(p.id || '').replace(/'/g, "\\'");
+        const safeJsName = String(p.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeJsImg = String(imgSrc || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeJsDose = String(p.dose || p.pack_size || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const cardImgs = (typeof window.getProductImageList === 'function')
+          ? window.getProductImageList({ ...p, image: imgSrc }, '/images/logo/logo.png').map(u => resolveProductImg(u))
+          : [imgSrc];
+        const cardGalleryHtml = (typeof window.renderProductGallerySlides === 'function')
+          ? window.renderProductGallerySlides(cardImgs, p.name, '/images/logo/logo.png', false)
+          : `<img src="${imgSrc}" alt="${p.name}" onerror="this.src='/images/logo/logo.png';" loading="lazy">`;
 
         gridHtml += `
           <div class="ns-product-card" data-product-cat="${p.category}" data-product-sub="${p.subcategory || ''}">
-            <div class="ns-product-img-wrap" style="position:relative;">
-              <img src="${imgSrc}" alt="${p.name}" onerror="this.src='/images/logo/logo.png';" loading="lazy">
-              ${p.badge ? `<span style="position:absolute;top:8px;left:8px;background:rgba(21,128,61,0.92);color:#fff;font-size:0.68rem;padding:3px 8px;border-radius:12px;font-weight:800;backdrop-filter:blur(4px);">${p.badge}</span>` : ''}
+            <div class="ns-product-img-wrap" style="position:relative;" onclick="window.location.href='/categories/netsurf-products.html?prod=${encodeURIComponent(p.id || '')}'">
+              ${cardGalleryHtml}
+              ${p.badge ? `<span style="position:absolute;top:8px;left:8px;background:rgba(21,128,61,0.92);color:#fff;font-size:0.68rem;padding:3px 8px;border-radius:12px;font-weight:800;backdrop-filter:blur(4px);z-index:3;">${p.badge}</span>` : ''}
+              ${discountPct > 0 ? `<span style="position:absolute;top:8px;right:8px;background:#dc2626;color:#fff;font-size:0.68rem;padding:3px 8px;border-radius:12px;font-weight:900;z-index:3;">${discountPct}% OFF</span>` : ''}
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
               <span class="ns-product-badge" style="background:#dcfce7;color:#15803d;font-size:0.72rem;padding:3px 8px;border-radius:12px;font-weight:700;">
@@ -697,17 +719,64 @@
               </div>
             ` : ''}
 
-            <div style="margin-top:auto;padding-top:10px;">
-              <a href="${waOrderUrl}" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#16a34a;color:#ffffff;font-weight:800;font-size:0.82rem;padding:9px 14px;border-radius:8px;text-decoration:none;box-shadow:0 3px 10px rgba(22,163,74,0.3);transition:all 0.2s;" onmouseover="this.style.background='#15803d'" onmouseout="this.style.background='#16a34a'">
-                <i class="fa-brands fa-whatsapp" style="font-size:1rem;"></i>
-                <span>ऑर्डर / WhatsApp पूछताछ</span>
+            <div style="margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;">
+              <button type="button" class="product-order-toggle-btn" data-compact-label="1" onclick="window.toggleProductSelection ? window.toggleProductSelection(this, '${safeProdId}', '${safeJsName}', ${offerPrice}, '${safeJsImg}', '${safeJsDose}') : window.open('${waOrderUrl}', '_blank')" style="background:#f59e0b;color:#0b1329;border:none;padding:9px 8px;border-radius:8px;font-size:0.78rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;" title="कार्ट में जोड़ें">
+                <i class="fa-solid fa-cart-plus"></i> <span>कार्ट</span>
+              </button>
+              <a href="${waOrderUrl}" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:4px;background:#16a34a;color:#ffffff;font-weight:900;font-size:0.78rem;padding:9px 8px;border-radius:8px;text-decoration:none;box-shadow:0 3px 10px rgba(22,163,74,0.28);" title="WhatsApp पर ऑर्डर करें">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>ऑर्डर</span>
               </a>
+              <button type="button" onclick="window.shareSingleNetsurfCareerProduct('${safeProdId}')" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#0284c7;color:#ffffff;font-weight:900;font-size:0.78rem;padding:9px 10px;border-radius:8px;border:none;cursor:pointer;box-shadow:0 3px 10px rgba(2,132,199,0.25);flex-shrink:0;" title="इस उत्पाद को शेयर करें">
+                <i class="fa-solid fa-share-nodes"></i>
+                <span>शेयर</span>
+              </button>
             </div>
           </div>
         `;
       });
 
+      window._nsCareerProductsList = productsData.products;
+      window.shareSingleNetsurfCareerProduct = function (prodId) {
+        const list = window._nsCareerProductsList || [];
+        const prod = list.find(x => x && String(x.id) === String(prodId));
+        if (!prod) return;
+        const mrp = parseInt(prod.mrp, 10) || 0;
+        const disc = parseInt(prod.discount_pct, 10) || 0;
+        const offerPrice = prod.discounted_price || (disc ? Math.round(mrp * (1 - disc / 100)) : mrp);
+        const shareId = (typeof window.getUnifiedShareId === 'function')
+          ? window.getUnifiedShareId()
+          : (currentSponsor.shareId || 'AI000004');
+        const shareUrl = `https://aarogyamindia.online/api/share?type=product&id=${encodeURIComponent(prod.id)}&ref=${encodeURIComponent(shareId)}`;
+        const priceLine = offerPrice > 0
+          ? `💰 *ऑफर रेट: ₹${offerPrice}*${mrp > offerPrice ? ` ~~₹${mrp}~~ (${disc}% छूट)` : ''}`
+          : '';
+        const descLine = prod.description ? `\n✨ ${prod.description}` : '';
+        const promoText = `🌿 *${prod.name}*\n${priceLine}${descLine}\n\n👉 *पूरी जानकारी व ऑर्डर करने के लिए अभी देखें:*\n${shareUrl}`;
+
+        if (typeof window.openUniversalShareModal === 'function') {
+          window.openUniversalShareModal({
+            title: prod.name,
+            text: promoText,
+            url: shareUrl,
+            image: resolveProductImg(prod.image)
+          });
+          return;
+        }
+        if (navigator.share) {
+          navigator.share({ title: prod.name, text: promoText, url: shareUrl }).catch(() => {});
+          return;
+        }
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(promoText)}`, '_blank');
+      };
+
       gridContainer.innerHTML = gridHtml;
+      if (typeof window.syncPageButtonStates === 'function') {
+        window.syncPageButtonStates();
+      }
+      if (typeof window.initProductImageSliders === 'function') {
+        window.initProductImageSliders();
+      }
     }
 
     // Attach Tab Filtering Listeners — AFTER innerHTML is set

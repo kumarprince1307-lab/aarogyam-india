@@ -676,10 +676,15 @@
       try {
         const res = await fetch('/data/netsurf-products-master.json?v=' + Date.now());
         if (res.ok) {
-          const d = await res.json();
+          const rawD = await res.json();
+          const d = (typeof window.resolveLatestMasterCatalogData === 'function')
+            ? window.resolveLatestMasterCatalogData(rawD)
+            : rawD;
           if (d && Array.isArray(d.products) && d.products.length > 0) {
             masterProductsCatalog = d.products;
-            try { localStorage.setItem('aim_netsurf_products_master', JSON.stringify(d)); } catch(e){}
+            if (d === rawD) {
+              try { localStorage.setItem('aim_netsurf_products_master', JSON.stringify(d)); } catch(e){}
+            }
             if (window.AAROGYAM_ACTIVE_PAGE_CMS) {
               renderDynamicProducts(window.AAROGYAM_ACTIVE_PAGE_CMS);
             }
@@ -702,9 +707,43 @@
     const isPashu = path.includes('pashu');
     const isHealthHub = path.includes('/categories/health.html') || path.endsWith('health.html');
 
+    // Collect candidate slugs for matching Admin Product Master `applicable_pages`
+    const rawFilename = ((path.split('/').pop() || 'index').replace('.html', '') || 'index').toLowerCase();
+    const pageSlugCandidates = new Set();
+    if (pageConfig && pageConfig.slug) {
+      pageSlugCandidates.add(String(pageConfig.slug).toLowerCase().trim());
+    }
+    if (path === '/' || path === '/index.html') {
+      pageSlugCandidates.add('index');
+    }
+    if (rawFilename) {
+      pageSlugCandidates.add(rawFilename);
+      pageSlugCandidates.add(`health-${rawFilename}`);
+      pageSlugCandidates.add(rawFilename.replace(/^health-/, ''));
+    }
+
     let prods = Array.isArray(pageConfig?.products) ? [...pageConfig.products] : [];
 
-    // Live Auto-Join from Master Catalog only when page-specific products are not configured
+    // Dynamically merge every Master Product selected for this page in Admin Product Master (`applicable_pages`)
+    if (Array.isArray(masterProductsCatalog) && masterProductsCatalog.length > 0) {
+      masterProductsCatalog.forEach(m => {
+        if (!m || !Array.isArray(m.applicable_pages)) return;
+        const matchesPage = m.applicable_pages.some(s => pageSlugCandidates.has(String(s || '').toLowerCase().trim()));
+        if (!matchesPage) return;
+        const mId = String(m.id || '').toLowerCase().trim();
+        const mName = String(m.name || '').toLowerCase().trim();
+        const alreadyExists = prods.some(existing => {
+          const eId = String(existing.id || '').toLowerCase().trim();
+          const eName = String(existing.name || existing.title || '').toLowerCase().trim();
+          return (mId && eId && mId === eId) || (mName && eName && mName === eName);
+        });
+        if (!alreadyExists) {
+          prods.push(m);
+        }
+      });
+    }
+
+    // Live Auto-Join fallback from Master Catalog when page-specific/applicable_pages products are not yet assigned
     const isMainCattle = path.endsWith('/pashu-palan.html') || path === '/pashu-palan.html' || path.endsWith('/pashu-palan');
     if (prods.length === 0 && isMainCattle) {
       const cattleMaster = masterProductsCatalog.filter(m => m.category === 'cattle');
@@ -829,7 +868,7 @@
           border: 1px solid #edf2f7 !important;
           position: relative !important;
         }
-        .cms-product-img-wrap img {
+        .cms-product-img-wrap > img {
           width: auto !important;
           max-width: 100% !important;
           height: auto !important;
@@ -840,12 +879,59 @@
           filter: drop-shadow(0 6px 12px rgba(0,0,0,0.08)) !important;
           transition: transform 0.3s ease !important;
         }
-        .cms-product-card:hover .cms-product-img-wrap img {
+        .cms-product-card:hover .cms-product-img-wrap > img {
           transform: scale(1.05) !important;
         }
       `;
       document.head.appendChild(st);
     }
+
+    window._cmsRenderedProductsMap = window._cmsRenderedProductsMap || {};
+
+    window.orderSingleCmsProduct = function (prodId) {
+      const item = (window._cmsRenderedProductsMap || {})[prodId];
+      if (!item) return;
+      if (typeof window.openSingleProductWhatsAppOrder === 'function') {
+        window.openSingleProductWhatsAppOrder(item.name, item.offerPrice || item.mrp, item.packSize || '');
+        return;
+      }
+      const priceText = (item.offerPrice || item.mrp) ? ` (₹${Number(item.offerPrice || item.mrp).toLocaleString('en-IN')})` : '';
+      const msg = `नमस्ते आरोग्यम टीम,\nमुझे *${item.name}*${priceText}${item.packSize ? ' (' + item.packSize + ')' : ''} ऑर्डर करना है / जानकारी चाहिए।`;
+      window.open(`https://api.whatsapp.com/send?phone=917974422572&text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    window.shareSingleCmsProduct = function (prodId) {
+      const item = (window._cmsRenderedProductsMap || {})[prodId];
+      if (!item) return;
+      const shareId = (typeof window.getUnifiedShareId === 'function')
+        ? window.getUnifiedShareId()
+        : (localStorage.getItem('aarogyam_ref') || 'AI000004');
+      const shareUrl = item.isMaster
+        ? `https://aarogyamindia.online/api/share?type=product&id=${encodeURIComponent(item.id)}&ref=${encodeURIComponent(shareId)}`
+        : `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(shareId)}`;
+      const priceLine = (item.offerPrice || item.mrp) > 0
+        ? `💰 *ऑफर रेट: ₹${item.offerPrice || item.mrp}*${item.mrp > item.offerPrice && item.discount > 0 ? ` ~~₹${item.mrp}~~ (${item.discount}% छूट)` : ''}`
+        : '';
+      const descLine = item.desc ? `\n✨ ${item.desc}` : '';
+      const promoText = `🌿 *${item.name}*\n${priceLine}${descLine}\n\n👉 *पूरी जानकारी व ऑर्डर करने के लिए अभी देखें:*\n${shareUrl}`;
+
+      if (typeof window.openUniversalShareModal === 'function') {
+        window.openUniversalShareModal({
+          title: item.name,
+          text: promoText,
+          url: shareUrl,
+          image: item.img || '/images/logo/logo.png'
+        });
+        return;
+      }
+      if (navigator.share) {
+        navigator.share({ title: item.name, text: promoText, url: shareUrl }).catch(() => {});
+        return;
+      }
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(promoText)}`, '_blank');
+    };
+
+    const seoProductNodes = [];
 
     grid.innerHTML = prods.map((p, idx) => {
       // 1-Master Live Join: If product exists in Product Master Studio, pull latest image, price, discount & description!
@@ -856,7 +942,7 @@
       );
 
       const activeProd = masterMatch ? { ...p, ...masterMatch, ...((p.dose && !masterMatch.dose) ? { dose: p.dose } : {}) } : p;
-      const id = activeProd.id || p.id || `PROD_${idx + 1}`;
+      const id = String(activeProd.id || p.id || `PROD_${idx + 1}`);
       const name = activeProd.name || activeProd.title || p.name || p.title || 'आरोग्यम उत्पाद';
       const mrp = Number(activeProd.mrp !== undefined ? activeProd.mrp : (p.mrp || p.price || 0));
       const discount = Number(activeProd.discount_pct !== undefined ? activeProd.discount_pct : (p.discount_pct !== undefined ? p.discount_pct : 0));
@@ -866,11 +952,75 @@
       const desc = activeProd.description || activeProd.dose || p.description || p.dose || '';
       const rawImg = resolveAssetSrc(activeProd, 'image', '') || resolveAssetSrc(p, 'image', '');
       const hasRealImg = rawImg && !rawImg.includes('logo.png') && !rawImg.endsWith('/logo.png');
+      const isMasterProd = Boolean(masterMatch || masterProductsCatalog.some(m => String(m.id || '') === id));
+      const rawGalleryList = Array.isArray(activeProd.gallery_images)
+        ? activeProd.gallery_images.map(g => resolveAssetSrc({ image: g }, 'image', '')).filter(u => u && !u.includes('logo.png'))
+        : [];
+      const cardImgList = (typeof window.getProductImageList === 'function')
+        ? window.getProductImageList({ image: rawImg, gallery_images: rawGalleryList }, rawImg)
+        : [rawImg, ...rawGalleryList].filter((v, i, a) => v && a.indexOf(v) === i);
+      const cardGalleryHtml = (typeof window.renderProductGallerySlides === 'function')
+        ? window.renderProductGallerySlides(cardImgList, name, '/images/logo/logo.png', false)
+        : `<img src="${escapeHtml(rawImg)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.parentElement.style.display='none'">`;
+
+      window._cmsRenderedProductsMap[id] = {
+        id,
+        name,
+        mrp,
+        offerPrice: offerPrice || mrp,
+        discount,
+        packSize,
+        desc,
+        img: rawImg || '/images/logo/logo.png',
+        isMaster: isMasterProd
+      };
+
+      const safeJsId = id.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const safeJsName = String(name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const safeJsImg = String(rawImg || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const safeJsDose = String(activeProd.dose || packSize || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+      if (name) {
+        const toAbs = u => u ? (u.startsWith('http') ? u : `https://aarogyamindia.online${u.startsWith('/') ? '' : '/'}${u}`) : 'https://aarogyamindia.online/images/logo/logo.png';
+        const absImgs = (cardImgList.length > 0 ? cardImgList : [rawImg]).map(toAbs);
+        seoProductNodes.push({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'Product',
+            name,
+            image: absImgs,
+            description: desc || name,
+            sku: id,
+            brand: { '@type': 'Brand', name: 'Netsurf' },
+            url: isMasterProd ? `https://aarogyamindia.online/categories/netsurf-products.html?prod=${encodeURIComponent(id)}` : window.location.href.split('#')[0],
+            offers: {
+              '@type': 'Offer',
+              priceCurrency: 'INR',
+              price: String(offerPrice || mrp || 0),
+              priceValidUntil: `${new Date().getFullYear() + 1}-12-31`,
+              availability: 'https://schema.org/InStock',
+              itemCondition: 'https://schema.org/NewCondition',
+              seller: {
+                '@type': 'Organization',
+                name: 'Netsurf Direct Authorized Distributor Showcase - Aarogyam India'
+              }
+            }
+          }
+        });
+      }
+
+      const detailClickAttr = isMasterProd
+        ? `style="cursor:pointer;" onclick="window.location.href='/categories/netsurf-products.html?prod=${encodeURIComponent(id)}'"`
+        : '';
 
       return `
         <div class="cms-product-card">
           <div>
-            ${hasRealImg ? `<div class="cms-product-img-wrap"><img src="${escapeHtml(rawImg)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>` : ''}
+            ${hasRealImg ? `<div class="cms-product-img-wrap" ${detailClickAttr}>
+              ${cardGalleryHtml}
+              ${discount > 0 ? `<span style="position:absolute;top:8px;right:8px;background:#dc2626;color:#fff;font-size:0.68rem;padding:3px 8px;border-radius:12px;font-weight:900;z-index:3;">${discount}% OFF</span>` : ''}
+            </div>` : ''}
             <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; flex-wrap:wrap; gap:4px;">
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <span style="background:#fef08a; color:#854d0e; font-weight:800; font-size:0.7rem; padding:2px 8px; border-radius:8px; white-space:nowrap;">${escapeHtml(badge)}</span>
@@ -884,15 +1034,44 @@
             <h4 style="font-size:0.95rem; font-weight:900; color:#0f172a; margin:0 0 6px 0; line-height:1.35;">${escapeHtml(name)}</h4>
             ${desc ? `<p style="font-size:0.78rem; color:#64748b; line-height:1.45; margin-bottom:10px;">${escapeHtml(desc)}</p>` : ''}
           </div>
-          <button type="button" class="product-order-toggle-btn" style="width:100%;background:linear-gradient(135deg, ${primaryColor} 0%, #047857 100%);color:#fff;border:none;padding:11px 16px;border-radius:12px;font-weight:900;font-size:0.86rem;letter-spacing:0.3px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;box-shadow:0 4px 14px rgba(16,185,129,0.25);transition:all 0.2s ease;" onclick="window.toggleProductSelection ? window.toggleProductSelection(this, '${escapeHtml(id)}', '${escapeHtml(name)}', ${offerPrice || mrp}, '${escapeHtml(rawImg || '')}') : (window.toggleProductOrder && window.toggleProductOrder('${escapeHtml(id)}', '${escapeHtml(name)}', ${offerPrice || mrp}, ${mrp}, this))">
-            <i class="fa-solid fa-cart-plus" style="font-size:0.95rem;"></i> <span>ऑर्डर में जोड़ें</span>
-          </button>
+          <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px; margin-top:auto; padding-top:12px; border-top:1px solid #f1f5f9;">
+            <button type="button" class="product-order-toggle-btn" data-compact-label="1" style="background:#f59e0b;color:#0b1329;border:none;padding:9px 8px;border-radius:8px;font-weight:900;font-size:0.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;" onclick="window.toggleProductSelection ? window.toggleProductSelection(this, '${safeJsId}', '${safeJsName}', ${offerPrice || mrp}, '${safeJsImg}', '${safeJsDose}') : (window.toggleProductOrder && window.toggleProductOrder('${safeJsId}', '${safeJsName}', ${offerPrice || mrp}, ${mrp}, this))" title="कार्ट में जोड़ें">
+              <i class="fa-solid fa-cart-plus"></i> <span>कार्ट</span>
+            </button>
+            <button type="button" onclick="window.orderSingleCmsProduct('${safeJsId}')" style="background:#16a34a;color:#ffffff;border:none;padding:9px 8px;border-radius:8px;font-weight:900;font-size:0.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 10px rgba(22,163,74,0.28);" title="WhatsApp पर ऑर्डर करें">
+              <i class="fa-brands fa-whatsapp"></i> <span>ऑर्डर</span>
+            </button>
+            <button type="button" onclick="window.shareSingleCmsProduct('${safeJsId}')" style="background:#0284c7;color:#ffffff;border:none;padding:9px 10px;border-radius:8px;font-weight:900;font-size:0.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 10px rgba(2,132,199,0.25);" title="इस उत्पाद को शेयर करें">
+              <i class="fa-solid fa-share-nodes"></i> <span>शेयर</span>
+            </button>
+          </div>
         </div>
       `;
     }).join('');
 
+    if (seoProductNodes.length > 0) {
+      try {
+        let seoEl = document.getElementById('cms-products-seo-schema');
+        if (!seoEl) {
+          seoEl = document.createElement('script');
+          seoEl.id = 'cms-products-seo-schema';
+          seoEl.type = 'application/ld+json';
+          document.head.appendChild(seoEl);
+        }
+        seoEl.textContent = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          numberOfItems: seoProductNodes.length,
+          itemListElement: seoProductNodes
+        });
+      } catch (e) {}
+    }
+
     if (typeof window.syncPageButtonStates === 'function') {
       window.syncPageButtonStates();
+    }
+    if (typeof window.initProductImageSliders === 'function') {
+      window.initProductImageSliders();
     }
   }
 
@@ -1973,11 +2152,88 @@
       }
     } catch (_) {}
 
+    window.addCmsBookToCart = function (btnEl, bookId, bookTitle, bookPrice, bookCover) {
+      const cleanId = String(bookId || '').trim().toUpperCase();
+      if (!cleanId) {
+        window.location.href = '/ebooks/cart.html';
+        return;
+      }
+
+      let items = [];
+      try {
+        const raw = localStorage.getItem('AI_CART_ITEMS');
+        items = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(items)) items = [];
+      } catch (e) {
+        items = [];
+      }
+
+      const extractCartId = (x) => (x && typeof x === 'object') ? (x.id || x.book_id || '') : x;
+      const alreadyAdded = items.some(x => String(extractCartId(x) || '').trim().toUpperCase() === cleanId);
+
+      // Second tap when already in cart opens the cart page cleanly
+      if (alreadyAdded && btnEl && btnEl.dataset && btnEl.dataset.inCart === '1') {
+        window.location.href = '/ebooks/cart.html';
+        return;
+      }
+
+      if (window.AarogyamCart && typeof window.AarogyamCart.addBook === 'function') {
+        window.AarogyamCart.addBook({
+          id: cleanId,
+          heading: bookTitle,
+          name: bookTitle,
+          price: bookPrice,
+          cover: bookCover
+        });
+      } else {
+        if (!alreadyAdded) {
+          items.push(cleanId);
+          try {
+            localStorage.setItem('AI_CART_ITEMS', JSON.stringify(items));
+          } catch (e) {}
+        }
+        document.querySelectorAll('#cart-count-badge, .cart-count-badge, #cartCount, .cart-count').forEach(el => {
+          el.textContent = String(items.length);
+        });
+        if (typeof window.showToast === 'function') {
+          window.showToast(`🛒 '${bookTitle || 'ई-बुक'}' कार्ट में जोड़ दी गई!`, 'success');
+        } else {
+          let toast = document.getElementById('cms-book-cart-toast');
+          if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'cms-book-cart-toast';
+            toast.style.cssText = 'position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border:1.5px solid #22c55e;padding:10px 16px;border-radius:12px;font-size:0.84rem;font-weight:800;z-index:100020;box-shadow:0 8px 24px rgba(0,0,0,0.35);max-width:90vw;text-align:center;';
+            document.body.appendChild(toast);
+          }
+          toast.innerHTML = `✅ '${escapeHtml(bookTitle || 'ई-बुक')}' कार्ट में जुड़ गई! <a href="/ebooks/cart.html" style="color:#fde047;margin-left:6px;text-decoration:underline;">कार्ट देखें →</a>`;
+          toast.style.display = 'block';
+          clearTimeout(window._cmsBookToastTimer);
+          window._cmsBookToastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3500);
+        }
+      }
+
+      if (btnEl) {
+        btnEl.dataset.inCart = '1';
+        btnEl.style.background = 'linear-gradient(135deg, #16a34a, #15803d)';
+        btnEl.innerHTML = '<span>✓</span> कार्ट में (देखें)';
+      }
+    };
+
+    let existingCartIds = [];
+    try {
+      const rawCart = JSON.parse(localStorage.getItem('AI_CART_ITEMS') || '[]');
+      if (Array.isArray(rawCart)) {
+        existingCartIds = rawCart.map(x => String((x && typeof x === 'object' ? (x.id || x.book_id || '') : x) || '').trim().toUpperCase());
+      }
+    } catch (e) {}
+
     const cardsHtml = pageConfig.marketing_cards.map((card, idx) => {
-            const isBundleCard = (card.book_id && String(card.book_id).startsWith('BUN')) || card.is_bundle;
+      const isBundleCard = (card.book_id && String(card.book_id).startsWith('BUN')) || card.is_bundle;
       const bundle = isBundleCard ? (bundlesList.find(b => b.id === card.book_id) || bundlesList[0] || {}) : null;
       const book = (!isBundleCard ? booksList.find(b => b.id === card.book_id) : null) || {};
-      
+      const resolvedId = String((isBundleCard ? (bundle?.id || card.book_id) : (card.book_id || book.id)) || '').trim().toUpperCase();
+      const inCart = resolvedId && existingCartIds.includes(resolvedId);
+
       const cover = isBundleCard ? (bundle?.bannerImage || '/images/banners/kisan-combo-offer.webp') : (book.cover || book.thumbnail || '/images/books/kharif-master-guide-2026-cover.webp');
       const title = card.headline || (isBundleCard ? bundle?.title : (book.heading || book.name)) || 'आरोग्यम विशेष डिजिटल ई-बुक';
       const desc = card.desc || (isBundleCard ? bundle?.subtitle : book.seo?.description) || 'वैज्ञानिक विधि व 100% समाधान युक्त डिजिटल गाइड।';
@@ -1986,6 +2242,9 @@
       const price = isBundleCard ? (bundle?.offerPrice || 149) : (book.offerPrice || 99);
       const mrp = isBundleCard ? (bundle?.mrp || 1695) : (book.mrp || 299);
       const landingUrl = isBundleCard ? (bundle?.slug ? `/bundle.html?bundle=${bundle.slug}` : '/bundle.html') : (book.landingPage || `/ebooks/book-landing.html?id=${card.book_id}`);
+      const safeJsId = resolvedId.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const safeJsTitle = String(title).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const safeJsCover = String(cover).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
       return `
         <div class="interspersed-book-card" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 20px; padding: 22px; color: #fff; box-shadow: 0 12px 36px rgba(0,0,0,0.18); border: 1.5px solid rgba(245, 158, 11, 0.4); display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;">
@@ -2022,8 +2281,8 @@
             <a href="${escapeHtml(landingUrl)}" class="btn" style="flex: 1; min-width: 120px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 900; font-size: 0.82rem; padding: 10px 12px; border-radius: 12px; text-decoration: none; text-align: center; box-shadow: 0 4px 14px rgba(245,158,11,0.35); display: flex; align-items: center; justify-content: center; gap: 4px;">
               <span>⚡</span> ${isBundleCard ? 'पूरा कॉम्बो लें (₹' + price + ')' : 'अभी खरीदें (₹' + price + ')'}
             </a>
-            <button type="button" class="btn" onclick="event.stopPropagation(); if (window.AarogyamCart && typeof window.AarogyamCart.addBook === 'function') { window.AarogyamCart.addBook({ id: '${card.book_id}', title: '${escapeHtml(title)}', price: ${price}, image: '${escapeHtml(cover)}' }); } else { window.location.href='/ebooks/cart.html'; }" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; font-weight: 800; font-size: 0.82rem; padding: 10px 12px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 4px 12px rgba(37,99,235,0.3);">
-              <span>🛒</span> कार्ट में जोड़ें
+            <button type="button" class="btn" data-in-cart="${inCart ? '1' : '0'}" onclick="event.stopPropagation(); window.addCmsBookToCart(this, '${safeJsId}', '${safeJsTitle}', ${price}, '${safeJsCover}');" style="background: ${inCart ? 'linear-gradient(135deg, #16a34a, #15803d)' : 'linear-gradient(135deg, #2563eb, #1d4ed8)'}; color: #fff; border: none; font-weight: 800; font-size: 0.82rem; padding: 10px 12px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 4px 12px rgba(37,99,235,0.3);">
+              ${inCart ? '<span>✓</span> कार्ट में (देखें)' : '<span>🛒</span> कार्ट में जोड़ें'}
             </button>
           </div>
         </div>

@@ -452,6 +452,66 @@ function getSitePageData(pageTarget) {
   return null;
 }
 
+function getProductShareData(id, type, query) {
+  const cleanId = String(query?.prod || id || '').trim();
+  const cleanType = String(type || '').trim().toLowerCase();
+  if (cleanType !== 'product' && !query?.prod && !cleanId.startsWith('ns_')) return null;
+  if (!cleanId) return null;
+
+  const pathsToTry = [
+    path.join(process.cwd(), 'data', 'netsurf-products-master.json'),
+    path.join(__dirname, '..', 'data', 'netsurf-products-master.json')
+  ];
+
+  let found = null;
+  for (const pPath of pathsToTry) {
+    if (found) break;
+    try {
+      if (fs.existsSync(pPath)) {
+        const json = JSON.parse(fs.readFileSync(pPath, 'utf8'));
+        const list = Array.isArray(json.products) ? json.products : (Array.isArray(json) ? json : []);
+        found = list.find(p => p && String(p.id || '').trim() === cleanId);
+      }
+    } catch (e) {}
+  }
+
+  if (!found) return null;
+  const mrp = parseInt(found.mrp, 10) || 0;
+  const disc = parseInt(found.discount_pct, 10) || 0;
+  const offerPrice = found.discounted_price || (disc ? Math.round(mrp * (1 - disc / 100)) : (found.price || mrp));
+  const rawImg = found.image || '/images/banners/og_image-netsurf-398382-r3uq.webp';
+  const toAbsImg = (u) => {
+    const clean = String(u || '').trim();
+    if (!clean) return '';
+    return clean.startsWith('http') ? clean : `${HOST_ORIGIN}${clean.startsWith('/') ? '' : '/'}${clean}`;
+  };
+  const imgUrl = toAbsImg(rawImg);
+  const allImages = [imgUrl];
+  if (Array.isArray(found.gallery_images)) {
+    found.gallery_images.forEach(g => {
+      const absG = toAbsImg(g);
+      if (absG && !allImages.includes(absG)) allImages.push(absG);
+    });
+  }
+  const priceTag = offerPrice > 0 ? ` | ऑफर ₹${offerPrice}${mrp > offerPrice ? ` (MRP ₹${mrp}, ${disc}% छूट)` : ''}` : '';
+  const packTag = found.pack_size ? `पैकिंग: ${found.pack_size} • ` : '';
+
+  return {
+    id: found.id,
+    rawName: found.name,
+    mrp,
+    offerPrice: offerPrice || mrp,
+    discountPct: disc,
+    packSize: found.pack_size || '',
+    category: found.category_label || found.category || 'Netsurf Product',
+    title: `${found.name}${priceTag}`,
+    description: `${packTag}${found.description || found.ingredients || '100% प्रमाणित नेटसर्फ उत्पाद'}`.replace(/\s+/g, ' ').trim(),
+    image: imgUrl,
+    images: allImages,
+    destUrl: `${HOST_ORIGIN}/categories/netsurf-products.html?prod=${encodeURIComponent(found.id)}`
+  };
+}
+
 function getWebinarOrVideoData(id, type, query) {
   const cleanId = String(id || '').trim();
   const cleanType = String(type || '').trim().toLowerCase();
@@ -1017,6 +1077,92 @@ module.exports = async function handler(req, res) {
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     return res.status(200).send(html);
+  }
+
+  // 1B. Check if request is for a single Netsurf Product (?type=product&id=... or ?prod=...)
+  const prodShare = getProductShareData(lpId, query.type, query);
+  if (prodShare) {
+    const finalTitle = (prodShare.title || queryTitle || 'नेटसर्फ उत्पाद').trim();
+    const finalDesc = (prodShare.description || queryDesc || '100% प्रमाणित नेटसर्फ उत्पाद').slice(0, 200).trim();
+    const finalOgImage = prodShare.image || DEFAULT_FALLBACK_IMAGE;
+    let destUrl = prodShare.destUrl;
+    if (queryShareId) {
+      destUrl += (destUrl.includes('?') ? '&' : '?') + `ref=${encodeURIComponent(queryShareId)}`;
+    }
+    const userAgent = String(req.headers['user-agent'] || '');
+    const isCrawler = isBotScraper(userAgent);
+    if (!isCrawler && !query.debug) {
+      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+      return res.redirect(302, destUrl);
+    }
+    const shareParamKey = query.share_id ? 'share_id' : 'ref';
+    const canonicalShareUrl = `${HOST_ORIGIN}/api/share?type=product&id=${encodeURIComponent(prodShare.id)}${queryShareId ? '&' + shareParamKey + '=' + encodeURIComponent(queryShareId) : ''}`;
+    const isWebp = finalOgImage.toLowerCase().endsWith('.webp');
+    const isPng = finalOgImage.toLowerCase().endsWith('.png');
+    const imgMime = isWebp ? 'image/webp' : (isPng ? 'image/png' : 'image/jpeg');
+    const isSearchBot = /Googlebot|bingbot|DuckDuckBot|Google-Structured-Data-Testing-Tool|Baiduspider|YandexBot/i.test(userAgent);
+    const productJsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: prodShare.rawName || finalTitle,
+      image: Array.isArray(prodShare.images) && prodShare.images.length > 0 ? prodShare.images : [finalOgImage],
+      description: finalDesc,
+      sku: prodShare.id,
+      mpn: prodShare.id,
+      category: prodShare.category || 'Health & Organic Products',
+      brand: { '@type': 'Brand', name: 'Netsurf' },
+      offers: {
+        '@type': 'Offer',
+        url: prodShare.destUrl,
+        priceCurrency: 'INR',
+        price: String(prodShare.offerPrice || prodShare.mrp || 0),
+        priceValidUntil: `${new Date().getFullYear() + 1}-12-31`,
+        availability: 'https://schema.org/InStock',
+        itemCondition: 'https://schema.org/NewCondition',
+        seller: {
+          '@type': 'Organization',
+          name: 'Netsurf Direct Authorized Distributor Showcase - Aarogyam India'
+        }
+      }
+    };
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.status(200).send(`<!DOCTYPE html>
+<html lang="hi" prefix="og: https://ogp.me/ns#">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(finalTitle)}</title>
+  <meta name="description" content="${escapeHtml(finalDesc)}">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="${escapeHtml(prodShare.destUrl)}">
+  <meta property="fb:app_id" content="966242223397117">
+  <meta property="og:type" content="product">
+  <meta property="og:site_name" content="Aarogyam India">
+  <meta property="og:title" content="${escapeHtml(finalTitle)}">
+  <meta property="og:description" content="${escapeHtml(finalDesc)}">
+  <meta property="og:image" content="${escapeHtml(finalOgImage)}">
+  <meta property="og:image:secure_url" content="${escapeHtml(finalOgImage)}">
+  <meta property="og:image:type" content="${imgMime}">
+  <meta property="og:image:width" content="800">
+  <meta property="og:image:height" content="800">
+  <meta property="og:url" content="${escapeHtml(canonicalShareUrl)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(finalTitle)}">
+  <meta name="twitter:description" content="${escapeHtml(finalDesc)}">
+  <meta name="twitter:image" content="${escapeHtml(finalOgImage)}">
+  <script type="application/ld+json">${JSON.stringify(productJsonLd)}</script>
+</head>
+<body>
+  <main style="font-family:sans-serif;max-width:680px;margin:24px auto;padding:16px;">
+    <h1>${escapeHtml(prodShare.rawName || finalTitle)}</h1>
+    <p>${escapeHtml(finalDesc)}</p>
+    <p><strong>मूल्य:</strong> ₹${escapeHtml(String(prodShare.offerPrice || prodShare.mrp || 0))}</p>
+    <p><a href="${escapeHtml(destUrl)}">उत्पाद का पूरा विवरण व परामर्श देखें →</a></p>
+  </main>
+  ${isSearchBot ? '' : `<script>window.location.replace(${JSON.stringify(destUrl)});</script>`}
+</body>
+</html>`);
   }
 
   // 2. Check if ID or Type represents a Webinar or AarogyamTube Video / Reel

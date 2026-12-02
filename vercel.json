@@ -5,6 +5,27 @@
       "includeFiles": "data/*.json"
     }
   },
+  "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/categories/netsurf-products.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([gG]ooglebot|[bB]ingbot|[gG]oogle-[sS]tructured).*"
+        },
+        {
+          "type": "query",
+          "key": "prod"
+        }
+      ],
+      "destination": "/api/share?type=product&id=:prod"
+    }
+  ],
   "headers": [
     {
       "source": "/sw.js",
@@ -120,6 +141,21 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/netsurf-products.html",
+      "destination": "/categories/netsurf-products.html",
+      "permanent": true
+    },
+    {
+      "source": "/netsurf.html",
+      "destination": "/categories/netsurf.html",
+      "permanent": true
+    },
+    {
+      "source": "/health.html",
+      "destination": "/categories/health.html",
+      "permanent": true
+    },
     {
       "source": "/bundle.html",
       "has": [
@@ -362,6 +398,22 @@
         }
       ],
       "destination": "/api/share?page=netsurf",
+      "permanent": false
+    },
+    {
+      "source": "/categories/netsurf-products.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
+        },
+        {
+          "type": "query",
+          "key": "prod"
+        }
+      ],
+      "destination": "/api/share?type=product&id=:prod",
       "permanent": false
     },
     {

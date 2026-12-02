@@ -8450,18 +8450,26 @@ export async function initPageEditor() {
       }
     } catch (e) {}
 
-    // 2. Fetch from data/netsurf-products-master.json
+    // 2. Fetch from data/netsurf-products-master.json (only overwrite local if remote is same age or newer)
     try {
       const res = await fetch('../data/netsurf-products-master.json?t=' + Date.now());
       if (res.ok) {
         const remoteData = await res.json();
         if (remoteData && remoteData.products && remoteData.products.length > 0) {
-          masterCategories = remoteData.categories || masterCategories;
-          masterProducts = remoteData.products;
-          if (remoteData.catalog_settings) {
-            masterCatalogSettings = { ...masterCatalogSettings, ...remoteData.catalog_settings };
+          let localTs = 0;
+          try {
+            const loc = JSON.parse(localStorage.getItem('aim_netsurf_products_master') || '{}');
+            localTs = Date.parse(loc.updated_at || '') || 0;
+          } catch (e) {}
+          const remoteTs = Date.parse(remoteData.updated_at || '') || 0;
+          if (!masterProducts.length || remoteTs >= localTs) {
+            masterCategories = remoteData.categories || masterCategories;
+            masterProducts = remoteData.products;
+            if (remoteData.catalog_settings) {
+              masterCatalogSettings = { ...masterCatalogSettings, ...remoteData.catalog_settings };
+            }
+            localStorage.setItem('aim_netsurf_products_master', JSON.stringify(remoteData));
           }
-          localStorage.setItem('aim_netsurf_products_master', JSON.stringify(remoteData));
         }
       }
     } catch (err) {
@@ -8932,6 +8940,36 @@ export async function initPageEditor() {
                 </div>
               </div>
 
+              <!-- Row 2B: Multi-Image Animated Slider Gallery (Optional) -->
+              <div style="background: rgba(15,23,42,0.75); border: 1px dashed #334155; border-radius: 10px; padding: 10px 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                  <div>
+                    <label class="admin-label" style="font-size: 0.78rem; color: #38bdf8; margin: 0;">🖼️ अतिरिक्त स्लाइडर फोटो (Multi-Image Gallery - वैकल्पिक)</label>
+                    <span style="display: block; font-size: 0.7rem; color: #94a3b8;">2+ फोटो होने पर वेबसाइट कार्ड और पॉपअप में अपने-आप एनिमेटेड स्लाइडर चलेगा; 1 फोटो होने पर स्लाइडर नहीं दिखेगा।</span>
+                  </div>
+                  <label class="admin-button small-button" style="background: #0284c7; color: #fff; cursor: pointer; padding: 6px 12px; margin: 0; font-size: 0.75rem; white-space: nowrap;">
+                    ➕ गैलरी फोटो जोड़ें (1 या अधिक)
+                    <input type="file" accept="image/*" multiple style="display: none;" onchange="window.handleMpmGalleryImagesUpload(${idx}, this)">
+                  </label>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                  ${(Array.isArray(p.gallery_images) ? p.gallery_images : []).map((gUrl, gIdx) => {
+                    const cachedG = (() => { try { const off = JSON.parse(localStorage.getItem('AI_OFFLINE_UPLOADS') || '{}'); return off[gUrl] || ''; } catch(e) { return ''; } })();
+                    const gSrc = cachedG || gUrl;
+                    return `
+                      <div style="position: relative; width: 62px; height: 62px; border-radius: 8px; background: #070d19; border: 1px solid #475569; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                        <img src="${escapeHtml(gSrc)}" alt="Gallery ${gIdx + 1}" style="max-width: 100%; max-height: 100%; object-fit: contain;" onerror="this.src='/images/logo/logo.png';" />
+                        <button type="button" onclick="window.removeMpmGalleryImage(${idx}, ${gIdx})" title="हटाएं" style="position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; border: none; background: #dc2626; color: #fff; font-size: 0.65rem; font-weight: 900; cursor: pointer; line-height: 1; padding: 0;">✕</button>
+                      </div>
+                    `;
+                  }).join('')}
+                  <div style="display: flex; gap: 6px; flex: 1; min-width: 210px;">
+                    <input type="text" id="mpm_gallery_url_input_${idx}" class="admin-input" placeholder="/images/products/extra.webp या URL जोड़ें..." style="flex: 1; font-size: 0.75rem; padding: 6px 8px;" />
+                    <button type="button" onclick="window.addMpmGalleryUrl(${idx})" class="admin-button small-button" style="background: #334155; color: #fff; padding: 6px 10px; font-size: 0.74rem; white-space: nowrap;">+ URL जोड़ें</button>
+                  </div>
+                </div>
+              </div>
+
               <!-- Row 3: Description & Ingredients -->
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                 <div>
@@ -8998,14 +9036,21 @@ export async function initPageEditor() {
     mpmExpandedIdx = null;
     renderMasterProductsList();
 
-    // 1. Sync product image if newly uploaded or in offline store
-    if (prod.image && prod.image.startsWith('/images/products/')) {
+    // 1. Sync product image & gallery images if newly uploaded or in offline store
+    const imgsToSync = [];
+    if (prod.image && prod.image.startsWith('/images/products/')) imgsToSync.push({ path: prod.image, preview: prod.image_preview });
+    if (Array.isArray(prod.gallery_images)) {
+      prod.gallery_images.forEach(g => {
+        if (g && g.startsWith('/images/products/')) imgsToSync.push({ path: g, preview: '' });
+      });
+    }
+    for (const item of imgsToSync) {
       try {
         const off = JSON.parse(localStorage.getItem('AI_OFFLINE_UPLOADS') || '{}');
-        const imgData = prod.image_preview || off[prod.image];
+        const imgData = item.preview || off[item.path];
         if (imgData && imgData.startsWith('data:')) {
           const base64 = imgData.replace(/^data:[^;]+;base64,/, '');
-          await syncAssetToGitHub(prod.image, base64);
+          await syncAssetToGitHub(item.path, base64);
         }
       } catch (e) {}
     }
@@ -9022,14 +9067,24 @@ export async function initPageEditor() {
     // Clean single product
     const cleanProd = { ...prod };
     delete cleanProd.image_preview;
+    delete cleanProd.gallery_previews;
     delete cleanProd._idx;
+    if (Array.isArray(cleanProd.gallery_images)) {
+      cleanProd.gallery_images = cleanProd.gallery_images.map(u => String(u || '').trim()).filter(Boolean);
+      if (cleanProd.gallery_images.length === 0) delete cleanProd.gallery_images;
+    }
     masterProducts[idx] = cleanProd;
 
     // Clean master products list
     const cleanProducts = masterProducts.map(p => {
       const copy = { ...p };
       delete copy.image_preview;
+      delete copy.gallery_previews;
       delete copy._idx;
+      if (Array.isArray(copy.gallery_images)) {
+        copy.gallery_images = copy.gallery_images.map(u => String(u || '').trim()).filter(Boolean);
+        if (copy.gallery_images.length === 0) delete copy.gallery_images;
+      }
       return copy;
     });
 
@@ -9123,6 +9178,8 @@ export async function initPageEditor() {
               p.badge = cleanProd.badge || p.badge;
               p.description = cleanProd.description || p.description;
               if (cleanProd.image && !cleanProd.image.includes('logo.png')) p.image = cleanProd.image;
+              if (Array.isArray(cleanProd.gallery_images) && cleanProd.gallery_images.length > 0) p.gallery_images = cleanProd.gallery_images;
+              else delete p.gallery_images;
               pagesModified = true;
             }
           } else if (shouldBeOnPage) {
@@ -9136,7 +9193,8 @@ export async function initPageEditor() {
               pack_size: cleanProd.pack_size || '',
               badge: cleanProd.badge || (cleanProd.category === 'cattle' ? 'आयुर्वेदिक पशु पोषण' : 'प्रमाणित जैविक'),
               description: cleanProd.description || '',
-              image: cleanProd.image || ''
+              image: cleanProd.image || '',
+              ...(Array.isArray(cleanProd.gallery_images) && cleanProd.gallery_images.length > 0 ? { gallery_images: cleanProd.gallery_images } : {})
             });
             pagesModified = true;
           }
@@ -9176,7 +9234,7 @@ export async function initPageEditor() {
       masterProducts[idx].pack_size = val;
       const input = document.getElementById(`mpm_pack_size_${idx}`);
       if (input) input.value = val;
-      renderMasterProductsList();
+    renderMasterProductsList();
     }
   };
 
@@ -9205,7 +9263,7 @@ export async function initPageEditor() {
       const badge = document.getElementById(`mpm_pages_badge_${idx}`);
       if (badge) badge.textContent = `${pagesList.length} पेज एक्टिव`;
     } else {
-      renderMasterProductsList();
+    renderMasterProductsList();
     }
   };
 
@@ -9234,7 +9292,7 @@ export async function initPageEditor() {
       const badge = document.getElementById(`mpm_tags_badge_${idx}`);
       if (badge) badge.textContent = `${tags.length} चयनित`;
     } else {
-      renderMasterProductsList();
+    renderMasterProductsList();
     }
   };
 
@@ -9257,7 +9315,7 @@ export async function initPageEditor() {
       masterProducts[idx].category_label = catObj ? catObj.name.replace(/^[^\w\sऀ-ॿ]+/, '').trim() : catId;
       masterProducts[idx].subcategory = catObj?.subcategories?.[0]?.id || '';
       masterProducts[idx].subcategory_label = catObj?.subcategories?.[0]?.name || '';
-      renderMasterProductsList();
+    renderMasterProductsList();
     }
   };
 
@@ -9277,7 +9335,7 @@ export async function initPageEditor() {
       copy.name = (copy.name || 'उत्पाद') + ' (कॉपी)';
       masterProducts.splice(idx + 1, 0, copy);
       mpmExpandedIdx = idx + 1;
-      renderMasterProductsList();
+    renderMasterProductsList();
       showToast('📋 उत्पाद की कॉपी बना दी गई!', 'success');
     }
   };
@@ -9288,7 +9346,7 @@ export async function initPageEditor() {
       if (confirm(`क्या आप '${name}' को हटाना चाहते हैं?`)) {
         masterProducts.splice(idx, 1);
         if (mpmExpandedIdx === idx) mpmExpandedIdx = null;
-        renderMasterProductsList();
+    renderMasterProductsList();
         showToast('🗑️ उत्पाद हटा दिया गया!', 'info');
       }
     }
@@ -9427,6 +9485,102 @@ export async function initPageEditor() {
     }
   };
 
+  function persistMpmLocalCache() {
+    try {
+      const cleanProds = masterProducts.map(p => {
+        const copy = { ...p };
+        delete copy.image_preview;
+        delete copy.gallery_previews;
+        delete copy._idx;
+        return copy;
+      });
+      localStorage.setItem('aim_netsurf_products_master', JSON.stringify({
+        version: '2026.3',
+        updated_at: new Date().toISOString(),
+        total_products: cleanProds.length,
+        categories: masterCategories,
+        catalog_settings: masterCatalogSettings,
+        products: cleanProds
+      }));
+    } catch (e) {}
+  }
+
+  window.handleMpmGalleryImagesUpload = async function(idx, inputEl) {
+    const files = Array.from(inputEl.files || []);
+    if (files.length === 0 || !masterProducts[idx]) return;
+    if (!Array.isArray(masterProducts[idx].gallery_images)) {
+      masterProducts[idx].gallery_images = [];
+    }
+    const prodName = masterProducts[idx].name || 'prod';
+    showToast(`⏳ ${files.length} अतिरिक्त गैलरी फोटो अपलोड हो रही हैं...`, 'info');
+    let uploadedCount = 0;
+
+    for (let fIdx = 0; fIdx < files.length; fIdx++) {
+      try {
+        const { dataUrl } = await compressImageToWebp(files[fIdx], 85000, 800);
+        if (!dataUrl) continue;
+        const suffix = `${Date.now().toString().slice(-4)}_${fIdx + 1}`;
+        const cleanPath = generateAssetPath('product', `${prodName}_g${suffix}`);
+        const webpPath = '/' + cleanPath;
+        masterProducts[idx].gallery_images.push(webpPath);
+
+        try {
+          const off = JSON.parse(localStorage.getItem('AI_OFFLINE_UPLOADS') || '{}');
+          off[webpPath] = dataUrl;
+          localStorage.setItem('AI_OFFLINE_UPLOADS', JSON.stringify(off));
+        } catch (e) {}
+
+        const base64Data = dataUrl.replace(/^data:[^;]+;base64,/, '');
+        if (typeof window !== 'undefined' && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
+          try {
+            await fetch('http://127.0.0.1:5505', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'upload_asset', path: cleanPath, base64: base64Data })
+            });
+          } catch (e) {}
+        }
+        await syncAssetToGitHub(cleanPath, base64Data);
+        uploadedCount++;
+      } catch (e) {
+        console.warn('[Admin MPM] Gallery image upload warning:', e);
+      }
+    }
+
+    if (uploadedCount > 0) {
+      persistMpmLocalCache();
+    }
+    renderMasterProductsList();
+    if (uploadedCount > 0) {
+      showToast(`✅ ${uploadedCount} गैलरी फोटो सर्वर/Git पर अपलोड हो गई! अब सेव दबाकर लाइव करें।`, 'success');
+    } else {
+      showToast('❌ गैलरी फोटो अपलोड नहीं हो सकी।', 'error');
+    }
+  };
+
+  window.addMpmGalleryUrl = function(idx) {
+    if (!masterProducts[idx]) return;
+    const inp = document.getElementById(`mpm_gallery_url_input_${idx}`);
+    const val = (inp && inp.value || '').trim();
+    if (!val) return;
+    if (!Array.isArray(masterProducts[idx].gallery_images)) {
+      masterProducts[idx].gallery_images = [];
+    }
+    if (!masterProducts[idx].gallery_images.includes(val)) {
+      masterProducts[idx].gallery_images.push(val);
+    }
+    if (inp) inp.value = '';
+    persistMpmLocalCache();
+    renderMasterProductsList();
+  };
+
+  window.removeMpmGalleryImage = function(idx, gIdx) {
+    if (!masterProducts[idx] || !Array.isArray(masterProducts[idx].gallery_images)) return;
+    masterProducts[idx].gallery_images.splice(gIdx, 1);
+    persistMpmLocalCache();
+    renderMasterProductsList();
+  };
+
   window.saveMasterProducts = async function() {
     showToast('⏳ उत्पाद सुरक्षित व Git पर पुश हो रहे हैं...', 'info');
 
@@ -9434,7 +9588,12 @@ export async function initPageEditor() {
     const cleanProducts = masterProducts.map(p => {
       const copy = { ...p };
       delete copy.image_preview;
+      delete copy.gallery_previews;
       delete copy._idx;
+      if (Array.isArray(copy.gallery_images)) {
+        copy.gallery_images = copy.gallery_images.map(u => String(u || '').trim()).filter(Boolean);
+        if (copy.gallery_images.length === 0) delete copy.gallery_images;
+      }
       return copy;
     });
 
@@ -9499,14 +9658,16 @@ export async function initPageEditor() {
     try {
       const offStore = JSON.parse(localStorage.getItem('AI_OFFLINE_UPLOADS') || '{}');
       for (const prod of masterProducts) {
-        const imgPath = prod.image;
-        if (!imgPath || imgPath.includes('logo.png')) continue;
-        const cleanPath = imgPath.replace(/^\//, '');
-        const dataUrl = offStore['/' + cleanPath] || offStore[cleanPath] || prod.image_preview;
-        if (dataUrl && dataUrl.startsWith('data:')) {
-          const base64 = dataUrl.split(',')[1];
-          if (base64) pendingImgPushes.push({ path: cleanPath, base64 });
-        }
+        const allPaths = [prod.image, ...(Array.isArray(prod.gallery_images) ? prod.gallery_images : [])];
+        allPaths.forEach(imgPath => {
+          if (!imgPath || imgPath.includes('logo.png')) return;
+          const cleanPath = imgPath.replace(/^\//, '');
+          const dataUrl = offStore['/' + cleanPath] || offStore[cleanPath] || (imgPath === prod.image ? prod.image_preview : '');
+          if (dataUrl && dataUrl.startsWith('data:')) {
+            const base64 = dataUrl.split(',')[1];
+            if (base64) pendingImgPushes.push({ path: cleanPath, base64 });
+          }
+        });
       }
     } catch (e) {}
 
@@ -9564,6 +9725,8 @@ export async function initPageEditor() {
                 p.badge = match.badge || p.badge;
                 p.description = match.description || p.description;
                 if (match.image && !match.image.includes('logo.png')) p.image = match.image;
+                if (Array.isArray(match.gallery_images) && match.gallery_images.length > 0) p.gallery_images = match.gallery_images;
+                else delete p.gallery_images;
                 pagesModified = true;
               }
             });

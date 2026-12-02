@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v189.0';
+const STATIC_CACHE = 'aarogyam-public-static-v196.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v149.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v153.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -163,8 +163,18 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {
-        // If live edit/preview or /pages/ or /tube.html route, do network-first (instant updates, offline fallback)
-        if (isLiveEdit || url.pathname.startsWith('/pages/') || url.pathname === '/tube.html') {
+        // If live edit/preview or /pages/ or /tube.html or /categories/ or cart/legal pages, do network-first (instant updates, offline fallback)
+        if (
+          isLiveEdit ||
+          url.pathname.startsWith('/pages/') ||
+          url.pathname === '/tube.html' ||
+          url.pathname.startsWith('/categories/') ||
+          url.pathname === '/ebooks/cart.html' ||
+          url.pathname === '/terms.html' ||
+          url.pathname === '/disclaimer.html' ||
+          url.pathname === '/' ||
+          url.pathname === '/index.html'
+        ) {
           try {
             const netRes = await fetch(request);
             if (netRes && netRes.status === 200) {
@@ -235,8 +245,19 @@ self.addEventListener('fetch', (event) => {
     url.pathname.includes('universal-book-landing') ||
     url.searchParams.has('v')
   ) {
-    // If live edit/preview query or smart-etailer-engine.js: Network First (instant updates, offline fallback)
-    if (isLiveEdit || url.pathname.includes('smart-etailer-engine.js')) {
+    // If live edit/preview query or core commerce/bridge JS/CSS/data: Network First (instant updates, offline fallback)
+    if (
+      isLiveEdit ||
+      url.pathname.includes('smart-etailer-engine.js') ||
+      url.pathname.includes('live-page-cms-bridge.js') ||
+      url.pathname.includes('dual-whatsapp-order.js') ||
+      url.pathname.includes('netsurf-products-catalog.js') ||
+      url.pathname.includes('netsurf-career.js') ||
+      url.pathname.includes('cart.js') ||
+      url.pathname.includes('home-revamp.css') ||
+      url.pathname.includes('netsurf-career.css') ||
+      url.pathname.includes('netsurf-products-master.json')
+    ) {
       event.respondWith(
         fetch(request)
           .then((netRes) => {

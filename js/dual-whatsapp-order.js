@@ -390,12 +390,18 @@
           </div>
         </div>
 
-        <!-- Card Bottom Action: 1-Click WhatsApp Order Button -->
-        <div style="margin-top:8px; width:100%;">
-          <button type="button" onclick="window.sendWhatsAppOrder()" style="width:100%; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff; border:none; padding:9px 14px; border-radius:10px; font-weight:900; font-size:0.82rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 14px rgba(16,185,129,0.35); transition:all 0.2s ease;">
+        <!-- Card Bottom Action: Dual WhatsApp Order Buttons (Upline Advisor + Official Helpline) -->
+        <div style="margin-top:8px; width:100%; display:flex; flex-direction:column; gap:6px;">
+          <button type="button" onclick="window.sendWhatsAppOrder('advisor')" style="width:100%; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff; border:none; padding:9px 14px; border-radius:10px; font-weight:900; font-size:0.82rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 14px rgba(16,185,129,0.35); transition:all 0.2s ease;">
             <i class="fa-solid fa-user-check" style="font-size:0.95rem;"></i>
-            <span>सलाहकार को ऑर्डर भेजें (${currentAdvisorData.display})</span>
+            <span>${currentAdvisorData.isPersonalized && currentAdvisorData.display !== '7974422572' ? `सलाहकार को भेजें (${currentAdvisorData.display})` : 'हेल्पलाइन को ऑर्डर भेजें (7974422572)'}</span>
           </button>
+          ${currentAdvisorData.isPersonalized && currentAdvisorData.display !== '7974422572' ? `
+            <button type="button" onclick="window.sendWhatsAppOrder('helpline')" style="width:100%; background:#1e293b; color:#fde047; border:1px solid #334155; padding:7px 12px; border-radius:10px; font-weight:800; font-size:0.78rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; transition:all 0.2s ease;">
+              <i class="fa-brands fa-whatsapp" style="font-size:0.9rem;"></i>
+              <span>आधिकारिक हेल्पलाइन पर भी भेजें (7974422572)</span>
+            </button>
+          ` : ''}
         </div>
       </div>
     `;
@@ -403,6 +409,31 @@
     drawer.style.transform = 'translateY(0) scale(1)';
     syncPageButtonStates();
   }
+
+  window.getDualWhatsAppAdvisor = function () {
+    return { ...currentAdvisorData };
+  };
+
+  window.openSingleProductWhatsAppOrder = function (productName, price, extraNote) {
+    const advisor = window.getDualWhatsAppAdvisor();
+    const targetPhone = advisor.phone || '917974422572';
+    const userName = getUserName();
+    const topic = getPageTopic();
+    const priceNum = Number(price) || 0;
+    const msg = `नमस्ते ${advisor.name} जी,\nमुझे *${productName}*${priceNum > 0 ? ' (₹' + priceNum.toLocaleString('en-IN') + ')' : ''}${extraNote ? ' (' + extraNote + ')' : ''} ऑर्डर करना है / जानकारी चाहिए।\n📋 *पेज:* ${topic}\n👤 *ग्राहक:* ${userName}\nकृपया विशेष ऑफर, प्रयोग विधि व COD डिलीवरी की जानकारी दें।`;
+    const waUrl = `https://api.whatsapp.com/send?phone=${targetPhone}&text=${encodeURIComponent(msg)}`;
+    window.open(waUrl, '_blank');
+  };
+
+  window.openWhatsAppCartDrawer = function () {
+    loadCart();
+    isDrawerMinimized = false;
+    isDrawerExpanded = true;
+    updateOrderDrawer();
+    if (cartItems.length === 0 && typeof window.showToast === 'function') {
+      window.showToast('🛒 कार्ट अभी खाली है — किसी उत्पाद पर "कार्ट" दबाएं!', 'info');
+    }
+  };
 
   window.minimizeWhatsAppCart = function(minimize = true) {
     isDrawerMinimized = minimize;
@@ -430,8 +461,15 @@
     updateOrderDrawer();
   };
 
-  // Sync button styles on page (added vs not added)
+  // Sync button styles & cart badges on page (added vs not added)
   function syncPageButtonStates() {
+    const totalQty = cartItems.reduce((sum, item) => sum + (item.qty || 1), 0);
+    const npBadge = document.getElementById('npCartCountBadge');
+    if (npBadge) npBadge.textContent = String(totalQty);
+    document.querySelectorAll('.cart-count').forEach(el => {
+      el.textContent = String(totalQty);
+    });
+
     document.querySelectorAll('.product-order-toggle-btn, .btn-add-to-cart').forEach(btn => {
       const onclickAttr = btn.getAttribute('onclick') || '';
       const match = onclickAttr.match(/toggleProductSelection\([^,]+,\s*['"]([^'"]+)['"]/);
@@ -441,7 +479,7 @@
         if (isPresent) {
           btn.classList.add('selected');
           if (btn.classList.contains('product-order-toggle-btn')) {
-            btn.innerHTML = '<i class="fa-solid fa-check"></i> चुना गया (कार्ट से हटाएं)';
+            btn.innerHTML = btn.dataset.compactLabel ? '<i class="fa-solid fa-check"></i> <span>कार्ट में</span>' : '<i class="fa-solid fa-check"></i> चुना गया (कार्ट से हटाएं)';
           } else {
             btn.style.background = '#dcfce7';
             btn.style.borderColor = '#22c55e';
@@ -450,7 +488,7 @@
         } else {
           btn.classList.remove('selected');
           if (btn.classList.contains('product-order-toggle-btn')) {
-            btn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> ऑर्डर सूची में जोड़ें';
+            btn.innerHTML = btn.dataset.compactLabel ? '<i class="fa-solid fa-cart-plus"></i> <span>कार्ट</span>' : '<i class="fa-solid fa-cart-plus"></i> ऑर्डर सूची में जोड़ें';
           } else {
             btn.style.background = '#f8fafc';
             btn.style.borderColor = '#cbd5e1';
@@ -482,14 +520,18 @@
     updateOrderDrawer();
   };
 
-  // Construct structured WhatsApp message and dispatch
-  window.sendWhatsAppOrder = function () {
+  window.syncPageButtonStates = syncPageButtonStates;
+
+  // Construct structured WhatsApp message and dispatch (Dual WhatsApp: Advisor OR Official Helpline)
+  window.sendWhatsAppOrder = function (recipientMode) {
     if (cartItems.length === 0) {
       alert('कृपया पहले कम से कम एक उत्पाद चुनें!');
       return;
     }
 
-    const targetPhone = currentAdvisorData.phone || '917974422572';
+    const targetPhone = recipientMode === 'helpline'
+      ? '917974422572'
+      : (currentAdvisorData.phone || '917974422572');
 
     const userName = getUserName();
     const userPhone = getUserPhone();
@@ -575,6 +617,120 @@
         box-sizing: border-box;
       }
 
+      .product-order-toggle-btn[data-compact-label="1"].selected {
+        background: linear-gradient(135deg, #059669, #047857) !important;
+        color: #ffffff !important;
+        box-shadow: 0 3px 10px rgba(5,150,105,0.3) !important;
+      }
+
+      /* Multi-Image Product Animated Slider */
+      .aim-prod-slider {
+        position: relative !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 175px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+      }
+      .aim-prod-slider--modal {
+        min-height: 235px !important;
+      }
+      #sec-products .aim-prod-slider img.aim-slide-img,
+      #products-cattle .aim-prod-slider img.aim-slide-img,
+      .cms-product-img-wrap .aim-prod-slider img.aim-slide-img,
+      .np-img-box .aim-prod-slider img.aim-slide-img,
+      .ns-product-img-wrap .aim-prod-slider img.aim-slide-img,
+      .aim-prod-slider img.aim-slide-img {
+        position: absolute !important;
+        inset: 0 !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        object-fit: contain !important;
+        margin: auto !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        z-index: 1 !important;
+        transform: scale(0.95) !important;
+        transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease !important;
+        pointer-events: none !important;
+      }
+      #sec-products .aim-prod-slider img.aim-slide-img.active,
+      #products-cattle .aim-prod-slider img.aim-slide-img.active,
+      .cms-product-img-wrap .aim-prod-slider img.aim-slide-img.active,
+      .np-img-box .aim-prod-slider img.aim-slide-img.active,
+      .ns-product-img-wrap .aim-prod-slider img.aim-slide-img.active,
+      .aim-prod-slider img.aim-slide-img.active {
+        opacity: 1 !important;
+        visibility: visible !important;
+        z-index: 2 !important;
+        transform: scale(1) !important;
+        pointer-events: auto !important;
+      }
+      .aim-slider-dots {
+        position: absolute;
+        bottom: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 7px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
+        z-index: 4;
+      }
+      .aim-slider-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        border: none;
+        padding: 0;
+        background: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        transition: width 0.25s ease, background 0.25s ease;
+      }
+      .aim-slider-dot.active {
+        width: 16px;
+        background: #f59e0b;
+      }
+
+      /* Product & Catalog Hindi T&C Modal */
+      .aim-tnc-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(7, 13, 25, 0.82);
+        backdrop-filter: blur(5px);
+        z-index: 100050;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        box-sizing: border-box;
+      }
+      .aim-tnc-box {
+        background: #ffffff;
+        color: #0f172a;
+        border-radius: 18px;
+        max-width: 560px;
+        width: 100%;
+        max-height: 88vh;
+        overflow-y: auto;
+        padding: 20px;
+        box-sizing: border-box;
+        border: 1.5px solid #cbd5e1;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+        position: relative;
+      }
+
       @media (max-width: 640px) {
         .sticky-order-drawer-wrap.left-floating-card {
           left: 12px !important;
@@ -594,10 +750,234 @@
     document.head.appendChild(style);
   }
 
+  function escapeAttr(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // Compare remote catalog JSON vs localStorage timestamp so fresh Admin edits/gallery uploads are never overwritten by stale disk/CDN JSON
+  window.resolveLatestMasterCatalogData = function (remoteData) {
+    if (!remoteData || !Array.isArray(remoteData.products)) return remoteData;
+    try {
+      const localRaw = localStorage.getItem('aim_netsurf_products_master');
+      if (localRaw) {
+        const localData = JSON.parse(localRaw);
+        if (localData && Array.isArray(localData.products) && localData.products.length > 0) {
+          const remoteTs = Date.parse(remoteData.updated_at || '') || 0;
+          const localTs = Date.parse(localData.updated_at || '') || 0;
+          if (localTs > remoteTs) {
+            return localData;
+          }
+        }
+      }
+      localStorage.setItem('aim_netsurf_products_master', JSON.stringify(remoteData));
+    } catch (e) {}
+    return remoteData;
+  };
+
+  function resolveSlideDisplayUrl(rawUrl) {
+    const clean = String(rawUrl || '').trim();
+    if (!clean) return '';
+    try {
+      const off = JSON.parse(localStorage.getItem('AI_OFFLINE_UPLOADS') || '{}');
+      const noSlash = clean.replace(/^\//, '');
+      if (off[clean]) return off[clean];
+      if (off['/' + noSlash]) return off['/' + noSlash];
+      if (off[noSlash]) return off[noSlash];
+    } catch (e) {}
+    return clean;
+  }
+
+  // Multi-Image Product Slider Helpers (Shows animated slider ONLY if 2+ images exist)
+  window.getProductImageList = function (prod, fallbackImg) {
+    const out = [];
+    const pushClean = (val) => {
+      const s = String(val || '').trim();
+      if (!s || out.includes(s)) return;
+      out.push(s);
+    };
+    if (prod) {
+      pushClean(prod.image);
+      if (Array.isArray(prod.gallery_images)) {
+        prod.gallery_images.forEach(pushClean);
+      }
+      if (Array.isArray(prod.images)) {
+        prod.images.forEach(pushClean);
+      }
+    }
+    if (out.length === 0 && fallbackImg) pushClean(fallbackImg);
+    if (out.length === 0) pushClean('/images/logo/logo.png');
+    return out;
+  };
+
+  window.renderProductGallerySlides = function (images, altText, fallbackLogo, isModal) {
+    const list = (Array.isArray(images) ? images : [images]).map(u => String(u || '').trim()).filter(Boolean);
+    const fb = fallbackLogo || '/images/logo/logo.png';
+    const safeAlt = escapeAttr(altText || 'Aarogyam Product');
+    const isLocalHost = typeof window !== 'undefined' && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+    const buildOnError = (origPath) => {
+      const cleanPath = origPath.startsWith('/') ? origPath : '/' + origPath;
+      if (isLocalHost && origPath.startsWith('/')) {
+        return `if(!this.dataset.triedRemote){this.dataset.triedRemote='1';this.src='https://aarogyamindia.online${escapeAttr(cleanPath)}';}else{this.src='${escapeAttr(fb)}';}`;
+      }
+      return `this.src='${escapeAttr(fb)}';`;
+    };
+    if (list.length <= 1) {
+      const orig = list[0] || fb;
+      const src = escapeAttr(resolveSlideDisplayUrl(orig) || fb);
+      return `<img src="${src}" alt="${safeAlt}" loading="lazy" onerror="${buildOnError(orig)}">`;
+    }
+    const slidesHtml = list.map((orig, idx) => {
+      const resolvedSrc = escapeAttr(resolveSlideDisplayUrl(orig) || orig);
+      return `<img class="aim-slide-img${idx === 0 ? ' active' : ''}" src="${resolvedSrc}" alt="${safeAlt} (${idx + 1})" loading="lazy" onerror="${buildOnError(orig)}">`;
+    }).join('');
+    const dotsHtml = list.map((_, idx) =>
+      `<button type="button" class="aim-slider-dot${idx === 0 ? ' active' : ''}" aria-label="Slide ${idx + 1}" onclick="event.stopPropagation(); window.setAimSlide(this, ${idx});"></button>`
+    ).join('');
+    return `<div class="aim-prod-slider${isModal ? ' aim-prod-slider--modal' : ''}" data-slide-idx="0" data-slide-count="${list.length}">${slidesHtml}<div class="aim-slider-dots">${dotsHtml}</div></div>`;
+  };
+
+  window.setAimSlide = function (triggerEl, nextIdx) {
+    const slider = triggerEl && triggerEl.closest ? triggerEl.closest('.aim-prod-slider') : null;
+    if (!slider) return;
+    const slides = slider.querySelectorAll('.aim-slide-img');
+    const dots = slider.querySelectorAll('.aim-slider-dot');
+    if (!slides.length) return;
+    const safeIdx = ((nextIdx % slides.length) + slides.length) % slides.length;
+    slides.forEach((img, i) => img.classList.toggle('active', i === safeIdx));
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === safeIdx));
+    slider.setAttribute('data-slide-idx', String(safeIdx));
+  };
+
+  let aimSliderTimer = null;
+  window.initProductImageSliders = function () {
+    if (aimSliderTimer) return;
+    aimSliderTimer = setInterval(() => {
+      document.querySelectorAll('.aim-prod-slider').forEach(slider => {
+        const count = parseInt(slider.getAttribute('data-slide-count') || '0', 10);
+        if (count < 2) return;
+        const curr = parseInt(slider.getAttribute('data-slide-idx') || '0', 10);
+        const next = (curr + 1) % count;
+        const slides = slider.querySelectorAll('.aim-slide-img');
+        const dots = slider.querySelectorAll('.aim-slider-dot');
+        slides.forEach((img, i) => img.classList.toggle('active', i === next));
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === next));
+        slider.setAttribute('data-slide-idx', String(next));
+      });
+    }, 2800);
+  };
+
+  // Dynamic Hindi Legal Disclaimer & Independent Distributor Terms Modal
+  window.openProductTncModal = async function (customDisclaimer) {
+    let modal = document.getElementById('aimProductTncModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'aimProductTncModal';
+      modal.className = 'aim-tnc-overlay';
+      modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+      document.body.appendChild(modal);
+    }
+
+    let disclaimerText = String(customDisclaimer || '').trim();
+    let officeAddr = 'Netsurf Communications Pvt. Ltd., Sr. No. 107, Plot No. 2, Emirus Building, Baner, Pune - 411045, Maharashtra';
+    let careText = '020-42111111 | helpdesk@netsurfdirect.com | www.netsurfdirect.com';
+
+    if (!disclaimerText) {
+      try {
+        const cached = localStorage.getItem('aim_netsurf_products_master');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          const cs = parsed && parsed.catalog_settings;
+          if (cs && cs.legal_disclaimer) disclaimerText = cs.legal_disclaimer;
+          if (cs && cs.official_address) officeAddr = cs.official_address;
+          if (cs && cs.customer_care_text) careText = cs.customer_care_text;
+        }
+      } catch (e) {}
+    }
+
+    if (!disclaimerText) {
+      try {
+        const res = await fetch('/data/netsurf-products-master.json?v=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const cs = data && data.catalog_settings;
+          if (cs && cs.legal_disclaimer) disclaimerText = cs.legal_disclaimer;
+          if (cs && cs.official_address) officeAddr = cs.official_address;
+          if (cs && cs.customer_care_text) careText = cs.customer_care_text;
+        }
+      } catch (e) {}
+    }
+
+    if (!disclaimerText) {
+      disclaimerText = 'इस पोर्टल पर प्रदर्शित सभी उत्पादों की जानकारी, घटक व उपयोग विधि निर्माता (netsurfdirect.com) के सार्वजनिक साहित्य से जन-जागरूकता हेतु ली गई है। Aarogyam India एक स्वतंत्र डिजिटल जानकारी एवं अधिकृत डायरेक्ट सेलर परामर्श मंच है।';
+    }
+
+    const adv = window.getDualWhatsAppAdvisor ? window.getDualWhatsAppAdvisor() : currentAdvisorData;
+
+    modal.innerHTML = `
+      <div class="aim-tnc-box">
+        <button type="button" onclick="document.getElementById('aimProductTncModal').style.display='none';" style="position:absolute;top:12px;right:12px;background:#f1f5f9;border:none;width:32px;height:32px;border-radius:50%;font-weight:900;cursor:pointer;color:#334155;">✕</button>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-right:34px;">
+          <span style="width:38px;height:38px;border-radius:10px;background:#fef3c7;color:#b45309;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">📜</span>
+          <div>
+            <h3 style="margin:0;font-size:1.05rem;font-weight:900;color:#0f172a;">वैधानिक सूचना एवं नियम व शर्तें (T&amp;C)</h3>
+            <span style="font-size:0.74rem;color:#64748b;font-weight:700;">स्वतंत्र अधिकृत डायरेक्ट सेलर परामर्श पोर्टल</span>
+          </div>
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:0.8rem;color:#78350f;line-height:1.55;">
+          <strong>⚠️ मुख्य स्पष्टीकरण:</strong> यह वेबसाइट <strong>डायरेक्ट ऑनलाइन पेमेंट ई-कॉमर्स स्टोर नहीं</strong> है और न ही Netsurf कंपनी का आधिकारिक वेब पोर्टल है। यहाँ भौतिक उत्पादों पर कोई ऑनलाइन भुगतान नहीं लिया जाता — आपका अनुरोध केवल परामर्श एवं ऑर्डर सहायता हेतु संबंधित अधिकृत डिस्ट्रीब्यूटर के WhatsApp पर भेजा जाता है।
+        </div>
+        <ul style="margin:0 0 12px 0;padding-left:18px;font-size:0.8rem;color:#334155;line-height:1.6;">
+          <li><strong>बिक्री व अधिकार:</strong> सभी उत्पादों की बिक्री, MRP/ऑफर मूल्य, बिलिंग, ट्रेडमार्क, बैच गुणवत्ता और वितरण नियम पूर्णतः <strong>Netsurf Communications Pvt. Ltd.</strong> एवं उसके डायरेक्ट सेलिंग नियमों के अधीन हैं।</li>
+          <li><strong>अस्वीकरण:</strong> ${escapeAttr(disclaimerText)}</li>
+          <li><strong>स्वास्थ्य व कृषि सलाह:</strong> गंभीर रोग या विशेष फसल परिस्थिति में उपयोग से पूर्व चिकित्सक या कृषि विशेषज्ञ से परामर्श अवश्य लें।</li>
+        </ul>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 12px;font-size:0.74rem;color:#475569;line-height:1.5;margin-bottom:14px;">
+          <div><strong>🏢 निर्माता कार्यालय:</strong> ${escapeAttr(officeAddr)}</div>
+          <div><strong>☎️ कंपनी हेल्पलाइन:</strong> ${escapeAttr(careText)}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+          <a href="/terms.html" target="_blank" style="background:#0f172a;color:#fde047;text-decoration:none;padding:9px 14px;border-radius:10px;font-size:0.78rem;font-weight:800;">📜 पूरी वेबसाइट की शर्तें (Terms) पढ़ें →</a>
+          <a href="/disclaimer.html" target="_blank" style="background:#e2e8f0;color:#0f172a;text-decoration:none;padding:9px 14px;border-radius:10px;font-size:0.78rem;font-weight:800;">ℹ️ अस्वीकरण पेज</a>
+        </div>
+      </div>
+    `;
+    modal.style.display = 'flex';
+  };
+
+  function initNsMobileBarToggle() {
+    const bar = document.getElementById('nsMobileBar') || document.querySelector('.ns-mobile-bar');
+    if (!bar || bar.querySelector('.ns-bar-compress-btn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ns-bar-compress-btn';
+    const syncState = (compressed) => {
+      bar.classList.toggle('ns-mobile-bar--compressed', compressed);
+      btn.innerHTML = compressed ? '<span>💬 मदद ▶</span>' : '<span>◀</span>';
+      btn.title = compressed ? 'संपर्क पट्टी खोलें' : 'छोटा करें';
+    };
+    let isCompressed = false;
+    try { isCompressed = sessionStorage.getItem('aim_ns_bar_compressed') === '1'; } catch (e) {}
+    syncState(isCompressed);
+    btn.onclick = function (e) {
+      e.stopPropagation();
+      isCompressed = !bar.classList.contains('ns-mobile-bar--compressed');
+      syncState(isCompressed);
+      try { sessionStorage.setItem('aim_ns_bar_compressed', isCompressed ? '1' : '0'); } catch (err) {}
+    };
+    bar.appendChild(btn);
+  }
+
   function init() {
     injectStyles();
     loadCart();
     updateOrderDrawer();
+    window.initProductImageSliders();
+    initNsMobileBarToggle();
   }
 
   if (document.readyState === 'loading') {

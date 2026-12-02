@@ -1021,10 +1021,10 @@ body {
   }
 }
 
-/* इमेज गायब होने की समस्या (onerror से छिपने वाले बॉक्स को ओवरराइड करें) */
+/* इमेज गायब होने की समस्या (onerror से छिपने वाले बॉक्स को ओवरराइड करें — मल्टी-स्लाइडर को छोड़कर) */
 .breakdown-grid img,
 #sec-diet img,
-#sec-products img,
+#sec-products img:not(.aim-slide-img),
 .agri-card-img-wrap img {
   display: block !important;
   visibility: visible !important;

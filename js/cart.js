@@ -93,6 +93,8 @@
     const payTotalEl = document.getElementById('stack-payable-total');
 
     if (badge) badge.textContent = cartItems.length;
+    const headerCartCount = document.getElementById('cartCount');
+    if (headerCartCount) headerCartCount.textContent = cartItems.length;
     if (countText) countText.textContent = `${cartItems.length} पुस्तकें`;
 
     if (!container) return;
