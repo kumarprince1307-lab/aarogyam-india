@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v187.0';
+const STATIC_CACHE = 'aarogyam-public-static-v188.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v147.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v148.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -163,8 +163,8 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {
-        // If live edit/preview in admin, do network-first
-        if (isLiveEdit) {
+        // If live edit/preview or /pages/ workbench route, do network-first (instant updates, offline fallback)
+        if (isLiveEdit || url.pathname.startsWith('/pages/')) {
           try {
             const netRes = await fetch(request);
             if (netRes && netRes.status === 200) {
@@ -235,8 +235,8 @@ self.addEventListener('fetch', (event) => {
     url.pathname.includes('universal-book-landing') ||
     url.searchParams.has('v')
   ) {
-    // If live edit/preview query (?book_updated=... or ?t=...): Network First
-    if (isLiveEdit) {
+    // If live edit/preview query or smart-etailer-engine.js: Network First (instant updates, offline fallback)
+    if (isLiveEdit || url.pathname.includes('smart-etailer-engine.js')) {
       event.respondWith(
         fetch(request)
           .then((netRes) => {
