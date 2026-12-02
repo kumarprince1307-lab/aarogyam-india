@@ -725,7 +725,7 @@ module.exports = async function handler(req, res) {
             const ytId = v.youtube_id || (v.video_url && v.video_url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|shorts\/|live\/|watch\?v=))([\w-]{11})/)?.[1]) || '';
             const title = (v.title || `AarogyamTube Video #${idx + 1}`).replace(/"/g, "'");
             const desc = (v.desc || v.title || 'AarogyamTube Video Guide').replace(/"/g, "'");
-            const thumb = v.thumbnail || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : 'https://aarogyamindia.online/images/banners/agriculture-hero-banner-1.webp');
+            const thumb = v.thumbnail || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : 'https://aarogyamindia.online/images/banners/aarogyam-home-og.jpg');
             const uploadDate = v.created_at || '2026-01-15T09:00:00+05:30';
             const embedUrl = ytId ? `https://www.youtube-nocookie.com/embed/${ytId}` : 'https://aarogyamindia.online/tube.html';
             const contentUrl = `https://aarogyamindia.online/tube.html?vid=${v.id || ytId}`;

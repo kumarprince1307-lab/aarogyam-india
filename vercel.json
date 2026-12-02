@@ -435,6 +435,110 @@
       ],
       "destination": "/api/share?page=health-:slug",
       "permanent": false
+    },
+    {
+      "source": "/tube.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
+        },
+        {
+          "type": "query",
+          "key": "vid"
+        }
+      ],
+      "destination": "/api/share?type=video&vid=:vid",
+      "permanent": false
+    },
+    {
+      "source": "/tube.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
+        },
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "destination": "/api/share?type=video&v=:v",
+      "permanent": false
+    },
+    {
+      "source": "/tube.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
+        },
+        {
+          "type": "query",
+          "key": "yt"
+        }
+      ],
+      "destination": "/api/share?type=video&yt=:yt",
+      "permanent": false
+    },
+    {
+      "source": "/tube.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
+        },
+        {
+          "type": "query",
+          "key": "video"
+        }
+      ],
+      "destination": "/api/share?type=video&video=:video",
+      "permanent": false
+    },
+    {
+      "source": "/tube.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
+        }
+      ],
+      "destination": "/api/share?page=tube",
+      "permanent": false
+    },
+    {
+      "source": "/tube",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
+        },
+        {
+          "type": "query",
+          "key": "vid"
+        }
+      ],
+      "destination": "/api/share?type=video&vid=:vid",
+      "permanent": false
+    },
+    {
+      "source": "/tube",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
+        }
+      ],
+      "destination": "/api/share?page=tube",
+      "permanent": false
     }
   ]
 }

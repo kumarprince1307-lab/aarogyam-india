@@ -369,6 +369,20 @@ const SITE_PAGES_FALLBACK_MAP = {
     og_title: '⛅ मौसम पूर्वानुमान (Live Weather) व फसल सुरक्षा | Aarogyam India',
     og_description: 'आज दवाओं का स्प्रे करें या नहीं? 7 दिन का मौसम पूर्वानुमान, बारिश, तापमान व कृषि मौसम सलाह।',
     og_image: 'https://aarogyamindia.online/images/banners/mousam-og.webp'
+  },
+  'tube': {
+    id: 'page_tube',
+    destUrl: 'https://aarogyamindia.online/tube.html',
+    og_title: '🎬 AarogyamTube — कृषि रील्स, शॉर्ट्स एवं वीडियो हब',
+    og_description: 'AarogyamTube पर 1-मिनट के प्रैक्टिकल कृषि शॉर्ट्स एवं विशेषज्ञों द्वारा रिकॉर्ड की गई संपूर्ण कृषि मास्टरक्लास देखें।',
+    og_image: 'https://aarogyamindia.online/images/banners/aarogyam-home-og.jpg'
+  },
+  'aarogyamtube': {
+    id: 'page_tube',
+    destUrl: 'https://aarogyamindia.online/tube.html',
+    og_title: '🎬 AarogyamTube — कृषि रील्स, शॉर्ट्स एवं वीडियो हब',
+    og_description: 'AarogyamTube पर 1-मिनट के प्रैक्टिकल कृषि शॉर्ट्स एवं विशेषज्ञों द्वारा रिकॉर्ड की गई संपूर्ण कृषि मास्टरक्लास देखें।',
+    og_image: 'https://aarogyamindia.online/images/banners/aarogyam-home-og.jpg'
   }
 };
 
@@ -443,8 +457,11 @@ function getWebinarOrVideoData(id, type, query) {
   const cleanType = String(type || '').trim().toLowerCase();
 
   // 1. Specific AarogyamTube Video / Masterclass / Short
-  if (cleanType === 'video' || cleanType === 'short' || cleanType === 'masterclass' || cleanId.startsWith('VID_') || cleanId.startsWith('REC_') || query.vid || query.yt || query.v) {
-    const vidId = String(query.vid || query.id || cleanId).trim();
+  if (cleanType === 'video' || cleanType === 'short' || cleanType === 'masterclass' || cleanId.startsWith('VID_') || cleanId.startsWith('REC_') || query.vid || query.yt || query.v || query.video) {
+    const vidId = String(query.vid || query.video || query.id || query.yt || query.v || cleanId).trim();
+    if (!vidId) {
+      return null;
+    }
     let found = null;
     
     const pathsToTry = [
@@ -459,21 +476,32 @@ function getWebinarOrVideoData(id, type, query) {
           const content = fs.readFileSync(recsPath, 'utf8');
           const json = JSON.parse(content);
           const list = Array.isArray(json.recordings) ? json.recordings : (Array.isArray(json) ? json : []);
+          const targetYt = extractYoutubeVideoId(vidId);
           found = list.find(r => 
             (r.id && r.id.toLowerCase() === vidId.toLowerCase()) || 
             (r.youtube_id && r.youtube_id === vidId) ||
-            (r.video_url && r.video_url.includes(vidId)) ||
-            (extractYoutubeVideoId(r.video_url) && extractYoutubeVideoId(r.video_url) === extractYoutubeVideoId(vidId))
+            (vidId && r.video_url && r.video_url.includes(vidId)) ||
+            (targetYt && extractYoutubeVideoId(r.video_url) === targetYt)
           );
         }
       } catch (e) {}
     }
 
-    const ytId = found?.youtube_id || extractYoutubeVideoId(found?.video_url || query.yt || query.v || query.thumb || vidId);
-    let thumb = query.thumb || query.img || query.thumbnail || found?.thumbnail;
-    if (!thumb && ytId) thumb = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
-    if (!thumb || thumb.includes('.svg')) {
-      thumb = `${HOST_ORIGIN}/images/banners/agriculture-hero-banner-1.webp`;
+    const ytId = found?.youtube_id || extractYoutubeVideoId(found?.video_url || found?.youtube_url || query.yt || query.v || query.thumb || vidId);
+    const ytOriginalThumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '';
+    let candidateThumb = (query.thumb || query.img || query.thumbnail || found?.thumbnail || '').trim();
+
+    // Ignore invalid placeholders (.svg, base64 data URI) or mismatched YouTube thumbnail IDs
+    const candidateYt = extractYoutubeVideoId(candidateThumb);
+    const isBrokenYtMismatch = Boolean(
+      ytId && candidateYt &&
+      (candidateThumb.includes('ytimg.com') || candidateThumb.includes('img.youtube.com')) &&
+      candidateYt !== ytId
+    );
+
+    let thumb = candidateThumb;
+    if (!thumb || thumb.includes('.svg') || thumb.startsWith('data:') || isBrokenYtMismatch) {
+      thumb = ytOriginalThumb || DEFAULT_FALLBACK_IMAGE;
     } else if (thumb.startsWith('//')) {
       thumb = `https:${thumb}`;
     } else if (thumb.startsWith('/')) {
@@ -488,7 +516,7 @@ function getWebinarOrVideoData(id, type, query) {
       : `${found?.speaker || 'आरोग्यम विशेषज्ञ'} — संपूर्ण कृषि मास्टरक्लास ट्रेनिंग गाइड। AarogyamTube पर अभी देखें।`;
 
     const title = (query.title || found?.title || 'AarogyamTube — कृषि वीडियो').trim();
-    const description = (query.desc || query.msg || query.message || found?.description || defaultDesc).trim();
+    const description = (query.desc || query.msg || query.message || found?.description || defaultDesc).replace(/\s+/g, ' ').trim();
 
     return {
       is_video: true,
@@ -525,8 +553,12 @@ function getWebinarOrVideoData(id, type, query) {
 
 function extractYoutubeVideoId(url) {
   if (!url) return null;
-  const str = String(url).trim();
+  let str = String(url).trim();
   if (!str || str.startsWith('data:')) return null;
+
+  if (str.startsWith('VID_CUSTOM_')) {
+    str = str.slice('VID_CUSTOM_'.length);
+  }
 
   if (/^[a-zA-Z0-9_-]{11}$/.test(str)) {
     return str;
@@ -994,8 +1026,8 @@ module.exports = async function handler(req, res) {
   const wbOrVid = getWebinarOrVideoData(lpId, query.type || query.format, query);
   if (wbOrVid) {
     const finalTitle = (wbOrVid.title || queryTitle || 'AarogyamTube — कृषि वीडियो').trim();
-    const finalDesc = (wbOrVid.description || queryDesc || 'AarogyamTube पर 1-मिनट के प्रैक्टिकल कृषि शॉर्ट्स एवं संपूर्ण मास्टरक्लास देखें।').slice(0, 200).trim();
-    const rawImg = wbOrVid.image || `${HOST_ORIGIN}/images/banners/agriculture-hero-banner-1.webp`;
+    const finalDesc = (wbOrVid.description || queryDesc || 'AarogyamTube पर 1-मिनट के प्रैक्टिकल कृषि शॉर्ट्स एवं संपूर्ण मास्टरक्लास देखें।').replace(/\s+/g, ' ').slice(0, 200).trim();
+    const rawImg = wbOrVid.image || DEFAULT_FALLBACK_IMAGE;
     const finalOgImage = rawImg.startsWith('http') ? rawImg : `${HOST_ORIGIN}${rawImg.startsWith('/') ? '' : '/'}${rawImg}`;
     
     let destUrl = wbOrVid.destUrl || `${HOST_ORIGIN}/webinar.html`;
@@ -1003,12 +1035,24 @@ module.exports = async function handler(req, res) {
       destUrl += (destUrl.includes('?') ? '&' : '?') + `ref=${encodeURIComponent(queryShareId)}`;
     }
     
-    const canonicalShareUrl = `${HOST_ORIGIN}/api/share?${wbOrVid.is_video ? 'type=video&id=' + encodeURIComponent(wbOrVid.id) : 'type=webinar'}${queryShareId ? '&ref=' + encodeURIComponent(queryShareId) : ''}`;
+    const shareParamKey = query.share_id ? 'share_id' : 'ref';
+    const canonicalShareUrl = `${HOST_ORIGIN}/api/share?${wbOrVid.is_video ? 'type=video&id=' + encodeURIComponent(wbOrVid.id) : 'type=webinar'}${queryShareId ? '&' + shareParamKey + '=' + encodeURIComponent(queryShareId) : ''}`;
 
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    const userAgent = String(req.headers['user-agent'] || '');
+    const isCrawler = isBotScraper(userAgent);
+
+    if (!isCrawler && !query.debug) {
+      res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400');
+      return res.redirect(302, destUrl);
+    }
+
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400');
     const isWebp = finalOgImage.toLowerCase().endsWith('.webp');
     const isPng = finalOgImage.toLowerCase().endsWith('.png');
     const imgMime = isWebp ? 'image/webp' : (isPng ? 'image/png' : 'image/jpeg');
+    const isYtHq = /\/hqdefault\.jpg/i.test(finalOgImage);
+    const ogImgWidth = isYtHq ? '480' : '1200';
+    const ogImgHeight = isYtHq ? '360' : '630';
 
     const html = `<!DOCTYPE html>
 <html lang="hi" prefix="og: https://ogp.me/ns#">
@@ -1024,10 +1068,11 @@ module.exports = async function handler(req, res) {
   <meta property="og:title" content="${escapeHtml(finalTitle)}">
   <meta property="og:description" content="${escapeHtml(finalDesc)}">
   <meta property="og:image" content="${escapeHtml(finalOgImage)}">
+  <meta property="og:image:url" content="${escapeHtml(finalOgImage)}">
   <meta property="og:image:secure_url" content="${escapeHtml(finalOgImage)}">
   <meta property="og:image:type" content="${imgMime}">
-  <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="720">
+  <meta property="og:image:width" content="${ogImgWidth}">
+  <meta property="og:image:height" content="${ogImgHeight}">
   <meta property="og:image:alt" content="${escapeHtml(finalTitle)}">
   <meta property="og:url" content="${escapeHtml(canonicalShareUrl)}">
   <link rel="image_src" href="${escapeHtml(finalOgImage)}">
@@ -1043,7 +1088,7 @@ module.exports = async function handler(req, res) {
   <meta name="twitter:image" content="${escapeHtml(finalOgImage)}">
   <link rel="canonical" href="${escapeHtml(canonicalShareUrl)}">
 
-  <!-- Instant Client-Side Redirection for human visitors -->
+  <!-- Client-Side Redirection for human visitors (No meta-refresh inside noscript so crawlers stay on OG page) -->
   <script>
     (function() {
       try {
@@ -1051,9 +1096,6 @@ module.exports = async function handler(req, res) {
       } catch (e) {}
     })();
   </script>
-  <noscript>
-    <meta http-equiv="refresh" content="0;url=${escapeHtml(destUrl)}">
-  </noscript>
 </head>
 <body style="margin:0;padding:0;background:#0B1120;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;">
   <div style="background:#131E36;max-width:440px;width:90%;margin:20px auto;padding:28px 20px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.5);text-align:center;border:1px solid #334155;">
@@ -1065,16 +1107,51 @@ module.exports = async function handler(req, res) {
     <a href="${escapeHtml(destUrl)}" style="display:block;padding:14px;background:#2563eb;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:800;font-size:1rem;box-shadow:0 4px 12px rgba(37,99,235,0.4);">AarogyamTube पर वीडियो देखें →</a>
     <div style="margin-top:16px;font-size:0.75rem;color:#64748B;">AarogyamTube • लाइव कृषि व डिजिटल लर्निंग</div>
   </div>
-  <script>
-    setTimeout(function() {
-      try { window.location.href = "${destUrl}"; } catch(e) {}
-    }, 150);
-  </script>
 </body>
 </html>`;
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     return res.status(200).send(html);
+  }
+
+  // Fallback if type=video/short/masterclass was requested without a specific video ID
+  if (['video', 'short', 'masterclass'].includes(String(query.type || query.format || '').toLowerCase())) {
+    const tubePage = getSitePageData('tube') || SITE_PAGES_FALLBACK_MAP['tube'];
+    if (tubePage) {
+      const userAgent = String(req.headers['user-agent'] || '');
+      if (!isBotScraper(userAgent) && !query.debug) {
+        return res.redirect(302, tubePage.destUrl);
+      }
+      const html = `<!DOCTYPE html>
+<html lang="hi" prefix="og: https://ogp.me/ns#">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(tubePage.og_title)}</title>
+  <meta property="fb:app_id" content="966242223397117">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AarogyamTube">
+  <meta property="og:title" content="${escapeHtml(tubePage.og_title)}">
+  <meta property="og:description" content="${escapeHtml(tubePage.og_description)}">
+  <meta property="og:image" content="${escapeHtml(tubePage.og_image)}">
+  <meta property="og:image:url" content="${escapeHtml(tubePage.og_image)}">
+  <meta property="og:image:secure_url" content="${escapeHtml(tubePage.og_image)}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="${escapeHtml(tubePage.destUrl)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(tubePage.og_title)}">
+  <meta name="twitter:description" content="${escapeHtml(tubePage.og_description)}">
+  <meta name="twitter:image" content="${escapeHtml(tubePage.og_image)}">
+  <script>try{window.location.replace("${tubePage.destUrl}");}catch(e){}</script>
+</head>
+<body><p><a href="${escapeHtml(tubePage.destUrl)}">AarogyamTube खोलें →</a></p></body>
+</html>`;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400');
+      return res.status(200).send(html);
+    }
   }
 
   // 3. Fetch record from Supabase if ID provided

@@ -474,13 +474,13 @@
     }
 
     const encodedUrl = encodeURIComponent(referralUrl);
-    const encodedText = encodeURIComponent(fullShareText);
+    const encodedText = encodeURIComponent(fullShareText); const safeJsTitle = String(title || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/[\r\n]+/g, ' '); const safeJsUrl = String(referralUrl || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
     overlay.innerHTML = `
       <div class="ai-share-buttons-stack" id="ai-share-buttons-stack">
         
         <!-- 1. WhatsApp Button -->
-        <a href="https://api.whatsapp.com/send?text=${encodedText}" target="_blank" class="ai-share-btn-item ch-whatsapp" onclick="window.recordModalShareEvent('whatsapp', '${referralUrl}', '${title.replace(/'/g, "\\'")}'); window.closeUniversalShareModal();">
+        <a href="https://api.whatsapp.com/send?text=${encodedText}" target="_blank" class="ai-share-btn-item ch-whatsapp" onclick="window.recordModalShareEvent('whatsapp', '${safeJsUrl}', '${safeJsTitle}'); window.closeUniversalShareModal();">
           <div class="ai-share-icon-wrap" style="background:#25D366;color:#fff;">
             <i class="fa-brands fa-whatsapp"></i>
           </div>
@@ -492,7 +492,7 @@
         </a>
 
         <!-- 2. Facebook Button -->
-        <a href="https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}" target="_blank" class="ai-share-btn-item ch-facebook" onclick="window.recordModalShareEvent('facebook', '${referralUrl}', '${title.replace(/'/g, "\\'")}'); window.closeUniversalShareModal();">
+        <a href="https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}" target="_blank" class="ai-share-btn-item ch-facebook" onclick="window.recordModalShareEvent('facebook', '${safeJsUrl}', '${safeJsTitle}'); window.closeUniversalShareModal();">
           <div class="ai-share-icon-wrap" style="background:#1877F2;color:#fff;">
             <i class="fa-brands fa-facebook-f"></i>
           </div>
@@ -504,7 +504,7 @@
         </a>
 
         <!-- 3. Twitter / X Button -->
-        <a href="https://twitter.com/intent/tweet?text=${encodedText}" target="_blank" class="ai-share-btn-item ch-twitter" onclick="window.recordModalShareEvent('twitter', '${referralUrl}', '${title.replace(/'/g, "\\'")}'); window.closeUniversalShareModal();">
+        <a href="https://twitter.com/intent/tweet?text=${encodedText}" target="_blank" class="ai-share-btn-item ch-twitter" onclick="window.recordModalShareEvent('twitter', '${safeJsUrl}', '${safeJsTitle}'); window.closeUniversalShareModal();">
           <div class="ai-share-icon-wrap" style="background:#000000;color:#fff;">
             <i class="fa-brands fa-x-twitter"></i>
           </div>
@@ -516,7 +516,7 @@
         </a>
 
         <!-- 4. Telegram Button -->
-        <a href="https://t.me/share/url?url=${encodedUrl}&text=${encodedText}" target="_blank" class="ai-share-btn-item ch-telegram" onclick="window.recordModalShareEvent('telegram', '${referralUrl}', '${title.replace(/'/g, "\\'")}'); window.closeUniversalShareModal();">
+        <a href="https://t.me/share/url?url=${encodedUrl}&text=${encodedText}" target="_blank" class="ai-share-btn-item ch-telegram" onclick="window.recordModalShareEvent('telegram', '${safeJsUrl}', '${safeJsTitle}'); window.closeUniversalShareModal();">
           <div class="ai-share-icon-wrap" style="background:#229ED9;color:#fff;">
             <i class="fa-brands fa-telegram"></i>
           </div>
