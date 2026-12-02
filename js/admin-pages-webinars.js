@@ -252,6 +252,9 @@ export async function initWebinars() {
           <a href="/webinar.html" target="_blank" class="admin-button small-button" style="background: #2D8CFF; color: #fff; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
             <span>👁️</span> <span>लाइव वेबिनार पेज</span>
           </a>
+          <button id="btn-sync-recordings-cloud" class="admin-button small-button" style="background: #f59e0b; color: #000; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
+            <span>☁️</span> <span>Sync to Server</span>
+          </button>
           <button id="btn-export-json-files" class="admin-button small-button" style="background: #10B981; color: #fff; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
             <span>📥</span> <span>Export JSON (Git Sync)</span>
           </button>
@@ -259,6 +262,11 @@ export async function initWebinars() {
             <span>🔄</span> <span>Refresh</span>
           </button>
         </div>
+      </div>
+
+      <div id="adm-tube-sync-banner" style="display: none; margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: rgba(245,158,11,0.14); border: 1.5px solid #f59e0b; color: #fde68a; font-size: 0.84rem; font-weight: 700; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+        <span id="adm-tube-sync-banner-text">⚠️ कुछ स्थानीय वीडियो अभी सर्वर पर सिंक नहीं हुए हैं।</span>
+        <button type="button" id="btn-banner-sync-now" class="admin-button small-button" style="background: #f59e0b; color: #000; font-weight: 800;">☁️ अभी सर्वर पर अपलोड करें</button>
       </div>
 
       <!-- Navigation Tabs -->
@@ -800,11 +808,36 @@ export async function initWebinars() {
   // -------------------------------------------------------------
   // INITIALIZE DATA & EVENT BINDINGS
   // -------------------------------------------------------------
+  let serverRecordingIds = new Set();
+
+  function updateTubeSyncBanner(errorMsg = '') {
+    const banner = document.getElementById('adm-tube-sync-banner');
+    const textEl = document.getElementById('adm-tube-sync-banner-text');
+    if (!banner || !textEl) return;
+
+    const unsyncedCount = allRecordings.filter(r => r && r.id && !serverRecordingIds.has(r.id)).length;
+    if (errorMsg) {
+      banner.style.display = 'flex';
+      banner.style.background = 'rgba(239,68,68,0.15)';
+      banner.style.borderColor = '#ef4444';
+      banner.style.color = '#fecaca';
+      textEl.textContent = `❌ सर्वर सिंक विफल: ${errorMsg}${unsyncedCount > 0 ? ` (${unsyncedCount} वीडियो केवल मोबाइल में सेव हैं)` : ''}`;
+    } else if (unsyncedCount > 0) {
+      banner.style.display = 'flex';
+      banner.style.background = 'rgba(245,158,11,0.14)';
+      banner.style.borderColor = '#f59e0b';
+      banner.style.color = '#fde68a';
+      textEl.textContent = `⚠️ ${unsyncedCount} वीडियो केवल आपके डिवाइस (localStorage) में हैं, सर्वर पर लाइव नहीं हुए हैं!`;
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
   async function loadData() {
-    const cacheTime = Math.floor(Date.now() / 300000);
+    const cacheTime = Date.now();
     // 1. Master Webinar JSON
     try {
-      const resp = await fetch('/data/webinar-master.json?v=' + cacheTime);
+      const resp = await fetch('/data/webinar-master.json?v=' + cacheTime, { cache: 'no-store' });
       if (resp.ok) {
         const json = await resp.json();
         const wm = json.webinarMaster || json || {};
@@ -812,13 +845,18 @@ export async function initWebinars() {
       }
     } catch (e) { }
 
-    // 2. Recordings, Channels, Categories, Playlists JSON
+    // 2. Recordings, Channels, Categories, Playlists JSON from Server
+    let serverList = [];
     try {
-      const rResp = await fetch('/data/webinar-recordings.json?v=' + cacheTime);
+      const rResp = await fetch('/data/webinar-recordings.json?v=' + cacheTime, { cache: 'no-store' });
       if (rResp.ok) {
         const rJson = await rResp.json();
         const list = Array.isArray(rJson.recordings) ? rJson.recordings : (Array.isArray(rJson) ? rJson : []);
-        if (list.length > 0) allRecordings = list;
+        if (list.length > 0) {
+          serverList = list;
+          allRecordings = list;
+          serverRecordingIds = new Set(list.map(r => r && r.id).filter(Boolean));
+        }
 
         if (Array.isArray(rJson.channels) && rJson.channels.length > 0) {
           allChannels = rJson.channels;
@@ -832,17 +870,26 @@ export async function initWebinars() {
       }
     } catch (e) { }
 
-    // Check LocalStorage overrides
+    // 3. Safe Merge with LocalStorage (Keep unsynced local additions without wiping server items)
     try {
       const localRec = localStorage.getItem('AI_LOCAL_RECORDED_VIDEOS');
       if (localRec) {
-        const p = JSON.parse(localRec);
-        if (Array.isArray(p) && p.length > 0) allRecordings = p;
+        const localList = JSON.parse(localRec);
+        if (Array.isArray(localList) && localList.length > 0) {
+          if (serverList.length === 0) {
+            allRecordings = localList;
+          } else {
+            const serverMap = new Map(serverList.map(r => [r.id, r]));
+            const unsyncedLocal = localList.filter(r => r && r.id && !serverMap.has(r.id));
+            // Keep unsynced local additions at the top, followed by authoritative server list
+            allRecordings = [...unsyncedLocal, ...serverList];
+          }
+        }
       }
       const localCats = localStorage.getItem('AI_LOCAL_MASTER_CATEGORIES');
       if (localCats) {
         const p = JSON.parse(localCats);
-        if (Array.isArray(p) && p.length > 0) masterCategories = p;
+        if (Array.isArray(p) && p.length > 0) masterCategories = Array.from(new Set([...masterCategories, ...p]));
       }
       const localChs = localStorage.getItem('AI_LOCAL_CHANNELS');
       if (localChs) {
@@ -863,6 +910,7 @@ export async function initWebinars() {
     renderFaqsList();
     populateCategoryAndPlaylistDropdowns();
     renderRecordingsTable();
+    updateTubeSyncBanner();
   }
 
   function populateMasterWebinarForm() {
@@ -1187,14 +1235,22 @@ export async function initWebinars() {
     } catch (e) { }
 
     try {
-      await fetch('/api/auto-sync-book', {
+      const syncUrl = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
+        ? 'https://aarogyamindia.online/api/auto-sync-book'
+        : '/api/auto-sync-book';
+      const resp = await fetch(syncUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'save_webinar_master', webinarMaster: masterWebinar })
       });
-      showToast('🚀 लाइव ज़ूम वेबिनार सेटिंग्स सुरक्षित हो गईं!', 'success');
+      const resJson = await resp.json().catch(() => ({}));
+      if (resp.ok && resJson.success) {
+        showToast('🚀 लाइव ज़ूम वेबिनार सेटिंग्स सर्वर पर सुरक्षित हो गईं!', 'success');
+      } else {
+        showToast(`⚠️ वेबिनार सेटिंग्स केवल लोकल में सेव हैं (सर्वर त्रुटि: ${resJson.error || resp.status})`, 'error');
+      }
     } catch (err) {
-      showToast('✅ वेबिनार सेटिंग्स स्थानीय रूप से सुरक्षित हो गईं।', 'success');
+      showToast(`⚠️ वेबिनार सेटिंग्स केवल लोकल में सेव हैं (${err.message})`, 'error');
     }
 
     if (btn) {
@@ -1451,16 +1507,20 @@ export async function initWebinars() {
         row.classList.remove('adm-rec-row-dragover');
       });
 
-      row.addEventListener('drop', (e) => {
+      row.addEventListener('drop', async (e) => {
         e.preventDefault();
         row.classList.remove('adm-rec-row-dragover');
         const targetIdx = Number(row.dataset.index);
         if (dragRecSrcIdx !== null && dragRecSrcIdx !== targetIdx) {
           const [movedItem] = allRecordings.splice(dragRecSrcIdx, 1);
           allRecordings.splice(targetIdx, 0, movedItem);
-          saveAllRecordingsToStorageAndCloud();
           renderRecordingsTable();
-          showToast('✅ वीडियो का क्रम सफलतापूर्वक बदल गया और सेव हो गया!', 'success');
+          const syncRes = await saveAllRecordingsToStorageAndCloud();
+          if (syncRes.ok) {
+            showToast('✅ वीडियो का क्रम सफलतापूर्वक बदल गया और सर्वर पर सेव हो गया!', 'success');
+          } else {
+            showToast(`⚠️ क्रम लोकल में बदला है, लेकिन सर्वर सिंक विफल: ${syncRes.error}`, 'error');
+          }
         }
       });
 
@@ -1509,15 +1569,19 @@ export async function initWebinars() {
     renderRecordingsTable();
   });
 
-  window.moveRecordingItem = function(idx, delta) {
+  window.moveRecordingItem = async function(idx, delta) {
     const targetIdx = idx + delta;
     if (targetIdx < 0 || targetIdx >= allRecordings.length) return;
     const temp = allRecordings[idx];
     allRecordings[idx] = allRecordings[targetIdx];
     allRecordings[targetIdx] = temp;
-    saveAllRecordingsToStorageAndCloud();
     renderRecordingsTable();
-    showToast('↕️ वीडियो का क्रम अपडेट हो गया!', 'info');
+    const syncRes = await saveAllRecordingsToStorageAndCloud();
+    if (syncRes.ok) {
+      showToast('↕️ वीडियो का क्रम सर्वर पर अपडेट हो गया!', 'info');
+    } else {
+      showToast(`⚠️ क्रम लोकल में बदला है, लेकिन सर्वर सिंक विफल: ${syncRes.error}`, 'error');
+    }
   };
 
   async function saveAllRecordingsToStorageAndCloud() {
@@ -1535,18 +1599,30 @@ export async function initWebinars() {
       playlists: allPlaylists
     };
 
+    const syncUrl = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
+      ? 'https://aarogyamindia.online/api/auto-sync-book'
+      : '/api/auto-sync-book';
+
     try {
-      fetch('/save-recordings.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      fetch('/api/auto-sync-book', {
+      const resp = await fetch(syncUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'save_webinar_recordings', ...payload })
       });
-    } catch(err) {}
+      const resJson = await resp.json().catch(() => ({}));
+      if (resp.ok && resJson && resJson.success) {
+        serverRecordingIds = new Set(allRecordings.map(r => r && r.id).filter(Boolean));
+        updateTubeSyncBanner('');
+        return { ok: true, data: resJson };
+      }
+      const errMsg = resJson?.error || `HTTP ${resp.status}`;
+      updateTubeSyncBanner(errMsg);
+      return { ok: false, error: errMsg };
+    } catch(err) {
+      const errMsg = err?.message || 'Network Error';
+      updateTubeSyncBanner(errMsg);
+      return { ok: false, error: errMsg };
+    }
   }
 
   // -------------------------------------------------------------
@@ -1635,7 +1711,31 @@ export async function initWebinars() {
     if (file) {
       const reader = new FileReader();
       reader.onload = function (evt) {
-        if (recPreviewImg) recPreviewImg.src = evt.target.result;
+        const dataUrl = evt.target.result;
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const maxDim = 960;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            if (recPreviewImg) recPreviewImg.src = canvas.toDataURL('image/jpeg', 0.82);
+          } catch (_) {
+            if (recPreviewImg) recPreviewImg.src = dataUrl;
+          }
+        };
+        img.onerror = function () {
+          if (recPreviewImg) recPreviewImg.src = dataUrl;
+        };
+        img.src = dataUrl;
       };
       reader.readAsDataURL(file);
     }
@@ -1715,9 +1815,13 @@ export async function initWebinars() {
       if (pl.video_ids) pl.video_ids = pl.video_ids.filter(id => id !== rId);
     });
 
-    saveAllRecordingsToStorageAndCloud();
     renderRecordingsTable();
-    showToast('🗑️ वीडियो हटा दिया गया!', 'info');
+    const syncRes = await saveAllRecordingsToStorageAndCloud();
+    if (syncRes.ok) {
+      showToast('🗑️ वीडियो सर्वर से भी हटा दिया गया!', 'info');
+    } else {
+      showToast(`⚠️ वीडियो लोकल से हटा, पर सर्वर सिंक विफल: ${syncRes.error}`, 'error');
+    }
   };
 
   document.getElementById('btn-open-add-video-modal')?.addEventListener('click', () => {
@@ -1776,9 +1880,12 @@ export async function initWebinars() {
     const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|shorts\/|live\/|watch\?v=|watch\?.+&v=))([a-zA-Z0-9_-]{11})/i);
     const ytId = ytMatch ? ytMatch[1] : '';
 
+    const thumbType = recThumbTypeSelect?.value || 'auto';
     let thumb = recPreviewImg?.src || '/images/banners/aarogyamtube-default-thumb.svg';
-    if (thumb.startsWith('data:') === false && !thumb.includes('http') && !thumb.startsWith('/')) {
-      thumb = '/images/banners/aarogyamtube-default-thumb.svg';
+    if (thumbType === 'auto' && ytId) {
+      thumb = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+    } else if (thumb.startsWith('data:') === false && !thumb.includes('http') && !thumb.startsWith('/')) {
+      thumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '/images/banners/aarogyamtube-default-thumb.svg';
     }
 
     const newRecId = editingRecordingId || ((format === 'short_reel' ? 'VID_S' : 'VID_') + String(Date.now()).slice(-6));
@@ -1824,12 +1931,28 @@ export async function initWebinars() {
       }
     });
 
-    saveAllRecordingsToStorageAndCloud();
+    const saveBtn = document.getElementById('btn-save-video-entry');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span>⏳ सर्वर पर सेव व सिंक हो रहा है...</span>';
+    }
+
     populateCategoryAndPlaylistDropdowns();
     renderRecordingsTable();
+    const syncRes = await saveAllRecordingsToStorageAndCloud();
+
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = '<span>💾 वीडियो सुरक्षित करें (Save & Sync)</span>';
+    }
 
     if (videoDrawer) videoDrawer.classList.remove('active');
-    showToast(`🎉 ${format === 'both' ? 'Dual-Format वीडियो' : (format === 'short_reel' ? 'रील' : 'मास्टरक्लास')} सफलतापूर्वक सुरक्षित हो गई!`, 'success');
+    const formatLabel = format === 'both' ? 'Dual-Format वीडियो' : (format === 'short_reel' ? 'रील' : 'मास्टरक्लास');
+    if (syncRes.ok) {
+      showToast(`🎉 ${formatLabel} सर्वर और GitHub पर सफलतापूर्वक पब्लिश हो गई!`, 'success');
+    } else {
+      showToast(`⚠️ ${formatLabel} केवल लोकल में सेव हुई, सर्वर पर अपलोड नहीं हुई (${syncRes.error})`, 'error');
+    }
   });
 
   // -------------------------------------------------------------
@@ -1868,10 +1991,10 @@ export async function initWebinars() {
     `).join('');
   }
 
-  window.setDefaultChannel = (chId) => {
+  window.setDefaultChannel = async (chId) => {
     allChannels.forEach(c => { c.is_default = (c.id === chId); });
     renderChannelsManagerList();
-    saveAllRecordingsToStorageAndCloud();
+    await saveAllRecordingsToStorageAndCloud();
   };
 
   window.removeChannelPreset = (idx) => {
@@ -1910,7 +2033,7 @@ export async function initWebinars() {
     if (channelsDrawer) channelsDrawer.classList.remove('active');
   });
 
-  document.getElementById('btn-save-channels-data')?.addEventListener('click', () => {
+  document.getElementById('btn-save-channels-data')?.addEventListener('click', async () => {
     document.querySelectorAll('.ch-name-inp').forEach(inp => {
       const idx = Number(inp.dataset.idx);
       if (allChannels[idx]) allChannels[idx].name = inp.value.trim();
@@ -1928,10 +2051,14 @@ export async function initWebinars() {
       if (allChannels[idx]) allChannels[idx].subscribe_url = inp.value.trim();
     });
 
-    saveAllRecordingsToStorageAndCloud();
     populateCategoryAndPlaylistDropdowns();
+    const syncRes = await saveAllRecordingsToStorageAndCloud();
     if (channelsDrawer) channelsDrawer.classList.remove('active');
-    showToast('✅ YouTube चैनल्स सफलतापूर्वक सेव हो गए!', 'success');
+    if (syncRes.ok) {
+      showToast('✅ YouTube चैनल्स सर्वर पर सफलतापूर्वक सेव हो गए!', 'success');
+    } else {
+      showToast(`⚠️ चैनल्स लोकल में सेव हैं, सर्वर सिंक विफल: ${syncRes.error}`, 'error');
+    }
   });
 
   // -------------------------------------------------------------
@@ -2024,7 +2151,7 @@ export async function initWebinars() {
     if (playlistsDrawer) playlistsDrawer.classList.add('active');
   });
 
-  document.getElementById('btn-save-playlists-data')?.addEventListener('click', () => {
+  document.getElementById('btn-save-playlists-data')?.addEventListener('click', async () => {
     document.querySelectorAll('.pl-title-inp').forEach(inp => {
       const idx = Number(inp.dataset.idx);
       if (allPlaylists[idx]) allPlaylists[idx].title = inp.value.trim();
@@ -2038,10 +2165,14 @@ export async function initWebinars() {
       if (allPlaylists[idx]) allPlaylists[idx].cover = inp.value.trim();
     });
 
-    saveAllRecordingsToStorageAndCloud();
     populateCategoryAndPlaylistDropdowns();
+    const syncRes = await saveAllRecordingsToStorageAndCloud();
     if (playlistsDrawer) playlistsDrawer.classList.remove('active');
-    showToast('✅ प्लेलिस्ट्स सफलतापूर्वक सुरक्षित हो गईं!', 'success');
+    if (syncRes.ok) {
+      showToast('✅ प्लेलिस्ट्स सर्वर पर सफलतापूर्वक सुरक्षित हो गईं!', 'success');
+    } else {
+      showToast(`⚠️ प्लेलिस्ट्स लोकल में सेव हैं, सर्वर सिंक विफल: ${syncRes.error}`, 'error');
+    }
   });
 
   // -------------------------------------------------------------
@@ -2073,6 +2204,31 @@ export async function initWebinars() {
     exportWebinarMasterJson();
     setTimeout(exportWebinarRecordingsJson, 500);
     showToast('📥 दोनों JSON फ़ाइलें डाउनलोड हो गईं!', 'success');
+  });
+
+  async function triggerManualCloudSync(btnEl) {
+    const origHtml = btnEl ? btnEl.innerHTML : '';
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<span>⏳</span> <span>सिंक हो रहा है...</span>';
+    }
+    const syncRes = await saveAllRecordingsToStorageAndCloud();
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.innerHTML = origHtml;
+    }
+    if (syncRes.ok) {
+      showToast(`🚀 सभी ${allRecordings.length} वीडियो और SEO Schema सर्वर पर सिंक हो गए!`, 'success');
+    } else {
+      showToast(`❌ सर्वर सिंक विफल: ${syncRes.error}`, 'error');
+    }
+  }
+
+  document.getElementById('btn-sync-recordings-cloud')?.addEventListener('click', function () {
+    triggerManualCloudSync(this);
+  });
+  document.getElementById('btn-banner-sync-now')?.addEventListener('click', function () {
+    triggerManualCloudSync(this);
   });
 
   document.getElementById('btn-wb-refresh')?.addEventListener('click', () => {
