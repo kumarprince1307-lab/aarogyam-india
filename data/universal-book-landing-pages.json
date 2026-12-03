@@ -8629,7 +8629,7 @@
     },
     {
       "id": "BK028",
-      "updated_at": "2026-12-03T10:17:25.669Z",
+      "updated_at": "2026-12-03T10:21:46.905Z",
       "admin_edited": true,
       "slug": "bk028",
       "book_type": "paid",
@@ -8638,7 +8638,7 @@
       "book_name": "पपीते की खेती  MASTER GUIDE",
       "author": "",
       "language": "Hindi",
-      "totalPages": 57,
+      "totalPages": 0,
       "version": "2026",
       "format": "PDF (Digital eBook) & Mobile Reader",
       "total_images": "",
@@ -8840,9 +8840,27 @@
           }
         ]
       },
-      "demo_images": [],
-      "preview_images": [],
-      "previewImages": [],
+      "demo_images": [
+        "/images/books/bk028-preview-1.webp",
+        "/images/books/bk028-preview-2.webp",
+        "/images/books/BK028/22.webp",
+        "/images/books/BK028/35.webp",
+        "/images/books/BK028/39.webp"
+      ],
+      "preview_images": [
+        "/images/books/bk028-preview-1.webp",
+        "/images/books/bk028-preview-2.webp",
+        "/images/books/BK028/22.webp",
+        "/images/books/BK028/35.webp",
+        "/images/books/BK028/39.webp"
+      ],
+      "previewImages": [
+        "/images/books/bk028-preview-1.webp",
+        "/images/books/bk028-preview-2.webp",
+        "/images/books/BK028/22.webp",
+        "/images/books/BK028/35.webp",
+        "/images/books/BK028/39.webp"
+      ],
       "demo_reader_pages": "",
       "demoPages": "",
       "suggested_books_list": [],

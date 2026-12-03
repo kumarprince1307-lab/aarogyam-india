@@ -2516,11 +2516,35 @@
       "pdf_url": "",
       "freePdf": "",
       "demoPdf": "",
-      "demoImages": [],
-      "demo_images": [],
-      "preview_images": [],
-      "previewImages": [],
-      "demoAvailable": false,
+      "demoImages": [
+        "/images/books/bk028-preview-1.webp",
+        "/images/books/bk028-preview-2.webp",
+        "/images/books/BK028/22.webp",
+        "/images/books/BK028/35.webp",
+        "/images/books/BK028/39.webp"
+      ],
+      "demo_images": [
+        "/images/books/bk028-preview-1.webp",
+        "/images/books/bk028-preview-2.webp",
+        "/images/books/BK028/22.webp",
+        "/images/books/BK028/35.webp",
+        "/images/books/BK028/39.webp"
+      ],
+      "preview_images": [
+        "/images/books/bk028-preview-1.webp",
+        "/images/books/bk028-preview-2.webp",
+        "/images/books/BK028/22.webp",
+        "/images/books/BK028/35.webp",
+        "/images/books/BK028/39.webp"
+      ],
+      "previewImages": [
+        "/images/books/bk028-preview-1.webp",
+        "/images/books/bk028-preview-2.webp",
+        "/images/books/BK028/22.webp",
+        "/images/books/BK028/35.webp",
+        "/images/books/BK028/39.webp"
+      ],
+      "demoAvailable": true,
       "demo_reader_pages": "",
       "demoPages": "",
       "og_image": "/images/books/bk028-cover.webp",
@@ -2573,14 +2597,14 @@
         "कीट-रोग की सही पहचान",
         "फसल से बेहतर बाजार तक"
       ],
-      "totalPages": 57,
+      "totalPages": 0,
       "author": "",
       "language": "Hindi",
       "version": "2026",
       "landingPage": "/ebooks/book-landing.html?id=BK028",
       "checkoutPage": "/ebooks/checkout.html",
       "readerPage": "/ebooks/reader.html",
-      "updated_at": "2026-12-03T10:17:21.317Z",
+      "updated_at": "2026-12-03T10:21:46.907Z",
       "admin_edited": true,
       "title": "पपीते की खेती  MASTER GUIDE",
       "hasWebpPages": true,
