@@ -1,6 +1,6 @@
 {
   "version": "2026.3",
-  "updated_at": "2026-12-02T20:35:50.249Z",
+  "updated_at": "2026-12-03T10:07:43.666Z",
   "total_products": 60,
   "categories": [
     {
@@ -1449,6 +1449,10 @@
         "health-kids-care",
         "netsurf-career",
         "health"
+      ],
+      "gallery_images": [
+        "/images/products/product-naturamore-kids-400g-424317-5wr6.webp",
+        "/images/products/product-naturamore-kids-400g-437447-uptq.webp"
       ]
     },
     {
