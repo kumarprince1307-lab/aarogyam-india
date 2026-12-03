@@ -1,6 +1,29 @@
 {
   "recordings": [
     {
+      "id": "VID_S555396",
+      "format": "short_reel",
+      "platform": "youtube",
+      "channel_id": "CH_AAROGYAM_MAIN",
+      "title": "गाय और बैश का दूध बढ़ाने का फार्मूला",
+      "description": "अभी ऑर्डर करे",
+      "subject": "Dairy & Animal Husbandry",
+      "category": "Dairy & Animal Husbandry",
+      "video_url": "https://youtube.com/shorts/KnR-iJxG-dE?si=b9h78l_jgsVYDTxr",
+      "youtube_url": "https://youtube.com/shorts/KnR-iJxG-dE?si=b9h78l_jgsVYDTxr",
+      "youtube_id": "KnR-iJxG-dE",
+      "thumbnail": "https://img.youtube.com/vi/KnR-iJxG-dE/hqdefault.jpg",
+      "duration": "00:30",
+      "speaker": "आरोग्यम कृषि विशेषज्ञ",
+      "access_tier": "all",
+      "pinned": true,
+      "priority": 50,
+      "order_type": "pinned",
+      "status": "active",
+      "created_at": "2026-12-03T09:52:35.396Z",
+      "updated_at": "2026-12-03T09:52:35.396Z"
+    },
+    {
       "id": "VID_S605447",
       "format": "short_reel",
       "platform": "youtube",
