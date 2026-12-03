@@ -592,9 +592,13 @@
   // -------------------------------------------------------------
   // 6. DUAL CLOSING COUNTDOWN ENGINE
   // -------------------------------------------------------------
+  let _dualTimerStarted = false;
   function initDualTimers() {
     updateClosingTimers();
-    setInterval(updateClosingTimers, 1000);
+    if (!_dualTimerStarted) {
+      _dualTimerStarted = true;
+      setInterval(updateClosingTimers, 1000);
+    }
   }
 
   function updateClosingTimers() {
@@ -621,10 +625,18 @@
       friTimerEl.textContent = `${friDays}d : ${String(friHours).padStart(2, '0')}h : ${String(friMins).padStart(2, '0')}m : ${String(friSecs).padStart(2, '0')}s`;
     }
 
-    // B. 15-Day Mega Cycle Countdown
+    // B. 15-Day Mega Cycle Countdown (Synced with getActiveNetsurfCycleMeta & Admin Extension)
     let cycleEndDate;
-    if (vault.custom_cycle_end_date) {
-      cycleEndDate = new Date(vault.custom_cycle_end_date + 'T23:59:59');
+    let activeMeta = null;
+    try {
+      if (typeof getActiveNetsurfCycleMeta === 'function') {
+        activeMeta = getActiveNetsurfCycleMeta();
+      }
+    } catch (_) { }
+
+    const effectiveEndStr = (activeMeta && activeMeta.endDate) || vault.custom_cycle_end_date || '';
+    if (effectiveEndStr) {
+      cycleEndDate = new Date(effectiveEndStr + 'T23:59:59');
     } else {
       const isFirstHalf = now.getDate() <= 15;
       cycleEndDate = new Date(now.getFullYear(), now.getMonth(), isFirstHalf ? 15 : new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), 23, 59, 59);
@@ -633,12 +645,63 @@
     const diffCycle = Math.max(0, cycleEndDate - now);
     const cycDays = Math.floor(diffCycle / (1000 * 60 * 60 * 24));
     const cycHours = Math.floor((diffCycle % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const cycMins = Math.floor((diffCycle % (1000 * 60)) / (1000 * 60));
+    const cycMins = Math.floor((diffCycle % (1000 * 60 * 60)) / (1000 * 60));
     const cycSecs = Math.floor((diffCycle % (1000 * 60)) / 1000);
 
     const cycTimerEl = document.getElementById('megaCycleCountdownDisplay');
     if (cycTimerEl) {
       cycTimerEl.textContent = `${cycDays}d : ${String(cycHours).padStart(2, '0')}h : ${String(cycMins).padStart(2, '0')}m : ${String(cycSecs).padStart(2, '0')}s`;
+    }
+
+    // C. User AC Radar Netsurf-Style Live Cycle Timer Widget
+    const timerMount = document.getElementById('acUserNetsurfCycleTimerMount');
+    if (timerMount) {
+      if (!document.getElementById('nsCycleDaysVal')) {
+        const endParts = effectiveEndStr ? effectiveEndStr.split('-') : [];
+        const cycleEndDDMMYY = endParts.length === 3 ? `${endParts[2]}.${endParts[1]}.${endParts[0].slice(-2)}` : '--.--.--';
+        const cycleLabelTxt = (activeMeta && activeMeta.label) ? activeMeta.label : '15-दिन साइकिल';
+        timerMount.innerHTML = `
+          <div style="background:#f1f5f9; border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; color:#0f172a; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div id="nsCycleNowDate" style="font-size:0.78rem; font-weight:800; color:#475569;">Date : --</div>
+              <div id="nsCycleNowTime" style="font-size:0.92rem; font-weight:900; color:#1e293b;">Time : --:--:--</div>
+              <div id="nsCycleEndsTxt" style="font-size:0.98rem; font-weight:900; color:#0f172a; margin-top:2px;">CYCLE ENDS: ${cycleEndDDMMYY}</div>
+              <div id="nsCycleLabelTxt" style="font-size:0.72rem; font-weight:800; color:#1d4ed8; margin-top:2px;">${cycleLabelTxt}</div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(4, minmax(46px, 1fr)); gap:6px; text-align:center;">
+              <div>
+                <div style="font-size:0.65rem; font-weight:900; color:#334155; margin-bottom:3px;">DAYS</div>
+                <div id="nsCycleDaysVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:1.05rem; padding:7px 8px; border-radius:8px; min-width:42px;">${cycDays}</div>
+              </div>
+              <div>
+                <div style="font-size:0.65rem; font-weight:900; color:#334155; margin-bottom:3px;">HOURS</div>
+                <div id="nsCycleHoursVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:1.05rem; padding:7px 8px; border-radius:8px; min-width:42px;">${String(cycHours).padStart(2, '0')}</div>
+              </div>
+              <div>
+                <div style="font-size:0.65rem; font-weight:900; color:#334155; margin-bottom:3px;">MIN.</div>
+                <div id="nsCycleMinsVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:1.05rem; padding:7px 8px; border-radius:8px; min-width:42px;">${String(cycMins).padStart(2, '0')}</div>
+              </div>
+              <div>
+                <div style="font-size:0.65rem; font-weight:900; color:#334155; margin-bottom:3px;">SEC.</div>
+                <div id="nsCycleSecsVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:1.05rem; padding:7px 8px; border-radius:8px; min-width:42px;">${String(cycSecs).padStart(2, '0')}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      const dateFmt = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+      const timeFmt = now.toLocaleTimeString('en-GB', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const endParts = effectiveEndStr ? effectiveEndStr.split('-') : [];
+      const cycleEndDDMMYY = endParts.length === 3 ? `${endParts[2]}.${endParts[1]}.${endParts[0].slice(-2)}` : '--.--.--';
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setT('nsCycleNowDate', `Date : ${dateFmt}`);
+      setT('nsCycleNowTime', `Time : ${timeFmt}`);
+      setT('nsCycleEndsTxt', `CYCLE ENDS: ${cycleEndDDMMYY}`);
+      if (activeMeta && activeMeta.label) setT('nsCycleLabelTxt', activeMeta.label);
+      setT('nsCycleDaysVal', String(cycDays));
+      setT('nsCycleHoursVal', String(cycHours).padStart(2, '0'));
+      setT('nsCycleMinsVal', String(cycMins).padStart(2, '0'));
+      setT('nsCycleSecsVal', String(cycSecs).padStart(2, '0'));
     }
   }
 
@@ -1822,12 +1885,29 @@
 
   function setupMidnightAutoSyncSchedule() {
     setTimeout(function runMidnightSync() {
-      syncVaultToCloud(true);
-      setInterval(() => syncVaultToCloud(true), 24 * 60 * 60 * 1000);
+      try {
+        if (typeof checkAndRunWhatsAppDailyBackupAsync === 'function') {
+          checkAndRunWhatsAppDailyBackupAsync(true);
+        } else {
+          syncVaultToCloud(true);
+        }
+      } catch (_) { }
+      setInterval(() => {
+        try {
+          if (typeof checkAndRunWhatsAppDailyBackupAsync === 'function') {
+            checkAndRunWhatsAppDailyBackupAsync(true);
+          } else {
+            syncVaultToCloud(true);
+          }
+        } catch (_) { }
+      }, 24 * 60 * 60 * 1000);
     }, getMsUntilMidnight());
   }
 
   async function syncVaultToCloud(isSilent) {
+    if (typeof manualCloudBackupNow === 'function') {
+      return await manualCloudBackupNow(Boolean(isSilent));
+    }
     const syncBtn = document.getElementById('hudSyncBtn');
     if (syncBtn) {
       syncBtn.innerHTML = '<span>⏳ सिंक...</span>';
@@ -2081,11 +2161,296 @@
     }
   }
 
+  function getTodayIsoDateLocal() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function updateCloudBackupStatusBanner() {
+    try {
+      const el = document.getElementById('acCloudBackupStatusText');
+      if (!el) return;
+      const mob = getUserMobile();
+      const lastDate = mob ? localStorage.getItem('AI_LAST_CLOUD_SYNC_DATE_' + mob) : '';
+      const isDirty = mob ? localStorage.getItem('AI_CLOUD_DIRTY_' + mob) === '1' : false;
+      if (lastDate && !isDirty) {
+        el.textContent = `✅ अंतिम क्लाउड बैकअप: ${lastDate} (WhatsApp-स्टाइल ऑटो बैकअप चालू है)`;
+        el.style.color = '#15803d';
+      } else if (lastDate && isDirty) {
+        el.textContent = `💾 अंतिम बैकअप: ${lastDate} • आज का नया डेटा मोबाइल में सुरक्षित है (रात 12 बजे / अगले दिन ऑटो-सेव या ऊपर बटन दबाएँ)`;
+        el.style.color = '#166534';
+      } else {
+        el.textContent = `⏳ WhatsApp-स्टाइल बैकअप: रोज़ रात 12 बजे / अगले दिन नेट खुलने पर स्वतः क्लाउड बैकअप होता है — फ़ोन बदलने से पहले ऊपर बटन दबाकर तुरंत सेव भी कर सकते हैं।`;
+        el.style.color = '#166534';
+      }
+    } catch (_) { }
+  }
+
+  function markMyTeamCloudDirty(mobOverride) {
+    try {
+      const mob = mobOverride || getUserMobile();
+      if (!mob || mob.length !== 10) return;
+      localStorage.setItem('AI_CLOUD_DIRTY_' + mob, '1');
+      updateCloudBackupStatusBanner();
+    } catch (_) { }
+  }
+
+  function isMyTeamSecurityUnlocked(mob) {
+    try {
+      if (!mob || mob.length !== 10) return true;
+      if (localStorage.getItem('AI_ADMIN_TEST_BYPASS') === 'true') return true;
+      const secActive = localStorage.getItem('AI_TEAM_SECURITY_ACTIVE_' + mob);
+      if (secActive === 'false') return true;
+      if (sessionStorage.getItem('AI_TEAM_SECURITY_UNLOCKED_' + mob) === '1') return true;
+      const overlay = document.getElementById('aiTeamSecurityOverlay');
+      if (secActive === null && (!overlay || overlay.style.display === 'none')) return true;
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function getActiveNetsurfCycleMeta(refDateInput) {
+    const now = refDateInput ? new Date(refDateInput) : new Date();
+    const todayStr = getTodayIsoDateLocal();
+    let admCfg = {};
+    try { admCfg = JSON.parse(localStorage.getItem('AI_ADMIN_SMART_ETAILER_CONFIG') || '{}'); } catch (_) { }
+
+    const y = now.getFullYear();
+    const m = now.getMonth() + 1;
+    const day = now.getDate();
+
+    let cycleKey = '';
+    let cycleMonth = '';
+    let cycleHalf = 1;
+    let defaultStart = '';
+    let defaultEnd = '';
+    let label = '';
+
+    // Initial real-world Dec 2026 schedule: Nov closing extended till 16 Dec 2026, Dec C1 starts 17 Dec 2026
+    if (todayStr <= '2026-12-16') {
+      cycleKey = '2026-11-C2';
+      cycleMonth = '2026-11';
+      cycleHalf = 2;
+      defaultStart = '2026-11-21';
+      defaultEnd = '2026-12-16';
+      label = 'नवंबर 2nd साइकिल (16 Dec तक)';
+    } else if (todayStr >= '2026-12-17' && todayStr <= '2026-12-20') {
+      cycleKey = '2026-12-C1';
+      cycleMonth = '2026-12';
+      cycleHalf = 1;
+      defaultStart = '2026-12-17';
+      defaultEnd = '2026-12-20';
+      label = 'दिसंबर 1st साइकिल (17–20 Dec)';
+    } else if (day >= 5 && day <= 20) {
+      cycleMonth = `${y}-${String(m).padStart(2, '0')}`;
+      cycleKey = `${cycleMonth}-C1`;
+      cycleHalf = 1;
+      defaultStart = `${cycleMonth}-05`;
+      defaultEnd = `${cycleMonth}-20`;
+      label = `${cycleMonth} (1st साइकिल: 5–20)`;
+    } else {
+      let cYear = y;
+      let cMonth = m;
+      if (day < 5) {
+        cMonth -= 1;
+        if (cMonth < 1) { cMonth = 12; cYear -= 1; }
+      }
+      cycleMonth = `${cYear}-${String(cMonth).padStart(2, '0')}`;
+      cycleKey = `${cycleMonth}-C2`;
+      cycleHalf = 2;
+      let nextY = cYear;
+      let nextM = cMonth + 1;
+      if (nextM > 12) { nextM = 1; nextY += 1; }
+      defaultStart = `${cycleMonth}-21`;
+      defaultEnd = `${nextY}-${String(nextM).padStart(2, '0')}-05`;
+      label = `${cycleMonth} (2nd साइकिल: 21–अगली 5)`;
+    }
+
+    // Admin override if configured for current active cycle
+    if (admCfg.active_cycle_key) cycleKey = String(admCfg.active_cycle_key);
+    const admStart = admCfg.official_cycle_start_date ? String(admCfg.official_cycle_start_date).split('T')[0] : '';
+    const admEnd = admCfg.official_cycle_end_date ? String(admCfg.official_cycle_end_date).split('T')[0] : '';
+    const startDate = admStart || defaultStart;
+    const endDate = admEnd || defaultEnd;
+
+    // Indian Financial Year Quarter (Q1 Apr-Jun, Q2 Jul-Sep, Q3 Oct-Dec, Q4 Jan-Mar)
+    const [cmY, cmM] = (cycleMonth || `${y}-${String(m).padStart(2, '0')}`).split('-').map(Number);
+    let fyQuarter = 'Q1';
+    let fyStartYear = cmY;
+    if (cmM >= 4 && cmM <= 6) { fyQuarter = 'Q1'; fyStartYear = cmY; }
+    else if (cmM >= 7 && cmM <= 9) { fyQuarter = 'Q2'; fyStartYear = cmY; }
+    else if (cmM >= 10 && cmM <= 12) { fyQuarter = 'Q3'; fyStartYear = cmY; }
+    else { fyQuarter = 'Q4'; fyStartYear = cmY - 1; }
+    const fyLabel = `FY ${fyStartYear}-${String((fyStartYear + 1) % 100).padStart(2, '0')}`;
+
+    return { cycleKey, cycleMonth, cycleHalf, startDate, endDate, fyLabel, fyQuarter, label };
+  }
+
+  function collectMyTeamCloudStateSnapshot() {
+    const mob = getUserMobile();
+    const safeParse = (k, def) => {
+      try {
+        const raw = localStorage.getItem(k);
+        return raw ? JSON.parse(raw) : def;
+      } catch (_) { return def; }
+    };
+    return {
+      radarTargets: getRadarTargets(),
+      cashflow: safeParse(getScopedDiaryKey('AAROGYAM_SMART_CASHFLOW'), []),
+      incomeCalc: safeParse(getScopedDiaryKey('SMART_ETAILER_INCOME_CALC'), null),
+      todoTasks: safeParse(getScopedDiaryKey('AI_DIARY_TODO_TASKS'), []),
+      customMsgs: safeParse(getScopedDiaryKey('AI_SAVED_CUSTOM_MSGS'), []),
+      customFilters: safeParse(getScopedDiaryKey('AI_CUSTOM_FILTERS'), []),
+      starredContacts: safeParse(getScopedDiaryKey('AI_DIARY_STARRED_CONTACTS'), []),
+      hiddenContacts: safeParse(getScopedDiaryKey('AI_HIDDEN_CONTACTS'), []),
+      todayCounts: safeParse(getScopedDiaryKey('AI_DIARY_TODAY_COUNTS'), {}),
+      userPoints: Number(localStorage.getItem(getScopedDiaryKey('AI_DIARY_USER_POINTS')) || '0') || 0,
+      ownerMobile: mob || '',
+      savedAt: new Date().toISOString()
+    };
+  }
+
+  function applyMyTeamCloudStateSnapshot(mob, stateObj) {
+    if (!mob || !stateObj || typeof stateObj !== 'object') return false;
+    let restoredAny = false;
+    const restoreIfLocalMissing = (scopedKey, cloudVal, isArrayCheck) => {
+      if (cloudVal === undefined || cloudVal === null) return;
+      if (isArrayCheck && (!Array.isArray(cloudVal) || cloudVal.length === 0)) return;
+      const existingRaw = localStorage.getItem(scopedKey);
+      const isExistingEmpty = !existingRaw || existingRaw === '[]' || existingRaw === '{}' || existingRaw === 'null';
+      if (isExistingEmpty) {
+        localStorage.setItem(scopedKey, typeof cloudVal === 'string' ? cloudVal : JSON.stringify(cloudVal));
+        restoredAny = true;
+      }
+    };
+    restoreIfLocalMissing(`AAROGYAM_SMART_CASHFLOW_${mob}`, stateObj.cashflow, true);
+    restoreIfLocalMissing(`SMART_ETAILER_INCOME_CALC_${mob}`, stateObj.incomeCalc, false);
+    restoreIfLocalMissing(`AI_DIARY_TODO_TASKS_${mob}`, stateObj.todoTasks, true);
+    restoreIfLocalMissing(`AI_SAVED_CUSTOM_MSGS_${mob}`, stateObj.customMsgs, true);
+    restoreIfLocalMissing(`AI_CUSTOM_FILTERS_${mob}`, stateObj.customFilters, true);
+    restoreIfLocalMissing(`AI_DIARY_STARRED_CONTACTS_${mob}`, stateObj.starredContacts, true);
+    restoreIfLocalMissing(`AI_HIDDEN_CONTACTS_${mob}`, stateObj.hiddenContacts, true);
+    if (stateObj.todayCounts && typeof stateObj.todayCounts === 'object' && stateObj.todayCounts.date) {
+      restoreIfLocalMissing(`AI_DIARY_TODAY_COUNTS_${mob}`, stateObj.todayCounts, false);
+    }
+    if (Number(stateObj.userPoints) > 0 && !localStorage.getItem(`AI_DIARY_USER_POINTS_${mob}`)) {
+      localStorage.setItem(`AI_DIARY_USER_POINTS_${mob}`, String(stateObj.userPoints));
+      restoredAny = true;
+    }
+    if (stateObj.radarTargets && typeof stateObj.radarTargets === 'object') {
+      const rKey = `SMART_ETAILER_RADAR_TARGETS_${mob}`;
+      let localR = null;
+      try { localR = JSON.parse(localStorage.getItem(rKey) || 'null'); } catch (_) { }
+      if (!localR || !localR.updatedAt) {
+        localStorage.setItem(rKey, JSON.stringify(Object.assign({}, stateObj.radarTargets, { ownerMobile: mob })));
+        restoredAny = true;
+      }
+    }
+    return restoredAny;
+  }
+
+  async function manualCloudBackupNow(isSilent) {
+    const btn = document.getElementById('btnManualCloudBackupNow');
+    if (btn && !isSilent) {
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span> <span>क्लाउड में सेव हो रहा है...</span>';
+    }
+    try {
+      const mob = getUserMobile();
+      if (!mob || mob.length !== 10 || typeof SUPABASE_URL === 'undefined') {
+        if (!isSilent && typeof showToast === 'function') showToast('⚠️ पहले अपने 10-अंकीय मोबाइल नंबर से लॉगिन करें!', 'warning');
+        return false;
+      }
+      const entries = getLocalDiaryEntries();
+      const stateSnapshot = collectMyTeamCloudStateSnapshot();
+      const cycleMeta = getActiveNetsurfCycleMeta();
+      const radarTargets = stateSnapshot.radarTargets || getRadarTargets();
+      const totalAchievedNow = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0) + (Number(radarTargets.salesAchieved) || 0);
+      const totalExpCashflow = (Array.isArray(stateSnapshot.cashflow) ? stateSnapshot.cashflow : []).reduce((a, c) => a + (Number(c.amount) || 0), 0);
+
+      const dsrMerged = Object.assign({}, vault.dsr_counters || {}, { radarTargets });
+      vault.dsr_counters = dsrMerged;
+
+      const diaryPayload = {
+        mobile: mob,
+        entries: JSON.stringify(entries),
+        updated_at: new Date().toISOString()
+      };
+      const retailPayload = {
+        user_mobile: mob,
+        distributor_name: getUserDisplayName() || vault.distributor_name || '',
+        share_id: getAppUserShareId() || vault.share_id || '',
+        current_cycle_id: cycleMeta.cycleKey,
+        active_cycle_key: cycleMeta.cycleKey,
+        closing_status: 'open',
+        friday_retail_total: Number(radarTargets.salesAchieved) || 0,
+        fortnight_turnover: totalAchievedNow || totalExpCashflow || 0,
+        khata_ledger_json: (typeof getKbEntries === 'function' ? getKbEntries() : (vault.khata_records || [])),
+        dsr_counters_json: dsrMerged,
+        myteam_state_json: stateSnapshot,
+        last_synced_at: new Date().toISOString()
+      };
+
+      const headers = {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      };
+
+      const [r1, r2] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/smart_diary_vault?on_conflict=mobile`, { method: 'POST', headers, body: JSON.stringify(diaryPayload) }),
+        fetch(`${SUPABASE_URL}/rest/v1/retail_distributor_vault?on_conflict=user_mobile`, { method: 'POST', headers, body: JSON.stringify(retailPayload) })
+      ]);
+
+      if (!r1.ok || !r2.ok) {
+        if (!isSilent && typeof showToast === 'function') showToast('⚠️ क्लाउड सर्वर से उत्तर नहीं मिला, डेटा मोबाइल में सुरक्षित है।', 'warning');
+        return false;
+      }
+
+      localStorage.setItem('AI_LAST_CLOUD_SYNC_DATE_' + mob, getTodayIsoDateLocal());
+      localStorage.removeItem('AI_CLOUD_DIRTY_' + mob);
+      updateCloudBackupStatusBanner();
+      if (!isSilent && typeof showToast === 'function') {
+        showToast('✅ पूरा डेटा सफलतापूर्वक क्लाउड में सेव हो गया! अब नया मोबाइल भी बदलने पर सुरक्षित रहेगा।', 'success');
+      }
+      return true;
+    } catch (err) {
+      if (!isSilent && typeof showToast === 'function') showToast('💾 ऑफ़लाइन — डेटा मोबाइल में सुरक्षित है!', 'info');
+      return false;
+    } finally {
+      if (btn && !isSilent) {
+        btn.disabled = false;
+        btn.innerHTML = '<span>☁️</span> <span>Save Data</span>';
+      }
+    }
+  }
+
+  async function checkAndRunWhatsAppDailyBackupAsync(forceMidnight) {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      const mob = getUserMobile();
+      if (!mob || mob.length !== 10 || !isMyTeamSecurityUnlocked(mob)) return;
+      const today = getTodayIsoDateLocal();
+      const lastDate = localStorage.getItem('AI_LAST_CLOUD_SYNC_DATE_' + mob) || '';
+      const isDirty = localStorage.getItem('AI_CLOUD_DIRTY_' + mob) === '1';
+      if ((lastDate !== today && (isDirty || !lastDate)) || (forceMidnight && isDirty)) {
+        await manualCloudBackupNow(true);
+      } else {
+        updateCloudBackupStatusBanner();
+      }
+    } catch (_) { }
+  }
+
   function saveLocalDiaryEntries(entries, skipCloudSync) {
     const key = getDiaryStorageKey();
     localStorage.setItem(key, JSON.stringify(entries));
     try { localStorage.removeItem("AAROGYAM_SMART_DIARY_ENTRIES"); } catch (_) { }
-    if (!skipCloudSync) syncDiaryToVaultAsync(entries);
+    if (!skipCloudSync) markMyTeamCloudDirty();
     try { updateDiaryHeroLevel(); } catch (_) { }
     try { render8LevelLockGrid(); } catch (_) { }
     try { renderEntryPageContactList(1); } catch (_) { }
@@ -2096,53 +2461,35 @@
     try { if (typeof renderDirectTeamCards === 'function') renderDirectTeamCards(); } catch (_) { }
     try { if (typeof renderAutoshipTracker === 'function') renderAutoshipTracker(); } catch (_) { }
     try { if (typeof updateLiveAnnouncementTicker === 'function') updateLiveAnnouncementTicker(); } catch (_) { }
+    try { renderCycleAndQuarterSection(); } catch (_) { }
   }
 
   function syncDiaryToVaultAsync(entries) {
-    try {
-      const mob = getUserMobile();
-      if (!mob || mob.length !== 10 || !Array.isArray(entries) || typeof SUPABASE_URL === 'undefined') return;
-      const payload = {
-        mobile: mob,
-        entries: JSON.stringify(entries),
-        updated_at: new Date().toISOString()
-      };
-      if (typeof window !== 'undefined' && window.supabase && typeof window.supabase.createClient === 'function') {
-        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        client.from('smart_diary_vault').upsert(payload, { onConflict: 'mobile' }).then(() => { }).catch(() => { });
-      } else if (typeof fetch === 'function') {
-        fetch(`${SUPABASE_URL}/rest/v1/smart_diary_vault?on_conflict=mobile`, {
-          method: 'POST',
-          headers: {
-            'apikey': SUPABASE_KEY,
-            'Authorization': 'Bearer ' + SUPABASE_KEY,
-            'Content-Type': 'application/json',
-            'Prefer': 'resolution=merge-duplicates'
-          },
-          body: JSON.stringify(payload)
-        }).catch(() => { });
-      }
-    } catch (_) { }
+    // Zero-Egress WhatsApp Model: mark dirty locally during daily 50+ remarks; batch upload at midnight/next-open, pre-logout, or manual button
+    markMyTeamCloudDirty();
   }
 
   function syncRadarTargetsToVaultAsync(radarObj) {
     try {
       const mob = getUserMobile();
       if (!mob || mob.length !== 10 || !radarObj || typeof SUPABASE_URL === 'undefined') return;
+      markMyTeamCloudDirty(mob);
+      const stateSnapshot = collectMyTeamCloudStateSnapshot();
+      stateSnapshot.radarTargets = radarObj;
       const dsrMerged = Object.assign({}, vault.dsr_counters || {}, { radarTargets: radarObj });
       vault.dsr_counters = dsrMerged;
+      const cycleMeta = getActiveNetsurfCycleMeta();
       const payload = {
         user_mobile: mob,
-        distributor_name: vault.distributor_name || '',
-        share_id: vault.share_id || '',
-        current_cycle_id: vault.current_cycle_id || '',
+        distributor_name: getUserDisplayName() || vault.distributor_name || '',
+        share_id: getAppUserShareId() || vault.share_id || '',
+        current_cycle_id: cycleMeta.cycleKey,
+        active_cycle_key: cycleMeta.cycleKey,
         dsr_counters_json: dsrMerged,
+        myteam_state_json: stateSnapshot,
         last_synced_at: new Date().toISOString()
       };
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        client.from('retail_distributor_vault').upsert([payload], { onConflict: 'user_mobile' }).then(() => { }).catch(() => { });
-      } else if (typeof fetch === 'function') {
+      if (typeof fetch === 'function') {
         fetch(`${SUPABASE_URL}/rest/v1/retail_distributor_vault?on_conflict=user_mobile`, {
           method: 'POST',
           headers: {
@@ -2173,115 +2520,330 @@
     return merged;
   }
 
-  async function loadDiaryFromVaultAsync() {
+  async function loadDiaryFromVaultAsync(forceRestore) {
     try {
       const mob = getUserMobile();
       if (!mob || mob.length !== 10 || typeof SUPABASE_URL === 'undefined') return;
-
-      // 1. Restore full Call History, Member Targets & Dates from smart_diary_vault (without altering surveys table)
-      let row = null;
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/smart_diary_vault?mobile=eq.${encodeURIComponent(mob)}&select=entries,updated_at&limit=1`, {
-          cache: 'no-store',
-          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
-        });
-        if (res.ok) {
-          const arr = await res.json();
-          if (Array.isArray(arr) && arr.length > 0) row = arr[0];
-        }
-      } catch (_) { }
-
-      if (!row && window.supabase && typeof window.supabase.createClient === 'function') {
-        try {
-          const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-          const { data } = await client.from('smart_diary_vault').select('entries, updated_at').eq('mobile', mob).limit(1);
-          if (Array.isArray(data) && data.length > 0) row = data[0];
-        } catch (_) { }
+      if (!isMyTeamSecurityUnlocked(mob)) return;
+      if (!forceRestore && sessionStorage.getItem('AI_CLOUD_HYDRATED_' + mob) === '1') {
+        updateCloudBackupStatusBanner();
+        renderCycleAndQuarterSection();
+        return;
       }
 
-      if (row && row.entries) {
-        let cloudEntries = typeof row.entries === 'string' ? JSON.parse(row.entries) : row.entries;
-        if (Array.isArray(cloudEntries) && cloudEntries.length > 0) {
-          const localEntries = getLocalDiaryEntries();
-          const merged = localEntries.slice();
-          let changed = false;
+      sessionStorage.setItem('AI_CLOUD_HYDRATED_' + mob, '1');
+      const headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
 
-          cloudEntries.forEach(ce => {
-            if (!ce || typeof ce !== 'object') return;
-            const cMob = sanitize10DigitMobile(ce.mobile || '');
-            const idx = merged.findIndex(le =>
-              (ce.id && le.id && String(le.id) === String(ce.id)) ||
-              (cMob && sanitize10DigitMobile(le.mobile || '') === cMob)
-            );
-            if (idx === -1) {
-              merged.push(ce);
-              changed = true;
-            } else {
-              const le = merged[idx];
-              const combinedLogs = mergeActivityLogs(le.activity_log, ce.activity_log);
-              if (combinedLogs.length !== (Array.isArray(le.activity_log) ? le.activity_log.length : 0)) {
-                le.activity_log = combinedLogs;
+      // 1. Single-pass fetch of smart_diary_vault, retail_distributor_vault & myteam_cycle_closings (Q1-Q4 history)
+      const [diaryRes, retailRes, closingsRes] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/smart_diary_vault?mobile=eq.${encodeURIComponent(mob)}&select=entries,updated_at&limit=1`, { cache: 'no-store', headers }).catch(() => null),
+        fetch(`${SUPABASE_URL}/rest/v1/retail_distributor_vault?user_mobile=eq.${encodeURIComponent(mob)}&select=dsr_counters_json,myteam_state_json,active_cycle_key,last_synced_at&limit=1`, { cache: 'no-store', headers }).catch(() => null),
+        fetch(`${SUPABASE_URL}/rest/v1/myteam_cycle_closings?user_mobile=eq.${encodeURIComponent(mob)}&select=cycle_key,cycle_month,cycle_half,fy_label,fy_quarter,universal_target,team_allocated_target,final_achieved_amount,closing_date&order=closing_date.desc&limit=48`, { cache: 'no-store', headers }).catch(() => null)
+      ]);
+
+      let anythingChanged = false;
+
+      if (diaryRes && diaryRes.ok) {
+        const arr = await diaryRes.json();
+        const row = Array.isArray(arr) && arr[0];
+        if (row && row.entries) {
+          let cloudEntries = typeof row.entries === 'string' ? JSON.parse(row.entries) : row.entries;
+          if (Array.isArray(cloudEntries) && cloudEntries.length > 0) {
+            const localEntries = getLocalDiaryEntries();
+            const merged = localEntries.slice();
+            let changed = false;
+
+            cloudEntries.forEach(ce => {
+              if (!ce || typeof ce !== 'object') return;
+              const cMob = sanitize10DigitMobile(ce.mobile || '');
+              const idx = merged.findIndex(le =>
+                (ce.id && le.id && String(le.id) === String(ce.id)) ||
+                (cMob && sanitize10DigitMobile(le.mobile || '') === cMob)
+              );
+              if (idx === -1) {
+                merged.push(ce);
                 changed = true;
+              } else {
+                const le = merged[idx];
+                const combinedLogs = mergeActivityLogs(le.activity_log, ce.activity_log);
+                if (combinedLogs.length !== (Array.isArray(le.activity_log) ? le.activity_log.length : 0)) {
+                  le.activity_log = combinedLogs;
+                  changed = true;
+                }
+                if (!(Number(le.target_amount) > 0) && Number(ce.target_amount) > 0) {
+                  le.target_amount = Number(ce.target_amount);
+                  le.target_start_date = ce.target_start_date || le.target_start_date || '';
+                  le.target_end_date = ce.target_end_date || le.target_end_date || '';
+                  le.target_dates_custom = Boolean(ce.target_dates_custom);
+                  changed = true;
+                }
+                if (!(Number(le.achieved_amount) > 0) && Number(ce.achieved_amount) > 0) {
+                  le.achieved_amount = Number(ce.achieved_amount);
+                  changed = true;
+                }
+                if (!le.next_followup_date && ce.next_followup_date) {
+                  le.next_followup_date = ce.next_followup_date;
+                  changed = true;
+                }
+                if (!le.followup_done && ce.followup_done) {
+                  le.followup_done = true;
+                  changed = true;
+                }
+                if ((!le.name || le.name === 'किसान साथी') && ce.name) {
+                  le.name = ce.name;
+                  changed = true;
+                }
+                if (!le.need && ce.need) { le.need = ce.need; changed = true; }
+                if (!le.team_status && ce.team_status) { le.team_status = ce.team_status; changed = true; }
+                if (!le.custom_filter && ce.custom_filter) { le.custom_filter = ce.custom_filter; changed = true; }
               }
-              if (!(Number(le.target_amount) > 0) && Number(ce.target_amount) > 0) {
-                le.target_amount = Number(ce.target_amount);
-                le.target_start_date = ce.target_start_date || le.target_start_date || '';
-                le.target_end_date = ce.target_end_date || le.target_end_date || '';
-                le.target_dates_custom = Boolean(ce.target_dates_custom);
-                changed = true;
-              }
-              if (!(Number(le.achieved_amount) > 0) && Number(ce.achieved_amount) > 0) {
-                le.achieved_amount = Number(ce.achieved_amount);
-                changed = true;
-              }
-              if (!le.next_followup_date && ce.next_followup_date) {
-                le.next_followup_date = ce.next_followup_date;
-                changed = true;
-              }
-              if (!le.followup_done && ce.followup_done) {
-                le.followup_done = true;
-                changed = true;
-              }
-              if ((!le.name || le.name === 'किसान साथी') && ce.name) {
-                le.name = ce.name;
-                changed = true;
-              }
-              if (!le.need && ce.need) { le.need = ce.need; changed = true; }
-              if (!le.team_status && ce.team_status) { le.team_status = ce.team_status; changed = true; }
-              if (!le.custom_filter && ce.custom_filter) { le.custom_filter = ce.custom_filter; changed = true; }
+            });
+
+            if (changed) {
+              saveLocalDiaryEntries(merged, true);
+              anythingChanged = true;
             }
-          });
-
-          if (changed) {
-            saveLocalDiaryEntries(merged, true);
-            if (typeof renderTodoPlanner === 'function') renderTodoPlanner();
-            if (typeof renderAllocatedTargetsList === 'function' && isAllocatedTargetsListOpen) renderAllocatedTargetsList();
-            if (typeof updateHubQueueProgressUI === 'function') updateHubQueueProgressUI();
           }
         }
       }
 
-      // 2. Restore AC Radar Targets per mobile from retail_distributor_vault if missing locally
-      const radarKey = getScopedDiaryKey('SMART_ETAILER_RADAR_TARGETS');
-      let localRadar = null;
-      try { localRadar = JSON.parse(localStorage.getItem(radarKey) || 'null'); } catch (_) { }
-      if (!localRadar || !localRadar.updatedAt) {
-        const rvRes = await fetch(`${SUPABASE_URL}/rest/v1/retail_distributor_vault?user_mobile=eq.${encodeURIComponent(mob)}&select=dsr_counters_json&limit=1`, {
-          cache: 'no-store',
-          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
-        }).catch(() => null);
-        if (rvRes && rvRes.ok) {
-          const rvArr = await rvRes.json();
-          const remoteRadar = rvArr && rvArr[0] && rvArr[0].dsr_counters_json && rvArr[0].dsr_counters_json.radarTargets;
+      if (retailRes && retailRes.ok) {
+        const rvArr = await retailRes.json();
+        const rvRow = Array.isArray(rvArr) && rvArr[0];
+        if (rvRow) {
+          const remoteRadar = rvRow.dsr_counters_json && rvRow.dsr_counters_json.radarTargets;
           if (remoteRadar && typeof remoteRadar === 'object') {
-            localStorage.setItem(radarKey, JSON.stringify(Object.assign({}, remoteRadar, { ownerMobile: mob })));
-            if (typeof renderGrowthProjection === 'function') renderGrowthProjection();
+            const radarKey = getScopedDiaryKey('SMART_ETAILER_RADAR_TARGETS');
+            let localRadar = null;
+            try { localRadar = JSON.parse(localStorage.getItem(radarKey) || 'null'); } catch (_) { }
+            if (!localRadar || !localRadar.updatedAt) {
+              localStorage.setItem(radarKey, JSON.stringify(Object.assign({}, remoteRadar, { ownerMobile: mob })));
+              anythingChanged = true;
+            }
+          }
+          if (rvRow.myteam_state_json && typeof rvRow.myteam_state_json === 'object') {
+            if (applyMyTeamCloudStateSnapshot(mob, rvRow.myteam_state_json)) {
+              anythingChanged = true;
+            }
+          }
+          if (rvRow.last_synced_at && !localStorage.getItem('AI_LAST_CLOUD_SYNC_DATE_' + mob)) {
+            localStorage.setItem('AI_LAST_CLOUD_SYNC_DATE_' + mob, String(rvRow.last_synced_at).slice(0, 10));
           }
         }
       }
+
+      if (closingsRes && closingsRes.ok) {
+        const cArr = await closingsRes.json();
+        if (Array.isArray(cArr) && cArr.length > 0) {
+          let localClosings = [];
+          try { localClosings = JSON.parse(localStorage.getItem('AI_FY_QUARTER_CLOSINGS_' + mob) || '[]'); } catch (_) { }
+          if (!Array.isArray(localClosings)) localClosings = [];
+          const byKey = new Map();
+          cArr.forEach(r => { if (r && r.cycle_key) byKey.set(r.cycle_key, r); });
+          localClosings.forEach(r => {
+            if (r && r.cycle_key && !byKey.has(r.cycle_key)) byKey.set(r.cycle_key, r);
+          });
+          localStorage.setItem('AI_FY_QUARTER_CLOSINGS_' + mob, JSON.stringify(Array.from(byKey.values())));
+          anythingChanged = true;
+        }
+      }
+
+      if (anythingChanged) {
+        try { renderEntryPageContactList(1); } catch (_) { }
+        try { renderDiaryFollowups(); } catch (_) { }
+        try { if (typeof renderTodoPlanner === 'function') renderTodoPlanner(); } catch (_) { }
+        try { if (typeof renderCashflowSummary === 'function') renderCashflowSummary(); } catch (_) { }
+        try { if (typeof renderGrowthProjection === 'function') renderGrowthProjection(); } catch (_) { }
+        try { if (typeof renderAllocatedTargetsList === 'function' && isAllocatedTargetsListOpen) renderAllocatedTargetsList(); } catch (_) { }
+      }
+      updateCloudBackupStatusBanner();
+      renderCycleAndQuarterSection();
     } catch (err) {
       console.warn('loadDiaryFromVaultAsync notice:', err);
     }
+  }
+
+  function renderCycleAndQuarterSection() {
+    const el = document.getElementById('acCycleAndQuarterSection');
+    if (!el) return;
+    const mob = getUserMobile();
+    const meta = getActiveNetsurfCycleMeta();
+    let closings = [];
+    try { closings = JSON.parse(localStorage.getItem('AI_FY_QUARTER_CLOSINGS_' + mob) || '[]'); } catch (_) { }
+    if (!Array.isArray(closings)) closings = [];
+
+    const qTotals = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
+    closings.forEach(c => {
+      if (c && c.fy_label === meta.fyLabel && qTotals[c.fy_quarter] !== undefined) {
+        qTotals[c.fy_quarter] += (Number(c.final_achieved_amount) || 0);
+      }
+    });
+    const fyGrandTotal = qTotals.Q1 + qTotals.Q2 + qTotals.Q3 + qTotals.Q4;
+
+    el.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0; font-size:1.0rem; font-weight:900; color:#0f172a; display:flex; align-items:center; gap:6px;">
+            <span>📅</span> <span>15-दिन साइकिल क्लोज़िंग व ${meta.fyLabel} क्वार्टर रिपोर्ट</span>
+          </h3>
+          <div style="font-size:0.78rem; color:#334155; font-weight:800; margin-top:3px;">
+            सक्रिय साइकिल: <strong style="color:#1d4ed8;">${meta.label}</strong> (${formatHindiTargetDate(meta.startDate)} ➔ ${formatHindiTargetDate(meta.endDate)})
+          </div>
+        </div>
+        <button type="button" onclick="window.AarogyamETailer.closeCurrentCycleFinal('user')"
+          style="background:#dc2626; color:#ffffff; border:none; border-radius:8px; padding:9px 14px; font-size:0.82rem; font-weight:900; cursor:pointer; box-shadow:0 2px 8px rgba(220,38,38,0.28);">
+          ✅ Closing Final (साइकिल लॉक व रीसेट करें)
+        </button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:8px; margin-bottom:8px;">
+        <div style="background:#f8fafc; border:1.5px solid ${meta.fyQuarter === 'Q1' ? '#2563eb' : '#cbd5e1'}; border-radius:8px; padding:8px; text-align:center;">
+          <div style="font-size:0.70rem; font-weight:800; color:#475569;">Q1 (Apr–Jun)</div>
+          <div style="font-size:0.95rem; font-weight:900; color:#0f172a;">₹${qTotals.Q1.toLocaleString('hi-IN')}</div>
+        </div>
+        <div style="background:#f8fafc; border:1.5px solid ${meta.fyQuarter === 'Q2' ? '#2563eb' : '#cbd5e1'}; border-radius:8px; padding:8px; text-align:center;">
+          <div style="font-size:0.70rem; font-weight:800; color:#475569;">Q2 (Jul–Sep)</div>
+          <div style="font-size:0.95rem; font-weight:900; color:#0f172a;">₹${qTotals.Q2.toLocaleString('hi-IN')}</div>
+        </div>
+        <div style="background:#f8fafc; border:1.5px solid ${meta.fyQuarter === 'Q3' ? '#2563eb' : '#cbd5e1'}; border-radius:8px; padding:8px; text-align:center;">
+          <div style="font-size:0.70rem; font-weight:800; color:#475569;">Q3 (Oct–Dec)</div>
+          <div style="font-size:0.95rem; font-weight:900; color:#0f172a;">₹${qTotals.Q3.toLocaleString('hi-IN')}</div>
+        </div>
+        <div style="background:#f8fafc; border:1.5px solid ${meta.fyQuarter === 'Q4' ? '#2563eb' : '#cbd5e1'}; border-radius:8px; padding:8px; text-align:center;">
+          <div style="font-size:0.70rem; font-weight:800; color:#475569;">Q4 (Jan–Mar)</div>
+          <div style="font-size:0.95rem; font-weight:900; color:#0f172a;">₹${qTotals.Q4.toLocaleString('hi-IN')}</div>
+        </div>
+      </div>
+      <div style="font-size:0.76rem; color:#065f46; background:#ecfdf5; border:1px solid #86efac; border-radius:7px; padding:6px 10px; font-weight:800; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <span>🏆 ${meta.fyLabel} कुल क्लोज़ अचीवमेंट: <strong>₹${fyGrandTotal.toLocaleString('hi-IN')}</strong></span>
+        <span>(क्लोज़िंग करने पर केवल अचीव डेटा सेव रहेगा और अगला साइकिल फ्रेश शुरू होगा)</span>
+      </div>
+    `;
+  }
+
+  async function closeCurrentCycleFinal(closedBy, skipPrompt) {
+    const mob = getUserMobile();
+    if (!mob || mob.length !== 10) {
+      if (typeof showToast === 'function') showToast('⚠️ कृपया पहले मोबाइल नंबर से लॉगिन करें!', 'warning');
+      return false;
+    }
+    const meta = getActiveNetsurfCycleMeta();
+    const entries = getLocalDiaryEntries();
+    const radar = getRadarTargets();
+    const cleanNum = (v) => Number(String(v || '').replace(/[^0-9.]/g, '')) || 0;
+    const allocatedSum = entries.reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
+    const contactAch = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
+    const autoAch = entries.filter(e => e.type === 'autoship' || e.is_autoship).reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
+    const totalAchieved = cleanNum(radar.salesAchieved) + contactAch + autoAch;
+
+    if (!skipPrompt) {
+      const ok = confirm(`क्या आप वाकई "${meta.label}" की Closing Final करना चाहते हैं?\n\n• पक्का कुल अचीवमेंट: ₹${totalAchieved.toLocaleString('hi-IN')}\n• यह आँकड़ा ${meta.fyLabel} (${meta.fyQuarter}) में स्थायी सेव हो जाएगा और चालू साइकिल का टारगेट व अचीव अगले साइकिल के लिए 0 (रीसेट) हो जाएगा।`);
+      if (!ok) return false;
+    }
+
+    let totalCalls = 0, totalWa = 0, totalSms = 0, khataDue = 0;
+    const memberTargetsSummary = [];
+    entries.forEach(e => {
+      const logs = Array.isArray(e.activity_log) ? e.activity_log : [];
+      let eCalls = 0, eWa = 0;
+      logs.forEach(l => {
+        if (l.type === 'call') { totalCalls++; eCalls++; }
+        else if (l.type === 'whatsapp') { totalWa++; eWa++; }
+        else if (l.type === 'sms') totalSms++;
+      });
+      khataDue += (Number(e.due_amount) || 0);
+      if ((Number(e.target_amount) || 0) > 0 || (Number(e.achieved_amount) || 0) > 0) {
+        memberTargetsSummary.push({
+          name: e.name || '',
+          mobile: sanitize10DigitMobile(e.mobile || ''),
+          type: e.type || 'customer',
+          target_amount: Number(e.target_amount) || 0,
+          achieved_amount: Number(e.achieved_amount) || 0,
+          calls: eCalls,
+          wa: eWa
+        });
+      }
+    });
+
+    const consumerTarget = entries.filter(e => e.type === 'customer' || e.type === 'autoship' || e.is_autoship).reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
+    const autoshipCount = entries.filter(e => e.type === 'autoship' || e.is_autoship).length;
+    const closingRow = {
+      user_mobile: mob,
+      distributor_name: getUserDisplayName() || '',
+      profile_id: (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(getAppUserProfileId() || ''))) ? getAppUserProfileId() : null,
+      share_id: getAppUserShareId() || '',
+      sponsor_share_id: localStorage.getItem('aim_last_sponsor_id') || localStorage.getItem('AOI_REFERRER_ID') || '',
+      cycle_key: meta.cycleKey,
+      cycle_month: meta.cycleMonth,
+      cycle_half: meta.cycleHalf,
+      fy_label: meta.fyLabel,
+      fy_quarter: meta.fyQuarter,
+      target_start_date: meta.startDate || null,
+      target_end_date: meta.endDate || null,
+      closing_date: new Date().toISOString(),
+      universal_target: cleanNum(radar.salesTarget),
+      team_allocated_target: allocatedSum,
+      final_achieved_amount: totalAchieved,
+      consumer_target: consumerTarget,
+      autoship_count: autoshipCount,
+      khata_due_total: khataDue,
+      khata_collected: 0,
+      total_calls: totalCalls,
+      total_whatsapp: totalWa,
+      total_sms: totalSms,
+      total_contacts: entries.length,
+      member_targets_json: memberTargetsSummary,
+      closed_by: closedBy || 'user',
+      updated_at: new Date().toISOString()
+    };
+
+    try {
+      if (typeof SUPABASE_URL !== 'undefined') {
+        await fetch(`${SUPABASE_URL}/rest/v1/myteam_cycle_closings?on_conflict=user_mobile,cycle_key`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify(closingRow)
+        });
+      }
+    } catch (_) { }
+
+    // Update local FY Quarter archive cache
+    let localClosings = [];
+    try { localClosings = JSON.parse(localStorage.getItem('AI_FY_QUARTER_CLOSINGS_' + mob) || '[]'); } catch (_) { }
+    if (!Array.isArray(localClosings)) localClosings = [];
+    const exIdx = localClosings.findIndex(x => x.cycle_key === closingRow.cycle_key);
+    if (exIdx >= 0) localClosings[exIdx] = closingRow;
+    else localClosings.unshift(closingRow);
+    localStorage.setItem('AI_FY_QUARTER_CLOSINGS_' + mob, JSON.stringify(localClosings));
+
+    // Clean reset for next cycle: clear active targets & achievements on entries (keep contact directory!), reset radar achieved/targets
+    const resetEntries = entries.map(e => Object.assign({}, e, {
+      target_amount: 0,
+      achieved_amount: 0,
+      followup_done: false,
+      target_dates_custom: false,
+      target_start_date: '',
+      target_end_date: ''
+    }));
+    const resetRadar = Object.assign({}, radar, {
+      salesAchieved: 0,
+      startDate: '',
+      endDate: '',
+      updatedAt: new Date().toISOString()
+    });
+    localStorage.setItem(getScopedDiaryKey('SMART_ETAILER_RADAR_TARGETS'), JSON.stringify(resetRadar));
+    saveLocalDiaryEntries(resetEntries, true);
+    await manualCloudBackupNow(true);
+    renderCycleAndQuarterSection();
+    if (typeof showToast === 'function') {
+      showToast(`🎉 ${meta.cycleKey} क्लोज़िंग फ़ाइनल (${meta.fyLabel} • ${meta.fyQuarter}) सेव हुई और नया साइकिल शुरू हो गया!`, 'success');
+    }
+    return true;
   }
 
   // -------------------------------------------------------------
@@ -2596,12 +3158,14 @@
       followup_done: false
     };
 
-    // Unhide if previously hidden
+    // Unhide if previously hidden (mobile-scoped)
     try {
-      let hidden = JSON.parse(localStorage.getItem('AI_HIDDEN_CONTACTS') || '[]');
+      const hiddenKey = getScopedDiaryKey('AI_HIDDEN_CONTACTS');
+      let hidden = JSON.parse(localStorage.getItem(hiddenKey) || '[]');
       if (hidden.includes(mobile)) {
         hidden = hidden.filter(m => m !== mobile);
-        localStorage.setItem('AI_HIDDEN_CONTACTS', JSON.stringify(hidden));
+        localStorage.setItem(hiddenKey, JSON.stringify(hidden));
+        markMyTeamCloudDirty();
       }
     } catch (_) { }
 
@@ -2855,7 +3419,7 @@
   // -------------------------------------------------------------
   function getCustomFiltersList() {
     try {
-      let list = JSON.parse(localStorage.getItem('AI_CUSTOM_FILTERS') || '[]');
+      let list = JSON.parse(localStorage.getItem(getScopedDiaryKey('AI_CUSTOM_FILTERS')) || '[]');
       if (!Array.isArray(list)) list = [];
       // Also extract any custom filters already present in diary contacts
       const entries = getLocalDiaryEntries();
@@ -2880,7 +3444,8 @@
     let list = getCustomFiltersList();
     if (!list.includes(clean)) {
       list.push(clean);
-      localStorage.setItem('AI_CUSTOM_FILTERS', JSON.stringify(list));
+      localStorage.setItem(getScopedDiaryKey('AI_CUSTOM_FILTERS'), JSON.stringify(list));
+      markMyTeamCloudDirty();
     }
     populateCustomFilterDropdowns();
     if (typeof showToast === 'function') showToast('✅ नया फ़िल्टर "' + clean + '" जुड़ गया!', 'success');
@@ -4147,6 +4712,7 @@ ${link}
   function saveIncomeCalcState(state) {
     try {
       localStorage.setItem(getScopedDiaryKey('SMART_ETAILER_INCOME_CALC'), JSON.stringify(state));
+      markMyTeamCloudDirty();
     } catch (_) { }
   }
 
@@ -5049,16 +5615,17 @@ ${link}
         if (Array.isArray(data.custom_filters) && data.custom_filters.length > 0) {
           let curr = getCustomFiltersList();
           data.custom_filters.forEach(f => { if (!curr.includes(f)) curr.push(f); });
-          localStorage.setItem('AI_CUSTOM_FILTERS', JSON.stringify(curr));
+          localStorage.setItem(getScopedDiaryKey('AI_CUSTOM_FILTERS'), JSON.stringify(curr));
         }
 
         if (Array.isArray(data.saved_custom_messages) && data.saved_custom_messages.length > 0) {
-          localStorage.setItem('AI_SAVED_CUSTOM_MSGS', JSON.stringify(data.saved_custom_messages));
+          localStorage.setItem(getScopedDiaryKey('AI_SAVED_CUSTOM_MSGS'), JSON.stringify(data.saved_custom_messages));
         }
 
         if (Array.isArray(data.todo_tasks) && data.todo_tasks.length > 0) {
           localStorage.setItem(getScopedDiaryKey('AI_DIARY_TODO_TASKS'), JSON.stringify(data.todo_tasks));
         }
+        markMyTeamCloudDirty();
 
         alert('✅ बैकअप सफलतापूर्वक रीस्टोर हुआ!\n\n' +
           '• कुल डायरी संपर्क: ' + restoredDiary.length + '\n' +
@@ -5135,6 +5702,7 @@ ${link}
       const key = mob ? `AAROGYAM_SMART_CASHFLOW_${mob}` : 'AAROGYAM_SMART_CASHFLOW';
       localStorage.setItem(key, JSON.stringify(cf));
       if (!mob) localStorage.setItem('AAROGYAM_SMART_CASHFLOW', JSON.stringify(cf));
+      else markMyTeamCloudDirty(mob);
     } catch (_) { }
     if (typeof renderCashflowSummary === 'function') renderCashflowSummary();
   }
@@ -6305,7 +6873,7 @@ ${link}
   // Helper: Get Hidden Mobiles
   function getHiddenMobilesSet() {
     let list = [];
-    try { list = JSON.parse(localStorage.getItem('AI_HIDDEN_CONTACTS') || '[]'); } catch (_) { }
+    try { list = JSON.parse(localStorage.getItem(getScopedDiaryKey('AI_HIDDEN_CONTACTS')) || '[]'); } catch (_) { }
     return new Set(list.map(m => sanitize10DigitMobile(m)).filter(Boolean));
   }
 
@@ -6315,12 +6883,14 @@ ${link}
     const isConfirmed = (typeof window !== "undefined" && typeof window.confirm === "function") ? window.confirm("क्या आप वाकई इस संपर्क को सूची से छिपाना (Hide) चाहते हैं? यह संपर्क फॉलो-अप सूची से हट जाएगा और डेटा पूर्णतः सुरक्षित रहेगा।") : true;
     if (!isConfirmed) return;
 
+    const hiddenKey = getScopedDiaryKey('AI_HIDDEN_CONTACTS');
     let hidden = [];
-    try { hidden = JSON.parse(localStorage.getItem('AI_HIDDEN_CONTACTS') || '[]'); } catch (_) { }
+    try { hidden = JSON.parse(localStorage.getItem(hiddenKey) || '[]'); } catch (_) { }
     const toAdd = cleanMob || raw;
     if (toAdd && !hidden.includes(toAdd)) {
       hidden.push(toAdd);
-      localStorage.setItem('AI_HIDDEN_CONTACTS', JSON.stringify(hidden));
+      localStorage.setItem(hiddenKey, JSON.stringify(hidden));
+      markMyTeamCloudDirty();
     }
     showToast("✓ संपर्क छिपा दिया गया है (Follow-up से हटा दिया गया)।", "info");
     renderEntryPageContactList(entryPageCurrentPage);
@@ -6328,7 +6898,8 @@ ${link}
   }
 
   function unhideAllContacts() {
-    localStorage.removeItem('AI_HIDDEN_CONTACTS');
+    localStorage.removeItem(getScopedDiaryKey('AI_HIDDEN_CONTACTS'));
+    markMyTeamCloudDirty();
     showToast("✓ सभी छिपे संपर्क पुनः दृश्यमान हो गए हैं।", "success");
     renderEntryPageContactList(1);
     if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
@@ -7061,7 +7632,7 @@ ${link}
       list.unshift({ id: newId, title: title, text: coreText, timestamp: new Date().toISOString() });
     }
     localStorage.setItem(getScopedDiaryKey('AI_SAVED_CUSTOM_MSGS'), JSON.stringify(list));
-    localStorage.setItem('AI_SAVED_CUSTOM_MSGS', JSON.stringify(list));
+    markMyTeamCloudDirty();
     renderSavedMessagesDropdown();
     const customBox = document.getElementById('hubCustomMsgBox');
     if (customBox) customBox.style.display = 'none';
@@ -8126,7 +8697,6 @@ ${link}
     } else if (outcomeType === 'switched_off') {
       remarkText = '📴 स्विच ऑफ / नेटवर्क क्षेत्र से बाहर (Switched Off)';
       badgeText = 'स्विच ऑफ';
-    } else {
       remarkText = (document.getElementById('callRemarkText')?.value || '').trim() || '📞 कॉल पर बातचीत संपन्न';
       badgeText = 'बातचीत पूरी';
     }
@@ -8692,12 +9262,14 @@ ${link}
       saveLocalDiaryEntries(entries);
       syncDiaryToVaultAsync(entries);
 
-      // Increment today's call counter & update score
-      const todayKey = new Date().toISOString().split('T')[0];
-      let counts = JSON.parse(localStorage.getItem('AI_DIARY_TODAY_COUNTS') || '{}');
+      // Increment today's call counter & update score (mobile-scoped)
+      const todayKey = getTodayIsoDateLocal();
+      const countKey = getScopedDiaryKey('AI_DIARY_TODAY_COUNTS');
+      let counts = JSON.parse(localStorage.getItem(countKey) || '{}');
       if (counts.date !== todayKey) counts = { date: todayKey, wa: 0, sms: 0, call: 0 };
       counts.call = (counts.call || 0) + 1;
-      localStorage.setItem('AI_DIARY_TODAY_COUNTS', JSON.stringify(counts));
+      localStorage.setItem(countKey, JSON.stringify(counts));
+      markMyTeamCloudDirty();
 
       // Push to Supabase survey if connected (Point 3)
       try {
@@ -8719,10 +9291,10 @@ ${link}
   }
 
   // To-Do Work Diary Renderer
-  // Star / Pin Contacts State
+  // Star / Pin Contacts State (mobile-scoped)
   function isContactStarred(id, mobile) {
     try {
-      const stars = JSON.parse(localStorage.getItem('AI_DIARY_STARRED_CONTACTS') || '[]');
+      const stars = JSON.parse(localStorage.getItem(getScopedDiaryKey('AI_DIARY_STARRED_CONTACTS')) || '[]');
       const cleanId = String(id || '');
       const cleanMob = sanitize10DigitMobile(mobile);
       return stars.includes(cleanId) || (cleanMob && stars.includes(cleanMob));
@@ -8733,7 +9305,8 @@ ${link}
 
   function toggleStarContact(id, mobile) {
     try {
-      let stars = JSON.parse(localStorage.getItem('AI_DIARY_STARRED_CONTACTS') || '[]');
+      const starKey = getScopedDiaryKey('AI_DIARY_STARRED_CONTACTS');
+      let stars = JSON.parse(localStorage.getItem(starKey) || '[]');
       const cleanId = String(id || '');
       const cleanMob = sanitize10DigitMobile(mobile);
       const key = cleanId || cleanMob;
@@ -8750,7 +9323,8 @@ ${link}
           try { navigator.vibrate(12); } catch (_) { }
         }
       }
-      localStorage.setItem('AI_DIARY_STARRED_CONTACTS', JSON.stringify(stars));
+      localStorage.setItem(starKey, JSON.stringify(stars));
+      markMyTeamCloudDirty();
       renderTodoPlanner();
       if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups();
     } catch (e) { }
@@ -8765,9 +9339,9 @@ ${link}
     const historyListEl = document.getElementById('todoHistoryList');
     const todoListContainer = document.getElementById('diaryTodoList');
 
-    // Read Today's Action Counts
-    const todayKey = new Date().toISOString().split('T')[0];
-    let counts = JSON.parse(localStorage.getItem('AI_DIARY_TODAY_COUNTS') || '{}');
+    // Read Today's Action Counts (mobile-scoped)
+    const todayKey = getTodayIsoDateLocal();
+    let counts = JSON.parse(localStorage.getItem(getScopedDiaryKey('AI_DIARY_TODAY_COUNTS')) || '{}');
     if (counts.date !== todayKey) {
       counts = { date: todayKey, wa: 0, sms: 0, call: 0 };
     }
@@ -8780,10 +9354,10 @@ ${link}
     if (countCallEl) countCallEl.textContent = callCount;
     if (countCallsEl2) countCallsEl2.textContent = callCount;
 
-    // Read custom tasks from AI_DIARY_TODO_TASKS
+    // Read custom tasks from AI_DIARY_TODO_TASKS (mobile-scoped)
     let customTasks = [];
     try {
-      customTasks = JSON.parse(localStorage.getItem('AI_DIARY_TODO_TASKS') || '[]');
+      customTasks = JSON.parse(localStorage.getItem(getScopedDiaryKey('AI_DIARY_TODO_TASKS')) || '[]');
     } catch (_) { }
 
     const doneCount = customTasks.filter(t => t.completed).length;
@@ -9313,15 +9887,17 @@ ${link}
     if (!input) return;
     const val = (input.value || '').trim();
     if (!val) return;
+    const todoKey = getScopedDiaryKey('AI_DIARY_TODO_TASKS');
     let tasks = [];
-    try { tasks = JSON.parse(localStorage.getItem('AI_DIARY_TODO_TASKS') || '[]'); } catch (_) { }
+    try { tasks = JSON.parse(localStorage.getItem(todoKey) || '[]'); } catch (_) { }
     tasks.unshift({
       id: 'todo_' + Date.now(),
       text: val,
       completed: false,
       created_at: new Date().toISOString()
     });
-    localStorage.setItem('AI_DIARY_TODO_TASKS', JSON.stringify(tasks));
+    localStorage.setItem(todoKey, JSON.stringify(tasks));
+    markMyTeamCloudDirty();
     input.value = '';
     renderTodoPlanner();
 
@@ -9333,21 +9909,25 @@ ${link}
   }
 
   function toggleTodoItemStatus(id) {
+    const todoKey = getScopedDiaryKey('AI_DIARY_TODO_TASKS');
     let tasks = [];
-    try { tasks = JSON.parse(localStorage.getItem('AI_DIARY_TODO_TASKS') || '[]'); } catch (_) { }
+    try { tasks = JSON.parse(localStorage.getItem(todoKey) || '[]'); } catch (_) { }
     const task = tasks.find(t => t.id === id);
     if (task) {
       task.completed = !task.completed;
-      localStorage.setItem('AI_DIARY_TODO_TASKS', JSON.stringify(tasks));
+      localStorage.setItem(todoKey, JSON.stringify(tasks));
+      markMyTeamCloudDirty();
       renderTodoPlanner();
     }
   }
 
   function deleteTodoItem(id) {
+    const todoKey = getScopedDiaryKey('AI_DIARY_TODO_TASKS');
     let tasks = [];
-    try { tasks = JSON.parse(localStorage.getItem('AI_DIARY_TODO_TASKS') || '[]'); } catch (_) { }
+    try { tasks = JSON.parse(localStorage.getItem(todoKey) || '[]'); } catch (_) { }
     tasks = tasks.filter(t => t.id !== id);
-    localStorage.setItem('AI_DIARY_TODO_TASKS', JSON.stringify(tasks));
+    localStorage.setItem(todoKey, JSON.stringify(tasks));
+    markMyTeamCloudDirty();
     renderTodoPlanner();
   }
 
@@ -9452,14 +10032,16 @@ ${link}
       msg = `*आरोग्यम इंडिया — 6-महीने ऑटोशिप लॉयल्टी प्लान* 🎁\n\nनमस्ते *${e.name}* जी! 🙏\n\nआपके 6-महीने ऑटोशिप प्लान का महीना ${currentMonth} सफलतापूर्वक चल रहा है। 5 महीने पूरे होते ही 6वें महीने आपको *${freeGift}* मुफ़्त मिलेगा!\n\n— *${sName}* (${sMob})`;
     }
 
-    // Increment WA counter
-    let counts = JSON.parse(localStorage.getItem('AI_DIARY_TODAY_COUNTS') || '{}');
-    const todayKey = new Date().toISOString().split('T')[0];
+    // Increment WA counter (mobile-scoped)
+    const countKey = getScopedDiaryKey('AI_DIARY_TODAY_COUNTS');
+    let counts = JSON.parse(localStorage.getItem(countKey) || '{}');
+    const todayKey = getTodayIsoDateLocal();
     if (counts.date !== todayKey) {
       counts = { date: todayKey, wa: 0, sms: 0, call: 0 };
     }
     counts.wa = (counts.wa || 0) + 1;
-    localStorage.setItem('AI_DIARY_TODAY_COUNTS', JSON.stringify(counts));
+    localStorage.setItem(countKey, JSON.stringify(counts));
+    markMyTeamCloudDirty();
 
     window.open(`https://api.whatsapp.com/send?phone=91${e.mobile}&text=${encodeURIComponent(msg)}`, '_blank');
   }
@@ -9517,7 +10099,7 @@ ${link}
     const gridEl = document.getElementById('diaryInteractiveLevelsGrid');
     if (!gridEl) return;
 
-    const currentPts = Number(localStorage.getItem('AI_DIARY_USER_POINTS') || '15');
+    const currentPts = Number(localStorage.getItem(getScopedDiaryKey('AI_DIARY_USER_POINTS')) || '15');
 
     gridEl.innerHTML = EIGHT_LEVELS_META.map(item => {
       const isUnlocked = currentPts >= item.min;
@@ -9553,7 +10135,7 @@ ${link}
     const bodyEl = document.getElementById('lvlModalBody');
     if (!modal) return;
 
-    const currentPts = Number(localStorage.getItem('AI_DIARY_USER_POINTS') || '15');
+    const currentPts = Number(localStorage.getItem(getScopedDiaryKey('AI_DIARY_USER_POINTS')) || '15');
     const isUnlocked = currentPts >= item.min;
 
     if (titleEl) {
@@ -9593,7 +10175,7 @@ ${link}
     const refUrl = `https://aarogyamindia.online/?ref=${encodeURIComponent(shareId)}&share_id=${encodeURIComponent(shareId)}`;
 
     // NOTE: XP is NOT awarded on simple share; only on actual referral registration (+15 XP) and purchase (+25 XP)
-    const currentPts = Number(localStorage.getItem('AI_DIARY_USER_POINTS') || '15');
+    const currentPts = Number(localStorage.getItem(getScopedDiaryKey('AI_DIARY_USER_POINTS')) || '15');
     render8LevelLockGrid();
 
     if (typeof window.openUniversalShareModal === 'function') {
@@ -9651,7 +10233,7 @@ ${link}
       if (amt > 0) totalDebit += amt;
       if (e.is_autoship || e.type === 'autoship') autoshipCount++;
     });
-    const pts = Number(localStorage.getItem('AI_DIARY_USER_POINTS') || '15');
+    const pts = Number(localStorage.getItem(getScopedDiaryKey('AI_DIARY_USER_POINTS')) || '15');
     const rank = getRankByPoints(pts);
 
     track.innerHTML = `⚡ <strong>मेरी डायरी लाइव:</strong> ${rank.name} (${pts} अंक) • 👥 कुल संपर्क: <strong>${entries.length}</strong> • 🔴 बाकी उधारी: <strong>₹${totalDebit.toLocaleString('hi-IN')}</strong> • 🎁 ऑटो कंज्यूमर (AC): <strong>${autoshipCount}</strong> • 🛡️ 100% सुरक्षित 0-एग्रेस लोकल सिक्योर वॉल्ट`;
@@ -11752,6 +12334,10 @@ ${link}
     updateGenBizValue: updateGenBizValue,
     updatePowerTeamValue: updatePowerTeamValue,
     updateTeamCalcPct: updateTeamCalcPct,
+    manualCloudBackupNow: manualCloudBackupNow,
+    closeCurrentCycleFinal: closeCurrentCycleFinal,
+    renderCycleAndQuarterSection: renderCycleAndQuarterSection,
+    hydrateMyTeamFromCloudOnce: loadDiaryFromVaultAsync,
     saveCallRemark: saveCallRemark,
     openEditCategoryModal: openEditCategoryModal,
     closeEditCategoryModal: closeEditCategoryModal,
@@ -12599,12 +13185,21 @@ ${link}
             if (row.key === 'smart_etailer_config' && row.value) {
               const remoteConfig = row.value;
               localStorage.setItem('AI_ADMIN_SMART_ETAILER_CONFIG', JSON.stringify(remoteConfig));
+              const mob = getUserMobile();
+              if (remoteConfig.cycle_reset_token && mob) {
+                const processedKey = 'AI_PROCESSED_CYCLE_RESET_' + mob;
+                if (localStorage.getItem(processedKey) !== String(remoteConfig.cycle_reset_token)) {
+                  localStorage.setItem(processedKey, String(remoteConfig.cycle_reset_token));
+                  closeCurrentCycleFinal('admin', true);
+                }
+              }
               if (remoteConfig.official_cycle_end_date) {
                 vault.custom_cycle_end_date = remoteConfig.official_cycle_end_date.split('T')[0];
                 const customCycleInput = document.getElementById('customCycleDateInput');
                 if (customCycleInput) customCycleInput.value = vault.custom_cycle_end_date;
                 updateClosingTimers();
               }
+              renderCycleAndQuarterSection();
               if (remoteConfig.announcement_ticker) {
                 const tickerEl = document.getElementById('liveAnnouncementTicker');
                 const tickerElTrack = document.getElementById('home-live-ticker-track');
@@ -12671,8 +13266,25 @@ ${link}
     render8LevelLockGrid();
     renderEntryPageContactList(1);
     renderDiaryLedger();
+    try { initDualTimers(); } catch (_) { }
+    try { renderCycleAndQuarterSection(); } catch (_) { }
     loadKbEntriesFromSupabase();
-    loadCloudSurveysIntoDiary();
+    const sMob = getUserMobile();
+    if (!sMob || sessionStorage.getItem('AI_SURVEYS_HYDRATED_' + sMob) !== '1') {
+      if (sMob) sessionStorage.setItem('AI_SURVEYS_HYDRATED_' + sMob, '1');
+      loadCloudSurveysIntoDiary();
+    }
+    try {
+      await loadDiaryFromVaultAsync(false);
+      await checkAndRunWhatsAppDailyBackupAsync(false);
+    } catch (_) { }
+    try {
+      window.addEventListener('ai-team-security-unlocked', () => {
+        loadDiaryFromVaultAsync(false).then(() => checkAndRunWhatsAppDailyBackupAsync(false)).catch(() => { });
+      });
+    } catch (_) { }
+    try { renderCycleAndQuarterSection(); } catch (_) { }
+    try { updateCloudBackupStatusBanner(); } catch (_) { }
     renderDirectTeamCards();
     renderDiaryFollowups();
     setTimeout(() => {

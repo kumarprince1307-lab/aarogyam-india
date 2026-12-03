@@ -586,7 +586,27 @@
     2. **Generation Income:** स्वतः स्लैब (`₹0–9,999: 0%`, `₹10k–19,999: 3%`, `₹20k–39,999: 4%`, `₹40k–79,999: 5%`, `₹80k–1,19,999: 6%`, `₹1.2L–1,59,999: 7%`, `₹1.6L+: 8%`)।
     3. **Team Commission (`Power Team (PT)` बनाम `Working Team (WT)`):** `Working Team (WT)` में वास्तविक Target Achievement स्वतः लोड होगा, `Power Team (PT)` यूज़र भरेगा (PT = 0 होने पर कमीशन 0 व चेतावनी नोट)। कमीशन प्रतिशत ड्रॉपडाउन (`3%`, `4%`, `5%`) यूज़र-चयनानुसार सुरक्षित रहेगा और छोटे लेग (`Math.min(PT, WT)`) पर दोनों साइड (`% × 2`) लागू होगा।
     4. **Final Income:** `Gross Income (= Retail + Generation + Team Commission) - Field Expenses + Extra Field Income = YOUR FINAL INCOME`।
-- **गाइडेड स्क्रीन टूर (`js/myteam-tour.js` V29):** माय टीम के सभी 5 पेजों (`entry`, `followup`, `bahikhata`, `todo`, `dairy`) का स्क्रीन टूर अद्यतन रहेगा ताकि यूज़र को फॉलो-अप हब (`Select All`, `Custom Messages`), To-Do रिमार्क में टारगेट/अचीवमेंट संशोधन तथा AC रडार (`Your Target`, `Team Target`, `Your Auto Shipping` और `Your Netsurf Income Calculator`) की सटीक हिंदी गाइड मिले।
+- **गाइडेड स्क्रीन टूर (`js/myteam-tour.js` V30):** माय टीम के सभी 5 पेजों (`entry`, `followup`, `bahikhata`, `todo`, `dairy`) का स्क्रीन टूर अद्यतन रहेगा ताकि यूज़र को फॉलो-अप हब (`Select All`, `Custom Messages`), To-Do रिमार्क में टारगेट/अचीवमेंट संशोधन तथा AC रडार (`Your Target`, `Team Target`, `Your Auto Shipping` और `Your Netsurf Income Calculator`) की सटीक हिंदी गाइड मिले।
+
+---
+
+## XXXII. WHATSAPP-स्टाइल दैनिक क्लाउड बैकअप, 15-दिन साइकिल, FY क्वार्टर व एडमिन कोचिंग संविधान (ZERO-EGRESS DAILY BACKUP, CYCLE CLOSING & ADMIN COACHING PROTOCOL)
+> **लागू तिथि:** 03 दिसंबर 2026 | **स्थिति:** संविधान में पूर्णतः संहिताबद्ध स्थायी नियम (Strictly Immutable)
+
+### 1. शून्य-हानि मोबाइल स्कोपिंग एवं WhatsApp-स्टाइल बैकअप नियम (`Zero-Spam Egress`):
+- **सभी My Team कीज़ पर 100% `_<मोबाइल>` सुरक्षा:** `AAROGYAM_SMART_DIARY_ENTRIES`, `AAROGYAM_SMART_CASHFLOW`, `AI_KHATABOOK_ENTRIES`, `AI_DIARY_TODO_TASKS`, `AI_DIARY_STARRED_CONTACTS`, `AI_DIARY_TODAY_COUNTS`, `AI_DIARY_USER_POINTS`, `AI_SAVED_CUSTOM_MSGS`, `AI_HIDDEN_CONTACTS`, `AI_CUSTOM_FILTERS`, `SMART_ETAILER_RADAR_TARGETS`, `SMART_ETAILER_INCOME_CALC`, `AI_LAST_CLOUD_SYNC_DATE`, `AI_CLOUD_DIRTY`, `AI_FY_QUARTER_CLOSINGS` सभी 10-अंकीय मोबाइल के अंतर्गत सुरक्षित रहेंगे और लॉगआउट पर मिटेंगे नहीं।
+- **दिन में 50+ कॉल रिमार्क = 0 API कॉल:** कॉल रिमार्क व टारगेट सेव करने पर तुरंत लोकल स्टोरेज अपडेट होगा व केवल `AI_CLOUD_DIRTY_<मोबाइल> = '1'` चिह्नित होगा।
+- **WhatsApp-स्टाइल रात 12 बजे / अगले दिन ऑटो-बैकअप:** हर दिन रात 12 बजे या अगले दिन पहली बार इंटरनेट खुलने पर (`AI_LAST_CLOUD_SYNC_DATE_<मोबाइल> !== आज`) चुपचाप सिर्फ़ 1 बार सारा डेटा `smart_diary_vault` व `retail_distributor_vault.myteam_state_json` में सिंक होगा।
+- **लॉगआउट से पहले डेटा सुरक्षा संवाद & मैनुअल बैकअप बटन:** लॉगआउट के समय बिना बैकअप वाला नया डेटा होने पर पहले क्लाउड में सेव करने का विकल्प आएगा; तथा AC रडार में रिपोर्ट डाउनलोड के बाजू **`☁️ डेटा क्लाउड में सेव करें`** बटन से यूज़र फ़ोन बदलने से पहले तुरंत बैकअप कर सकेगा।
+- **लॉगिन + PIN अनलॉक पर 1-बार रिस्टोर:** `loadDiaryFromVaultAsync()` PIN अनलॉक होने के बाद प्रति सेशन केवल 1 बार क्लाउड से पूरा डेटा मोबाइल में लाएगा (`sessionStorage` गेट सहित)।
+
+### 2. Netsurf 15-दिन साइकिल, `Closing Final` व 3-3 माह FY क्वार्टर (Q1–Q4) नियम:
+- **साइकिल कैलेंडर:** डिफ़ॉल्ट **5 से 20 (1st Cycle `C1`)** व **21 से अगली 5 (2nd Cycle `C2`)** रहेगा (तारीख आगे बढ़ने पर एडमिन पैनल से तुरंत बदलने योग्य — जैसे नवंबर क्लोज़िंग 16 Dec तक व दिसंबर `C1` 17 Dec से)।
+- **`Closing Final` & `myteam_cycle_closings`:** क्लोज़िंग फ़ाइनल करने पर केवल पक्का **`final_achieved_amount`**, कॉल/WA आँकड़े व **FY Quarter (`Q1` Apr–Jun, `Q2` Jul–Sep, `Q3` Oct–Dec, `Q4` Jan–Mar)** स्थायी सेव रहेंगे और चालू साइकिल अगले साइकिल के लिए साफ़ रीसेट होगा।
+
+### 3. एडमिन पैनल कोचिंग, `#all-surveys` मालिक पहचान व मोबाइल रिस्पॉन्सिव नियम:
+- **लोकल कैशे + मैनुअल `🔄 Refresh`:** एडमिन पैनल पहले लोकल कैशे (`AI_ADMIN_COACHING_CACHE_V1`) से खुलेगा और केवल `Refresh` दबाने पर ही Supabase से ताज़ा डेटा लेगा।
+- **नाम व सर्वे संख्या फ़िल्टर + आसान हिंदी WhatsApp कोचिंग:** एडमिन किसी भी यूज़र को चुनकर उसका टारगेट, अचीव, कुल सर्वे बनाम बाँटे गए टारगेट देख सकेगा, तथा यूज़र को और उसके नीचे प्रत्येक साथी को **Aarogyam India की ओर से आसान बोलचाल की हिंदी में Netsurf टारगेट रिमाइंडर WhatsApp** भेज सकेगा; साथ ही `#all-surveys` में प्रत्येक सर्वे के असली यूज़र की पहचान व सही `+91` WhatsApp लिंक दिखेगा।
 
 
 

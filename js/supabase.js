@@ -655,6 +655,24 @@ const ProfileStorage = {
 };
 
 function logoutUser() {
+    try {
+        let activeMob = '';
+        try {
+            const uRaw = UserStorage.get() || ProfileStorage.get() || {};
+            activeMob = String(uRaw.mobile || uRaw.phone || localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_mobile') || '').replace(/\D/g, '').slice(-10);
+        } catch (_) { }
+        if (activeMob && localStorage.getItem('AI_CLOUD_DIRTY_' + activeMob) === '1') {
+            const wantBackup = confirm("⚠️ लॉगआउट से पहले आपका आज का नया My Team डेटा अभी क्लाउड पर सेव नहीं हुआ है।\n\n• OK दबाएं ➔ पहले क्लाउड में सुरक्षित सेव करके लॉगआउट करें\n• Cancel दबाएं ➔ लॉगआउट रद्द करें");
+            if (!wantBackup) return;
+            if (window.AarogyamETailer && typeof window.AarogyamETailer.manualCloudBackupNow === 'function') {
+                window.AarogyamETailer.manualCloudBackupNow(true).finally(() => {
+                    try { localStorage.removeItem('AI_CLOUD_DIRTY_' + activeMob); } catch (_) { }
+                    logoutUser();
+                });
+                return;
+            }
+        }
+    } catch (_) { }
     SessionManager.remove();
     UserStorage.remove();
     ProfileStorage.remove();
@@ -696,7 +714,7 @@ function logoutUser() {
         }
     } catch (_) {}
     try {
-        const isMyTeamMobileScopedKey = (key) => /^(AAROGYAM_SMART_DIARY_ENTRIES|AAROGYAM_SMART_CASHFLOW|AI_KHATABOOK_ENTRIES|AI_KB_ENTRIES|AI_DIARY_TODO_TASKS|AI_DIARY_STARRED_CONTACTS|AI_DIARY_TODAY_COUNTS|AI_DIARY_USER_POINTS|AI_SAVED_CUSTOM_MSGS|SMART_ETAILER_RADAR_TARGETS|SMART_ETAILER_INCOME_CALC)_\d{10}$/.test(key);
+        const isMyTeamMobileScopedKey = (key) => /^(AAROGYAM_SMART_DIARY_ENTRIES|AAROGYAM_SMART_CASHFLOW|AI_KHATABOOK_ENTRIES|AI_KB_ENTRIES|AI_DIARY_TODO_TASKS|AI_DIARY_STARRED_CONTACTS|AI_DIARY_TODAY_COUNTS|AI_DIARY_USER_POINTS|AI_SAVED_CUSTOM_MSGS|AI_HIDDEN_CONTACTS|AI_CUSTOM_FILTERS|AI_LAST_CLOUD_SYNC_DATE|AI_CLOUD_DIRTY|AI_FY_QUARTER_CLOSINGS|SMART_ETAILER_RADAR_TARGETS|SMART_ETAILER_INCOME_CALC)_\d{10}$/.test(key);
         for (let i = localStorage.length - 1; i >= 0; i--) {
             const k = localStorage.key(i);
             if (k && !isMyTeamMobileScopedKey(k) && (

@@ -3209,9 +3209,6 @@ export async function fetchAllSurveys(params = {}) {
 
     let query = db.from('surveys').select('id, profile_id, name, mobile, age, sex, state, district, village, occupation, category_answers, created_at').order('created_at', { ascending: false });
 
-    if (params.userId && params.userId !== 'all') {
-      query = query.eq('profile_id', params.userId);
-    }
     if (params.district && params.district !== 'all') {
       query = query.ilike('district', `%${params.district}%`);
     }
@@ -3225,23 +3222,41 @@ export async function fetchAllSurveys(params = {}) {
     const { data: surveys, error } = await query;
     if (error) throw error;
 
-    // Fetch profiles for owner details mapping
-    const profileIds = [...new Set((surveys || []).map(s => s.profile_id).filter(Boolean))];
-    let profilesMap = {};
-    if (profileIds.length > 0) {
-      const { data: profs } = await db.from('profiles').select('id, full_name, mobile, share_id').in('id', profileIds);
-      profilesMap = (profs || []).reduce((acc, p) => { acc[p.id] = p; return acc; }, {});
-    }
+    const cleanMob10 = (v) => {
+      const d = String(v || '').replace(/\D/g, '');
+      return d.length >= 10 ? d.slice(-10) : d;
+    };
+
+    // Fetch profiles for owner details mapping (by profile_id, created_by_mobile, or share_id)
+    const { data: allProfs } = await db.from('profiles').select('id, full_name, mobile, share_id').limit(2000);
+    const byId = {};
+    const byMob = {};
+    const byShare = {};
+    (allProfs || []).forEach(p => {
+      if (p.id) byId[p.id] = p;
+      const pm = cleanMob10(p.mobile);
+      if (pm && pm.length === 10) byMob[pm] = p;
+      if (p.share_id) byShare[String(p.share_id).toUpperCase()] = p;
+    });
 
     let mapped = (surveys || []).map(s => {
-      const owner = profilesMap[s.profile_id] || {};
+      const ca = (s && typeof s.category_answers === 'object' && s.category_answers) ? s.category_answers : {};
+      const caMob = cleanMob10(ca.created_by_mobile || ca.distributor_mobile || '');
+      const caShare = String(ca.referred_by || '').trim().toUpperCase();
+      const owner = (s.profile_id && byId[s.profile_id]) || (caMob && byMob[caMob]) || (caShare && byShare[caShare]) || {};
+      const resolvedMob = cleanMob10(owner.mobile || caMob || '');
       return {
         ...s,
-        owner_name: owner.full_name || 'Unknown User',
-        owner_mobile: owner.mobile || '-',
-        owner_share_id: owner.share_id || '-'
+        owner_name: owner.full_name || (resolvedMob ? `डिस्ट्रीब्यूटर (${resolvedMob})` : 'Unknown User'),
+        owner_mobile: resolvedMob || '-',
+        owner_share_id: owner.share_id || caShare || '-'
       };
     });
+
+    if (params.userId && params.userId !== 'all') {
+      const selMob = cleanMob10(params.userMobile || '');
+      mapped = mapped.filter(s => s.profile_id === params.userId || (selMob && s.owner_mobile === selMob));
+    }
 
     if (params.category && params.category !== 'all') {
       mapped = mapped.filter(s => {
@@ -3259,7 +3274,8 @@ export async function fetchAllSurveys(params = {}) {
         (item.mobile || '').includes(s) ||
         (item.village || '').toLowerCase().includes(s) ||
         (item.district || '').toLowerCase().includes(s) ||
-        (item.owner_name || '').toLowerCase().includes(s)
+        (item.owner_name || '').toLowerCase().includes(s) ||
+        (item.owner_mobile || '').includes(s)
       );
     }
 

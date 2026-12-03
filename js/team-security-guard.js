@@ -356,6 +356,9 @@
       }
       const overlay = document.getElementById('aiTeamSecurityOverlay');
       if (overlay) overlay.remove();
+      try {
+        window.dispatchEvent(new CustomEvent('ai-team-security-unlocked', { detail: { mobile: getCleanUserMobile() } }));
+      } catch (_) { }
       if (typeof callback === 'function') callback();
     } catch (e) {
       console.warn('🛡️ [Team Security]: finishUnlock cleanup error:', e);

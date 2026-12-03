@@ -1,6 +1,6 @@
 /* Aarogyam India Admin - Isolated Service Worker (V77) */
 
-const CACHE_NAME = 'aarogyam-admin-shell-v77';
+const CACHE_NAME = 'aarogyam-admin-shell-v80';
 
 const OFFLINE_FALLBACK = '/admin/offline.html';
 
@@ -80,10 +80,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Navigation Requests (HTML pages): Network First, fallback to cached shell / offline page
+  // 2. Navigation Requests (HTML pages): Network First (revalidated), fallback to cached shell / offline page
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const responseToCache = networkResponse.clone();

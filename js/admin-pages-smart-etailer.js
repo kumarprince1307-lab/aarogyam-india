@@ -50,7 +50,10 @@ export async function initSmartEtailerAdmin(initialTargetTab = null) {
     page_title: '👑 स्मार्ट ई-टेलर (Smart eTailer)',
     mission_code: 'MISSION ₹8,19,250',
     announcement_ticker: '⚡ 15-दिवसीय मेगा साइकिल क्लोजिंग एक्टिव! शुक्रवार रिटेल 15% बोनस अनलॉक हेतु न्यूनतम ₹8,000 टर्नओवर लक्ष्य प्राप्त करें।',
-    official_cycle_end_date: '',
+    official_cycle_start_date: '2026-11-21',
+    official_cycle_end_date: '2026-12-16',
+    active_cycle_key: '2026-11-C2',
+    cycle_reset_token: '',
     default_farmers_target: 5,
     default_stp_target: 2,
     default_demo_target: 2,
@@ -325,6 +328,62 @@ export async function initSmartEtailerAdmin(initialTargetTab = null) {
           </div>
         </div>
 
+        <!-- NEW: Mobile-Responsive Team Target Coaching & 15-Day Closing Command Center (Local Cached + Refresh) -->
+        <style>
+          @media (max-width: 768px) {
+            .adm-coach-desktop-table { display: none !important; }
+            .adm-coach-mobile-cards { display: flex !important; flex-direction: column; gap: 10px; }
+          }
+          @media (min-width: 769px) {
+            .adm-coach-mobile-cards { display: none !important; }
+          }
+        </style>
+        <div class="admin-card" id="admCoachingCommandCard" style="background:#0f172a; border:2px solid #2563eb; border-radius:14px; padding:18px; margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h3 style="margin:0; font-size:1.12rem; color:#ffffff; font-weight:900; display:flex; align-items:center; gap:8px;">
+                <span>🎯</span> <span>टीम टारगेट कोचिंग, सर्वे रिपोर्ट व 15-दिन क्लोज़िंग</span>
+              </h3>
+              <span id="admCoachingLastSyncText" style="font-size:0.75rem; color:#93c5fd; font-weight:700;">
+                💾 लोकल कैशे से तुरंत लोड (Supabase बचाने हेतु केवल Refresh दबाने पर नया डेटा आएगा)
+              </span>
+            </div>
+            <button type="button" id="btn-admin-coaching-refresh" style="background:#16a34a; color:#ffffff; border:none; border-radius:8px; padding:9px 16px; font-size:0.84rem; font-weight:900; cursor:pointer; box-shadow:0 3px 10px rgba(22,163,74,0.35);">
+              🔄 Refresh Live Data
+            </button>
+          </div>
+
+          <!-- User Search + Survey Count Filter Bar -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; margin-bottom:14px;">
+            <div>
+              <label style="display:block; font-size:0.74rem; color:#cbd5e1; font-weight:700; margin-bottom:4px;">👤 नाम / मोबाइल से चुनें:</label>
+              <select id="admCoachUserSelect" style="width:100%; background:#1e293b; border:1.5px solid #475569; color:#ffffff; padding:9px 10px; border-radius:8px; font-weight:700; font-size:0.84rem;">
+                <option value="">-- यूज़र चुनें --</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-size:0.74rem; color:#cbd5e1; font-weight:700; margin-bottom:4px;">🔎 नाम / मोबाइल खोजें:</label>
+              <input type="text" id="admCoachUserSearch" placeholder="नाम या मोबाइल टाइप करें..." style="width:100%; background:#1e293b; border:1.5px solid #475569; color:#ffffff; padding:9px 10px; border-radius:8px; font-size:0.84rem; box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.74rem; color:#cbd5e1; font-weight:700; margin-bottom:4px;">📊 सर्वे की संख्या से फ़िल्टर:</label>
+              <select id="admCoachSurveyFilter" style="width:100%; background:#1e293b; border:1.5px solid #475569; color:#ffffff; padding:9px 10px; border-radius:8px; font-weight:700; font-size:0.84rem;">
+                <option value="desc_surveys">सर्वे संख्या (ज़्यादा ➔ कम)</option>
+                <option value="gap_high">कम टारगेट बाँटने वाले (Gap ज़्यादा)</option>
+                <option value="gte_10">10+ सर्वे वाले यूज़र</option>
+                <option value="gte_25">25+ सर्वे वाले यूज़र</option>
+                <option value="gte_50">50+ सर्वे वाले यूज़र</option>
+                <option value="all">सभी यूज़र दिखाएँ</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Selected User Coaching Box + Member List -->
+          <div id="admCoachDetailArea" style="color:#e2e8f0;">
+            <div style="text-align:center; padding:16px; color:#94a3b8; font-size:0.85rem;">डेटा लोड हो रहा है...</div>
+          </div>
+        </div>
+
         <!-- Live User Diaries Inspection Table -->
         <div class="admin-card" style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:20px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
@@ -384,12 +443,21 @@ export async function initSmartEtailerAdmin(initialTargetTab = null) {
               </div>
             </div>
             
-            <label style="display:block; font-size:0.8rem; color:#cbd5e1; margin-bottom:6px; font-weight:600;">आधिकारिक 15-Day क्लोजिंग डेट व समय सेट करें:</label>
-            <input type="datetime-local" id="admin-cycle-date" class="admin-input" style="width:100%; background:#0f172a; border:1px solid #475569; color:#fff; padding:8px 10px; border-radius:8px;" value="${savedConfig.official_cycle_end_date || ''}">
+            <label style="display:block; font-size:0.8rem; color:#cbd5e1; margin-bottom:4px; font-weight:600;">सक्रिय साइकिल की पहचान (Cycle Key):</label>
+            <input type="text" id="admin-cycle-key" class="admin-input" style="width:100%; background:#0f172a; border:1px solid #475569; color:#fff; padding:8px 10px; border-radius:8px; margin-bottom:8px;" value="${savedConfig.active_cycle_key || '2026-11-C2'}" placeholder="उदा. 2026-11-C2 या 2026-12-C1">
+
+            <label style="display:block; font-size:0.8rem; color:#cbd5e1; margin-bottom:4px; font-weight:600;">साइकिल शुरू होने की तारीख (Start Date):</label>
+            <input type="date" id="admin-cycle-start-date" class="admin-input" style="width:100%; background:#0f172a; border:1px solid #475569; color:#fff; padding:8px 10px; border-radius:8px; margin-bottom:8px;" value="${(savedConfig.official_cycle_start_date || '2026-11-21').split('T')[0]}">
+
+            <label style="display:block; font-size:0.8rem; color:#cbd5e1; margin-bottom:6px; font-weight:600;">आधिकारिक 15-Day क्लोजिंग डेट (बढ़ने पर यहाँ बदलें):</label>
+            <input type="date" id="admin-cycle-date" class="admin-input" style="width:100%; background:#0f172a; border:1px solid #475569; color:#fff; padding:8px 10px; border-radius:8px;" value="${(savedConfig.official_cycle_end_date || '2026-12-16').split('T')[0]}">
             
-            <p style="font-size:0.75rem; color:#fbbf24; margin:8px 0 0 0; line-height:1.4;">
-              💡 <strong>नोट:</strong> यह डेट सेट करने पर सभी यूज़र्स के PWA पेज पर 15-दिन की उल्टी गिनती (Countdown Timer) इस तारीख के अनुसार चलने लगेगी।
+            <p style="font-size:0.75rem; color:#fbbf24; margin:8px 0 10px 0; line-height:1.4;">
+              💡 <strong>नोट:</strong> डिफ़ॉल्ट 5–20 (1st) और 21–अगली 5 (2nd) है। अभी नवंबर क्लोज़िंग <strong>16 Dec</strong> तक और <strong>17 Dec</strong> से दिसंबर 1st साइकिल चलेगी।
             </p>
+            <button type="button" id="btn-admin-closing-final-all" style="width:100%; background:#dc2626; color:#ffffff; border:none; border-radius:8px; padding:10px 14px; font-size:0.86rem; font-weight:900; cursor:pointer;">
+              ✅ Closing Final (सभी का साइकिल लॉक व नया रीसेट करें)
+            </button>
           </div>
 
           <!-- Card 2: Page Headlines & Live Announcement Ticker -->
@@ -1116,6 +1184,474 @@ export async function initSmartEtailerAdmin(initialTargetTab = null) {
   loadRealDiaryVaultData();
   document.getElementById('btn-refresh-diary-users')?.addEventListener('click', loadRealDiaryVaultData);
 
+  // -------------------------------------------------------------
+  // COACHING DASHBOARD CONTROLLER (Local Cache + Manual Refresh + Chalu Hindi WhatsApp + Closing Final)
+  // -------------------------------------------------------------
+  const ADMIN_COACH_CACHE_KEY = 'AI_ADMIN_COACHING_CACHE_V1';
+  const LEVEL_NAMES = [
+    { min: 0, label: '🥉 L1: शुरुआत' },
+    { min: 51, label: '🥈 L2: फील्ड साथी' },
+    { min: 151, label: '🥇 L3: एक्टिव प्रमोटर' },
+    { min: 301, label: '💎 L4: स्टार डिस्ट्रीब्यूटर' },
+    { min: 501, label: '👑 L5: सिल्वर लीडर' },
+    { min: 801, label: '🏆 L6: गोल्ड मास्टर' },
+    { min: 1201, label: '🌟 L7: डायमंड मेंटर' },
+    { min: 2001, label: '🔱 L8: क्राउन लीजेंड' }
+  ];
+  const getLevelLabel = (pts) => {
+    let cur = LEVEL_NAMES[0].label;
+    LEVEL_NAMES.forEach(l => { if (pts >= l.min) cur = l.label; });
+    return cur;
+  };
+  const cleanMob10 = (v) => {
+    const d = String(v || '').replace(/\D/g, '');
+    return d.length >= 10 ? d.slice(-10) : d;
+  };
+
+  function getCachedCoachingPayload() {
+    try { return JSON.parse(localStorage.getItem(ADMIN_COACH_CACHE_KEY) || 'null'); } catch (_) { return null; }
+  }
+
+  async function refreshCoachingDataFromSupabase() {
+    const btn = document.getElementById('btn-admin-coaching-refresh');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ लोड हो रहा है...'; }
+    try {
+      const client = window.supabaseClient || window.supabase;
+      if (!client) throw new Error('Supabase unavailable');
+
+      const [profsRes, retailRes, diaryRes, surveysRes, closingsRes] = await Promise.all([
+        client.from('profiles').select('id, full_name, mobile, share_id, referral_code').limit(1500),
+        client.from('retail_distributor_vault').select('user_mobile, distributor_name, share_id, friday_retail_total, fortnight_turnover, dsr_counters_json, myteam_state_json, active_cycle_key, last_synced_at').limit(500),
+        client.from('smart_diary_vault').select('mobile, entries, updated_at').limit(500),
+        client.from('surveys').select('id, profile_id, name, mobile, village, district, category_answers, created_at').limit(2000),
+        client.from('myteam_cycle_closings').select('user_mobile, cycle_key, fy_label, fy_quarter, final_achieved_amount, closing_date').order('closing_date', { ascending: false }).limit(1000)
+      ]);
+
+      const usersMap = new Map();
+      const ensureUser = (mob, name, shareId, profileId) => {
+        const m = cleanMob10(mob);
+        if (!m || m.length !== 10) return null;
+        if (!usersMap.has(m)) {
+          usersMap.set(m, {
+            mobile: m,
+            profileId: profileId || '',
+            name: name || ('साथी ' + m.slice(-4)),
+            shareId: shareId || '',
+            universalTarget: 0,
+            personalAchieved: 0,
+            allocatedTotal: 0,
+            targetsGivenCount: 0,
+            totalContacts: 0,
+            totalSurveysCount: 0,
+            points: 15,
+            entries: [],
+            surveysList: [],
+            closings: [],
+            lastSyncedAt: ''
+          });
+        }
+        const u = usersMap.get(m);
+        if (name && (!u.name || u.name.startsWith('साथी '))) u.name = name;
+        if (shareId && !u.shareId) u.shareId = shareId;
+        if (profileId && !u.profileId) u.profileId = profileId;
+        return u;
+      };
+
+      const profById = {};
+      const profByShare = {};
+      (profsRes.data || []).forEach(p => {
+        if (p.id) profById[p.id] = p;
+        if (p.share_id) profByShare[String(p.share_id).toUpperCase()] = p;
+        ensureUser(p.mobile, p.full_name, p.share_id, p.id);
+      });
+
+      (retailRes.data || []).forEach(rv => {
+        const u = ensureUser(rv.user_mobile, rv.distributor_name, rv.share_id);
+        if (!u) return;
+        const rt = (rv.dsr_counters_json && rv.dsr_counters_json.radarTargets) || (rv.myteam_state_json && rv.myteam_state_json.radarTargets) || {};
+        u.universalTarget = Number(rt.salesTarget) || Number(rv.fortnight_turnover) || u.universalTarget;
+        u.personalAchieved = Math.max(u.personalAchieved, Number(rt.salesAchieved) || 0);
+        if (rv.myteam_state_json && Number(rv.myteam_state_json.userPoints) > 0) u.points = Number(rv.myteam_state_json.userPoints);
+        if (rv.last_synced_at) u.lastSyncedAt = rv.last_synced_at;
+      });
+
+      (diaryRes.data || []).forEach(dv => {
+        const u = ensureUser(dv.mobile, '', '');
+        if (!u) return;
+        let list = [];
+        try { list = typeof dv.entries === 'string' ? JSON.parse(dv.entries) : dv.entries; } catch (_) { }
+        if (Array.isArray(list)) {
+          u.entries = list;
+          u.totalContacts = list.length;
+          let alloc = 0, given = 0, memAch = 0;
+          list.forEach(e => {
+            const t = Number(e.target_amount) || 0;
+            const a = Number(e.achieved_amount) || 0;
+            if (t > 0) { alloc += t; given++; }
+            memAch += a;
+          });
+          u.allocatedTotal = alloc;
+          u.targetsGivenCount = given;
+          u.personalAchieved += memAch;
+        }
+        if (dv.updated_at && (!u.lastSyncedAt || dv.updated_at > u.lastSyncedAt)) u.lastSyncedAt = dv.updated_at;
+      });
+
+      (surveysRes.data || []).forEach(s => {
+        const ca = (s && typeof s.category_answers === 'object' && s.category_answers) ? s.category_answers : {};
+        const byMob = cleanMob10(ca.created_by_mobile || ca.distributor_mobile || '');
+        const pOwner = (s.profile_id && profById[s.profile_id]) || (ca.referred_by && profByShare[String(ca.referred_by).toUpperCase()]) || null;
+        const ownerMob = byMob || cleanMob10(pOwner && pOwner.mobile);
+        const u = ensureUser(ownerMob, pOwner && pOwner.full_name, pOwner && pOwner.share_id, pOwner && pOwner.id);
+        if (u) {
+          u.surveysList.push({
+            name: s.name || 'किसान/ग्राहक',
+            mobile: cleanMob10(s.mobile),
+            place: s.village || s.district || ''
+          });
+        }
+      });
+
+      (closingsRes.data || []).forEach(cl => {
+        const u = ensureUser(cl.user_mobile, '', '');
+        if (u) u.closings.push(cl);
+      });
+
+      const usersArr = Array.from(usersMap.values()).map(u => {
+        const combinedCount = Math.max(u.totalContacts, u.surveysList.length);
+        u.effectiveSurveyCount = combinedCount;
+        u.unassignedCount = Math.max(0, combinedCount - u.targetsGivenCount);
+        return u;
+      });
+
+      const cachePayload = { fetchedAt: new Date().toISOString(), users: usersArr };
+      localStorage.setItem(ADMIN_COACH_CACHE_KEY, JSON.stringify(cachePayload));
+      renderCoachingDashboard(cachePayload);
+    } catch (err) {
+      alert('⚠️ क्लाउड डेटा रिफ्रेश करने में समस्या: ' + (err.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '🔄 Refresh Live Data'; }
+    }
+  }
+
+  function renderCoachingDashboard(payloadOverride) {
+    const data = payloadOverride || getCachedCoachingPayload();
+    const syncTextEl = document.getElementById('admCoachingLastSyncText');
+    const selEl = document.getElementById('admCoachUserSelect');
+    const searchEl = document.getElementById('admCoachUserSearch');
+    const filterEl = document.getElementById('admCoachSurveyFilter');
+    const detailEl = document.getElementById('admCoachDetailArea');
+    if (!detailEl) return;
+
+    if (!data || !Array.isArray(data.users) || data.users.length === 0) {
+      if (syncTextEl) syncTextEl.textContent = 'ℹ️ लोकल कैशे खाली है — कृपया ऊपर हरा "🔄 Refresh Live Data" बटन दबाएँ।';
+      detailEl.innerHTML = `<div style="text-align:center; padding:18px; background:#1e293b; border-radius:10px; color:#cbd5e1;">डेटा लोड करने के लिए <strong>🔄 Refresh Live Data</strong> दबाएँ (बार-बार API कॉल से बचने हेतु कैशे आधारित सिस्टम)।</div>`;
+      return;
+    }
+
+    if (syncTextEl && data.fetchedAt) {
+      syncTextEl.textContent = `💾 लोकल कैशे से लोड • आखिरी सिंक: ${new Date(data.fetchedAt).toLocaleString('hi-IN')}`;
+    }
+
+    const q = (searchEl?.value || '').trim().toLowerCase();
+    const filterMode = filterEl?.value || 'desc_surveys';
+    let list = data.users.slice();
+    if (q) {
+      list = list.filter(u => (u.name || '').toLowerCase().includes(q) || (u.mobile || '').includes(q));
+    }
+    if (filterMode === 'gte_10') list = list.filter(u => u.effectiveSurveyCount >= 10);
+    else if (filterMode === 'gte_25') list = list.filter(u => u.effectiveSurveyCount >= 25);
+    else if (filterMode === 'gte_50') list = list.filter(u => u.effectiveSurveyCount >= 50);
+    else if (filterMode === 'gap_high') list = list.filter(u => u.unassignedCount > 0).sort((a, b) => b.unassignedCount - a.unassignedCount);
+
+    if (filterMode !== 'gap_high') {
+      list.sort((a, b) => b.effectiveSurveyCount - a.effectiveSurveyCount);
+    }
+
+    const prevSelectedMob = selEl ? selEl.value : '';
+    if (selEl) {
+      selEl.innerHTML = list.length === 0
+        ? '<option value="">-- कोई यूज़र नहीं मिला --</option>'
+        : list.map(u => `<option value="${escapeHtml(u.mobile)}" ${u.mobile === prevSelectedMob ? 'selected' : ''}>${escapeHtml(u.name)} (${u.mobile}) — ${u.effectiveSurveyCount} सर्वे | ${u.targetsGivenCount} को टारगेट</option>`).join('');
+    }
+
+    const activeMob = (selEl && selEl.value) || (list[0] && list[0].mobile) || '';
+    if (selEl && activeMob) selEl.value = activeMob;
+    const activeUser = list.find(u => u.mobile === activeMob) || list[0];
+    if (!activeUser) {
+      detailEl.innerHTML = `<div style="padding:14px; color:#94a3b8; text-align:center;">इस फ़िल्टर में कोई यूज़र नहीं मिला।</div>`;
+      return;
+    }
+
+    // Build combined member list (diary entries first + surveys not yet in diary entries)
+    const entryByMob = new Map();
+    const members = [];
+    (activeUser.entries || []).forEach(e => {
+      const m = cleanMob10(e.mobile);
+      if (m) entryByMob.set(m, true);
+      members.push({
+        name: e.name || 'साथी',
+        mobile: m,
+        place: e.place || '',
+        type: e.type || 'customer',
+        target: Number(e.target_amount) || 0,
+        achieved: Number(e.achieved_amount) || 0,
+        startDate: e.target_start_date || '',
+        endDate: e.target_end_date || '',
+        logsCount: Array.isArray(e.activity_log) ? e.activity_log.length : 0
+      });
+    });
+    (activeUser.surveysList || []).forEach(sv => {
+      if (sv.mobile && !entryByMob.has(sv.mobile)) {
+        members.push({
+          name: sv.name || 'सर्वे संपर्क',
+          mobile: sv.mobile,
+          place: sv.place || '',
+          type: 'survey',
+          target: 0,
+          achieved: 0,
+          startDate: '',
+          endDate: '',
+          logsCount: 0
+        });
+      }
+    });
+
+    // Q1-Q4 Summary
+    const qMap = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
+    (activeUser.closings || []).forEach(c => {
+      if (qMap[c.fy_quarter] !== undefined) qMap[c.fy_quarter] += (Number(c.final_achieved_amount) || 0);
+    });
+
+    // Chalu Hindi Coaching WhatsApp Message for Leader
+    const defaultUserCoachMsg =
+      `🙏 नमस्ते ${activeUser.name} जी!\n\n` +
+      `आपकी Netsurf डायरी में कुल *${activeUser.effectiveSurveyCount} लोग* जुड़े हैं, लेकिन आपने अभी तक सिर्फ़ *${activeUser.targetsGivenCount} लोगों* को ही टारगेट दिया है (*${activeUser.unassignedCount} लोग* अभी भी बाकी हैं)।\n` +
+      `• 🎯 आपका मासिक Netsurf टारगेट: ₹${activeUser.universalTarget.toLocaleString('hi-IN')}\n` +
+      `• 🏆 अब तक पूरा हुआ: ₹${activeUser.personalAchieved.toLocaleString('hi-IN')}\n` +
+      `• 📊 बाकी लोगों को टारगेट दें: ₹${activeUser.allocatedTotal.toLocaleString('hi-IN')} अभी बँटा है\n\n` +
+      `कृपया बचे हुए बाकी सभी *${activeUser.unassignedCount} साथियों* में भी टारगेट बांटें और उनसे फोन पर बात करें — तभी आपका लक्ष्य समय पर पूरा हो पाएगा! 💪\n` +
+      `- Aarogyam India सपोर्ट टीम`;
+
+    const buildMemberWaHref = (mem) => {
+      if (!mem.mobile || mem.mobile.length !== 10) return '#';
+      const rem = Math.max(0, mem.target - mem.achieved);
+      const pct = mem.target > 0 ? Math.round((mem.achieved / mem.target) * 100) : 0;
+      const period = (mem.startDate && mem.endDate) ? `${mem.startDate} से ${mem.endDate}` : 'इस साइकिल';
+      let mText = '';
+      if (mem.target > 0) {
+        mText =
+          `🙏 नमस्ते *${mem.name}* जी!\n\n` +
+          `आपके सीनियर लीडर *${activeUser.name}* के साथ *${period}* तक आपका *₹${mem.target.toLocaleString('hi-IN')}* का *Netsurf* बिज़नेस टारगेट तय हुआ था।\n\n` +
+          `📊 *अभी तक का हिसाब:*\n` +
+          `• 🎯 कुल टारगेट: *₹${mem.target.toLocaleString('hi-IN')}*\n` +
+          `• 🏆 अब तक पूरा हुआ: *₹${mem.achieved.toLocaleString('hi-IN')} (${pct}%)*\n` +
+          `• ⏳ अभी बाकी है: *₹${rem.toLocaleString('hi-IN')}*\n\n` +
+          `कृपया समय रहते अपना बाकी का *Netsurf टारगेट* पूरा करने पर ध्यान दें। कोई मदद या जानकारी चाहिए तो तुरंत बताएं! 🤝\n` +
+          `- Aarogyam India टीम`;
+      } else {
+        mText =
+          `🙏 नमस्ते *${mem.name}* जी!\n\n` +
+          `आप *${activeUser.name}* जी के साथ *Netsurf* व *Aarogyam India* से जुड़े हैं। कृपया अपने इस माह का बिज़नेस टारगेट सेट करें ताकि आपकी ग्रोथ तेज़ हो सके! 💪\n` +
+          `- Aarogyam India टीम`;
+      }
+      return `https://wa.me/91${mem.mobile}?text=${encodeURIComponent(mText)}`;
+    };
+
+    detailEl.innerHTML = `
+      <!-- User KPI Summary -->
+      <div style="background:#1e293b; border:1.5px solid #38bdf8; border-radius:12px; padding:14px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <div style="font-size:1.08rem; font-weight:900; color:#ffffff;">👤 ${escapeHtml(activeUser.name)} <span style="color:#38bdf8; font-size:0.86rem;">(${activeUser.mobile})</span></div>
+            <div style="font-size:0.78rem; color:#fde047; font-weight:800; margin-top:2px;">${getLevelLabel(activeUser.points)} • Share ID: ${escapeHtml(activeUser.shareId || '-')}</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="tel:${activeUser.mobile}" style="background:#2563eb; color:#fff; padding:7px 12px; border-radius:8px; text-decoration:none; font-weight:800; font-size:0.80rem;">📞 कॉल करें</a>
+            <button type="button" id="btnSendUserCoachWa" style="background:#16a34a; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-weight:900; font-size:0.80rem; cursor:pointer;">💬 यूज़र को कोचिंग WhatsApp भेजें</button>
+            <button type="button" id="btnCloseSingleUserCycle" style="background:#dc2626; color:#fff; border:none; padding:7px 12px; border-radius:8px; font-weight:800; font-size:0.78rem; cursor:pointer;">✅ इनका Closing Final</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; margin-bottom:10px;">
+          <div style="background:#0f172a; padding:9px; border-radius:8px; border:1px solid #334155;">
+            <div style="font-size:0.70rem; color:#94a3b8;">Personal Target</div>
+            <div style="font-size:1.02rem; font-weight:900; color:#facc15;">₹${activeUser.universalTarget.toLocaleString('hi-IN')}</div>
+          </div>
+          <div style="background:#0f172a; padding:9px; border-radius:8px; border:1px solid #334155;">
+            <div style="font-size:0.70rem; color:#94a3b8;">Personal Achieved</div>
+            <div style="font-size:1.02rem; font-weight:900; color:#4ade80;">₹${activeUser.personalAchieved.toLocaleString('hi-IN')}</div>
+          </div>
+          <div style="background:#0f172a; padding:9px; border-radius:8px; border:1px solid #334155;">
+            <div style="font-size:0.70rem; color:#94a3b8;">कुल सर्वे / संपर्क</div>
+            <div style="font-size:1.02rem; font-weight:900; color:#38bdf8;">${activeUser.effectiveSurveyCount} लोग</div>
+          </div>
+          <div style="background:#0f172a; padding:9px; border-radius:8px; border:1px solid #334155;">
+            <div style="font-size:0.70rem; color:#94a3b8;">टारगेट दिया / बाकी</div>
+            <div style="font-size:0.95rem; font-weight:900; color:#fb7185;">${activeUser.targetsGivenCount} को / ${activeUser.unassignedCount} बाकी</div>
+          </div>
+          <div style="background:#0f172a; padding:9px; border-radius:8px; border:1px solid #334155;">
+            <div style="font-size:0.70rem; color:#94a3b8;">टीम में बँटा टारगेट</div>
+            <div style="font-size:1.02rem; font-weight:900; color:#c084fc;">₹${activeUser.allocatedTotal.toLocaleString('hi-IN')}</div>
+          </div>
+        </div>
+
+        <div style="font-size:0.75rem; color:#cbd5e1; background:#0f172a; padding:7px 10px; border-radius:8px; margin-bottom:10px;">
+          📊 <strong>FY क्वार्टर क्लोज़िंग:</strong> Q1: ₹${qMap.Q1.toLocaleString('hi-IN')} | Q2: ₹${qMap.Q2.toLocaleString('hi-IN')} | Q3: ₹${qMap.Q3.toLocaleString('hi-IN')} | Q4: ₹${qMap.Q4.toLocaleString('hi-IN')}
+        </div>
+
+        <label style="display:block; font-size:0.74rem; color:#fde047; font-weight:700; margin-bottom:4px;">✍️ यूज़र को भेजने वाला कोचिंग संदेश (भेजने से पहले बदल भी सकते हैं):</label>
+        <textarea id="admCoachMsgBox" rows="4" style="width:100%; background:#0f172a; border:1px solid #475569; color:#ffffff; padding:8px; border-radius:8px; font-size:0.80rem; box-sizing:border-box;">${escapeHtml(defaultUserCoachMsg)}</textarea>
+      </div>
+
+      <!-- Member-wise Target & Survey List (Desktop Table + Mobile Cards) -->
+      <div style="font-size:0.88rem; font-weight:800; color:#f8fafc; margin-bottom:8px;">
+        📋 ${escapeHtml(activeUser.name)} के सर्वे व टीम साथी (${members.length} लोग — सीधा Netsurf टारगेट रिमाइंडर भेजें):
+      </div>
+
+      <div class="adm-coach-desktop-table" style="overflow-x:auto; max-height:360px; overflow-y:auto; border:1px solid #334155; border-radius:10px;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.80rem;">
+          <thead>
+            <tr style="background:#1e293b; color:#94a3b8; text-align:left; position:sticky; top:0;">
+              <th style="padding:8px;">नाम</th>
+              <th style="padding:8px;">मोबाइल</th>
+              <th style="padding:8px; text-align:right;">टारगेट ₹</th>
+              <th style="padding:8px; text-align:right;">अचीव ₹</th>
+              <th style="padding:8px; text-align:center;">एक्शन (Netsurf रिमाइंडर)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${members.length === 0 ? `<tr><td colspan="5" style="padding:14px; text-align:center; color:#94a3b8;">कोई सर्वे/सदस्य दर्ज नहीं है</td></tr>` : members.map(mem => `
+              <tr style="border-bottom:1px solid #334155;">
+                <td style="padding:8px; font-weight:800; color:#ffffff;">${escapeHtml(mem.name)}${mem.place ? `<div style="font-size:0.70rem; color:#94a3b8;">📍 ${escapeHtml(mem.place)}</div>` : ''}</td>
+                <td style="padding:8px; color:#38bdf8;">${mem.mobile || '-'}</td>
+                <td style="padding:8px; text-align:right; font-weight:900; color:${mem.target > 0 ? '#facc15' : '#94a3b8'};">₹${mem.target.toLocaleString('hi-IN')}</td>
+                <td style="padding:8px; text-align:right; font-weight:900; color:#4ade80;">₹${mem.achieved.toLocaleString('hi-IN')}</td>
+                <td style="padding:8px; text-align:center;">
+                  ${mem.mobile && mem.mobile.length === 10
+                    ? `<a href="${buildMemberWaHref(mem)}" target="_blank" style="background:#16a34a; color:#fff; padding:4px 10px; border-radius:6px; text-decoration:none; font-weight:800; font-size:0.74rem; display:inline-block;">💬 WhatsApp</a>`
+                    : '-'}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="adm-coach-mobile-cards">
+        ${members.slice(0, 60).map(mem => `
+          <div style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong style="color:#ffffff; font-size:0.92rem;">${escapeHtml(mem.name)}</strong>
+              <span style="font-size:0.76rem; color:#38bdf8;">📱 ${mem.mobile || '-'}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin:6px 0; font-size:0.80rem;">
+              <span style="color:#facc15; font-weight:800;">🎯 ₹${mem.target.toLocaleString('hi-IN')}</span>
+              <span style="color:#4ade80; font-weight:800;">🏆 ₹${mem.achieved.toLocaleString('hi-IN')}</span>
+            </div>
+            ${mem.mobile && mem.mobile.length === 10 ? `
+              <div style="display:flex; gap:6px;">
+                <a href="tel:${mem.mobile}" style="flex:1; text-align:center; background:#2563eb; color:#fff; padding:6px; border-radius:6px; text-decoration:none; font-size:0.76rem; font-weight:800;">📞 कॉल</a>
+                <a href="${buildMemberWaHref(mem)}" target="_blank" style="flex:2; text-align:center; background:#16a34a; color:#fff; padding:6px; border-radius:6px; text-decoration:none; font-size:0.76rem; font-weight:900;">💬 Netsurf टारगेट रिमाइंडर</a>
+              </div>
+            ` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    document.getElementById('btnSendUserCoachWa')?.addEventListener('click', () => {
+      const txt = document.getElementById('admCoachMsgBox')?.value || defaultUserCoachMsg;
+      window.open(`https://wa.me/91${activeUser.mobile}?text=${encodeURIComponent(txt)}`, '_blank');
+    });
+
+    document.getElementById('btnCloseSingleUserCycle')?.addEventListener('click', async () => {
+      const cKey = (document.getElementById('admin-cycle-key')?.value || savedConfig.active_cycle_key || '2026-11-C2').trim();
+      const sDate = (document.getElementById('admin-cycle-start-date')?.value || savedConfig.official_cycle_start_date || '2026-11-21').split('T')[0];
+      const eDate = (document.getElementById('admin-cycle-date')?.value || savedConfig.official_cycle_end_date || '2026-12-16').split('T')[0];
+      if (!confirm(`क्या आप ${activeUser.name} (${activeUser.mobile}) की साइकिल "${cKey}" की Closing Final करना चाहते हैं?\n\nअचीव राशि: ₹${activeUser.personalAchieved.toLocaleString('hi-IN')}`)) return;
+      await archiveSingleUserCycleFromAdmin(activeUser, cKey, sDate, eDate);
+    });
+  }
+
+  async function archiveSingleUserCycleFromAdmin(u, cycleKey, startDate, endDate) {
+    const client = window.supabaseClient || window.supabase;
+    if (!client) return alert('Supabase कनेक्शन उपलब्ध नहीं है');
+    const [cyY, cyM] = (cycleKey.slice(0, 7) || '2026-12').split('-').map(Number);
+    const cycleHalf = cycleKey.includes('C2') ? 2 : 1;
+    let fyQuarter = 'Q1', fyStartYear = cyY;
+    if (cyM >= 4 && cyM <= 6) { fyQuarter = 'Q1'; }
+    else if (cyM >= 7 && cyM <= 9) { fyQuarter = 'Q2'; }
+    else if (cyM >= 10 && cyM <= 12) { fyQuarter = 'Q3'; }
+    else { fyQuarter = 'Q4'; fyStartYear = cyY - 1; }
+    const fyLabel = `FY ${fyStartYear}-${String((fyStartYear + 1) % 100).padStart(2, '0')}`;
+
+    const memSummary = (u.entries || []).filter(e => (Number(e.target_amount) || 0) > 0 || (Number(e.achieved_amount) || 0) > 0).map(e => ({
+      name: e.name || '',
+      mobile: cleanMob10(e.mobile),
+      type: e.type || 'customer',
+      target_amount: Number(e.target_amount) || 0,
+      achieved_amount: Number(e.achieved_amount) || 0
+    }));
+
+    const payload = {
+      user_mobile: u.mobile,
+      distributor_name: u.name,
+      profile_id: (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(u.profileId || ''))) ? u.profileId : null,
+      share_id: u.shareId || '',
+      cycle_key: cycleKey,
+      cycle_month: cycleKey.slice(0, 7),
+      cycle_half: cycleHalf,
+      fy_label: fyLabel,
+      fy_quarter: fyQuarter,
+      target_start_date: startDate || null,
+      target_end_date: endDate || null,
+      closing_date: new Date().toISOString(),
+      universal_target: u.universalTarget || 0,
+      team_allocated_target: u.allocatedTotal || 0,
+      final_achieved_amount: u.personalAchieved || 0,
+      total_contacts: u.totalContacts || 0,
+      member_targets_json: memSummary,
+      closed_by: 'admin',
+      updated_at: new Date().toISOString()
+    };
+
+    await client.from('myteam_cycle_closings').upsert([payload], { onConflict: 'user_mobile,cycle_key' });
+    alert(`✅ ${u.name} की ${cycleKey} क्लोज़िंग (${fyLabel} ${fyQuarter}) क्लाउड में सुरक्षित सेव हो गई!`);
+    await refreshCoachingDataFromSupabase();
+  }
+
+  document.getElementById('btn-admin-coaching-refresh')?.addEventListener('click', refreshCoachingDataFromSupabase);
+  document.getElementById('admCoachUserSelect')?.addEventListener('change', () => renderCoachingDashboard());
+  document.getElementById('admCoachUserSearch')?.addEventListener('input', () => renderCoachingDashboard());
+  document.getElementById('admCoachSurveyFilter')?.addEventListener('change', () => renderCoachingDashboard());
+  renderCoachingDashboard();
+
+  document.getElementById('btn-admin-closing-final-all')?.addEventListener('click', async () => {
+    const cKey = (document.getElementById('admin-cycle-key')?.value || '2026-11-C2').trim();
+    const sDate = (document.getElementById('admin-cycle-start-date')?.value || '2026-11-21').split('T')[0];
+    const eDate = (document.getElementById('admin-cycle-date')?.value || '2026-12-16').split('T')[0];
+    if (!confirm(`⚠️ क्या आप वाकई पूरे नेटवर्क की "${cKey}" (${sDate} से ${eDate}) क्लोज़िंग फ़ाइनल करना चाहते हैं?\n\nसभी यूज़र्स का अचीव डेटा ${cKey} इतिहास में लॉक होकर अगला साइकिल साफ़ शुरू हो जाएगा।`)) return;
+    const token = 'RST_' + Date.now();
+    const cached = getCachedCoachingPayload();
+    if (cached && Array.isArray(cached.users)) {
+      for (const u of cached.users) {
+        if ((u.personalAchieved || 0) > 0 || (u.universalTarget || 0) > 0) {
+          try { await archiveSingleUserCycleFromAdmin(u, cKey, sDate, eDate); } catch (_) { }
+        }
+      }
+    }
+    const nextCfg = Object.assign({}, savedConfig, {
+      active_cycle_key: cKey,
+      official_cycle_start_date: sDate,
+      official_cycle_end_date: eDate,
+      cycle_reset_token: token
+    });
+    localStorage.setItem('AI_ADMIN_SMART_ETAILER_CONFIG', JSON.stringify(nextCfg));
+    await syncToSupabaseConfig('smart_etailer_config', nextCfg);
+    alert(`🎉 पूरी क्लोज़िंग फ़ाइनल हो गई! अब नीचे नई साइकिल की तारीख़ (जैसे 2026-12-C1, 17 Dec से 20 Dec) सेट करके Save दबाएँ।`);
+  });
+
   function escapeHtml(s) {
     if (!s) return '';
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1130,7 +1666,10 @@ export async function initSmartEtailerAdmin(initialTargetTab = null) {
       page_title: document.getElementById('admin-page-title').value.trim() || '👑 स्मार्ट ई-टेलर (Smart eTailer)',
       mission_code: 'MISSION ₹8,19,250',
       announcement_ticker: document.getElementById('admin-announcement-ticker').value.trim(),
+      active_cycle_key: document.getElementById('admin-cycle-key')?.value.trim() || savedConfig.active_cycle_key || '2026-11-C2',
+      official_cycle_start_date: document.getElementById('admin-cycle-start-date')?.value || savedConfig.official_cycle_start_date || '2026-11-21',
       official_cycle_end_date: document.getElementById('admin-cycle-date').value,
+      cycle_reset_token: savedConfig.cycle_reset_token || '',
       default_farmers_target: Number(document.getElementById('admin-kpi-farmers').value) || 5,
       default_stp_target: Number(document.getElementById('admin-kpi-stp').value) || 2,
       default_demo_target: Number(document.getElementById('admin-kpi-demo').value) || 2,

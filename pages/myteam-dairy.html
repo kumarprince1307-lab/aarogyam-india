@@ -59,7 +59,7 @@
   <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261123_v703_final">
   <link rel="stylesheet" href="/css/home-revamp.css?v=20261125_v210">
   <link rel="stylesheet" href="/css/smart-etailer.css?v=20261123_v57_all_497_directs">
-  <script src="/js/team-security-guard.js?v=20261129_v80_smart_optin_guard"></script>
+  <script src="/js/team-security-guard.js?v=20261203_v81_unlock_event"></script>
 
   <style>
     body {
@@ -218,6 +218,9 @@
             <span>⚙️</span> <span>मासिक लक्ष्य सेट करें</span>
           </button>
         </div>
+
+        <!-- Netsurf-Style Live Cycle Countdown Banner (Synced with Admin Closing Dates) -->
+        <div id="acUserNetsurfCycleTimerMount" style="margin-bottom:12px;"></div>
 
         <div id="acRadarSpeedometerContainer">
           <!-- Dynamically populated via renderGrowthProjection() with Speedometer & Gauges -->
@@ -415,17 +418,22 @@
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
           <button type="button" onclick="window.AarogyamETailer.downloadMasterUniversalBackup()"
             style="flex:1; min-width:180px; background:#16a34a; color:#ffffff; font-weight:900; padding:12px 14px; border:2px solid #14532d; border-radius:8px; cursor:pointer; font-size:0.86rem; box-shadow:0 2px 8px rgba(22,163,74,0.3); display:inline-flex; align-items:center; justify-content:center; gap:6px;">
-            <span>📥</span> <span>मास्टर एक्सेल रिपोर्ट डाउनलोड (Excel .CSV)</span>
+            <span>📥</span> <span>Download Data</span>
           </button>
 
-          <label
-            style="flex:1; min-width:180px; background:#ffffff; color:#15803d; font-weight:900; padding:12px 14px; border:2px solid #16a34a; border-radius:8px; cursor:pointer; font-size:0.86rem; display:inline-flex; align-items:center; justify-content:center; gap:6px; margin:0;">
-            <span>📤</span> <span>बैकअप फ़ाइल अपलोड करें</span>
-            <input type="file" id="backupFileInput" accept=".json,.csv" style="display:none;"
-              onchange="window.AarogyamETailer.handleBackupFileRestore(event)">
-          </label>
+          <button type="button" id="btnManualCloudBackupNow" onclick="window.AarogyamETailer.manualCloudBackupNow(false)"
+            style="flex:1; min-width:180px; background:#0f172a; color:#ffffff; font-weight:900; padding:12px 14px; border:2px solid #0f172a; border-radius:8px; cursor:pointer; font-size:0.86rem; box-shadow:0 2px 8px rgba(15,23,42,0.22); display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+            <span>☁️</span> <span>Save Data</span>
+          </button>
+        </div>
+        <div id="acCloudBackupStatusText" style="font-size:0.74rem; color:#166534; font-weight:800; margin-top:7px;">
+          ⏳ WhatsApp-स्टाइल बैकअप: रोज़ रात 12 बजे / अगले दिन नेट खुलने पर स्वतः क्लाउड बैकअप होता है — फ़ोन बदलने से पहले ऊपर बटन दबाकर तुरंत सेव भी कर सकते हैं।
         </div>
       </div>
+
+      <!-- 5B. 15-DAY NETSURF CYCLE CLOSING & FY QUARTER (Q1-Q4) SUMMARY -->
+      <div id="acCycleAndQuarterSection"
+        style="background:#ffffff; border:2px solid #0f172a; border-radius:12px; padding:14px; margin-bottom:16px; box-shadow:0 3px 12px rgba(15,23,42,0.08);"></div>
 
       <!-- 1. UNIVERSAL PRIVACY & CONFIDENTIALITY NOTICE -->
       <div
@@ -928,12 +936,12 @@
 
   <!-- Core Backend & Frontend Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/js/supabase.js?v=20261101_v300_production_final"></script>
-  <script src="/session.js?v=20261203_v2"></script>
+  <script src="/js/supabase.js?v=20261203_v301_prelogout_backup"></script>
+  <script src="/session.js?v=20261203_v3"></script>
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
-  <script src="/js/universal-nav-drawer.js?v=20261124_v705_no_admin_links"></script>
+  <script src="/js/universal-nav-drawer.js?v=20261203_v706_drawer_backup"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261203_v96_week_remove_fix"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261203_v98_btn_rename"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->

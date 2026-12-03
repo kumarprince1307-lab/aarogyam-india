@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v204.0';
+const STATIC_CACHE = 'aarogyam-public-static-v208.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v161.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v165.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -176,7 +176,7 @@ self.addEventListener('fetch', (event) => {
           url.pathname === '/index.html'
         ) {
           try {
-            const netRes = await fetch(request);
+            const netRes = await fetch(request, { cache: 'no-cache' });
             if (netRes && netRes.status === 200) {
               const clone = netRes.clone();
               caches.open(PAGES_CACHE).then((c) => c.put(request, clone));
@@ -250,9 +250,14 @@ self.addEventListener('fetch', (event) => {
       isLiveEdit ||
       url.pathname.includes('smart-etailer-engine.js') ||
       url.pathname.includes('myteam-tour.js') ||
+      url.pathname.includes('team-security-guard.js') ||
       url.pathname.includes('session.js') ||
       url.pathname.includes('universal-nav-drawer.js') ||
       url.pathname.includes('supabase.js') ||
+      url.pathname.includes('admin-api.js') ||
+      url.pathname.includes('admin-router.js') ||
+      url.pathname.includes('admin-pages-surveys.js') ||
+      url.pathname.includes('admin-pages-smart-etailer.js') ||
       url.pathname.includes('live-page-cms-bridge.js') ||
       url.pathname.includes('dual-whatsapp-order.js') ||
       url.pathname.includes('netsurf-products-catalog.js') ||
@@ -263,7 +268,7 @@ self.addEventListener('fetch', (event) => {
       url.pathname.includes('netsurf-products-master.json')
     ) {
       event.respondWith(
-        fetch(request)
+        fetch(request, { cache: 'no-cache' })
           .then((netRes) => {
             if (netRes && netRes.status === 200) {
               const clone = netRes.clone();
