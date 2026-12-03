@@ -287,24 +287,24 @@
               style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:8px;">
               <div>
                 <label
-                  style="font-size:0.90rem !important; font-weight:900 !important; color:#0f172a !important; display:block !important; margin-bottom:6px !important;">1.
-                  मुख्य विषय (Subject):</label>
+                  style="font-size:0.90rem !important; font-weight:900 !important; color:#000000 !important; display:block !important; margin-bottom:6px !important;">1.
+                  Subject:</label>
                 <select id="hubMainSubjectSelect"
-                  style="width:100%; margin:0; padding:10px 12px; background:#ffffff; color:#0f172a; font-weight:800; border:1.5px solid #86efac; border-radius:8px; outline:none; font-size:0.88rem;"
+                  style="width:100%; margin:0; padding:10px 12px; background:#ffffff; color:#000000; font-weight:800; border:1.5px solid #0f172a; border-radius:8px; outline:none; font-size:0.90rem; font-family:inherit; letter-spacing:0; line-height:1.35; -webkit-font-smoothing:antialiased;"
                   onchange="window.AarogyamETailer.handleMainSubjectChange(this.value)">
-                  <option value="company_plan">💼 आपकी कंपनी बिज़नेस प्लान (3 सब-ऑप्शन)</option>
-                  <option value="custom_msg">✍️ मैसेज खुद बनाएं (कस्टम संदेश)</option>
-                  <option value="crop_doctor">🌾 कृषि व फसल सुरक्षा (Biofit)</option>
-                  <option value="health_wellness">🩺 स्वास्थ्य, पोषण व रोग मुक्ति (Naturamore)</option>
-                  <option value="beauty_care">💄 महिला सौंदर्य व स्किनकेयर (Herbs & More)</option>
-                  <option value="pashupalan">🐄 पशुपालन, दूध व फैट वृद्धि (Pet-Vet CFC)</option>
-                  <option value="all_products">🌐 सभी उत्पाद (All Products Catalog)</option>
-                  <option value="tube_videos">🎥 आरोग्यम ट्यूब किसान वीडियो</option>
-                  <option value="web_pages">🌐 आरोग्यम वेब पेजेस व टूल्स</option>
-                  <option value="ebooks_guides">📚 संपूर्ण ई-बुक्स व मार्गदर्शिकाएं</option>
-                  <option value="suvichar">☀️ सुविचार, शायरी व प्रेरणा संदेश</option>
-                  <option value="autoship_rem">🎁 6-महीने ऑटोशिप रिमाइंडर</option>
-                  <option value="khata_due">💳 बहीखाता बकाया हिसाब रिमाइंडर</option>
+                  <option value="health_wellness">❤️ Health Products</option>
+                  <option value="beauty_care">✨ Beauty Products</option>
+                  <option value="pashupalan">🐄 Pet-Vet Products</option>
+                  <option value="crop_doctor">🌱 Agriculture Products</option>
+                  <option value="home_care">🏡 Home Care Products</option>
+                  <option value="health_promo">🩺 Health Promotion</option>
+                  <option value="agri_promo">🌾 Agri Promotion</option>
+                  <option value="pashu_promo">🥛 Pashu Promotion</option>
+                  <option value="netsurf_promo">💼 Netsurf Promotion</option>
+                  <option value="ebooks_guides">📚 eBooks &amp; Guides</option>
+                  <option value="tube_videos">🎥 AarogyamTube Videos</option>
+                  <option value="suvichar">☀️ Suvichar &amp; Shayari</option>
+                  <option value="custom_msg">✍️ Custom Messages</option>
                 </select>
               </div>
               <!-- Custom Message Input Builder with Permanent Memory -->
@@ -363,17 +363,34 @@
               </div>
               <div>
                 <label
-                  style="font-size:0.90rem !important; font-weight:900 !important; color:#0f172a !important; display:block !important; margin-bottom:6px !important;">2.
-                  विशिष्ट उत्पाद / वीडियो / पेज:</label>
+                  style="font-size:0.90rem !important; font-weight:900 !important; color:#000000 !important; display:block !important; margin-bottom:6px !important;">2.
+                  Sub-Category:</label>
                 <select id="hubSubItemSelect"
-                  style="width:100%; margin:0; padding:10px 12px; background:#ffffff; color:#0f172a; font-weight:800; border:1.5px solid #86efac; border-radius:8px; outline:none; font-size:0.88rem;"
+                  style="width:100%; margin:0; padding:10px 12px; background:#ffffff; color:#000000; font-weight:800; border:1.5px solid #0f172a; border-radius:8px; outline:none; font-size:0.90rem; font-family:inherit; letter-spacing:0; line-height:1.35; text-overflow:ellipsis; -webkit-font-smoothing:antialiased;"
                   onchange="window.AarogyamETailer.handleSubItemChange(this.value)">
                   <!-- Populated dynamically via JS -->
                 </select>
               </div>
             </div>
 
-            <!-- Image Selection Option for WhatsApp -->
+            <!-- Auto Item Image Suggest + Manual Image Selection Option for WhatsApp -->
+            <div id="hubItemSuggestedImageBar"
+              style="display:none; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding:8px 10px; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:8px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+                <img id="hubSuggestedItemThumb" src="" alt="Product preview"
+                  style="width:40px; height:40px; object-fit:contain; border-radius:6px; background:#ffffff; border:1px solid #cbd5e1; flex-shrink:0;"
+                  onerror="this.parentElement.parentElement.style.display='none'">
+                <div style="min-width:0;">
+                  <div id="hubSuggestedItemTitle"
+                    style="font-size:0.80rem; font-weight:900; color:#1e3a8a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">उत्पाद फ़ोटो</div>
+                  <div style="font-size:0.72rem; font-weight:700; color:#475569;">मेसेज के साथ इमेज भेजने हेतु दबाएं</div>
+                </div>
+              </div>
+              <button type="button" onclick="window.AarogyamETailer.attachSuggestedItemImage()"
+                style="background:#1d4ed8; color:#ffffff; border:none; border-radius:7px; padding:6px 12px; font-size:0.78rem; font-weight:900; cursor:pointer; white-space:nowrap;">
+                🖼️ यह फ़ोटो अटैच करें
+              </button>
+            </div>
             <div id="hubImageAttachRow"
               style="display:flex; align-items:center; gap:10px; margin-top:8px; padding-top:8px; border-top:1.5px dashed #94a3b8; flex-wrap:wrap;">
               <span
@@ -1200,12 +1217,12 @@
   <!-- Core Backend & Frontend Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase.js?v=20261101_v300_production_final"></script>
-  <script src="/session.js?v=20261101_v300_production_final"></script>
+  <script src="/session.js?v=20261203_v2"></script>
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261124_v705_no_admin_links"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261202_v89_followup_links"></script>
-  <script src="/js/myteam-tour.js?v=20261130_v28_tour_5step"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261203_v96_week_remove_fix"></script>
+  <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->
   <div class="game-modal-overlay" id="editCategoryModal"

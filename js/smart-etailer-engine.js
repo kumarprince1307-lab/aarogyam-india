@@ -2034,6 +2034,11 @@
     }).catch(() => { });
   } catch (_) { }
 
+  function getScopedDiaryKey(baseName) {
+    const mob = getUserMobile();
+    return mob ? `${baseName}_${mob}` : baseName;
+  }
+
   function getDiaryStorageKey() {
     const mob = getUserMobile();
     return mob ? `AAROGYAM_SMART_DIARY_ENTRIES_${mob}` : `AAROGYAM_SMART_DIARY_ENTRIES_GUEST`;
@@ -2076,32 +2081,207 @@
     }
   }
 
-  function saveLocalDiaryEntries(entries) {
+  function saveLocalDiaryEntries(entries, skipCloudSync) {
     const key = getDiaryStorageKey();
     localStorage.setItem(key, JSON.stringify(entries));
     try { localStorage.removeItem("AAROGYAM_SMART_DIARY_ENTRIES"); } catch (_) { }
-    updateDiaryHeroLevel();
-    render8LevelLockGrid();
-    renderEntryPageContactList(1);
-    renderDiaryLedger();
-    loadKbEntriesFromSupabase();
-    renderDiaryFollowups();
+    if (!skipCloudSync) syncDiaryToVaultAsync(entries);
+    try { updateDiaryHeroLevel(); } catch (_) { }
+    try { render8LevelLockGrid(); } catch (_) { }
+    try { renderEntryPageContactList(1); } catch (_) { }
+    try { renderDiaryLedger(); } catch (_) { }
+    try { loadKbEntriesFromSupabase(); } catch (_) { }
+    try { renderDiaryFollowups(); } catch (_) { }
+    try { if (typeof renderGrowthProjection === 'function') renderGrowthProjection(); } catch (_) { }
+    try { if (typeof renderDirectTeamCards === 'function') renderDirectTeamCards(); } catch (_) { }
+    try { if (typeof renderAutoshipTracker === 'function') renderAutoshipTracker(); } catch (_) { }
+    try { if (typeof updateLiveAnnouncementTicker === 'function') updateLiveAnnouncementTicker(); } catch (_) { }
   }
 
   function syncDiaryToVaultAsync(entries) {
     try {
-      if (typeof window !== 'undefined' && window.supabase && typeof window.supabase.createClient === 'function' && typeof SUPABASE_URL !== 'undefined') {
-        const mob = getUserMobile();
-        if (mob) {
-          const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-          client.from('smart_diary_vault').upsert({
-            mobile: mob,
-            entries: JSON.stringify(entries),
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'mobile' }).then(() => { }).catch(() => { });
-        }
+      const mob = getUserMobile();
+      if (!mob || mob.length !== 10 || !Array.isArray(entries) || typeof SUPABASE_URL === 'undefined') return;
+      const payload = {
+        mobile: mob,
+        entries: JSON.stringify(entries),
+        updated_at: new Date().toISOString()
+      };
+      if (typeof window !== 'undefined' && window.supabase && typeof window.supabase.createClient === 'function') {
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        client.from('smart_diary_vault').upsert(payload, { onConflict: 'mobile' }).then(() => { }).catch(() => { });
+      } else if (typeof fetch === 'function') {
+        fetch(`${SUPABASE_URL}/rest/v1/smart_diary_vault?on_conflict=mobile`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify(payload)
+        }).catch(() => { });
       }
     } catch (_) { }
+  }
+
+  function syncRadarTargetsToVaultAsync(radarObj) {
+    try {
+      const mob = getUserMobile();
+      if (!mob || mob.length !== 10 || !radarObj || typeof SUPABASE_URL === 'undefined') return;
+      const dsrMerged = Object.assign({}, vault.dsr_counters || {}, { radarTargets: radarObj });
+      vault.dsr_counters = dsrMerged;
+      const payload = {
+        user_mobile: mob,
+        distributor_name: vault.distributor_name || '',
+        share_id: vault.share_id || '',
+        current_cycle_id: vault.current_cycle_id || '',
+        dsr_counters_json: dsrMerged,
+        last_synced_at: new Date().toISOString()
+      };
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        client.from('retail_distributor_vault').upsert([payload], { onConflict: 'user_mobile' }).then(() => { }).catch(() => { });
+      } else if (typeof fetch === 'function') {
+        fetch(`${SUPABASE_URL}/rest/v1/retail_distributor_vault?on_conflict=user_mobile`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify(payload)
+        }).catch(() => { });
+      }
+    } catch (_) { }
+  }
+
+  function mergeActivityLogs(localLogs, cloudLogs) {
+    const seen = new Set();
+    const merged = [];
+    const pushLog = (log) => {
+      if (!log || typeof log !== 'object') return;
+      const sig = `${log.timestamp || ''}|${log.type || ''}|${log.remark || ''}|${log.target_amount || 0}|${log.achieved_amount || 0}`;
+      if (seen.has(sig)) return;
+      seen.add(sig);
+      merged.push(log);
+    };
+    (Array.isArray(localLogs) ? localLogs : []).forEach(pushLog);
+    (Array.isArray(cloudLogs) ? cloudLogs : []).forEach(pushLog);
+    merged.sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
+    return merged;
+  }
+
+  async function loadDiaryFromVaultAsync() {
+    try {
+      const mob = getUserMobile();
+      if (!mob || mob.length !== 10 || typeof SUPABASE_URL === 'undefined') return;
+
+      // 1. Restore full Call History, Member Targets & Dates from smart_diary_vault (without altering surveys table)
+      let row = null;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/smart_diary_vault?mobile=eq.${encodeURIComponent(mob)}&select=entries,updated_at&limit=1`, {
+          cache: 'no-store',
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+        });
+        if (res.ok) {
+          const arr = await res.json();
+          if (Array.isArray(arr) && arr.length > 0) row = arr[0];
+        }
+      } catch (_) { }
+
+      if (!row && window.supabase && typeof window.supabase.createClient === 'function') {
+        try {
+          const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          const { data } = await client.from('smart_diary_vault').select('entries, updated_at').eq('mobile', mob).limit(1);
+          if (Array.isArray(data) && data.length > 0) row = data[0];
+        } catch (_) { }
+      }
+
+      if (row && row.entries) {
+        let cloudEntries = typeof row.entries === 'string' ? JSON.parse(row.entries) : row.entries;
+        if (Array.isArray(cloudEntries) && cloudEntries.length > 0) {
+          const localEntries = getLocalDiaryEntries();
+          const merged = localEntries.slice();
+          let changed = false;
+
+          cloudEntries.forEach(ce => {
+            if (!ce || typeof ce !== 'object') return;
+            const cMob = sanitize10DigitMobile(ce.mobile || '');
+            const idx = merged.findIndex(le =>
+              (ce.id && le.id && String(le.id) === String(ce.id)) ||
+              (cMob && sanitize10DigitMobile(le.mobile || '') === cMob)
+            );
+            if (idx === -1) {
+              merged.push(ce);
+              changed = true;
+            } else {
+              const le = merged[idx];
+              const combinedLogs = mergeActivityLogs(le.activity_log, ce.activity_log);
+              if (combinedLogs.length !== (Array.isArray(le.activity_log) ? le.activity_log.length : 0)) {
+                le.activity_log = combinedLogs;
+                changed = true;
+              }
+              if (!(Number(le.target_amount) > 0) && Number(ce.target_amount) > 0) {
+                le.target_amount = Number(ce.target_amount);
+                le.target_start_date = ce.target_start_date || le.target_start_date || '';
+                le.target_end_date = ce.target_end_date || le.target_end_date || '';
+                le.target_dates_custom = Boolean(ce.target_dates_custom);
+                changed = true;
+              }
+              if (!(Number(le.achieved_amount) > 0) && Number(ce.achieved_amount) > 0) {
+                le.achieved_amount = Number(ce.achieved_amount);
+                changed = true;
+              }
+              if (!le.next_followup_date && ce.next_followup_date) {
+                le.next_followup_date = ce.next_followup_date;
+                changed = true;
+              }
+              if (!le.followup_done && ce.followup_done) {
+                le.followup_done = true;
+                changed = true;
+              }
+              if ((!le.name || le.name === 'किसान साथी') && ce.name) {
+                le.name = ce.name;
+                changed = true;
+              }
+              if (!le.need && ce.need) { le.need = ce.need; changed = true; }
+              if (!le.team_status && ce.team_status) { le.team_status = ce.team_status; changed = true; }
+              if (!le.custom_filter && ce.custom_filter) { le.custom_filter = ce.custom_filter; changed = true; }
+            }
+          });
+
+          if (changed) {
+            saveLocalDiaryEntries(merged, true);
+            if (typeof renderTodoPlanner === 'function') renderTodoPlanner();
+            if (typeof renderAllocatedTargetsList === 'function' && isAllocatedTargetsListOpen) renderAllocatedTargetsList();
+            if (typeof updateHubQueueProgressUI === 'function') updateHubQueueProgressUI();
+          }
+        }
+      }
+
+      // 2. Restore AC Radar Targets per mobile from retail_distributor_vault if missing locally
+      const radarKey = getScopedDiaryKey('SMART_ETAILER_RADAR_TARGETS');
+      let localRadar = null;
+      try { localRadar = JSON.parse(localStorage.getItem(radarKey) || 'null'); } catch (_) { }
+      if (!localRadar || !localRadar.updatedAt) {
+        const rvRes = await fetch(`${SUPABASE_URL}/rest/v1/retail_distributor_vault?user_mobile=eq.${encodeURIComponent(mob)}&select=dsr_counters_json&limit=1`, {
+          cache: 'no-store',
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+        }).catch(() => null);
+        if (rvRes && rvRes.ok) {
+          const rvArr = await rvRes.json();
+          const remoteRadar = rvArr && rvArr[0] && rvArr[0].dsr_counters_json && rvArr[0].dsr_counters_json.radarTargets;
+          if (remoteRadar && typeof remoteRadar === 'object') {
+            localStorage.setItem(radarKey, JSON.stringify(Object.assign({}, remoteRadar, { ownerMobile: mob })));
+            if (typeof renderGrowthProjection === 'function') renderGrowthProjection();
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('loadDiaryFromVaultAsync notice:', err);
+    }
   }
 
   // -------------------------------------------------------------
@@ -2123,7 +2303,7 @@
     // Add today's action counts
     const todayKey = new Date().toISOString().split('T')[0];
     try {
-      let counts = JSON.parse(localStorage.getItem('AI_DIARY_TODAY_COUNTS') || '{}');
+      let counts = JSON.parse(localStorage.getItem(getScopedDiaryKey('AI_DIARY_TODAY_COUNTS')) || '{}');
       if (counts.date === todayKey) {
         pts += (Number(counts.wa || 0) * 5) + (Number(counts.sms || 0) * 5) + (Number(counts.call || 0) * 10);
       }
@@ -2134,14 +2314,15 @@
   function incrementTodayActionCount(actionType) {
     try {
       const todayKey = new Date().toISOString().split('T')[0];
-      let counts = JSON.parse(localStorage.getItem('AI_DIARY_TODAY_COUNTS') || '{}');
+      const countKey = getScopedDiaryKey('AI_DIARY_TODAY_COUNTS');
+      let counts = JSON.parse(localStorage.getItem(countKey) || '{}');
       if (counts.date !== todayKey) {
         counts = { date: todayKey, wa: 0, sms: 0, call: 0 };
       }
       if (actionType === 'wa') counts.wa = (counts.wa || 0) + 1;
       else if (actionType === 'sms') counts.sms = (counts.sms || 0) + 1;
       else if (actionType === 'call') counts.call = (counts.call || 0) + 1;
-      localStorage.setItem('AI_DIARY_TODAY_COUNTS', JSON.stringify(counts));
+      localStorage.setItem(countKey, JSON.stringify(counts));
       calculateDiaryPoints();
       updateDiaryHeroLevel();
       if (typeof renderTodoPlanner === 'function') renderTodoPlanner();
@@ -2151,7 +2332,7 @@
 
   function updateDiaryHeroLevel() {
     const pts = calculateDiaryPoints();
-    try { localStorage.setItem('AI_DIARY_USER_POINTS', String(pts)); } catch (_) { }
+    try { localStorage.setItem(getScopedDiaryKey('AI_DIARY_USER_POINTS'), String(pts)); } catch (_) { }
     const entries = getLocalDiaryEntries();
     const count = entries.length;
 
@@ -3508,9 +3689,10 @@ ${link}
     showToast('फॉलो-अप स्थिति अपडेट हुई! 🎯 (+10 पॉइंट्स)', 'success');
   }
 
-  // AC Radar Targets (Zero-Egress, Offline-First Local Storage Engine)
+  // AC Radar Targets (Per-User Scoped + Cloud Backup Ready)
   function getRadarTargets() {
     try {
+      const mob = getUserMobile();
       const now = new Date();
       const yr = now.getFullYear();
       const mo = String(now.getMonth() + 1).padStart(2, '0');
@@ -3526,13 +3708,21 @@ ${link}
         smsTarget: 20,
         khataTarget: 25000
       };
-      const saved = JSON.parse(localStorage.getItem('SMART_ETAILER_RADAR_TARGETS') || '{}');
-      return { ...def, ...saved };
+      const scopedKey = getScopedDiaryKey('SMART_ETAILER_RADAR_TARGETS');
+      let saved = JSON.parse(localStorage.getItem(scopedKey) || 'null');
+      if (!saved) {
+        const legacy = JSON.parse(localStorage.getItem('SMART_ETAILER_RADAR_TARGETS') || 'null');
+        if (legacy && (!legacy.ownerMobile || !mob || legacy.ownerMobile === mob)) {
+          saved = legacy;
+        }
+      }
+      return { ...def, ...(saved || {}) };
     } catch (_) {
       return {
         startDate: '',
         endDate: '',
         salesTarget: 200000,
+        salesAchieved: 0,
         teamTarget: 10,
         callTarget: 100,
         waTarget: 50,
@@ -3544,7 +3734,13 @@ ${link}
 
   function saveRadarTargets(t) {
     try {
-      localStorage.setItem('SMART_ETAILER_RADAR_TARGETS', JSON.stringify(t));
+      const mob = getUserMobile();
+      const payload = Object.assign({}, t || {}, {
+        ownerMobile: mob || '',
+        updatedAt: new Date().toISOString()
+      });
+      localStorage.setItem(getScopedDiaryKey('SMART_ETAILER_RADAR_TARGETS'), JSON.stringify(payload));
+      syncRadarTargetsToVaultAsync(payload);
       renderGrowthProjection();
       if (typeof showToast === 'function') showToast('🎯 नया मासिक लक्ष्य सुरक्षित हुआ!', 'success');
     } catch (_) { }
@@ -3738,32 +3934,24 @@ ${link}
   }
 
   function shareTargetRemarkOnWhatsApp() {
-    const activeTarget = (typeof hubCurrentQueueIndex !== 'undefined') ? getHubQueueList()[hubCurrentQueueIndex] : null;
-    const rawId = document.getElementById('callRemarkContactId')?.value;
-    const targetId = rawId || activeTarget?.id || activeTarget?.mobile;
-    if (!targetId) {
-      if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
-      return;
-    }
-
     const entries = getLocalDiaryEntries();
-    const entry = entries.find(item => (targetId && (item.id === targetId || sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(targetId))) || (activeTarget && sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(activeTarget.mobile)));
+    const entry = findEntryForCallRemarkModal(entries);
     if (!entry) {
       if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
       return;
     }
 
-    const inputTargetAmt = Number(document.getElementById('callRemarkTargetAmount')?.value) || 0;
-    const inputAchievedAmt = Number(document.getElementById('callRemarkAchievedAmount')?.value) || 0;
+    const rawTgt = document.getElementById('callRemarkTargetAmount')?.value ?? '';
+    const rawAch = document.getElementById('callRemarkAchievedAmount')?.value ?? '';
     const inputStartDate = document.getElementById('callRemarkTargetStartDate')?.value || '';
     const inputEndDate = document.getElementById('callRemarkTargetEndDate')?.value || '';
 
-    const finalTargetAmt = inputTargetAmt > 0 ? inputTargetAmt : (Number(entry.target_amount) || 0);
-    const totalAchievedAmt = (Number(entry.achieved_amount) || 0) + inputAchievedAmt;
+    const finalTargetAmt = rawTgt !== '' ? Math.max(0, Number(rawTgt) || 0) : (Number(entry.target_amount) || 0);
+    const finalAchievedAmt = rawAch !== '' ? Math.max(0, Number(rawAch) || 0) : (Number(entry.achieved_amount) || 0);
 
     shareTargetForContactOnWhatsApp(entry.id || entry.mobile, entry.mobile, {
       targetAmount: finalTargetAmt,
-      achievedAmount: totalAchievedAmt,
+      achievedAmount: finalAchievedAmt,
       startDate: inputStartDate,
       endDate: inputEndDate
     });
@@ -3911,7 +4099,204 @@ ${link}
   }
 
   // Growth & Closing Projection Engine (Speedometer Cockpit, KPI Boxes Themed & Bahi Khata Due)
-  function renderGrowthProjection() {
+  function getRetailPctForWeek(amt) {
+    const n = Number(amt) || 0;
+    if (n <= 0) return 0;
+    if (n <= 2000) return 5;
+    if (n <= 4000) return 10;
+    if (n <= 8000) return 12;
+    return 15;
+  }
+
+  function getGenerationPct(amt) {
+    const n = Number(amt) || 0;
+    if (n < 10000) return 0;
+    if (n < 20000) return 3;
+    if (n < 40000) return 4;
+    if (n < 80000) return 5;
+    if (n < 120000) return 6;
+    if (n < 160000) return 7;
+    return 8;
+  }
+
+  function getIncomeCalcState(defaultConsumerTarget) {
+    try {
+      const key = getScopedDiaryKey('SMART_ETAILER_INCOME_CALC');
+      const raw = JSON.parse(localStorage.getItem(key) || 'null');
+      if (raw && typeof raw === 'object') {
+        const weeks = Array.isArray(raw.weeks) ? raw.weeks.map(x => Number(x) || 0) : [0, 0, 0, 0];
+        while (weeks.length < 4) weeks.push(0);
+        return {
+          weeksCount: Math.min(4, Math.max(1, Number(raw.weeksCount) || 1)),
+          weeks: weeks.slice(0, 4),
+          genBiz: Number(raw.genBiz) || 0,
+          powerTeam: Number(raw.powerTeam) || 0,
+          teamPct: [3, 4, 5].includes(Number(raw.teamPct)) ? Number(raw.teamPct) : 3
+        };
+      }
+    } catch (_) { }
+    return {
+      weeksCount: 1,
+      weeks: [Number(defaultConsumerTarget) || 0, 0, 0, 0],
+      genBiz: 0,
+      powerTeam: 0,
+      teamPct: 3
+    };
+  }
+
+  function saveIncomeCalcState(state) {
+    try {
+      localStorage.setItem(getScopedDiaryKey('SMART_ETAILER_INCOME_CALC'), JSON.stringify(state));
+    } catch (_) { }
+  }
+
+  function computeNetsurfIncomeMetrics(calcState, workingTeamAmt, totalExp, totalExtraInc) {
+    const weeksCount = Math.min(4, Math.max(1, Number(calcState.weeksCount) || 1));
+    const weekResults = [];
+    let retailTotal = 0;
+    for (let i = 0; i < 4; i++) {
+      const wAmt = i < weeksCount ? Math.max(0, Number(calcState.weeks[i]) || 0) : 0;
+      const pct = getRetailPctForWeek(wAmt);
+      const inc = Math.round((wAmt * pct) / 100);
+      weekResults.push({ amt: wAmt, pct, income: inc });
+      if (i < weeksCount) retailTotal += inc;
+    }
+
+    const genBiz = Math.max(0, Number(calcState.genBiz) || 0);
+    const genPct = getGenerationPct(genBiz);
+    const genIncome = Math.round((genBiz * genPct) / 100);
+
+    const pt = Math.max(0, Number(calcState.powerTeam) || 0);
+    const wt = Math.max(0, Number(workingTeamAmt) || 0);
+    const teamPct = [3, 4, 5].includes(Number(calcState.teamPct)) ? Number(calcState.teamPct) : 3;
+    const matchedTurnover = (pt > 0 && wt > 0) ? Math.min(pt, wt) : 0;
+    const teamCommission = Math.round(matchedTurnover * ((teamPct * 2) / 100));
+
+    const grossIncome = retailTotal + genIncome + teamCommission;
+    const finalIncome = grossIncome + (Number(totalExtraInc) || 0) - (Number(totalExp) || 0);
+    return { weeksCount, weekResults, retailTotal, genPct, genIncome, teamPct, matchedTurnover, teamCommission, grossIncome, finalIncome };
+  }
+
+  function syncIncomeCalcDOMMetrics(metrics, consumerTarget, workingTeamAutoAmt, allTotalExp, allTotalFieldIncome) {
+    const setTxt = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    metrics.weekResults.forEach((wr, idx) => {
+      setTxt(`calcRetailWeekPct_${idx}`, `${wr.pct}%`);
+      setTxt(`calcRetailWeekOut_${idx}`, `➔ ₹${wr.income.toLocaleString('hi-IN')}`);
+    });
+    setTxt('calcRetailTotalLabel', `कुल Retail Income (Week 1–${metrics.weeksCount}):`);
+    setTxt('calcRetailTotalOut', `₹${metrics.retailTotal.toLocaleString('hi-IN')}`);
+    setTxt('calcGenSlabBadge', `${metrics.genPct}% स्लैब`);
+    setTxt('calcGenOut', `➔ ₹${metrics.genIncome.toLocaleString('hi-IN')}`);
+    setTxt('calcWorkingTeamVal', `₹${workingTeamAutoAmt.toLocaleString('hi-IN')}`);
+    setTxt('calcTeamMatchMeta', `Team Commission (${metrics.teamPct}%×2 = ${metrics.teamPct * 2}%):`);
+    setTxt('calcTeamOut', `₹${metrics.teamCommission.toLocaleString('hi-IN')}`);
+    setTxt('calcSumRetail', `+ ₹${metrics.retailTotal.toLocaleString('hi-IN')}`);
+    setTxt('calcSumGen', `+ ₹${metrics.genIncome.toLocaleString('hi-IN')}`);
+    setTxt('calcSumTeam', `+ ₹${metrics.teamCommission.toLocaleString('hi-IN')}`);
+    setTxt('calcGrossOut', `₹${metrics.grossIncome.toLocaleString('hi-IN')}`);
+    setTxt('calcSumExp', `- ₹${(Number(allTotalExp) || 0).toLocaleString('hi-IN')}`);
+    setTxt('calcFinalOut', `₹${metrics.finalIncome.toLocaleString('hi-IN')}`);
+    const ptEl = document.getElementById('calcPowerTeamInput');
+    const noteEl = document.getElementById('calcTeamZeroPtNote');
+    if (noteEl && ptEl) noteEl.style.display = Number(ptEl.value) > 0 ? 'none' : 'block';
+  }
+
+  function refreshIncomeCalculatorLive(rebuildDom) {
+    const entries = getLocalDiaryEntries();
+    const consumerTarget = entries
+      .filter(e => e.type === 'customer' || e.type === 'autoship' || e.is_autoship)
+      .reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
+    const radarTargets = getRadarTargets();
+    const manualAch = Number(String(radarTargets.salesAchieved || '').replace(/[^0-9.]/g, '')) || 0;
+    const contactAch = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
+    const autoAch = entries.filter(e => e.type === 'autoship' || e.is_autoship)
+      .reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
+    const workingTeamAutoAmt = manualAch + contactAch + autoAch;
+
+    const cfList = (typeof getLocalCashflow === 'function') ? getLocalCashflow() : [];
+    let allTotalExp = 0, allTotalFieldIncome = 0;
+    cfList.forEach(c => {
+      const isExp = c.is_expense !== undefined ? Boolean(c.is_expense) : (c.type !== 'income' && c.type !== 'retail' && c.type !== 'discount' && c.type !== 'income_other');
+      const amt = Number(c.amount) || 0;
+      if (isExp) allTotalExp += amt;
+      else allTotalFieldIncome += amt;
+    });
+
+    const state = getIncomeCalcState(consumerTarget);
+    if (rebuildDom) {
+      renderGrowthProjection(true);
+      return;
+    }
+    const metrics = computeNetsurfIncomeMetrics(state, workingTeamAutoAmt, allTotalExp, allTotalFieldIncome);
+    syncIncomeCalcDOMMetrics(metrics, consumerTarget, workingTeamAutoAmt, allTotalExp, allTotalFieldIncome);
+  }
+
+  function updateRetailWeekValue(idx, val) {
+    const cleanVal = Number(String(val ?? '').replace(/[^0-9.]/g, '')) || 0;
+    const state = getIncomeCalcState(0);
+    state.weeks[idx] = Math.max(0, cleanVal);
+    saveIncomeCalcState(state);
+    refreshIncomeCalculatorLive(false);
+  }
+
+  function addRetailCalcWeek() {
+    const state = getIncomeCalcState(0);
+    if (state.weeksCount < 4) state.weeksCount++;
+    saveIncomeCalcState(state);
+    refreshIncomeCalculatorLive(true);
+  }
+
+  function removeRetailCalcWeek(weekIdx) {
+    const state = getIncomeCalcState(0);
+    if (state.weeksCount > 1) {
+      const targetIdx = (weekIdx !== undefined && weekIdx !== null && Number(weekIdx) >= 1 && Number(weekIdx) < state.weeksCount)
+        ? Number(weekIdx)
+        : (state.weeksCount - 1);
+      state.weeks.splice(targetIdx, 1);
+      while (state.weeks.length < 4) state.weeks.push(0);
+      state.weeks = state.weeks.slice(0, 4);
+      state.weeksCount--;
+    }
+    saveIncomeCalcState(state);
+    refreshIncomeCalculatorLive(true);
+  }
+
+  function fillConsumerTargetIntoWeek1() {
+    const entries = getLocalDiaryEntries();
+    const consumerTarget = entries
+      .filter(e => e.type === 'customer' || e.type === 'autoship' || e.is_autoship)
+      .reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
+    const state = getIncomeCalcState(consumerTarget);
+    state.weeks[0] = consumerTarget;
+    saveIncomeCalcState(state);
+    refreshIncomeCalculatorLive(true);
+  }
+
+  function updateGenBizValue(val) {
+    const state = getIncomeCalcState(0);
+    state.genBiz = Math.max(0, Number(val) || 0);
+    saveIncomeCalcState(state);
+    refreshIncomeCalculatorLive(false);
+  }
+
+  function updatePowerTeamValue(val) {
+    const state = getIncomeCalcState(0);
+    state.powerTeam = Math.max(0, Number(val) || 0);
+    saveIncomeCalcState(state);
+    refreshIncomeCalculatorLive(false);
+  }
+
+  function updateTeamCalcPct(val) {
+    const state = getIncomeCalcState(0);
+    state.teamPct = [3, 4, 5].includes(Number(val)) ? Number(val) : 3;
+    saveIncomeCalcState(state);
+    refreshIncomeCalculatorLive(false);
+  }
+
+  function renderGrowthProjection(forceRebuildCalc) {
     const box = document.getElementById('diaryGrowthProjectionBox');
 
     const entries = getLocalDiaryEntries();
@@ -4003,8 +4388,69 @@ ${link}
       const overallPct = masterTarget > 0 ? Math.round((totalAchieved / masterTarget) * 100) : 0;
 
       const allocatedTarget = entries.reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
-      const unallocatedGap = Math.max(0, masterTarget - allocatedTarget);
+      const allocatedContactCount = entries.filter(e => Number(e.target_amount) > 0).length;
+      const perContactLiveSum = entries.reduce((acc, e) => acc + Math.max(Number(e.target_amount) || 0, Number(e.achieved_amount) || 0), 0);
+      const liveTeamProgress = Math.max(allocatedTarget, totalAchieved, perContactLiveSum);
+      const unallocatedGap = Math.max(0, masterTarget - liveTeamProgress);
       const remainingSalesGap = Math.max(0, masterTarget - totalAchieved);
+
+      // Center-Zero Balance Gauge (0 Center = Universal Master Target; moves live with both Team Target & Live Achievement)
+      const allocDiff = liveTeamProgress - masterTarget;
+      const allocDiffPct = masterTarget > 0 ? Math.round((allocDiff / masterTarget) * 100) : 0;
+      const allocDiffAbsStr = '₹' + Math.abs(allocDiff).toLocaleString('hi-IN');
+
+      let balanceNeedleDeg = 0;
+      if (allocDiffPct < 0) {
+        balanceNeedleDeg = Math.max(-90, (allocDiffPct / 100) * 90);
+      } else if (allocDiffPct > 0) {
+        if (allocDiffPct <= 20) balanceNeedleDeg = (allocDiffPct / 20) * 30;
+        else if (allocDiffPct <= 50) balanceNeedleDeg = 30 + ((allocDiffPct - 20) / 30) * 30;
+        else balanceNeedleDeg = 60 + Math.min(30, ((allocDiffPct - 50) / 50) * 30);
+      }
+      if (isNaN(balanceNeedleDeg)) balanceNeedleDeg = 0;
+
+      let balZoneTitle = '🟢 0 संतुलन (लक्ष्य के ठीक बराबर)';
+      let balZoneColor = '#15803d';
+      let balZoneBg = '#dcfce7';
+      let balNeedleColor = '#16a34a';
+      let balHintText = 'टीम ने आपके यूनिवर्सल लक्ष्य के ठीक बराबर (100%) गति पक्की कर दी है।';
+      if (allocDiffPct < 0) {
+        balZoneTitle = `🔴 ${allocDiffPct}% (${allocDiffAbsStr} कम)`;
+        balZoneColor = '#b91c1c';
+        balZoneBg = '#fee2e2';
+        balNeedleColor = '#dc2626';
+        balHintText = `लक्ष्य पूरा करने हेतु टीम चाल अभी ${allocDiffAbsStr} कम है — नए साथियों/टारगेट जोड़ें!`;
+      } else if (allocDiffPct >= 1 && allocDiffPct <= 20) {
+        balZoneTitle = `🟢 +${allocDiffPct}% (+${allocDiffAbsStr} अतिरिक्त)`;
+        balZoneColor = '#15803d';
+        balZoneBg = '#dcfce7';
+        balNeedleColor = '#16a34a';
+        balHintText = `बहुत बढ़िया! लाइव चाल लक्ष्य से +${allocDiffPct}% आगे निकल चुकी है।`;
+      } else if (allocDiffPct > 20 && allocDiffPct <= 50) {
+        balZoneTitle = `🟠 +${allocDiffPct}% ऑरेंज टीम पावर (+${allocDiffAbsStr})`;
+        balZoneColor = '#c2410c';
+        balZoneBg = '#ffedd5';
+        balNeedleColor = '#ea580c';
+        balHintText = `शानदार स्ट्रेच! मुख्य लक्ष्य से +${allocDiffAbsStr} ज़्यादा लाइव चाल बनी है!`;
+      } else if (allocDiffPct > 50) {
+        balZoneTitle = `⚫ +${allocDiffPct}% ब्लैक डायमंड टीम पावर (+${allocDiffAbsStr})`;
+        balZoneColor = '#0f172a';
+        balZoneBg = '#fef08a';
+        balNeedleColor = '#0f172a';
+        balHintText = `अद्भुत टीम पावर! लाइव चाल मुख्य लक्ष्य से +${allocDiffAbsStr} (+${allocDiffPct}%) ऊपर चल रही है!`;
+      }
+
+      // Live Achievement vs Remaining Gap color logic (Red shrinking -> Green 0 -> Orange/Black)
+      const achGap = totalAchieved - masterTarget;
+      const achGapPct = masterTarget > 0 ? Math.round((achGap / masterTarget) * 100) : 0;
+      const achGapText = achGap < 0
+        ? `🔴 अभी -₹${Math.abs(achGap).toLocaleString('hi-IN')} (${achGapPct}%) बाकी`
+        : (achGap === 0
+          ? '🟢 0 गैप — 100% लक्ष्य पूरा!'
+          : (overallPct <= 120
+            ? `🟠 +₹${achGap.toLocaleString('hi-IN')} (+${achGapPct}%) सुपर अचीव`
+            : `⚫ +₹${achGap.toLocaleString('hi-IN')} (+${achGapPct}%) ब्लैक डायमंड!`));
+      const achGapBarColor = achGap < 0 ? '#dc2626' : (overallPct <= 100 ? '#16a34a' : (overallPct <= 120 ? '#ea580c' : '#0f172a'));
 
       let needleDeg = -90;
       if (overallPct <= 100) {
@@ -4034,7 +4480,7 @@ ${link}
       }
 
       const todayKey = new Date().toISOString().split('T')[0];
-      let counts = JSON.parse(localStorage.getItem('AI_DIARY_TODAY_COUNTS') || '{}');
+      let counts = JSON.parse(localStorage.getItem(getScopedDiaryKey('AI_DIARY_TODAY_COUNTS')) || '{}');
       const todayCalls = (counts.date === todayKey) ? Number(counts.call || 0) : 0;
       const todayWa = (counts.date === todayKey) ? Number(counts.wa || 0) : 0;
       const teamJoins = joinedCount + activeCount;
@@ -4044,58 +4490,118 @@ ${link}
       const waPct = Math.min(200, Math.round((todayWa / (cleanNum(radarTargets.waTarget, 50) || 1)) * 100));
       const khataPct = Math.min(200, Math.round((totalKbGot / (cleanNum(radarTargets.khataTarget, 25000) || 1)) * 100));
 
+      const formatTargetK = (amt) => {
+        const n = Number(amt) || 0;
+        if (n >= 1000) {
+          const kVal = n / 1000;
+          return (Number.isInteger(kVal) ? kVal : Number(kVal.toFixed(1))) + 'k';
+        }
+        return '₹' + n.toLocaleString('hi-IN');
+      };
+      const targetKLabel = formatTargetK(masterTarget);
+
       radarContainer.innerHTML = `
         <!-- Target Period Header -->
-        <div style="background:#faf5ff; border:1.5px solid #d8b4fe; border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
-            <span style="font-size:0.75rem; color:#6b21a8; font-weight:800; text-transform:uppercase;">📅 लक्ष्य अवधि:</span>
+            <span style="font-size:0.74rem; color:#475569; font-weight:800; text-transform:uppercase;">📅 लक्ष्य अवधि:</span>
             <strong style="display:block; font-size:0.92rem; color:#000000; font-weight:900;">${radarTargets.startDate || '01 तारीख'} से ${radarTargets.endDate || 'माह अंत'}</strong>
           </div>
           <div style="text-align:right;">
-            <span style="font-size:0.75rem; color:#6b21a8; font-weight:800; text-transform:uppercase;">🎯 कुल मास्टर टारगेट:</span>
-            <strong style="display:block; font-size:1.15rem; color:#7e22ce; font-weight:900;">₹${masterTarget.toLocaleString('hi-IN')}</strong>
+            <span style="font-size:0.74rem; color:#475569; font-weight:800; text-transform:uppercase;">🎯 Universal Target:</span>
+            <strong style="display:block; font-size:1.15rem; color:#000000; font-weight:900;">₹${masterTarget.toLocaleString('hi-IN')} (${targetKLabel})</strong>
           </div>
         </div>
 
-        <!-- Speedometer Gauge Graphic Card -->
-        <div id="acRadarSpeedometerCard" style="background:#ffffff; border:2px solid #000000; border-radius:14px; padding:18px 12px; margin-bottom:14px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,0.06);">
-          <div style="max-width:280px; margin:0 auto; position:relative;">
-            <!-- SVG Semi-circle Speedometer -->
-            <svg viewBox="0 0 240 140" style="width:100%; height:auto; overflow:visible;">
-              <!-- Background Track Arc -->
-              <path d="M 30 125 A 90 90 0 0 1 210 125" fill="none" stroke="#e2e8f0" stroke-width="16" stroke-linecap="round"/>
-              <!-- Green Zone Arc (0 - 100%) -->
-              <path d="M 30 125 A 90 90 0 0 1 165 47" fill="none" stroke="#22c55e" stroke-width="16" stroke-linecap="round"/>
-              <!-- Orange Zone Arc (101 - 120%) -->
-              <path d="M 165 47 A 90 90 0 0 1 198 80" fill="none" stroke="#f97316" stroke-width="16"/>
-              <!-- Black Diamond Zone Arc (>120%) -->
-              <path d="M 198 80 A 90 90 0 0 1 210 125" fill="none" stroke="#0f172a" stroke-width="16" stroke-linecap="round"/>
-
-              <!-- Dynamic Animated Needle -->
-              <line x1="120" y1="125" x2="120" y2="40" stroke="${needleColor}" stroke-width="5" stroke-linecap="round"
-                style="transform: rotate(${needleDeg}deg); transform-origin: 120px 125px; transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);"/>
-              <!-- Center Hub -->
-              <circle cx="120" cy="125" r="10" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
-            </svg>
-          </div>
-
-          <!-- Speedometer Central Values (Clickable Breakdown) -->
-          <div style="margin-top:-10px;">
-            <div onclick="window.AarogyamETailer.openAchievedBreakdownModal()" 
-              style="cursor:pointer; display:inline-block; padding:6px 14px; border-radius:12px; background:#f8fafc; border:1.5px dashed #0052cc; box-shadow:0 2px 6px rgba(0,82,204,0.06);"
-              title="क्लिक करके देखें यह पैसा कहाँ से आया है">
-              <div style="font-size:1.75rem; font-weight:900; color:#0f172a; line-height:1.2;">
-                ₹${totalAchieved.toLocaleString('hi-IN')}
-                <span style="font-size:1.05rem; font-weight:900; color:${zoneTextColor};">(${overallPct}%)</span>
+        <!-- Dual Gauges Grid: Gauge 1 (Your Target) + Gauge 2 (Team Target: Xk = 0) -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:14px;">
+          <!-- Gauge 1: Your Target (Dark Black Prominent Card Header) -->
+          <div id="acRadarSpeedometerCard" style="background:#ffffff; border:2.5px solid #000000; border-radius:14px; padding:14px 12px; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,0.10);">
+            <div style="background:#0f172a; color:#ffffff; border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:0.98rem; font-weight:900; letter-spacing:0.3px; box-shadow:0 3px 10px rgba(15,23,42,0.28);">
+              🎯 Your Target (${targetKLabel})
+            </div>
+            <div style="max-width:250px; margin:0 auto; position:relative;">
+              <svg viewBox="0 0 240 140" style="width:100%; height:auto; overflow:visible;">
+                <path d="M 30 125 A 90 90 0 0 1 210 125" fill="none" stroke="#e2e8f0" stroke-width="16" stroke-linecap="round"/>
+                <path d="M 30 125 A 90 90 0 0 1 165 47" fill="none" stroke="#22c55e" stroke-width="16" stroke-linecap="round"/>
+                <path d="M 165 47 A 90 90 0 0 1 198 80" fill="none" stroke="#f97316" stroke-width="16"/>
+                <path d="M 198 80 A 90 90 0 0 1 210 125" fill="none" stroke="#0f172a" stroke-width="16" stroke-linecap="round"/>
+                <line x1="120" y1="125" x2="120" y2="40" stroke="${needleColor}" stroke-width="5" stroke-linecap="round"
+                  style="transform: rotate(${needleDeg}deg); transform-origin: 120px 125px; transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);"/>
+                <circle cx="120" cy="125" r="10" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
+              </svg>
+            </div>
+            <div style="margin-top:-8px;">
+              <div onclick="window.AarogyamETailer.openAchievedBreakdownModal()"
+                style="cursor:pointer; display:inline-block; padding:7px 14px; border-radius:12px; background:#f8fafc; border:1.5px solid #0f172a;"
+                title="क्लिक करके देखें यह पैसा कहाँ से आया है">
+                <div style="font-size:1.55rem; font-weight:900; color:#0f172a; line-height:1.2;">
+                  ₹${totalAchieved.toLocaleString('hi-IN')}
+                  <span style="font-size:0.95rem; font-weight:900; color:${zoneTextColor};">(${overallPct}%)</span>
+                </div>
+                <div style="font-size:0.75rem; font-weight:800; color:#0052cc; margin-top:2px;">
+                  कुल वास्तविक प्राप्ति • <span style="text-decoration:underline;">🔍 हिसाब देखें</span>
+                </div>
               </div>
-              <div style="font-size:0.78rem; font-weight:800; color:#0052cc; margin-top:3px; display:flex; align-items:center; justify-content:center; gap:4px;">
-                <span>कुल वास्तविक प्राप्ति (Achieved)</span>
-                <span style="font-size:0.72rem; text-decoration:underline; font-weight:900;">🔍 हिसाब देखें</span>
+              <div style="margin-top:8px;">
+                <span style="display:inline-block; font-size:0.78rem; font-weight:900; background:${zoneBadgeBg}; color:${zoneTextColor}; border:1.5px solid ${zoneTextColor}; padding:3px 12px; border-radius:20px;">
+                  ${zoneTitle}
+                </span>
+              </div>
+              <div style="margin-top:8px; font-size:0.75rem; font-weight:900; color:${achGapBarColor};">
+                ${achGapText}
               </div>
             </div>
-            <div>
-              <div style="display:inline-block; margin-top:8px; font-size:0.82rem; font-weight:900; background:${zoneBadgeBg}; color:${zoneTextColor}; border:1.5px solid ${zoneTextColor}; padding:4px 14px; border-radius:20px;">
-                ${zoneTitle}
+          </div>
+
+          <!-- Gauge 2: Team Target (Center-Zero Live Balance Meter, Clickable -> Member List) -->
+          <div id="acRadarTeamBalanceCard" onclick="window.AarogyamETailer.toggleAllocatedTargetsList()"
+            style="background:#ffffff; border:2px solid #0052cc; border-radius:14px; padding:14px 12px; text-align:center; cursor:pointer; box-shadow:0 4px 14px rgba(0,82,204,0.08);"
+            title="क्लिक करके नीचे देखें कि किस साथी ने कितना टारगेट दिया है">
+            <div style="background:#eff6ff; border:1.5px solid #93c5fd; color:#0f172a; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:0.92rem; font-weight:900;">
+              ⚡ Team Target <span style="color:#15803d; font-weight:900;">(${targetKLabel} = 0)</span>
+            </div>
+            <div style="max-width:250px; margin:0 auto; position:relative;">
+              <svg viewBox="0 0 240 145" style="width:100%; height:auto; overflow:visible;">
+                <!-- Left Arc (-100% to -1%: RED = कम आवंटन) -->
+                <path d="M 30 125 A 90 90 0 0 1 120 35" fill="none" stroke="#ef4444" stroke-width="16" stroke-linecap="round"/>
+                <!-- Right Arc 1 (0 to +20%: GREEN = लक्ष्य पूरा) -->
+                <path d="M 120 35 A 90 90 0 0 1 165 47" fill="none" stroke="#22c55e" stroke-width="16"/>
+                <!-- Right Arc 2 (+21% to +50%: ORANGE = ऑरेंज हिट) -->
+                <path d="M 165 47 A 90 90 0 0 1 198 80" fill="none" stroke="#f97316" stroke-width="16"/>
+                <!-- Right Arc 3 (>+50%: BLACK = ब्लैक डायमंड टीम पावर) -->
+                <path d="M 198 80 A 90 90 0 0 1 210 125" fill="none" stroke="#0f172a" stroke-width="16" stroke-linecap="round"/>
+                <!-- Scale labels (- Left Red, 0 Center Green, + Right Green/Orange/Black) -->
+                <text x="18" y="138" font-size="11" font-weight="900" fill="#dc2626">- कम</text>
+                <text x="120" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#15803d">${targetKLabel} = 0</text>
+                <text x="218" y="138" text-anchor="end" font-size="11" font-weight="900" fill="#0f172a">+ पावर</text>
+                <circle cx="120" cy="35" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+                <!-- Dynamic Needle (0° straight up, Left = negative, Right = positive) -->
+                <line x1="120" y1="125" x2="120" y2="42" stroke="${balNeedleColor}" stroke-width="5" stroke-linecap="round"
+                  style="transform: rotate(${balanceNeedleDeg}deg); transform-origin: 120px 125px; transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);"/>
+                <circle cx="120" cy="125" r="10" fill="#0052cc" stroke="#ffffff" stroke-width="3"/>
+              </svg>
+            </div>
+            <div style="margin-top:-6px;">
+              <div style="display:inline-block; padding:6px 14px; border-radius:12px; background:#eff6ff; border:1.5px solid #93c5fd;">
+                <div style="font-size:1.38rem; font-weight:900; color:#0f172a; line-height:1.2;">
+                  ₹${liveTeamProgress.toLocaleString('hi-IN')}
+                  <span style="font-size:0.95rem; font-weight:900; color:${balZoneColor};">(${allocDiffPct >= 0 ? '+' + allocDiffPct : allocDiffPct}%)</span>
+                </div>
+                <div style="font-size:0.74rem; font-weight:800; color:#1e40af; margin-top:2px;">
+                  टीम टारगेट: ₹${allocatedTarget.toLocaleString('hi-IN')} • लाइव अचीव: ₹${totalAchieved.toLocaleString('hi-IN')}
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <span style="display:inline-block; font-size:0.78rem; font-weight:900; background:${balZoneBg}; color:${balZoneColor}; border:1.5px solid ${balZoneColor}; padding:3px 12px; border-radius:20px;">
+                  ${balZoneTitle}
+                </span>
+              </div>
+              <div style="margin-top:7px; font-size:0.73rem; font-weight:800; color:#334155; line-height:1.35;">
+                ${balHintText}
+              </div>
+              <div style="margin-top:6px; font-size:0.76rem; font-weight:900; color:#0052cc; text-decoration:underline;">
+                👥 क्लिक करके सभी ${allocatedContactCount} साथियों के टारगेट नाम-वार देखें 👇
               </div>
             </div>
           </div>
@@ -4218,25 +4724,24 @@ ${link}
 
     if (!box) return;
 
-    // User requested formula:
-    // ₹10,000 per team member, ₹2,500 per consumer/farmer
-    const totalTeamCount = prospectCount + joinedCount + activeCount;
-    const retailPotential = custCount * 2500;
-    const teamBonusPotential = totalTeamCount * 10000;
-    const totalPotential = retailPotential + teamBonusPotential;
+    // Live Consumer + Auto Shipping targets from diary (for Retail Week auto-fill option)
+    const consumerAutoshipTarget = entries
+      .filter(e => e.type === 'customer' || e.type === 'autoship' || e.is_autoship)
+      .reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
 
-    // Previous month baseline target vs 20% Growth target dynamic
+    // Working Team (WT) automatically pulls total achieved turnover from AC Radar/Diary
     const radarTargets = getRadarTargets();
     const cleanNum = (val, def = 0) => {
       const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
       return (!isNaN(n) && n > 0) ? n : def;
     };
-    const masterTarget = cleanNum(radarTargets.salesTarget, 200000);
-    const baselineTarget = masterTarget || Math.max(100000, totalPotential);
-    const growthTarget20 = Math.round(baselineTarget * 1.20);
-    const growthDiff = growthTarget20 - baselineTarget;
+    const manualAch = cleanNum(radarTargets.salesAchieved, 0);
+    const contactAch = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
+    const autoAch = entries.filter(e => e.type === 'autoship' || e.is_autoship)
+      .reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
+    const workingTeamAutoAmt = manualAch + contactAch + autoAch;
 
-    // Calculate field expenses and field earnings to determine net savings
+    // Field expenses & extra field income from Cashflow
     const cfList = (typeof getLocalCashflow === 'function') ? getLocalCashflow() : [];
     let allTotalExp = 0;
     let allTotalFieldIncome = 0;
@@ -4245,92 +4750,191 @@ ${link}
         ? Boolean(c.is_expense)
         : (c.type !== 'income' && c.type !== 'retail' && c.type !== 'discount' && c.type !== 'income_other');
       const amt = Number(c.amount) || 0;
-      if (isExp) {
-        allTotalExp += amt;
-      } else {
-        allTotalFieldIncome += amt;
-      }
+      if (isExp) allTotalExp += amt;
+      else allTotalFieldIncome += amt;
     });
-    const netRealProfit = Math.max(0, (totalPotential + allTotalFieldIncome) - allTotalExp);
+
+    const calcState = getIncomeCalcState(consumerAutoshipTarget);
+    const metrics = computeNetsurfIncomeMetrics(calcState, workingTeamAutoAmt, allTotalExp, allTotalFieldIncome);
+
+    // Avoid rebuilding input DOM if user is currently typing inside an input/select (allow button clicks like + Week / Remove)
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+    if (!forceRebuildCalc && document.activeElement && box.contains(document.activeElement) && (activeTag === 'INPUT' || activeTag === 'SELECT') && document.getElementById('calcGrossOut')) {
+      syncIncomeCalcDOMMetrics(metrics, consumerAutoshipTarget, workingTeamAutoAmt, allTotalExp, allTotalFieldIncome);
+      return;
+    }
+
+    const weeksCount = Math.min(4, Math.max(1, Number(calcState.weeksCount) || 1));
+    let weekRowsHtml = '';
+    for (let i = 0; i < weeksCount; i++) {
+      const wVal = Number(calcState.weeks[i] || 0);
+      const wRes = metrics.weekResults[i];
+      weekRowsHtml += `
+        <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; background:#ffffff; border:1.5px solid #16a34a; border-radius:10px; padding:8px 10px; box-shadow:0 2px 6px rgba(22,163,74,0.08);">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:6px;">
+              <label style="font-size:0.80rem; font-weight:900; color:#065f46;">Week ${i + 1} (Sat–Fri):</label>
+              <span id="calcRetailWeekPct_${i}" style="font-size:0.74rem; font-weight:900; padding:2px 8px; border-radius:10px; background:#15803d; color:#ffffff;">
+                ${wRes.pct}%
+              </span>
+            </div>
+            <input type="number" min="0" step="100" id="calcRetailWeekInput_${i}" value="${wVal || ''}" placeholder="₹ 0"
+              oninput="window.AarogyamETailer.updateRetailWeekValue(${i}, this.value)"
+              onchange="window.AarogyamETailer.updateRetailWeekValue(${i}, this.value)"
+              style="width:100%; padding:8px 10px; border:1.5px solid #15803d; border-radius:7px; font-weight:900; font-size:0.96rem; color:#000000; background:#f0fdf4; box-sizing:border-box; outline:none;">
+          </div>
+          <div style="text-align:right; min-width:96px;">
+            <div style="font-size:0.70rem; font-weight:800; color:#047857;">Retail Income</div>
+            <div id="calcRetailWeekOut_${i}" style="font-size:1.08rem; font-weight:900; color:#15803d;">➔ ₹${wRes.income.toLocaleString('hi-IN')}</div>
+            ${i > 0 ? `<button type="button" onclick="window.AarogyamETailer.removeRetailCalcWeek(${i})" style="margin-top:3px; background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:5px; padding:2px 7px; font-size:0.70rem; font-weight:900; cursor:pointer;">हटाएं ✕</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
 
     box.innerHTML = `
-      <div class="growth-projection-card" style="background:#ffffff; border:2px solid #0052cc; border-radius:14px; padding:14px; box-shadow:0 4px 14px rgba(0,82,204,0.08); margin-bottom:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1.5px solid #e2e8f0; padding-bottom:8px;">
-          <div>
-            <div style="font-weight:900; font-size:1.02rem; color:#0052cc; display:flex; align-items:center; gap:6px;">
-              <span>🚀 आपकी डायरी से संभावित कमाई व ग्रोथ (AI Projection)</span>
-            </div>
-            <div style="font-size:0.76rem; color:#475569; font-weight:700; margin-top:2px;">
-              आपके दर्ज किए गए ${entries.length} संपर्कों के आधार पर क्लोजिंग कैलकुलेशन:
-            </div>
+      <div class="growth-projection-card" style="background:#ffffff; border:2.5px solid #0f172a; border-radius:16px; padding:14px; box-shadow:0 6px 20px rgba(15,23,42,0.12); margin-bottom:16px;">
+        <div style="background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color:#ffffff; border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="font-weight:900; font-size:1.04rem; display:flex; align-items:center; gap:7px;">
+            <span>💼</span> <span>Your Netsurf Income Calculator</span>
           </div>
-          <span style="background:#0052cc; color:#ffffff; font-size:0.75rem; padding:4px 10px; border-radius:12px; font-weight:900;">
-            CEO डैशबोर्ड
+          <span style="font-size:0.74rem; font-weight:900; background:#fde047; color:#0f172a; padding:3px 10px; border-radius:12px;">
+            Sat ➔ Fri Closing
           </span>
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:12px;">
-          <div style="background:#ffffff; border:2px solid #16a34a; border-radius:10px; padding:12px 10px; text-align:center; box-shadow:0 2px 6px rgba(22,163,74,0.08);">
-            <div style="font-size:0.76rem; color:#15803d; font-weight:800;">🌾 किसान रिटेल लाभ</div>
-            <div style="font-size:1.15rem; font-weight:900; color:#16a34a; margin-top:2px;">+₹${retailPotential.toLocaleString('hi-IN')}</div>
-            <div style="font-size:0.70rem; color:#475569; font-weight:700;">${custCount} किसान ग्राहक (₹2,500 प्रति)</div>
+        <!-- 1. RETAIL INCOME (Emerald Green Card) -->
+        <div id="calcRetailCard" style="background:#ecfdf5; border:2px solid #16a34a; border-radius:12px; padding:12px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <span style="background:#15803d; color:#ffffff; padding:5px 12px; border-radius:8px; font-size:0.88rem; font-weight:900;">
+              1. Retail Income (Consumer + Auto Shipping)
+            </span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              ${consumerAutoshipTarget > 0 ? `
+                <button type="button" onclick="window.AarogyamETailer.fillConsumerTargetIntoWeek1()"
+                  style="background:#ffffff; color:#15803d; border:1.5px solid #15803d; border-radius:7px; padding:5px 9px; font-size:0.74rem; font-weight:900; cursor:pointer;">
+                  📥 टारगेट भरें (₹${consumerAutoshipTarget.toLocaleString('hi-IN')})
+                </button>
+              ` : ''}
+              ${weeksCount < 4 ? `
+                <button type="button" onclick="window.AarogyamETailer.addRetailCalcWeek()"
+                  style="background:#0f172a; color:#ffffff; border:none; border-radius:7px; padding:5px 10px; font-size:0.75rem; font-weight:900; cursor:pointer;">
+                  + Week जोड़ें (${weeksCount}/4)
+                </button>
+              ` : ''}
+            </div>
           </div>
-          <div style="background:#ffffff; border:2px solid #0052cc; border-radius:10px; padding:12px 10px; text-align:center; box-shadow:0 2px 6px rgba(0,82,204,0.08);">
-            <div style="font-size:0.76rem; color:#0052cc; font-weight:800;">👥 टीम लीडरशिप बोनस</div>
-            <div style="font-size:1.15rem; font-weight:900; color:#0052cc; margin-top:2px;">+₹${teamBonusPotential.toLocaleString('hi-IN')}</div>
-            <div style="font-size:0.70rem; color:#475569; font-weight:700;">${totalTeamCount} टीम साथी (₹10,000 प्रति)</div>
+
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:9px;">
+            ${weekRowsHtml}
           </div>
-          <div style="background:#ffffff; border:2px solid #dc2626; border-radius:10px; padding:12px 10px; text-align:center; box-shadow:0 2px 6px rgba(220,38,38,0.08);">
-            <div style="font-size:0.76rem; color:#dc2626; font-weight:800;">🔴 उधारी वसूली लक्ष्य</div>
-            <div style="font-size:1.15rem; font-weight:900; color:#dc2626; margin-top:2px;">₹${finalDueAmount.toLocaleString('hi-IN')}</div>
-            <div style="font-size:0.70rem; color:#475569; font-weight:700;">खाता बुक बकाया</div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#15803d; color:#ffffff; border-radius:9px; padding:9px 12px;">
+            <span id="calcRetailTotalLabel" style="font-size:0.86rem; font-weight:900;">कुल Retail Income (Week 1–${weeksCount}):</span>
+            <strong id="calcRetailTotalOut" style="font-size:1.15rem; font-weight:900; color:#fde047;">₹${metrics.retailTotal.toLocaleString('hi-IN')}</strong>
           </div>
         </div>
 
-        <!-- Dynamic 20% Growth Projection Bar Based on Team Size & Target -->
-        <div style="background:#faf5ff; border:2px solid #a855f7; border-radius:10px; padding:12px; margin-bottom:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <!-- 2. GENERATION INCOME (Royal Blue Card) -->
+        <div id="calcGenCard" style="background:#eff6ff; border:2px solid #2563eb; border-radius:12px; padding:12px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+            <span style="background:#1d4ed8; color:#ffffff; padding:5px 12px; border-radius:8px; font-size:0.88rem; font-weight:900;">
+              2. Generation Income
+            </span>
+            <span id="calcGenSlabBadge" style="font-size:0.80rem; font-weight:900; padding:4px 11px; border-radius:12px; background:#1d4ed8; color:#fde047;">
+              ${metrics.genPct}% स्लैब
+            </span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; background:#ffffff; border:1.5px solid #2563eb; border-radius:10px; padding:9px 10px;">
             <div>
-              <div style="font-weight:900; font-size:0.88rem; color:#6b21a8; display:flex; align-items:center; gap:6px;">
-                <span>📈 20% मासिक ग्रोथ प्रोजेक्शन:</span>
-              </div>
-              <div style="font-size:0.74rem; color:#7e22ce; font-weight:700; margin-top:2px;">
-                माह बेसलाइन लक्ष्य: <strong>₹${baselineTarget.toLocaleString('hi-IN')}</strong> ➔ 20% ग्रोथ का अनुमानित टारगेट:
-              </div>
+              <label style="display:block; font-size:0.78rem; font-weight:900; color:#1e3a8a; margin-bottom:4px;">अपना बिज़नेस टर्नओवर (₹):</label>
+              <input type="number" min="0" step="500" id="calcGenBizInput" value="${calcState.genBiz || ''}" placeholder="₹ 0"
+                oninput="window.AarogyamETailer.updateGenBizValue(this.value)"
+                style="width:100%; padding:8px 10px; border:1.5px solid #1d4ed8; border-radius:7px; font-weight:900; font-size:0.96rem; color:#000000; background:#f8fafc; box-sizing:border-box; outline:none;">
             </div>
-            <div style="text-align:right;">
-              <span style="font-size:1.20rem; font-weight:900; color:#7e22ce;">₹${growthTarget20.toLocaleString('hi-IN')}</span>
-              <span style="display:block; font-size:0.70rem; color:#16a34a; font-weight:900;">(+₹${growthDiff.toLocaleString('hi-IN')} अतिरिक्त ग्रोथ)</span>
+            <div style="text-align:right; min-width:98px;">
+              <div style="font-size:0.70rem; font-weight:800; color:#1e40af;">Generation आय</div>
+              <div id="calcGenOut" style="font-size:1.15rem; font-weight:900; color:#1d4ed8;">➔ ₹${metrics.genIncome.toLocaleString('hi-IN')}</div>
             </div>
           </div>
         </div>
 
-        <div style="background:#f0f9ff; border:2px solid #0284c7; border-radius:10px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <div style="font-weight:900; font-size:0.92rem; color:#0369a1;">🎯 कुल संभावित फील्ड ग्रोथ कमाई:</div>
-            <div style="font-size:0.74rem; color:#0284c7; font-weight:700;">इन सभी संपर्कों को फॉलो-अप कर क्लोज करने पर अनुमानित सकल कमाई</div>
+        <!-- 3. TEAM COMMISSION (Purple + Amber Power Team vs Working Team WT Card) -->
+        <div id="calcTeamCard" style="background:#faf5ff; border:2px solid #7c3aed; border-radius:12px; padding:12px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <span style="background:#6d28d9; color:#ffffff; padding:5px 12px; border-radius:8px; font-size:0.88rem; font-weight:900;">
+              3. Team Commission
+            </span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <label style="font-size:0.80rem; font-weight:900; color:#4c1d95;">% चुनें:</label>
+              <select id="calcTeamPctSelect" onchange="window.AarogyamETailer.updateTeamCalcPct(this.value)"
+                style="padding:6px 10px; border:2px solid #6d28d9; border-radius:8px; font-weight:900; font-size:0.86rem; background:#ffffff; color:#000000; outline:none;">
+                <option value="3" ${Number(calcState.teamPct) === 3 ? 'selected' : ''}>3% (3+3 = 6%)</option>
+                <option value="4" ${Number(calcState.teamPct) === 4 ? 'selected' : ''}>4% (4+4 = 8%)</option>
+                <option value="5" ${Number(calcState.teamPct) === 5 ? 'selected' : ''}>5% (5+5 = 10%)</option>
+              </select>
+            </div>
           </div>
-          <div style="font-size:1.35rem; font-weight:900; color:#0052cc;">
-            ₹${totalPotential.toLocaleString('hi-IN')}
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:8px;">
+            <div style="background:#fffbeb; border:2px solid #d97706; border-radius:10px; padding:8px 10px;">
+              <label style="display:block; font-size:0.78rem; font-weight:900; color:#92400e; margin-bottom:4px;">💪 Power Team (PT) ₹:</label>
+              <input type="number" min="0" step="1000" id="calcPowerTeamInput" value="${calcState.powerTeam || ''}" placeholder="PT बिज़नेस लिखें"
+                oninput="window.AarogyamETailer.updatePowerTeamValue(this.value)"
+                style="width:100%; padding:8px 10px; border:1.5px solid #d97706; border-radius:7px; font-weight:900; font-size:0.96rem; color:#000000; background:#ffffff; box-sizing:border-box; outline:none;">
+            </div>
+            <div style="background:#ecfeff; border:2px solid #0284c7; border-radius:10px; padding:8px 10px;">
+              <div style="font-size:0.78rem; font-weight:900; color:#0369a1; margin-bottom:3px;">⚡ Working Team (WT) ₹:</div>
+              <div id="calcWorkingTeamVal" style="font-size:1.15rem; font-weight:900; color:#0c4a6e; padding:4px 0;">₹${workingTeamAutoAmt.toLocaleString('hi-IN')}</div>
+              <div style="font-size:0.68rem; font-weight:800; color:#0369a1;">(Target Achieve से ऑटो-लिंक्ड)</div>
+            </div>
+          </div>
+
+          <div id="calcTeamZeroPtNote" style="display:${Number(calcState.powerTeam) > 0 ? 'none' : 'block'}; background:#fef3c7; border:1.5px solid #d97706; color:#78350f; border-radius:8px; padding:7px 10px; font-size:0.78rem; font-weight:900; margin-bottom:8px;">
+            💡 कृपया अपने Power Team (PT) बॉक्स में बिज़नेस दर्ज करें — तभी Team Commission की गणना होगी!
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#6d28d9; color:#ffffff; border-radius:9px; padding:9px 12px;">
+            <span id="calcTeamMatchMeta" style="font-size:0.84rem; font-weight:900;">Team Commission (${calcState.teamPct}%×2 = ${Number(calcState.teamPct) * 2}%):</span>
+            <strong id="calcTeamOut" style="font-size:1.15rem; font-weight:900; color:#fde047;">₹${metrics.teamCommission.toLocaleString('hi-IN')}</strong>
           </div>
         </div>
 
-        <!-- Net Hand-in-Pocket Profit / Savings deduction -->
-        <div style="background:#f8fafc; border:2px solid #cbd5e1; border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <div style="font-weight:900; font-size:0.92rem; color:#0f172a; display:flex; align-items:center; gap:6px;">
-              <span>💼 शुद्ध बचत (फील्ड खर्च घटाने के बाद शुद्ध मुनाफा):</span>
-            </div>
-            <div style="font-size:0.74rem; color:#64748b; font-weight:700; margin-top:2px;">
-              कुल संभावित कमाई (₹${totalPotential.toLocaleString('hi-IN')}) - कुल फील्ड खर्च (₹${allTotalExp.toLocaleString('hi-IN')})${allTotalFieldIncome > 0 ? ` + फील्ड आमदनी (₹${allTotalFieldIncome.toLocaleString('hi-IN')})` : ''}
-            </div>
+        <!-- 4. FINAL GROSS & NET INCOME SUMMARY (Subtracting Expenses & Adding Extra Income) -->
+        <div id="calcFinalCard" style="background:#0f172a; color:#ffffff; border-radius:12px; padding:14px;">
+          <div style="font-size:0.86rem; font-weight:900; color:#fde047; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.16); padding-bottom:6px;">
+            📊 GROSS &amp; YOUR FINAL INCOME
           </div>
-          <div style="text-align:right;">
-            <div style="font-size:1.35rem; font-weight:900; color:#16a34a;">
-              ₹${netRealProfit.toLocaleString('hi-IN')}
+          <div style="display:flex; flex-direction:column; gap:5px; font-size:0.84rem; font-weight:800;">
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:#cbd5e1;">• Retail Income:</span>
+              <span id="calcSumRetail" style="color:#4ade80;">+ ₹${metrics.retailTotal.toLocaleString('hi-IN')}</span>
             </div>
-            <div style="font-size:0.70rem; color:${allTotalExp > 0 ? '#dc2626' : '#16a34a'}; font-weight:800;">
-              ${allTotalExp > 0 ? `(-₹${allTotalExp.toLocaleString('hi-IN')} फील्ड खर्च घटाया गया)` : '✓ कोई फील्ड खर्च नहीं कटा'}
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:#cbd5e1;">• Generation Income:</span>
+              <span id="calcSumGen" style="color:#60a5fa;">+ ₹${metrics.genIncome.toLocaleString('hi-IN')}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:#cbd5e1;">• Team Commission:</span>
+              <span id="calcSumTeam" style="color:#facc15;">+ ₹${metrics.teamCommission.toLocaleString('hi-IN')}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-top:1px dashed rgba(255,255,255,0.22); padding-top:5px; margin-top:3px; font-size:0.92rem; font-weight:900;">
+              <span>= Gross Income:</span>
+              <span id="calcGrossOut">₹${metrics.grossIncome.toLocaleString('hi-IN')}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; color:#fca5a5;">
+              <span>- Field Expenses (खर्च माइनस):</span>
+              <span id="calcSumExp">- ₹${allTotalExp.toLocaleString('hi-IN')}</span>
+            </div>
+            ${allTotalFieldIncome > 0 ? `
+              <div style="display:flex; justify-content:space-between; color:#86efac;">
+                <span>+ Extra Field Income (अतिरिक्त कमाई):</span>
+                <span id="calcSumExtra">+ ₹${allTotalFieldIncome.toLocaleString('hi-IN')}</span>
+              </div>
+            ` : ''}
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#16a34a; color:#ffffff; border-radius:9px; padding:9px 12px; margin-top:6px; font-size:1.05rem; font-weight:900;">
+              <span>🏆 YOUR FINAL INCOME</span>
+              <span id="calcFinalOut">₹${metrics.finalIncome.toLocaleString('hi-IN')}</span>
             </div>
           </div>
         </div>
@@ -4453,7 +5057,7 @@ ${link}
         }
 
         if (Array.isArray(data.todo_tasks) && data.todo_tasks.length > 0) {
-          localStorage.setItem('AI_DIARY_TODO_TASKS', JSON.stringify(data.todo_tasks));
+          localStorage.setItem(getScopedDiaryKey('AI_DIARY_TODO_TASKS'), JSON.stringify(data.todo_tasks));
         }
 
         alert('✅ बैकअप सफलतापूर्वक रीस्टोर हुआ!\n\n' +
@@ -4517,7 +5121,9 @@ ${link}
     try {
       const mob = getUserMobile();
       const key = mob ? `AAROGYAM_SMART_CASHFLOW_${mob}` : 'AAROGYAM_SMART_CASHFLOW';
-      return JSON.parse(localStorage.getItem(key) || localStorage.getItem('AAROGYAM_SMART_CASHFLOW') || '[]');
+      const raw = localStorage.getItem(key);
+      if (raw) return JSON.parse(raw);
+      return mob ? [] : JSON.parse(localStorage.getItem('AAROGYAM_SMART_CASHFLOW') || '[]');
     } catch (_) {
       return [];
     }
@@ -4528,7 +5134,7 @@ ${link}
       const mob = getUserMobile();
       const key = mob ? `AAROGYAM_SMART_CASHFLOW_${mob}` : 'AAROGYAM_SMART_CASHFLOW';
       localStorage.setItem(key, JSON.stringify(cf));
-      localStorage.setItem('AAROGYAM_SMART_CASHFLOW', JSON.stringify(cf));
+      if (!mob) localStorage.setItem('AAROGYAM_SMART_CASHFLOW', JSON.stringify(cf));
     } catch (_) { }
     if (typeof renderCashflowSummary === 'function') renderCashflowSummary();
   }
@@ -4606,9 +5212,10 @@ ${link}
     if (!confirm('क्या आप वाकई इस लेन-देन को पासबुक से हटाना चाहते हैं?')) return;
     try {
       let list = getLocalCashflow();
-      list = list.filter(c => c.id !== id);
+      const targetIdStr = String(id || '');
+      list = list.filter(c => String(c && c.id) !== targetIdStr);
       saveLocalCashflow(list);
-      showToast('लेन-देन हटा दिया गया!', 'info');
+      if (typeof showToast === 'function') showToast('🗑️ लेन-देन सफलतापूर्वक हटा दिया गया!', 'info');
       renderCashflowSummary();
       if (typeof renderGrowthProjection === 'function') renderGrowthProjection();
     } catch (err) {
@@ -5882,201 +6489,469 @@ ${link}
   let hubCurrentQueueIndex = 0;
   let hubSentCount = 0;
 
+  let hubCatalogLoadedFromJson = false;
+
+  function formatCleanProductOptionName(rawName, cat) {
+    let s = String(rawName || '').replace(/\|[^|]*MRP[^|]*\|?/gi, '').replace(/\|/g, ' ').replace(/\(कॉपी\)/gi, '').trim();
+    // Prefer clean concise title inside parentheses if Hindi + English both exist and English is cleaner, OR keep concise short name
+    const parenMatch = s.match(/\(([^()]{3,42})\)/);
+    if (parenMatch && /^[A-Za-z0-9\s'&-]+$/.test(parenMatch[1].trim())) {
+      s = parenMatch[1].trim();
+    }
+    // Strip repetitive trailing pack/unit clutter for crisp single-line uniform display
+    s = s
+      .replace(/^Naturamore\s+/i, (m, off, str) => (/For (Women|Kids)|Active|Original|Pre Meal|Muscular/i.test(str) ? 'Naturamore ' : ''))
+      .replace(/\b(New|Pack Of \d+|Capsules?|Tablets?|Rejuvenating)\b/gi, '')
+      .replace(/\b\d+\s*(NOS|MLT|GMS|GRAM|GM|KG|ML|LTR)\b/gi, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (/Pet-Vet Advanced Cattle Feed/i.test(s)) s = 'Pet-Vet CFC Plus';
+    if (/Multi Vitamin For Women/i.test(s)) s = 'Multi Vitamin Women';
+    if (/Multi Vitamin For Men/i.test(s)) s = 'Multi Vitamin Men';
+    if (/Active Chocolate Flavour/i.test(s)) s = 'Naturamore Chocolate';
+    if (/Original Vanilla Flavour/i.test(s)) s = 'Naturamore Vanilla';
+    if (/Pre Meal Nutrition/i.test(s)) s = 'Pre Meal Nutrition';
+    if (/Muscular Pain Relief/i.test(s)) s = 'Muscular Pain Relief Gel';
+    if (/Spot Eraser Anti Pigmentation Cream/i.test(s)) s = 'Spot Eraser Cream';
+    if (/Vitamin Therapy Professional Facial Kit/i.test(s)) s = 'Vitamin Therapy Facial Kit';
+    if (/Biofit Pro Stimrich/i.test(s)) s = 'Biofit Pro Stimrich';
+    else if (/Biofit Stimrich/i.test(s)) s = 'Biofit Stimrich';
+    if (/Biofit Bio-99/i.test(s)) s = 'Biofit Bio-99';
+    if (/Biofit Shet/i.test(s)) s = 'Biofit Shet';
+    if (/Biofit Culture/i.test(s)) s = 'Biofit Culture';
+    if (/Clean & More Fabric Wash/i.test(s)) s = 'Fabric Wash & Conditioner';
+    if (/Clean & More Dish Washing/i.test(s)) s = 'Dish Washing Liquid';
+    if (/Clean & More Multi-Purpose/i.test(s)) s = 'Multi-Purpose Home Cleaner';
+    s = s.replace(/^[-\s]+|[-\s]+$/g, '');
+    if (s.length > 34) s = s.slice(0, 33).trim() + '…';
+    return s || String(rawName || 'उत्पाद').trim();
+  }
+
+  function formatCleanPromoPageName(rawName, url) {
+    let s = String(rawName || '').replace(/\([^)]*\)/g, '').replace(/[❤️🩺🌾☀️🍎🌸🌱🐄🐟🐔🐕🐐🚀💼📦📚🎥]/g, '').trim();
+    if (!s && url) s = url.split('/').pop().replace('.html', '').replace(/-/g, ' ');
+    if (s.length > 36) s = s.slice(0, 35).trim() + '…';
+    return s;
+  }
+
+  function getCategoryEmojiHook(hubKey, cleanTitle) {
+    const t = cleanTitle || '';
+    if (hubKey === 'health_wellness') return `🌿 "${t}" — रोज़ाना प्राकृतिक पोषण, बेहतर ऊर्जा और अंदरूनी सुरक्षा का भरोसेमंद साथ!`;
+    if (hubKey === 'beauty_care') return `✨ "${t}" — बिना केमिकल के त्वचा, बालों और मुस्कान की प्राकृतिक देखभाल!`;
+    if (hubKey === 'pashupalan') return `🐄 "${t}" — दूध व फैट बढ़ाने, बेहतर पाचन और पशु-मत्स्य स्वास्थ्य का कारगर फॉर्मूला!`;
+    if (hubKey === 'crop_doctor') return `🌱 "${t}" — रासायनिक खर्च घटाकर मिट्टी व फसल की पैदावार बढ़ाने की जैविक ताकत!`;
+    if (hubKey === 'home_care') return `🏡 "${t}" — सुरक्षित, खुशबूदार और परिवार-अनुकूल स्वच्छ घर के लिए स्मार्ट चुनाव!`;
+    if (hubKey === 'health_promo') return `🩺 "${t}" पर आधारित प्रमाणित घरेलू व आयुर्वेदिक समाधान जानें!`;
+    if (hubKey === 'agri_promo') return `🌾 "${t}" — कम लागत में अधिक उत्पादन व फसल सुरक्षा की संपूर्ण गाइड!`;
+    if (hubKey === 'pashu_promo') return `🥛 "${t}" — डेयरी व पशुपालन से दोगुनी आमदनी बढ़ाने का आधुनिक तरीका!`;
+    if (hubKey === 'netsurf_promo') return `🚀 "${t}" — अपने वर्तमान काम के साथ सुरक्षित व सम्मानजनक डिजिटल आय का अवसर!`;
+    return `✨ ${t} — प्रमाणित एवं उपयोगी समाधान!`;
+  }
+
+  function toAbsSiteUrl(pathOrUrl) {
+    const raw = String(pathOrUrl || '').trim();
+    if (!raw) return 'https://aarogyamindia.online';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return 'https://aarogyamindia.online' + (raw.startsWith('/') ? raw : '/' + raw);
+  }
+
   const hubCatalogData = {
-    // 0. आपकी कंपनी बिज़नेस प्लान (3 सब-ऑप्शन: मुख्य कैटलॉग, पाथफ़ाइंडर, पार्ट-टाइम बिज़नेस अपील)
     company_plan: [
-      {
-        id: "cp_catalog",
-        title: "📦 मुख्य उत्पाद कैटलॉग (Company Product Catalog)",
-        link: "https://aarogyamindia.online/categories/netsurf-products.html",
-        benefit: "100% प्राकृतिक, जैविक व प्रमाणित परिणामों वाले उत्पादों का संपूर्ण कैटलॉग।"
-      },
-      {
-        id: "cp_pathfinder",
-        title: "🎯 पाथफ़ाइंडर प्रमोशनल प्लान (Pathfinder Promotional Plan)",
-        link: "https://aarogyamindia.online/categories/netsurf-pathfinder.html",
-        benefit: "Q3 पाथफ़ाइंडर बिज़नेस प्लान, टीमफेस्ट क्लब व शानदार इंसेंटिव रिवार्ड्स।"
-      },
-      {
-        id: "cp_appeal",
-        title: "💼 पार्ट-टाइम बिज़नेस अपील (Part-Time Product Based Work)",
-        link: "https://aarogyamindia.online/categories/netsurf.html",
-        benefit: "अपने वर्तमान काम के साथ पार्ट-टाइम में प्रोडक्ट-बेस्ड काम करके निरंतर अतिरिक्त आमदनी।"
-      }
+      { id: "cp_catalog", title: "📦 मुख्य उत्पाद कैटलॉग", link: "https://aarogyamindia.online/categories/netsurf-products.html", benefit: "100% प्राकृतिक, जैविक व प्रमाणित परिणामों वाले उत्पादों का संपूर्ण कैटलॉग।" },
+      { id: "cp_pathfinder", title: "🎯 Q3 पाथफ़ाइंडर प्लान", link: "https://aarogyamindia.online/categories/netsurf-pathfinder.html", benefit: "Q3 पाथफ़ाइंडर बिज़नेस प्लान, टीमफेस्ट क्लब व शानदार इंसेंटिव रिवार्ड्स।" },
+      { id: "cp_appeal", title: "💼 पार्ट-टाइम बिज़नेस अवसर", link: "https://aarogyamindia.online/categories/netsurf.html", benefit: "अपने वर्तमान काम के साथ पार्ट-टाइम में प्रोडक्ट-बेस्ड काम करके निरंतर अतिरिक्त आमदनी।" }
     ],
     business_plan: [
-      {
-        id: "cp_catalog",
-        title: "📦 मुख्य उत्पाद कैटलॉग (Company Product Catalog)",
-        link: "https://aarogyamindia.online/categories/netsurf-products.html",
-        benefit: "100% प्राकृतिक, जैविक व प्रमाणित परिणामों वाले उत्पादों का संपूर्ण कैटलॉग।"
-      },
-      {
-        id: "cp_pathfinder",
-        title: "🎯 पाथफ़ाइंडर प्रमोशनल प्लान (Pathfinder Promotional Plan)",
-        link: "https://aarogyamindia.online/categories/netsurf-pathfinder.html",
-        benefit: "Q3 पाथफ़ाइंडर बिज़नेस प्लान, टीमफेस्ट क्लब व शानदार इंसेंटिव रिवार्ड्स।"
-      },
-      {
-        id: "cp_appeal",
-        title: "💼 पार्ट-टाइम बिज़नेस अपील (Part-Time Product Based Work)",
-        link: "https://aarogyamindia.online/categories/netsurf.html",
-        benefit: "अपने वर्तमान काम के साथ पार्ट-टाइम में प्रोडक्ट-बेस्ड काम करके निरंतर अतिरिक्त आमदनी।"
-      }
+      { id: "cp_catalog", title: "📦 मुख्य उत्पाद कैटलॉग", link: "https://aarogyamindia.online/categories/netsurf-products.html", benefit: "100% प्राकृतिक, जैविक व प्रमाणित परिणामों वाले उत्पादों का संपूर्ण कैटलॉग।" },
+      { id: "cp_pathfinder", title: "🎯 Q3 पाथफ़ाइंडर प्लान", link: "https://aarogyamindia.online/categories/netsurf-pathfinder.html", benefit: "Q3 पाथफ़ाइंडर बिज़नेस प्लान, टीमफेस्ट क्लब व शानदार इंसेंटिव रिवार्ड्स।" },
+      { id: "cp_appeal", title: "💼 पार्ट-टाइम बिज़नेस अवसर", link: "https://aarogyamindia.online/categories/netsurf.html", benefit: "अपने वर्तमान काम के साथ पार्ट-टाइम में प्रोडक्ट-बेस्ड काम करके निरंतर अतिरिक्त आमदनी।" }
     ],
-    // 1. किसान व जैविक फसल सुरक्षा (Biofit)
-    all_products: [
-      { id: "ns_agri_stimrich", title: "🌾 स्टीमरिच (Biofit Stimrich) — 25-40% अधिक फुटाव व चमक", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_stimrich", benefit: "बीज अंकुरण, फुटाव, शाखाएं और उपज में 25-40% बढ़ोत्तरी करता है।" },
-      { id: "ns_agri_bio99", title: "💧 बायो-99 (Biofit Bio-99) — 100% सिलिकॉन स्प्रेडर व स्टीकर", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_bio99", benefit: "दवा को पत्तियों पर चिपकाता है और दवा की बर्बादी 40% कम करता है।" },
-      { id: "ns_health_joint", title: "🦵 नेचुरामोरे जॉइंट केयर (घुटनों, जोड़ों व कमर दर्द से मुक्ति)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_joint", benefit: "कार्टिलेज को मजबूत कर जोड़ों के पुराने दर्द और सूजन में चमत्कारी राहत देता है।" },
-      { id: "ns_prod_68977", title: "👩 महिलाओं का संपूर्ण पोषण (Multi-Vitamin For Women)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_68977", benefit: "महिलाओं की कमजोरी, थकान, कमर दर्द और हार्मोनल असंतुलन को दूर करता है।" },
-      { id: "ns_cattle_cfc", title: "🐄 Pet-Vet CFC Plus 1 KG (गाय-भैंस का दूध व फैट वर्धक)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_cattle_cfc", benefit: "दूध में 1 से 2 लीटर की वृद्धि, फैट में बढ़ोत्तरी और पशु को स्वस्थ रखता है।" },
-      { id: "ns_prod_98099", title: "🌸 स्पॉट इरेज़र एंटी-पिग्मेंटेशन क्रीम (झाइयां व काले धब्बे मुक्ति)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_98099", benefit: "चेहरे की झाइयों, डार्क स्पॉट्स और काले धब्बों को जड़ से हटाकर प्राकृतिक निखार देती है।" }
-    ],
-
     crop_doctor: [
-      { id: "ns_agri_stimrich", title: "🌱 स्टीमरिच (Biofit Stimrich) — 25-40% अधिक फुटाव व चमक", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_stimrich", benefit: "बीज अंकुरण, फुटाव, शाखाएं और उपज में 25-40% बढ़ोत्तरी करता है।" },
-      { id: "ns_agri_bio99", title: "💧 बायो-99 (Biofit Bio-99) — 100% सिलिकॉन स्प्रेडर व स्टीकर", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_bio99", benefit: "दवा को पत्तियों पर चिपकाता है और दवा की बर्बादी 40% कम करता है।" },
-      { id: "ns_agri_shet", title: "🌍 शेत (Biofit Shet) — मिट्टी को भुरभुरी व उपजाऊ बनाने वाला", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_shet", benefit: "मिट्टी के मित्र जीवाणुओं को जगाकर जमीन को उपजाऊ और नरम बनाता है।" },
-      { id: "ns_agri_wrapup", title: "🛡️ रैपअप (Biofit Wrapup) — फफूंद व रोग सुरक्षा कवच", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_wrapup", benefit: "फसल पर प्राकृतिक सुरक्षा कवच बनाकर फफूंद और रोगों से बचाता है।" },
-      { id: "ns_agri_npk", title: "🧪 एनपीके बायो-फर्टिलाइजर (Biofit NPK) — यूरिया/डीएपी का 50% विकल्प", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_npk", benefit: "नाइट्रोजन, फास्फोरस व पोटाश को जमीन से पौधों तक पहुंचाता है।" },
-      { id: "ns_agri_culture", title: "🍂 बायो-कल्चर (Compost Decomposer) — 45 दिन में शक्तिशाली जैविक खाद", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_culture", benefit: "गोबर और फसल अवशेषों को तेजी से सड़ाकर सुपर-खाद बनाता है।" }
+      { id: "ns_agri_stimrich", title: "Biofit Stimrich", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_stimrich", benefit: "बीज अंकुरण, फुटाव, शाखाएं और उपज में 25-40% बढ़ोत्तरी करता है।", image: "/images/products/Biofit Stimrich.webp" },
+      { id: "ns_agri_bio99", title: "Biofit Bio-99", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_bio99", benefit: "दवा को पत्तियों पर चिपकाता है और स्प्रे की बर्बादी 40% तक कम करता है।", image: "/images/products/Biofit Bio-99.webp" },
+      { id: "ns_agri_shet", title: "Biofit Shet", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_shet", benefit: "मिट्टी के मित्र जीवाणुओं को जगाकर जमीन को उपजाऊ और भुरभुरी बनाता है।", image: "/images/products/Biofit Shet.webp" },
+      { id: "ns_agri_wrapup", title: "Biofit Wrapup", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_wrapup", benefit: "फसल पर प्राकृतिक सुरक्षा कवच बनाकर फफूंद और रोगों से बचाता है।", image: "/images/products/Biofit Wrapup.webp" },
+      { id: "ns_agri_npk", title: "Biofit NPK", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_agri_npk", benefit: "नाइट्रोजन, फास्फोरस व पोटाश को जमीन से पौधों तक पहुंचाता है।", image: "/images/products/Biofit NPK.webp" }
     ],
-
-    // 2. महिला सौंदर्य व स्किनकेयर (Herbs & More)
     beauty_care: [
-      { id: "ns_prod_98099", title: "🌸 स्पॉट इरेज़र एंटी-पिग्मेंटेशन क्रीम (झाइयां व काले धब्बे मुक्ति)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_98099", benefit: "चेहरे की झाइयों, डार्क स्पॉट्स और काले धब्बों को जड़ से हटाकर प्राकृतिक निखार देती है।" },
-      { id: "ns_herbs_antiacne", title: "✨ एंटी एक्ने जेल (मुंहासे व पिम्पल्स समाधान)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_antiacne", benefit: "मुंहासों, दानों और तैलीय त्वचा से 100% प्राकृतिक सुरक्षा प्रदान करता है।" },
-      { id: "ns_herbs_undereye", title: "👁️ अंडर आई रिजुवेनेटिंग जेल (आंखों के काले घेरे व सूजन)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_undereye", benefit: "आंखों के नीचे के काले घेरों (Dark Circles) और थकान को दूर करता है।" },
-      { id: "ns_herbs_hairoil", title: "💇 स्कैल्प न्यूट्रिमेंट हेयर ऑयल (बालों का झड़ना रोके व घना बनाए)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_hairoil", benefit: "बालों की जड़ों को पोषण देकर बालों का गिरना रोकता है और नए बाल उगाता है।" },
-      { id: "ns_herbs_shampoo", title: "🧴 एंटी-डैंड्रफ व एंटी-हेयरफॉल हर्बल शैम्पू", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_shampoo", benefit: "रूसी (Dandruff) को जड़ से खत्म करता है और बालों को रेशमी बनाता है।" },
-      { id: "ns_herbs_facewash", title: "🌿 एंटी पॉल्यूशन फेस वॉश (धूल-मिट्टी व मैल से मुक्ति)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_facewash", benefit: "चेहरे की रोमछिद्रों की गहरी सफाई कर दिन भर ताजगी देता है।" },
-      { id: "ns_herbs_toothpaste", title: "🦷 हर्बल डेंटल पेस्ट (मसूड़ों से खून, पायरिया व बदबू मुक्ति)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_toothpaste", benefit: "दांतों का पीलापन, संवेदनशीलता और सांसों की दुर्गंध को दूर करता है।" },
-      { id: "ns_herbs_soap", title: "🧼 मॉइस्चराइजिंग सोप (त्वचा को कोमल व चमकदार बनाए)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_soap", benefit: "शुद्ध जड़ी-बूटियों से बना साबुन जो त्वचा को सूखा नहीं होने देता।" }
+      { id: "ns_prod_98099", title: "Spot Eraser Cream", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_98099", benefit: "चेहरे की झाइयों, डार्क स्पॉट्स और काले धब्बों को हटाकर प्राकृतिक निखार दे।" },
+      { id: "ns_herbs_antiacne", title: "Anti Acne Gel", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_antiacne", benefit: "मुंहासों, दानों और तैलीय त्वचा से प्राकृतिक सुरक्षा प्रदान करता है।" },
+      { id: "ns_herbs_hairoil", title: "Scalp Renaissance Hair Nutriment", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_herbs_hairoil", benefit: "बालों की जड़ों को पोषण देकर झड़ना रोके और बालों को घना बनाए।" }
     ],
-
-    // 3. स्वास्थ्य, पोषण व रोग समाधान (Naturamore)
     health_wellness: [
-      { id: "ns_health_joint", title: "🦵 नेचुरामोरे जॉइंट केयर (घुटनों, जोड़ों व कमर दर्द से मुक्ति)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_joint", benefit: "कार्टिलेज को मजबूत कर जोड़ों के पुराने दर्द और सूजन में चमत्कारी राहत देता है।" },
-      { id: "ns_prod_68977", title: "👩 महिलाओं का संपूर्ण पोषण (Multi-Vitamin For Women)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_68977", benefit: "महिलाओं की कमजोरी, थकान, कमर दर्द और हार्मोनल असंतुलन को दूर करता है।" },
-      { id: "ns_health_men", title: "💪 पुरुषों का ऊर्जा व स्टैमिना (Men's Wellness Capsules)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_men", benefit: "शारीरिक दुर्बलता दूर कर दिन भर चुस्ती, फुर्ती और ताकत बनाए रखता है।" },
-      { id: "ns_health_kids", title: "🧒 बच्चों का विकास व स्मृति (Naturamore For Kids)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_kids", benefit: "बच्चों की लंबाई, वजन, रोग प्रतिरोधक क्षमता (Immunity) और याददाश्त बढ़ाता है।" },
-      { id: "ns_prod_66758", title: "🔥 गैस व एसिडिटी समाधान (Klear Cdt Acidity Remedy)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_66758", benefit: "खट्टी डकारें, सीने में जलन और पुरानी एसिडिटी से तुरंत राहत देता है।" },
-      { id: "ns_prod_03157", title: "🍯 खांसी, कफ व गले की खराश (Klearkof Cough Remedy)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_03157", benefit: "बिना सुस्ती लाए सूखी और बलगम वाली खांसी को ठीक करता है।" },
-      { id: "ns_health_sugar", title: "🩸 शुगर व डायबिटीज केयर (Lifestyle Plus Capsules)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_sugar", benefit: "ब्लड शुगर लेवल को सामान्य रखने और पैंक्रियाज को सक्रिय करने में मददगार।" },
-      { id: "ns_prod_85933", title: "🫀 लिवर सुरक्षा व फैटी लिवर (Nutriliver Capsules)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_85933", benefit: "लिवर को डिटॉक्स कर भूख बढ़ाता है और फैटी लिवर में राहत देता है।" },
-      { id: "ns_prod_56695", title: "✨ ब्लड प्यूरिफायर (Blood Detox — कील, मुंहासे व चर्म रोग)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_56695", benefit: "खून को साफ कर त्वचा के रोगों, खुजली और एलर्जी से रक्षा करता है।" },
-      { id: "ns_prod_32472", title: "❤️ दिल की सुरक्षा व ओमेगा-3 (Omega Triple Strength)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_32472", benefit: "कोलेस्ट्रॉल को नियंत्रित कर दिल और नसों को स्वस्थ रखता है।" }
+      { id: "ns_health_joint", title: "Joint Care", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_joint", benefit: "कार्टिलेज को मजबूत कर जोड़ों के पुराने दर्द और सूजन में राहत देता है।" },
+      { id: "ns_health_men", title: "Men's Wellness", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_men", benefit: "शारीरिक दुर्बलता दूर कर दिन भर चुस्ती, फुर्ती और ताकत बनाए रखता है।" },
+      { id: "ns_health_sugar", title: "Lifestyle Plus", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_health_sugar", benefit: "ब्लड शुगर संतुलन और मेटाबॉलिज्म को स्वस्थ रखने में सहायक।" }
     ],
-
-    // 4. पशुपालन, दूध व फैट वृद्धि (CFC Plus)
     pashupalan: [
-      { id: "ns_cattle_cfc", title: "🐄 Pet-Vet CFC Plus 1 KG (गाय-भैंस का दूध व फैट वर्धक)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_cattle_cfc", benefit: "दूध में 1 से 2 लीटर की वृद्धि, फैट में बढ़ोत्तरी और पशु को स्वस्थ रखता है।" },
-      { id: "ns_cattle_cfc_1kg", title: "🥛 Pet-Vet CFC Plus 500g (पशु पोषण पूरक)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_cattle_cfc_1kg", benefit: "पशु की पाचन शक्ति बढ़ाता है और समय पर गाभिन होने में मदद करता है।" },
-      { id: "ns_prod_00027", title: "🐕 Pet-Vet Breed 500g (पशु प्रजनन व स्वास्थ्य केयर)", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_00027", benefit: "पशुओं की रोग प्रतिरोधक क्षमता और संपूर्ण शारीरिक शक्ति बढ़ाता है।" }
+      { id: "ns_cattle_cfc", title: "Pet-Vet CFC Plus", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_cattle_cfc", benefit: "दूध में 1 से 2 लीटर की वृद्धि, फैट में बढ़ोत्तरी और पशु को स्वस्थ रखता है।" },
+      { id: "ns_prod_00027", title: "Pet-Vet Breed", link: "https://aarogyamindia.online/categories/netsurf-products.html?prod=ns_prod_00027", benefit: "पशुओं की प्रजनन क्षमता, रोग प्रतिरोधक शक्ति और तंदुरुस्ती बढ़ाता है।" }
     ],
-
-    // 5. यूट्यूब वीडियो (Aarogyam Tube Verified Videos & Shorts)
+    home_care: [
+      { id: "hc_fabric", title: "Fabric Wash & Conditioner", link: "https://aarogyamindia.online/categories/netsurf-products.html?cat=clean_more", benefit: "कपड़ों के रंग और कोमलता की रक्षा करने वाला बायो-डीग्रेडेबल लिक्विड।" },
+      { id: "hc_dish", title: "Dish Washing Liquid", link: "https://aarogyamindia.online/categories/netsurf-products.html?cat=clean_more", benefit: "हाथों की सुरक्षा के साथ बर्तनों की चमकदार सफाई।" },
+      { id: "hc_cleaner", title: "Multi-Purpose Home Cleaner", link: "https://aarogyamindia.online/categories/netsurf-products.html?cat=clean_more", benefit: "केमिकल-मुक्त खुशबूदार फर्श व घर की सुरक्षित सफाई।" }
+    ],
+    health_promo: [
+      { id: "page_health_diabetes", title: "मधुमेह (डायबिटीज) केयर", link: "https://aarogyamindia.online/health/diabetes.html", benefit: "शुगर नियंत्रण व प्राकृतिक जीवनशैली पर संपूर्ण हेल्थ गाइड।" },
+      { id: "page_health_joint_care", title: "जोड़ों का दर्द व गठिया केयर", link: "https://aarogyamindia.online/health/joint-care.html", benefit: "घुटनों, कमर व जोड़ों के दर्द से राहत की प्रमाणित जानकारी।" }
+    ],
+    agri_promo: [
+      { id: "page_agri_kharif", title: "खरीफ फसल हब", link: "https://aarogyamindia.online/agriculture/kharif-crops.html", benefit: "धान, सोयाबीन, मक्का व कपास में कम लागत व अधिक पैदावार गाइड।" },
+      { id: "page_agri_rabi", title: "रबी फसल हब", link: "https://aarogyamindia.online/agriculture/rabi-crops.html", benefit: "गेहूं, चना, सरसों व आलू की उन्नत जैविक खेती गाइड।" }
+    ],
+    pashu_promo: [
+      { id: "page_cattle_care", title: "पशुपालन व दुग्ध उत्पादन हब", link: "https://aarogyamindia.online/pashu-palan.html", benefit: "गाय-भैंस का दूध, फैट व पशु स्वास्थ्य बढ़ाने का डेयरी हब।" }
+    ],
+    netsurf_promo: [
+      { id: "page_netsurf_career", title: "नेटसर्फ बिज़नेस व करियर हब", link: "https://aarogyamindia.online/categories/netsurf.html", benefit: "पार्ट-टाइम प्रोडक्ट आधारित डिजिटल बिज़नेस व आय अवसर।" },
+      { id: "page_netsurf_pathfinder", title: "Q3 पाथफ़ाइंडर (TeamFest)", link: "https://aarogyamindia.online/categories/netsurf-pathfinder.html", benefit: "टीमफेस्ट ऑफर, रिवार्ड्स व रॉकस्टार प्रमोशन गाइड।" },
+      { id: "page_netsurf_products", title: "सम्पूर्ण नेटसर्फ कैटलॉग", link: "https://aarogyamindia.online/categories/netsurf-products.html", benefit: "सभी प्रमाणित उत्पादों की जानकारी, कीमत व परामर्श हब।" }
+    ],
     tube_videos: [
-      { id: "VID_187128", title: "🦵 जोड़ों के दर्द से राहत का वास्तविक अनुभव (Naturamore)", link: "https://youtube.com/shorts/-SPS50UQPjA", benefit: "नेचुरामोरे जॉइंट केयर से घुटनों व जोड़ों के पुराने दर्द में अद्भुत राहत।" },
-      { id: "VID_266689", title: "🐄 15 दिन में 5 लीटर दूध बढ़ाने का सफल तरीका (CFC Plus)", link: "https://youtu.be/xwZ3gV_PIa8", benefit: "Pet-Vet CFC Plus से गाय-भैंस का दूध व फैट बढ़ाने का प्रमाणित परिणाम।" },
-      { id: "VID_S843947", title: "🌾 बैंगन व सब्जियों में रिकॉर्ड तोड़ पैदावार (Biofit)", link: "https://youtu.be/8I9qX1elzgg", benefit: "बायोफिट स्टीमrich व बायो-99 के उपयोग से बंपर पैदावार।" },
-      { id: "VID_S612726", title: "🚨 किसान भाई! फसल बचाने का प्रमाणित तरीका", link: "https://youtube.com/shorts/Pv2-wbzjXEc", benefit: "फसल रोग व फंगस सुरक्षा की आधुनिक जैविक विधि।" },
-      { id: "VID_774910", title: "🌿 गेहूं व चने में 30% अधिक फुटाव व चमक (Biofit NPK)", link: "https://youtu.be/8I9qX1elzgg", benefit: "यूरिया/डीएपी खर्च आधा कर पैदावार बढ़ाने का फॉर्मूला।" },
-      { id: "VID_551029", title: "🥛 गाय-भैंस का फैट 1.5 से 2 डिग्री बढ़ाने का फॉर्मूला", link: "https://youtu.be/xwZ3gV_PIa8", benefit: "डेयरी किसानों के लिए सबसे भरोसेमंद पशु पोषण आहार।" }
+      { id: "VID_187128", title: "जोड़ों के दर्द से राहत का अनुभव", link: "https://youtube.com/shorts/-SPS50UQPjA", benefit: "नेचुरामोरे जॉइंट केयर से घुटनों व जोड़ों के दर्द में अद्भुत राहत।" },
+      { id: "VID_266689", title: "15 दिन में दूध बढ़ाने का तरीका", link: "https://youtu.be/xwZ3gV_PIa8", benefit: "Pet-Vet CFC Plus से गाय-भैंस का दूध व फैट बढ़ाने का प्रमाणित परिणाम।" }
     ],
-
-    // 6. वेब पेजेस व टूल्स (Real Aarogyam Pages)
-    web_pages: [
-      { id: "WP_CROP_DR", title: "🩺 फसल डॉक्टर — रोग व कीट समाधान", link: "https://aarogyamindia.online/agriculture/crop-doctor.html", benefit: "फसल के सभी रोगों व कीटों का जैविक डॉक्टर परामर्श।" },
-      { id: "WP_FLORI", title: "🌸 फूलों की आधुनिक व मुनाफ़ेदार खेती", link: "https://aarogyamindia.online/agriculture/floriculture.html", benefit: "गेंदा, गुलाब व ग्लेडियोलस से प्रति एकड़ लाखों का मुनाफा।" },
-      { id: "WP_FRUIT", title: "🍎 बागवानी व फलदार फसलों का संपूर्ण प्रबंधन", link: "https://aarogyamindia.online/agriculture/fruit-orchards.html", benefit: "पपीता, अमरूद, अनार व नीबू में बंपर फल व चमक।" },
-      { id: "WP_JAYAD", title: "☀️ जायद व ग्रीष्मकालीन फसलें — कम दिन में भारी आय", link: "https://aarogyamindia.online/agriculture/jayad-summer-crops.html", benefit: "उड़द, मूंग व तरबूज की वैज्ञानिक व जैविक खेती।" },
-      { id: "WP_KHARIF", title: "🌾 खरीफ महा-अभियान — सोयाबीन, धान व कपास गाइड", link: "https://aarogyamindia.online/agriculture/kharif-crops.html", benefit: "उर्वरक खर्च 40% कम कर पैदावार 25-35% बढ़ाने की प्रमाणित विधि।" },
-      { id: "WP_MEDICINAL", title: "🌿 औषधीय खेती — अश्वगंधा व सफेद मूसली गाइड", link: "https://aarogyamindia.online/agriculture/medicinal-farming.html", benefit: "औषधीय फसलों की खेती, प्रमाणित मंडी भाव व सीधे खरीदार संपर्क।" },
-      { id: "WP_PANCHANG", title: "📅 दैनिक मौसम व डिजिटल कृषि पंचांग", link: "https://aarogyamindia.online/krishi-panchang.html", benefit: "लाइव मौसम अलर्ट, नक्षत्र बुवाई व सटीक कृषि सुझाव।" },
-      { id: "WP_MANDI", title: "📊 देश की प्रमुख मंडियों के लाइव थोक भाव", link: "https://aarogyamindia.online/mandi.html", benefit: "नीमच, मंदसौर, नासिक सहित सभी फसलों के आज के ताजा मंडी भाव।" },
-      { id: "WP_TUBE", title: "🎥 आरोग्यम ट्यूब — किसान परिणाम व ट्रेनिंग वीडियो", link: "https://aarogyamindia.online/tube.html", benefit: "सफल किसानों के वास्तविक वीडियो, स्प्रे डेमो व इंटरव्यू।" },
-      { id: 'page_cat', title: '🌾 संपूर्ण जैविक उत्पाद कैटलॉग व डिस्काउंट ऑफर', link: 'https://aarogyamindia.online/categories/netsurf-products.html', benefit: 'सभी बायोफिट, नेचुरामोरे व पर्सनल केयर उत्पादों की विस्तृत जानकारी व ऑर्डर।' },
-      { id: 'page_health', title: '🩺 संपूर्ण हेल्थ केयर, पोषण व रोग मुक्ति पोर्टल', link: 'https://aarogyamindia.online/categories/health.html', benefit: 'जोड़ों के दर्द, डायबिटीज, गैस-एसिडिटी व महिलाओं के स्वास्थ्य का समाधान।' },
-      { id: 'page_pashu', title: '🐄 पशुपालन, उन्नत डेयरी बुलेटिन व दूध वृद्धि', link: 'https://aarogyamindia.online/pashu-palan.html', benefit: 'पशुओं की नस्ल सुधार, दूध वृद्धि, फैट और समय पर गाभिन होने की जानकारी।' },
-      { id: 'page_panchang', title: '🗓️ कृषि पंचांग, मौसम व बुवाई कैलेंडर 2026', link: 'https://aarogyamindia.online/krishi-panchang.html', benefit: 'वैज्ञानिक बुवाई तारीखें, नक्षत्र व मौसम अनुसार कृषि योजना।' },
-      { id: 'page_weather', title: '🌦️ आज का मौसम व सटीक 7-दिवसीय पूर्वानुमान', link: 'https://aarogyamindia.online/weather.html', benefit: 'बारिश, तापमान, आर्द्रता व आंधी-तूफान का सटीक गाँव-वार अलर्ट।' },
-      { id: 'page_mandi', title: '📊 लाइव मंडी भाव व प्रमुख कृषि उपज दरें', link: 'https://aarogyamindia.online/mandi.html', benefit: 'मध्य प्रदेश व देश की प्रमुख मंडियों के ताज़ा न्यूनतम व अधिकतम भाव।' },
-      { id: 'page_netsurf', title: '💼 नेट्सर्फ़ संपूर्ण बिज़नेस व प्रोडक्ट पोर्टल', link: 'https://aarogyamindia.online/categories/netsurf.html', benefit: 'नेट्सर्फ़ बिज़नेस प्लान, कमीशन स्लैब और डायरेक्ट सेलिंग टूल्स।' },
-      { id: 'page_ebooks', title: '📚 डिजिटल कृषि व स्वास्थ्य ई-लाइब्रेरी', link: 'https://aarogyamindia.online/ebooks/index.html', benefit: 'प्रमाणित कृषि, पशुपालन व स्वास्थ्य ई-बुक्स का डिजिटल संग्रह।' },
-      { id: 'page_diary', title: '📕 आरोग्यम बहीखाता (100% मुफ़्त डिजिटल लेज़र)', link: 'https://aarogyamindia.online/pages/smart-etailer.html', benefit: 'उधारी-जमा का पक्का हिसाब, ऑटो पासबुक व तकादा प्रणाली।' }
-    ],
-
-    // 7. संपूर्ण ई-बुक्स व मार्गदर्शिकाएं
     ebooks_guides: [
-      { id: 'eb_kharif', title: '📘 खरीफ मास्टर फसल सुरक्षा ई-बुक 2026', link: 'https://aarogyamindia.online/ebooks/kharif-master-guide-2026.html', benefit: 'सोयाबीन, मक्का, धान व कपास की कीट व रोग मुक्ति संपूर्ण वैज्ञानिक गाइड।' },
-      { id: 'eb_pashu', title: '📕 उन्नत पशुपालन व 5-लीटर दूध वृद्धि ई-बुक', link: 'https://aarogyamindia.online/pashu-palan.html', benefit: 'डेयरी व्यापार को मुनाफ़े में बदलने और पशुओं को स्वस्थ रखने के गुप्त सूत्र।' },
-      { id: 'eb_health', title: '📗 प्राकृतिक स्वास्थ्य, निरोगी जीवन व आयुर्वेद ई-बुक', link: 'https://aarogyamindia.online/categories/health.html', benefit: 'जीवनशैली के रोगों से बिना साइड-इफेक्ट मुक्ति पाने की घरेलू व आयुर्वेदिक विधियां।' }
+      { id: 'BK001', title: 'खरीफ मास्टर गाइड 2026', link: 'https://aarogyamindia.online/ebooks/kharif-master-guide-2026.html', benefit: 'सोयाबीन, धान, मक्का व कपास की संपूर्ण वैज्ञानिक व जैविक मार्गदर्शिका।' },
+      { id: 'BK002', title: 'खेती का डॉक्टर', link: 'https://aarogyamindia.online/ebooks/kheti-dr.html', benefit: 'फसलों के रोग, कीट पहचान व जैविक निदान की संपूर्ण ई-बुक।' }
     ],
-
-    // 8. सुविचार, शायरी व प्रेरणा संदेश (From Admin Marketing Templates)
+    // सुविचार, शायरी व प्रेरणा संदेश (24 आकर्षक टेम्पलेट)
     suvichar: [
       {
         id: 'ag_001',
         title: '🌾 फसल पैदावार 30% बढ़ाएं',
         hook: '🌾 क्या आपकी फसल में पीलापन या इल्ली की समस्या है?\nरासायनिक दवाओं का भारी खर्च बंद करें और जैविक तकनीक से फसल की पैदावार 30% तक बढ़ाएं।',
         shayari: 'पसीने की हर बूंद से जो सींचता है धरा को, वही अन्नदाता भरता है हर घर के थाल को। 🌱',
-        cta: '👉 अभी पूरी जानकारी देखें और निःशुल्क गाइड प्राप्त करें:'
+        cta: '👉 पूरी जानकारी व निःशुल्क फसल सलाह यहाँ देखें:'
       },
       {
         id: 'ag_002',
-        title: '👨‍🌾 कीटनाशक खर्च आधा करने का फॉर्मूला',
-        hook: '👨‍🌾 किसान भाइयों के लिए विशेष जैविक समाधान! रासायनिक खाद से खराब हो रही जमीन को सुधारें और उपज दोगुनी करें।',
-        shayari: 'माटी सोना उगलेगी, जब जैविक खाद अपनाओगे। खुशहाली घर आएगी, जब प्रकृति संग जुड़ जाओगे।',
-        cta: '👉 अभी ई-बुक गाइड यहाँ पढ़ें:'
+        title: '👨‍🌾 कीटनाशक खर्च आधा करने का सूत्र',
+        hook: '👨‍🌾 रासायनिक खाद से सख्त होती ज़मीन को फिर से उपजाऊ बनाएं और लागत घटाकर मुनाफ़ा बढ़ाएं!',
+        shayari: 'माटी सोना उगलेगी, जब जैविक खाद अपनाओगे; खुशहाली घर आएगी, जब प्रकृति संग जुड़ जाओगे। 🌾',
+        cta: '👉 जैविक कृषि गाइड यहाँ पढ़ें:'
       },
       {
         id: 'hl_001',
         title: '❤️ पहला सुख निरोगी काया',
-        hook: '❤️ क्या आप या आपके परिवार में कोई जोड़ों के दर्द, गैस, बीपी या कमजोरी से परेशान है?\nआयुर्वेद के प्राकृतिक उपायों से पाएं स्थाई स्वास्थ्य।',
-        shayari: 'पहला सुख निरोगी काया, दूजा सुख घर में हो माया। स्वास्थ्य ही जीवन की सबसे बड़ी पूंजी है। 🌿',
-        cta: '👉 प्राकृतिक स्वास्थ्य समाधान यहाँ देखें:'
+        hook: '❤️ स्वास्थ्य ही जीवन की सबसे अनमोल पूंजी है। अपने परिवार को प्राकृतिक पोषण से सुरक्षित रखें।',
+        shayari: 'पहला सुख निरोगी काया, दूजा सुख घर में हो माया — तन स्वस्थ तो हर सपना पूरा! 🌿',
+        cta: '👉 परिवार हेतु प्राकृतिक स्वास्थ्य समाधान देखें:'
       },
       {
         id: 'mt_001',
-        title: '🔥 सफलता की नई उड़ान',
-        hook: '🔥 मुश्किलों से भाग जाना आसान होता है, हर पहलू जिंदगी का इम्तिहान होता है।\nअपने सपनों को सच करने का आज ही फैसला लें!',
+        title: '🔥 हौसलों की नई उड़ान',
+        hook: '🔥 हर बड़ा मुकाम छोटे मगर लगातार लिए गए क़दमों से ही हासिल होता है!',
         shayari: 'मंजिल उन्हीं को मिलती है जिनके सपनों में जान होती है, पंखों से कुछ नहीं होता, हौसलों से उड़ान होती है! 🦅',
-        cta: '👉 अपना डिजिटल बिजनेस आज ही शुरू करें:'
+        cta: '👉 आज की प्रेरणा व अवसर यहाँ देखें:'
       },
       {
         id: 'bz_001',
-        title: '💼 आत्मनिर्भर भारत',
-        hook: '💼 बिना किसी पूंजी के अपने मोबाइल से शुरू करें आरोग्यम ई-टेलर बिज़नेस और हर महीने सम्मानजनक आय अर्जित करें।',
+        title: '💼 आत्मनिर्भर कदम, पक्का भविष्य',
+        hook: '💼 सही मार्गदर्शन और ईमानदार मेहनत के साथ हर दिन आपकी आय को नई ऊंचाई दे सकता है!',
         shayari: 'हिम्मत मत हारिए, शुरुआत छोटी सही मगर इरादा पक्का हो तो मंजिल जरूर मिलती है! 🚀',
-        cta: '👉 आरोग्यम लीडर पार्टनरशिप यहाँ देखें:'
+        cta: '👉 अपना डिजिटल बिज़नेस सफर देखें:'
       },
       {
         id: 'gm_001',
-        title: '☀️ शुभ प्रभात',
-        hook: 'राम राम साथी! 🙏 नया दिन आपके जीवन में नई ऊर्जा, उत्तम स्वास्थ्य और भरपूर समृद्धि लेकर आए।',
-        shayari: 'जो धरती माता को जहर-मुक्त रखेगा, उसका अन्न अमृत बनेगा और परिवार निरोगी रहेगा। 🌾',
-        cta: '👉 आज का कृषि पंचांग व मंडी भाव देखें:'
+        title: '☀️ ऊर्जावान शुभ प्रभात',
+        hook: '☀️ एक नई सुबह, एक नया संकल्प — आपका हर प्रयास आज सफलता के और करीब पहुंचे!',
+        shayari: 'जो धरती माता को जहर-मुक्त रखेगा, उसका अन्न अमृत बनेगा और परिवार सदा मुस्कुराएगा। 🌸',
+        cta: '👉 आज का कृषि पंचांग व अपडेट देखें:'
       },
       {
         id: 'gn_001',
-        title: '🌙 शुभ रात्रि',
-        hook: 'शुभ रात्रि साथी! 🙏 आज का दिन सफल रहा, कल सुबह की नई किरण आपके लिए नई संभावनाएं लाएगी।',
-        shayari: 'सपने वो नहीं जो हम सोते हुए देखते हैं, सपने वो हैं जो हमें सोने नहीं देते। ✨',
-        cta: '👉 आरोग्यम भारत परिवार संग जुड़े रहें:'
+        title: '🌙 सपनों भरी शुभ रात्रि',
+        hook: '🌙 आज की मेहनत के लिए आपका आभार — कल की सुबह आपके लिए नए अवसर लेकर आए!',
+        shayari: 'सपने वो नहीं जो हम सोते हुए देखते हैं, सपने वो हैं जो हमें लक्ष्य पाने तक सोने नहीं देते। ✨',
+        cta: '👉 आरोग्यम भारत संग जुड़े रहें:'
+      },
+      {
+        id: 'ag_003',
+        title: '🌱 स्वस्थ मिट्टी, अमीर किसान',
+        hook: '🌱 धरती माँ जितनी उपजाऊ होगी, आने वाली पीढ़ियाँ उतनी ही समृद्ध और स्वस्थ रहेंगी!',
+        shayari: 'मिट्टी की खुशबू में बसी है भारत की असली शान, जैविक खेती अपनाकर खुशहाल बने हमारा किसान। 🌿',
+        cta: '👉 मिट्टी सुधार व बायोफिट गाइड देखें:'
+      },
+      {
+        id: 'hl_002',
+        title: '🩺 बीमारी से पहले सुरक्षा',
+        hook: '🩺 बीमार होने के बाद इलाज कराने से सौ गुना बेहतर है — रोज़ाना सही पोषण से खुद को बचाना!',
+        shayari: 'दवाओं के सहारे नहीं, प्रकृति के संग जीना सीखो; हर सुबह मुस्कुराहट और ऊर्जा के साथ उठो। 💚',
+        cta: '👉 इम्यूनिटी व पोषण जानकारी देखें:'
+      },
+      {
+        id: 'tm_001',
+        title: '🤝 टीम एकता की ताक़त',
+        hook: '🤝 अकेले चलकर रास्ता जल्दी थकाता है, लेकिन मजबूत टीम के साथ हर बड़ा लक्ष्य छोटा बन जाता है!',
+        shayari: 'बूंद-बूंद से सागर बनता है और साथ-साथ चलने से काफिला — आइए मिलकर इतिहास रचें! 🏆',
+        cta: '👉 टीम ग्रोथ व अवसर पोर्टल देखें:'
+      },
+      {
+        id: 'mt_002',
+        title: '⚡ आज का छोटा कदम = बड़ा बदलाव',
+        hook: '⚡ कल पर टालने से लक्ष्य दूर होते हैं; आज किया गया एक कॉल या एक मुलाकात नई शुरुआत लाती है!',
+        shayari: 'लहरों से डरकर नौका पार नहीं होती, कोशिश करने वालों की कभी हार नहीं होती। 🌊',
+        cta: '👉 सफलता की अगली कड़ी यहाँ पढ़ें:'
+      },
+      {
+        id: 'mt_003',
+        title: '💎 हीरे जैसी चमक मेहनत से आती है',
+        hook: '💎 चुनौतियाँ हर इंसान के जीवन में आती हैं, मगर जो डटा रहता है वही असली लीडर बनता है!',
+        shayari: 'तपना तो पड़ेगा ही सूरज की तरह चमकने के लिए, बिना घिसे तो हीरा भी कोयला ही रहता है! ✨',
+        cta: '👉 अपनी लीडरशिप यात्रा देखें:'
+      },
+      {
+        id: 'bz_002',
+        title: '📱 मोबाइल से स्मार्ट कमाई',
+        hook: '📱 समय सबके पास 24 घंटे है — फर्क बस इतना है कि कोई इसे खर्च करता है और कोई इससे भविष्य बनाता है!',
+        shayari: 'बदलाव तब शुरू होता है जब आप बहाने छोड़कर पहला कदम बढ़ाने की ठान लेते हैं। 🚀',
+        cta: '👉 डिजिटल सिस्टम से जुड़ें:'
+      },
+      {
+        id: 'hl_003',
+        title: '👨‍👩‍👧 परिवार की मुस्कान सबसे ऊपर',
+        hook: '👨‍👩‍👧 आपकी सेहत अच्छी रहेगी, तभी आप अपने माता-पिता और बच्चों के हर सपने को पूरा कर पाएंगे!',
+        shayari: 'घर में हंसी-खुशी तभी खिलती है, जब हर सदस्य को सेहत और सुकून की सौगात मिलती है। 🏡',
+        cta: '👉 परिवार वेलनेस केयर देखें:'
+      },
+      {
+        id: 'tm_002',
+        title: '🎯 लक्ष्य स्पष्ट तो जीत पक्की',
+        hook: '🎯 जिस व्यक्ति के पास स्पष्ट मासिक लक्ष्य और रोज़ की डायरी है, उसे आगे बढ़ने से कोई नहीं रोक सकता!',
+        shayari: 'निशाना साफ़ हो तो तीर जरूर लगता है; बस रोज़ अपने लक्ष्य को थोड़ा और तराशना पड़ता है! 🎯',
+        cta: '👉 आज के स्मार्ट टूल्स देखें:'
+      },
+      {
+        id: 'ds_001',
+        title: '🥛 श्वेत क्रांति और डेयरी समृद्धि',
+        hook: '🥛 पशुपालन सिर्फ़ शौक नहीं, बल्कि गाँव में रोज़ाना नकद आमदनी देने वाला सबसे टिकाऊ व्यापार है!',
+        shayari: 'स्वस्थ पशु और भरपूर दूध से महके हर आँगन, पशुपालक की मेहनत से चमके हर गाँव-गली! 🐄',
+        cta: '👉 दूध व फैट बढ़ाने के उपाय देखें:'
+      },
+      {
+        id: 'mt_004',
+        title: '🌟 खुद पर विश्वास रखें',
+        hook: '🌟 दुनिया तब आप पर भरोसा करती है, जब आप सबसे पहले खुद के हुनर और मेहनत पर भरोसा करते हैं!',
+        shayari: 'तू खुद की खोज में निकल, तू किस लिए हताश है; तू चल, तेरे वजूद की समय को भी तलाश है! 🔥',
+        cta: '👉 आगे बढ़ने की दिशा यहाँ पाएं:'
+      },
+      {
+        id: 'bz_003',
+        title: '🌱 गुणवत्ता से बनता है भरोसा',
+        hook: '🌱 जब किसी उत्पाद से सामने वाले को सच में फ़ायदा मिलता है, तो आपका व्यापार अपने-आप बढ़ता है!',
+        shayari: 'रिश्ते और व्यापार दोनों भरोसे की नींव पर टिकते हैं — सेवा और ईमानदारी ही असली पहचान है। 🙏',
+        cta: '👉 प्रमाणित उत्पाद सूची देखें:'
+      },
+      {
+        id: 'gm_002',
+        title: '🌞 हर सुबह नया मौका लाती है',
+        hook: '🌞 बीता हुआ कल नहीं बदला जा सकता, पर आज की सुबह से आप नया इतिहास जरूर लिख सकते हैं!',
+        shayari: 'मुस्कुराहट के साथ दिन की शुरुआत कीजिए, सकारात्मक सोच आधे काम आसान कर देती है। 😊',
+        cta: '👉 आज की उपयोगी जानकारी देखें:'
+      },
+      {
+        id: 'mt_005',
+        title: '🏆 विजेता कभी रुकते नहीं',
+        hook: '🏆 नाकामयाबी सिर्फ़ यह बताती है कि प्रयास और पूरे मन से करने की ज़रूरत है — हार मत मानिए!',
+        shayari: 'पत्थर भी पिघल सकता है मेहनत की आंच से, बस कदम बढ़ाते रहो पूरे विश्वास से! 💪',
+        cta: '👉 प्रेरणा व समाधान पोर्टल:'
+      },
+      {
+        id: 'hl_004',
+        title: '🦴 घुटने व कमर की ताक़त लौटाएं',
+        hook: '🦴 दर्द के साथ समझौता मत कीजिए — सही प्राकृतिक पोषण से बुज़ुर्गों को भी चलती-फिरती खुशी दें!',
+        shayari: 'सेहतमंद जीवन ही असली दौलत है; अपनों के दर्द में सहारा बनना सबसे बड़ा पुण्य है। 🌿',
+        cta: '👉 जॉइंट केयर गाइड देखें:'
+      },
+      {
+        id: 'tm_003',
+        title: '📣 सेवा भावना ही असली लीडरशिप',
+        hook: '📣 जो लीडर अपनी टीम की जीत के लिए दिल से काम करता है, उसकी अपनी सफलता स्वतः बड़ी हो जाती है!',
+        shayari: 'दूसरों का दीपक जलाने से अपनी रोशनी कम नहीं होती, बल्कि पूरा आँगन जगमगा उठता है! 🪔',
+        cta: '👉 टीम लीडरशिप पोर्टल देखें:'
+      },
+      {
+        id: 'ag_004',
+        title: '🌾 बंपर फसल की स्मार्ट तैयारी',
+        hook: '🌾 सही समय पर सही खाद और बीज उपचार से आपकी एक एकड़ ज़मीन भी दोगुना मुनाफ़ा दे सकती है!',
+        shayari: 'जब विज्ञान और प्रकृति एक साथ चलते हैं, तब खेत में खुशियों के मोती खिलते हैं। ✨',
+        cta: '👉 फसल सुरक्षा कैटलॉग देखें:'
+      },
+      {
+        id: 'mt_006',
+        title: '🚀 लगातार सीखते रहें, बढ़ते रहें',
+        hook: '🚀 जो रोज़ 10 मिनट कुछ नया सीखता है, वह एक साल में भीड़ से मीलों आगे खड़ा होता है!',
+        shayari: 'ज्ञान ही सबसे बड़ा हथियार है — जितना बांटेंगे, उतनी ही आपकी क़दर बढ़ेगी! 📚',
+        cta: '👉 सीखने व बढ़ने का मंच:'
       }
     ],
-
-    // 9. ऑटोशिप रिमाइंडर
     autoship_rem: [
-      { id: 'as_monthly', title: '🎁 ऑटो कंज्यूमर (AC) मासिक ऑर्डर रिमाइंडर', text: 'नमस्ते! आपके 6-महीने ऑटोशिप लॉयल्टी प्लान का मासिक ऑर्डर तैयार है। 5 महीने पूर्ण होते ही 6वें महीने मुफ़्त उपहार मिलेगा!' }
+      { id: 'as_monthly', title: 'ऑटो कंज्यूमर (AC) मासिक रिमाइंडर', text: 'नमस्ते! आपके 6-महीने ऑटोशिप लॉयल्टी प्लान का मासिक ऑर्डर तैयार है।' }
     ],
-
     khata_due: [
-      { id: 'khata_bill_due', title: '💳 बहीखाता बकाया हिसाब रिमाइंडर', text: 'नमस्ते! आरोग्यम बहीखाता से आपका बकाया हिसाब दर्ज है। कृपया समय पर भुगतान कर सहयोग करें।' }
+      { id: 'khata_bill_due', title: 'बहीखाता बकाया हिसाब रिमाइंडर', text: 'नमस्ते! आरोग्यम बहीखाता से आपका बकाया हिसाब दर्ज है। कृपया समय पर सहयोग करें।' }
     ]
   };
+
+  async function loadFollowupHubCatalogData() {
+    if (hubCatalogLoadedFromJson) return;
+    const resolveJsonUrl = (rel) => {
+      const origin = (typeof window !== 'undefined' && window.location && window.location.origin && !window.location.origin.startsWith('file:'))
+        ? window.location.origin
+        : 'https://aarogyamindia.online';
+      return origin + rel + '?v=20261203';
+    };
+    const safeFetchJson = async (rel) => {
+      try {
+        const res = await fetch(resolveJsonUrl(rel), { cache: 'no-store' });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      try {
+        const res2 = await fetch('https://aarogyamindia.online' + rel + '?v=20261203');
+        if (res2.ok) return await res2.json();
+      } catch (_) {}
+      return null;
+    };
+
+    try {
+      const [prodJson, pagesJson, booksJson, vidJson] = await Promise.all([
+        safeFetchJson('/data/netsurf-products-master.json'),
+        safeFetchJson('/data/site-pages-config.json'),
+        safeFetchJson('/data/books.json'),
+        safeFetchJson('/data/webinar-recordings.json')
+      ]);
+
+      // 1. Products (Clean 1-line deduplicated titles per category + image + benefit)
+      if (prodJson && Array.isArray(prodJson.products)) {
+        const catBuckets = { health: [], herbs_more: [], cattle: [], agri: [], clean_more: [] };
+        const seenNames = { health: new Set(), herbs_more: new Set(), cattle: new Set(), agri: new Set(), clean_more: new Set() };
+        prodJson.products.forEach(p => {
+          if (!p) return;
+          let cat = String(p.category || '').trim().toLowerCase();
+          if (cat === 'agriculture') cat = 'agri';
+          if (!catBuckets[cat]) return;
+          const cleanTitle = formatCleanProductOptionName(p.name, cat);
+          const normKey = cleanTitle.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, '');
+          if (!cleanTitle || seenNames[cat].has(normKey)) return;
+          seenNames[cat].add(normKey);
+          const rawDesc = String(p.description || '').replace(/\s+/g, ' ').trim();
+          const firstSentence = rawDesc ? (rawDesc.split(/[।\.\n]/)[0] || '').trim() : '';
+          catBuckets[cat].push({
+            id: p.id || ('prod_' + normKey),
+            title: cleanTitle,
+            fullName: String(p.name || cleanTitle).trim(),
+            link: `https://aarogyamindia.online/categories/netsurf-products.html?prod=${encodeURIComponent(p.id || '')}`,
+            benefit: firstSentence ? (firstSentence + '।') : getCategoryEmojiHook(cat === 'health' ? 'health_wellness' : (cat === 'herbs_more' ? 'beauty_care' : (cat === 'cattle' ? 'pashupalan' : (cat === 'clean_more' ? 'home_care' : 'crop_doctor'))), cleanTitle),
+            image: p.image || '',
+            mrp: p.mrp || ''
+          });
+        });
+        if (catBuckets.health.length) hubCatalogData.health_wellness = catBuckets.health;
+        if (catBuckets.herbs_more.length) hubCatalogData.beauty_care = catBuckets.herbs_more;
+        if (catBuckets.cattle.length) hubCatalogData.pashupalan = catBuckets.cattle;
+        if (catBuckets.agri.length) hubCatalogData.crop_doctor = catBuckets.agri;
+        if (catBuckets.clean_more.length) hubCatalogData.home_care = catBuckets.clean_more;
+      }
+
+      // 2. Promotion Pages from site-pages-config.json
+      if (pagesJson && Array.isArray(pagesJson.sitePages)) {
+        const healthP = [], agriP = [], pashuP = [], netsurfP = [];
+        const seenUrls = new Set();
+        pagesJson.sitePages.forEach(pg => {
+          if (!pg || !pg.url || pg.status === 'disabled') return;
+          const u = String(pg.url).trim();
+          if (!u || seenUrls.has(u)) return;
+          seenUrls.add(u);
+          const absUrl = toAbsSiteUrl(u);
+          const cat = String(pg.category || '').trim();
+          const cleanName = formatCleanPromoPageName(pg.name || pg.og_title || pg.slug, u);
+          const desc = String(pg.og_description || '').replace(/\s+/g, ' ').trim();
+          const entry = {
+            id: pg.id || ('pg_' + u.replace(/[^a-z0-9]/gi, '_')),
+            title: cleanName,
+            link: absUrl,
+            benefit: desc ? (desc.slice(0, 140) + (desc.length > 140 ? '…' : '')) : getCategoryEmojiHook('health_promo', cleanName),
+            image: pg.og_image || ''
+          };
+          if (cat === 'Healthcare Sub-page' || u === '/categories/health.html') {
+            entry.benefit = desc || getCategoryEmojiHook('health_promo', cleanName);
+            healthP.push(entry);
+          } else if (cat === 'Agriculture' || u.startsWith('/agriculture/')) {
+            entry.benefit = desc || getCategoryEmojiHook('agri_promo', cleanName);
+            agriP.push(entry);
+          } else if (cat === 'Livestock' || u.includes('pashu-palan')) {
+            entry.benefit = desc || getCategoryEmojiHook('pashu_promo', cleanName);
+            pashuP.push(entry);
+          } else if (u.includes('netsurf') || u.includes('self-help')) {
+            entry.benefit = desc || getCategoryEmojiHook('netsurf_promo', cleanName);
+            netsurfP.push(entry);
+          }
+        });
+        if (healthP.length) hubCatalogData.health_promo = healthP;
+        if (agriP.length) hubCatalogData.agri_promo = agriP;
+        if (pashuP.length) hubCatalogData.pashu_promo = pashuP;
+        if (netsurfP.length) hubCatalogData.netsurf_promo = netsurfP;
+      }
+
+      // 3. eBooks from data/books.json
+      if (booksJson && Array.isArray(booksJson.books)) {
+        const ebList = booksJson.books
+          .filter(b => b && b.status !== 'disabled')
+          .map(b => {
+            const title = formatCleanPromoPageName(b.shortTitle || b.name || b.heading, '');
+            const priceNote = b.offerPrice ? ` (विशेष कीमत केवल ₹${b.offerPrice})` : '';
+            const feat = (b.seo && b.seo.description) ? String(b.seo.description).trim() : `${b.heading || title}${priceNote} — संपूर्ण व्यावहारिक व प्रमाणित डिजिटल ई-बुक।`;
+            return {
+              id: b.id || ('eb_' + title),
+              title: title,
+              link: toAbsSiteUrl(b.landingPage || (`/ebooks/book-landing.html?id=${encodeURIComponent(b.id || '')}`)),
+              benefit: feat,
+              image: b.cover || b.thumbnail || b.og_image || ''
+            };
+          });
+        if (ebList.length) hubCatalogData.ebooks_guides = ebList;
+      }
+
+      // 4. AarogyamTube Recordings from data/webinar-recordings.json
+      if (vidJson && Array.isArray(vidJson.recordings)) {
+        const vidList = vidJson.recordings
+          .filter(v => v && (v.video_url || v.url))
+          .map(v => {
+            const rawT = String(v.title || 'किसान परिणाम वीडियो').trim();
+            const shortT = rawT.length > 44 ? rawT.slice(0, 43).trim() + '…' : rawT;
+            return {
+              id: v.id || ('VID_' + Math.random().toString(36).slice(2, 7)),
+              title: shortT,
+              fullTitle: rawT,
+              link: v.video_url || v.url,
+              benefit: `${rawT} (${v.speaker || 'आरोग्यम विशेषज्ञ'})`,
+              image: v.thumbnail || ''
+            };
+          });
+        if (vidList.length) hubCatalogData.tube_videos = vidList;
+      }
+
+      hubCatalogLoadedFromJson = true;
+      const mainSel = document.getElementById('hubMainSubjectSelect');
+      if (mainSel) {
+        const currMain = mainSel.value || 'health_wellness';
+        const prevSub = document.getElementById('hubSubItemSelect')?.value || '';
+        handleMainSubjectChange(currMain);
+        const subSel = document.getElementById('hubSubItemSelect');
+        if (subSel && prevSub && Array.from(subSel.options).some(o => o.value === prevSub)) {
+          subSel.value = prevSub;
+          updateHubPreviewText();
+        }
+      }
+      if (typeof populateDiarySubItemDropdown === 'function') {
+        populateDiarySubItemDropdown(currentNeedCategory || 'crop_doctor');
+      }
+    } catch (e) {
+      console.warn('Follow-up Hub JSON catalog load note:', e);
+    }
+  }
 
   function setAutomationMode(mode) {
     currentAutomationMode = mode;
@@ -6147,8 +7022,20 @@ ${link}
   // -------------------------------------------------------------
   function getSavedCustomMessages() {
     try {
-      const msgs = JSON.parse(localStorage.getItem('AI_SAVED_CUSTOM_MSGS') || '[]');
-      return Array.isArray(msgs) ? msgs : [];
+      const scoped = JSON.parse(localStorage.getItem(getScopedDiaryKey('AI_SAVED_CUSTOM_MSGS')) || '[]');
+      const legacy = JSON.parse(localStorage.getItem('AI_SAVED_CUSTOM_MSGS') || '[]');
+      const seen = new Set();
+      const merged = [];
+      const pushMsg = (m) => {
+        if (!m || !m.text) return;
+        const k = String(m.id || m.text);
+        if (seen.has(k)) return;
+        seen.add(k);
+        merged.push(m);
+      };
+      if (Array.isArray(scoped)) scoped.forEach(pushMsg);
+      if (Array.isArray(legacy)) legacy.forEach(pushMsg);
+      return merged;
     } catch (_) { return []; }
   }
 
@@ -6162,21 +7049,31 @@ ${link}
     }
     const coreText = text || (previewEl ? previewEl.value.trim() : '');
     let list = getSavedCustomMessages();
-    const title = coreText.split('\n')[0].slice(0, 35) + '...';
+    const firstLine = coreText.split('\n')[0].trim();
+    const title = firstLine.length > 36 ? firstLine.slice(0, 35) + '…' : firstLine;
+    const newId = 'msg_' + Date.now();
     const existingIdx = list.findIndex(m => m.text === coreText);
+    let activeId = newId;
     if (existingIdx !== -1) {
       list[existingIdx].timestamp = new Date().toISOString();
+      activeId = list[existingIdx].id;
     } else {
-      list.unshift({ id: 'msg_' + Date.now(), title: title, text: coreText, timestamp: new Date().toISOString() });
+      list.unshift({ id: newId, title: title, text: coreText, timestamp: new Date().toISOString() });
     }
+    localStorage.setItem(getScopedDiaryKey('AI_SAVED_CUSTOM_MSGS'), JSON.stringify(list));
     localStorage.setItem('AI_SAVED_CUSTOM_MSGS', JSON.stringify(list));
     renderSavedMessagesDropdown();
-    window.hubMessageManuallySelected = true;
-    window.hubCustomMessageLocked = true;
-    updateHubPreviewText();
     const customBox = document.getElementById('hubCustomMsgBox');
     if (customBox) customBox.style.display = 'none';
-    if (typeof showToast === 'function') showToast('💾 मैसेज सुरक्षित व लॉक हो गया! अब कतार के सभी संपर्कों को यही मैसेज जाएगा।', 'success');
+    const mainSel = document.getElementById('hubMainSubjectSelect');
+    if (mainSel) mainSel.value = 'custom_msg';
+    handleMainSubjectChange('custom_msg');
+    const subSel = document.getElementById('hubSubItemSelect');
+    if (subSel && activeId) subSel.value = activeId;
+    window.hubMessageManuallySelected = true;
+    window.hubCustomMessageLocked = false;
+    updateHubPreviewText();
+    if (typeof showToast === 'function') showToast('💾 कस्टम मैसेज सुरक्षित हो गया और Sub-Category में जुड़ गया!', 'success');
   }
 
   function loadSavedCustomMessage(msgId) {
@@ -6205,7 +7102,7 @@ ${link}
   }
 
   // -------------------------------------------------------------
-  // WRITE MESSAGE / CUSTOM MESSAGE BUILDER MODE (Point 4)
+  // WRITE MESSAGE / CUSTOM MESSAGE BUILDER MODE (Only via Top Button!)
   // -------------------------------------------------------------
   function openWriteCustomMessageMode() {
     window.hubMessageManuallySelected = true;
@@ -6250,19 +7147,34 @@ ${link}
 
   function handleMainSubjectChange(val) {
     window.hubMessageManuallySelected = true;
+    if (val !== 'custom_msg') window.hubCustomMessageLocked = false;
     const mainSel = document.getElementById('hubMainSubjectSelect');
     if (mainSel && mainSel.value !== val) mainSel.value = val;
     const customBox = document.getElementById('hubCustomMsgBox');
+    // Custom box ONLY opens when clicking top button; choosing Custom Messages shows saved list in Sub-Category!
     if (customBox) {
-      customBox.style.display = (val === 'custom_msg') ? 'block' : 'none';
+      customBox.style.display = 'none';
     }
     const subSelect = document.getElementById('hubSubItemSelect');
     if (!subSelect) return;
-    const items = hubCatalogData[val] || [];
-    subSelect.innerHTML = items.map((item, idx) => `
-      <option value="${item.id}" ${idx === 0 ? 'selected' : ''}>${item.title}</option>
-    `).join('');
-    if (items.length > 0) subSelect.value = items[0].id;
+
+    if (val === 'custom_msg') {
+      const savedList = getSavedCustomMessages();
+      if (savedList.length === 0) {
+        subSelect.innerHTML = '<option value="">(कोई सेव कस्टम मैसेज नहीं — ऊपर नीला बटन दबाएं)</option>';
+      } else {
+        subSelect.innerHTML = savedList.map((m, idx) => `
+          <option value="${m.id}" ${idx === 0 ? 'selected' : ''}>${m.title}</option>
+        `).join('');
+        subSelect.value = savedList[0].id;
+      }
+    } else {
+      const items = hubCatalogData[val] || [];
+      subSelect.innerHTML = items.map((item, idx) => `
+        <option value="${item.id}" ${idx === 0 ? 'selected' : ''}>${item.title}</option>
+      `).join('');
+      if (items.length > 0) subSelect.value = items[0].id;
+    }
     const list = getHubQueueList();
     if (hubCurrentQueueIndex >= list.length) {
       hubCurrentQueueIndex = 0;
@@ -6334,19 +7246,83 @@ ${link}
     updateHubPreviewText();
   }
 
+  function updateSuggestedItemImageBar(item) {
+    const bar = document.getElementById('hubItemSuggestedImageBar');
+    const thumb = document.getElementById('hubSuggestedItemThumb');
+    const titleEl = document.getElementById('hubSuggestedItemTitle');
+    if (!bar) return;
+    if (item && item.image && String(item.image).trim()) {
+      const rawImg = String(item.image).trim();
+      const origin = (window.location && window.location.origin && !window.location.origin.startsWith('file:'))
+        ? window.location.origin
+        : 'https://aarogyamindia.online';
+      const src = /^https?:\/\//i.test(rawImg) ? rawImg : (origin + (rawImg.startsWith('/') ? rawImg : '/' + rawImg));
+      bar.dataset.imageUrl = src;
+      bar.dataset.itemTitle = item.title || 'उत्पाद फ़ोटो';
+      if (thumb) {
+        thumb.onerror = function () {
+          if (!this.dataset.fb && !rawImg.startsWith('http')) {
+            this.dataset.fb = '1';
+            this.src = 'https://aarogyamindia.online' + (rawImg.startsWith('/') ? rawImg : '/' + rawImg);
+          } else {
+            bar.style.display = 'none';
+          }
+        };
+        thumb.src = src;
+      }
+      if (titleEl) titleEl.textContent = item.title || 'उत्पाद फ़ोटो';
+      bar.style.display = 'flex';
+    } else {
+      bar.dataset.imageUrl = '';
+      bar.style.display = 'none';
+    }
+  }
+
+  async function attachSuggestedItemImage() {
+    const bar = document.getElementById('hubItemSuggestedImageBar');
+    const imgUrl = bar ? bar.dataset.imageUrl : '';
+    const itemTitle = bar ? (bar.dataset.itemTitle || 'aarogyam-product') : 'aarogyam-product';
+    if (!imgUrl) return;
+    try {
+      const res = await fetch(imgUrl, { mode: 'cors' });
+      if (!res.ok) throw new Error('Image fetch failed');
+      const blob = await res.blob();
+      const ext = (blob.type && blob.type.includes('png')) ? 'png' : ((blob.type && blob.type.includes('jpeg')) ? 'jpg' : 'webp');
+      const safeName = itemTitle.replace(/[^a-zA-Z0-9\u0900-\u097f_-]+/g, '_').slice(0, 32) || 'product';
+      const file = new File([blob], `${safeName}.${ext}`, { type: blob.type || 'image/webp' });
+      hubAttachedImageFile = file;
+      attachedImageFileName = file.name;
+      const lbl = document.getElementById('hubImageAttachedLabel');
+      const previewContainer = document.getElementById('hubImagePreviewContainer');
+      const previewImg = document.getElementById('hubImagePreviewImg');
+      const previewTitle = document.getElementById('hubImagePreviewTitle');
+      const previewSize = document.getElementById('hubImagePreviewSize');
+      if (lbl) lbl.textContent = `✓ फ़ोटो संलग्न: ${itemTitle} (Native Share सक्रिय)`;
+      if (previewContainer && previewImg) {
+        previewImg.src = URL.createObjectURL(blob);
+        if (previewTitle) previewTitle.textContent = itemTitle;
+        if (previewSize) previewSize.textContent = `${(file.size / 1024).toFixed(1)} KB • उत्पाद फ़ोटो + संदेश साथ जाएंगे`;
+        previewContainer.style.display = 'flex';
+      }
+      updateHubSendButtonLabel();
+      updateHubPreviewText();
+      if (typeof showToast === 'function') showToast('🖼️ उत्पाद फ़ोटो संदेश के साथ अटैच हो गई!', 'success');
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('ℹ️ सीधे फ़ोटो अटैच नहीं हो सकी — कृपया "गैलरी से चुनें" का उपयोग करें।', 'info');
+    }
+  }
+
   function normalizeNeedKey(need) {
-    if (!need) return 'crop_doctor';
+    if (!need) return 'health_wellness';
     const n = String(need).toLowerCase().trim();
     if (hubCatalogData[n]) return n;
-    if (n.includes('कृषि') || n.includes('फसल') || n.includes('biofit') || n.includes('stimrich') || n.includes('शेतकरी')) return 'crop_doctor';
     if (n.includes('स्वास्थ्य') || n.includes('पोषण') || n.includes('naturamore') || n.includes('नेचुरामोर') || n.includes('रोग') || n.includes('health')) return 'health_wellness';
     if (n.includes('सौंदर्य') || n.includes('स्किन') || n.includes('beauty') || n.includes('herbs')) return 'beauty_care';
     if (n.includes('पशु') || n.includes('दूध') || n.includes('cfc') || n.includes('डेयरी') || n.includes('फैट')) return 'pashupalan';
-    if (n.includes('बिज़नेस') || n.includes('बिजनेस') || n.includes('टीम') || n.includes('business') || n.includes('plan')) return 'business_plan';
-    if (n.includes('ऑटोशिप') || n.includes('autoship')) return 'autoship_rem';
-    if (n.includes('खाता') || n.includes('बकाया') || n.includes('उधारी') || n.includes('khata')) return 'khata_due';
+    if (n.includes('कृषि') || n.includes('फसल') || n.includes('biofit') || n.includes('stimrich') || n.includes('शेतकरी')) return 'crop_doctor';
+    if (n.includes('होम') || n.includes('clean')) return 'home_care';
+    if (n.includes('बिज़नेस') || n.includes('बिजनेस') || n.includes('टीम') || n.includes('business') || n.includes('plan') || n.includes('netsurf')) return 'netsurf_promo';
     if (n.includes('वीडियो') || n.includes('tube')) return 'tube_videos';
-    if (n.includes('वेब') || n.includes('page')) return 'web_pages';
     if (n.includes('बुक') || n.includes('guide')) return 'ebooks_guides';
     if (n.includes('सुविचार') || n.includes('प्रेरणा')) return 'suvichar';
     return 'crop_doctor';
@@ -6443,21 +7419,28 @@ ${link}
     const shareId = getAppUserShareId();
     const items = hubCatalogData[mainSubj] || [];
     const item = items.find(i => i.id === subItemId) || items[0] || {};
+    updateSuggestedItemImageBar(item);
     const baseItemUrl = item.link || 'https://aarogyamindia.online';
     const linkSep = baseItemUrl.includes('?') ? '&' : '?';
     const prodLink = baseItemUrl + linkSep + 'ref=' + encodeURIComponent(shareId) + '&share_id=' + encodeURIComponent(shareId);
 
-    // Check if custom message mode is active or user typed custom message:
+    // Custom Message Mode: only when 'custom_msg' selected (uses chosen saved message from #hubSubItemSelect or active editor)
+    const customBox = document.getElementById('hubCustomMsgBox');
+    const isCustomBoxOpen = customBox && customBox.style.display && customBox.style.display !== 'none';
     const customInput = document.getElementById('hubCustomMessageInput');
-    const customTemplate = customInput ? customInput.value.trim() : '';
+    const customInputVal = customInput ? customInput.value.trim() : '';
 
     let msg = '';
-    if (mainSubj === 'custom_msg' || customTemplate || window.hubCustomMessageLocked) {
+    if (mainSubj === 'custom_msg' || isCustomBoxOpen || window.hubCustomMessageLocked) {
+      const savedMsgs = getSavedCustomMessages();
+      const matchedSaved = savedMsgs.find(m => m.id === subItemId) || savedMsgs[0] || null;
       const defaultHomeLink = 'https://aarogyamindia.online?ref=' + shareId + '&share_id=' + shareId;
       const linkInputVal = (document.getElementById('hubCustomMsgLinkInput')?.value || '').trim();
       const finalLink = linkInputVal || defaultHomeLink;
       const senderLine = sMob ? `— ${sName || 'आरोग्यम साथी'} (${sMob})` : `— ${sName || 'आरोग्यम साथी'}`;
-      const coreText = customTemplate || 'आपकी फसल की सुरक्षा, अधिक फुटाव और पैदावार बढ़ाने हेतु प्रमाणित जैविक समाधान:';
+      const coreText = (isCustomBoxOpen && customInputVal)
+        ? customInputVal
+        : (matchedSaved && matchedSaved.text ? matchedSaved.text : (customInputVal || 'आपकी फसल की सुरक्षा, अधिक फुटाव और पैदावार बढ़ाने हेतु प्रमाणित जैविक समाधान:'));
 
       if (coreText.includes('{name}') || coreText.includes('{link}')) {
         // Template support if user typed custom placeholders
@@ -6551,14 +7534,54 @@ ${link}
             'उपयोग विधि व किसान परिणाम देखने हेतु नीचे लिंक पर क्लिक करें:\n' +
             prodLink + '\n\n' +
             'जैविक खेती, समृद्ध किसान! 🌾 — *' + sName + '* (' + sMob + ')';
+        } else if (mainSubj === 'home_care') {
+          msg = '🏡 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
+            'अपने घर व परिवार को रखें केमिकल-मुक्त, स्वच्छ और सुरक्षित:\n\n' +
+            '👉 *' + (item.title || 'Clean & More Home Care') + '*\n' +
+            '✨ *मुख्य लाभ:* ' + (item.benefit || 'सुरक्षित, खुशबूदार और प्रभावी घरेलू सफाई उत्पाद।') + '\n\n' +
+            'पूरी जानकारी व ऑर्डर करने हेतु नीचे लिंक देखें:\n' +
+            prodLink + '\n\n' +
+            'स्वच्छ घर, स्वस्थ परिवार! 🌿 — *' + sName + '* (' + sMob + ')';
+        } else if (mainSubj === 'health_promo') {
+          msg = '🩺 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
+            'आज ही अपने व अपनों के बेहतर स्वास्थ्य की ओर एक समझदार कदम बढ़ाएं:\n\n' +
+            '👉 *' + (item.title || 'आरोग्यम स्वास्थ्य समाधान') + '*\n' +
+            '🌿 *खास जानकारी:* ' + (item.benefit || 'प्राकृतिक व आयुर्वेदिक पोषण द्वारा रोग-मुक्त जीवनशैली।') + '\n\n' +
+            'संपूर्ण जानकारी, परामर्श व विशेषज्ञ सलाह देखने हेतु लिंक खोलें:\n' +
+            prodLink + '\n\n' +
+            'पहला सुख निरोगी काया! 💚 — *' + sName + '* (' + sMob + ')';
+        } else if (mainSubj === 'agri_promo') {
+          msg = '🌾 *राम राम ' + target.name + ' जी!* 🙏\n\n' +
+            'कम खेती खर्च और ज़्यादा मुनाफ़े का प्रमाणित जैविक मार्गदर्शन:\n\n' +
+            '👉 *' + (item.title || 'उन्नत कृषि हब') + '*\n' +
+            '🌱 *किसान लाभ:* ' + (item.benefit || 'फसल सुरक्षा, फुटाव व 25-40% अधिक उत्पादन की वैज्ञानिक विधि।') + '\n\n' +
+            'संपूर्ण कृषि गाइड देखने के लिए नीचे लिंक पर क्लिक करें:\n' +
+            prodLink + '\n\n' +
+            'समृद्ध किसान, खुशहाल भारत! 🌾 — *' + sName + '* (' + sMob + ')';
+        } else if (mainSubj === 'pashu_promo') {
+          msg = '🥛 *राम राम ' + target.name + ' जी!* 🙏\n\n' +
+            'पशुपालन, डेयरी और मत्स्य पालन से हर महीने पक्की कमाई बढ़ाएं:\n\n' +
+            '👉 *' + (item.title || 'उन्नत पशुपालन हब') + '*\n' +
+            '🐄 *विशेष लाभ:* ' + (item.benefit || 'दूध-फैट वृद्धि, पशु स्वास्थ्य व मुनाफ़े की संपूर्ण जानकारी।') + '\n\n' +
+            'पूरी जानकारी व सफल किसानों के अनुभव देखने हेतु लिंक खोलें:\n' +
+            prodLink + '\n\n' +
+            'श्वेत क्रांति की ओर कदम! 🥛 — *' + sName + '* (' + sMob + ')';
+        } else if (mainSubj === 'netsurf_promo') {
+          msg = '🚀 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
+            'अपने वर्तमान काम के साथ-साथ पार्ट-टाइम में एक सुरक्षित व सम्मानजनक आय बनाने का सुनहरा अवसर:\n\n' +
+            '👉 *' + (item.title || 'नेटसर्फ डिजिटल अवसर') + '*\n' +
+            '💼 *मुख्य आकर्षण:* ' + (item.benefit || '100% प्रोडक्ट-आधारित बिज़नेस, बिना रिस्क व पूरा डिजिटल सपोर्ट।') + '\n\n' +
+            'पूरी जानकारी व प्लान देखने के लिए नीचे लिंक पर क्लिक करें:\n' +
+            prodLink + '\n\n' +
+            'आइए साथ मिलकर आगे बढ़ें! 🤝 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'tube_videos') {
           msg = '🎥 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
             'आरोग्यम भारत का यह महत्वपूर्ण वीडियो अवश्य देखें:\n\n' +
-            '👉 *' + (item.title || 'सफल किसान वीडियो') + '*\n' +
-            '✨ *लाभ:* ' + (item.benefit || 'किसानों के वास्तविक परिणाम व तकनीक।') + '\n\n' +
+            '👉 *' + (item.fullTitle || item.title || 'सफल किसान वीडियो') + '*\n' +
+            '✨ *मुख्य आकर्षण:* ' + (item.benefit || 'किसानों व ग्राहकों के वास्तविक परिणाम।') + '\n\n' +
             'वीडियो देखने हेतु लिंक पर क्लिक करें:\n' +
             (item.link || prodLink) + '\n\n' +
-            'धन्यवाद! — *' + sName + '*';
+            'धन्यवाद! — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'web_pages') {
           msg = '🌐 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
             'आरोग्यम भारत के इस महत्वपूर्ण डिजिटल पोर्टल पर पधारें:\n\n' +
@@ -6576,18 +7599,22 @@ ${link}
             prodLink + '\n\n' +
             'ज्ञान बढ़ाएं, प्रगति पाएं! 📖 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'suvichar') {
+          const greetingHeader = '🙏 *नमस्ते ' + (target.name || 'साथी') + ' जी!*\n\n';
           if (item.hook || item.shayari) {
-            msg = (item.title ? '*' + item.title + '*\n\n' : '') +
+            msg = greetingHeader +
+              (item.title ? '*' + item.title + '*\n\n' : '') +
               (item.hook ? item.hook + '\n\n' : '') +
-              (item.shayari ? '✨ ' + item.shayari + '\n\n' : '') +
+              (item.shayari ? '✨ _"' + item.shayari + '"_\n\n' : '') +
               (item.cta ? item.cta + '\n' : '') +
               prodLink + '\n\n— *' + sName + '* (' + sMob + ')';
           } else {
-            msg = (item.text || 'आरोग्यम भारत में आपका स्वागत है!') + '\n\n' +
+            msg = greetingHeader +
+              (item.text || 'आरोग्यम भारत में आपका स्वागत है!') + '\n\n' +
               'अधिक जानकारी: ' + prodLink + '\n\n— *' + sName + '* (' + sMob + ')';
           }
         } else {
-          msg = (item.text || 'आरोग्यम भारत में आपका स्वागत है!') + '\n\n' +
+          msg = '🙏 *नमस्ते ' + (target.name || 'साथी') + ' जी!*\n\n' +
+            (item.text || 'आरोग्यम भारत में आपका स्वागत है!') + '\n\n' +
             'अधिक जानकारी: ' + prodLink + '\n\n— *' + sName + '* (' + sMob + ')';
         }
       }
@@ -6702,13 +7729,16 @@ ${link}
     const nextDate = document.getElementById('callRemarkNextDate');
 
     if (modal && targetIdInput) {
-      targetIdInput.value = target.id;
+      targetIdInput.value = target.id || target.mobile || '';
+      targetIdInput.dataset.mobile = sanitize10DigitMobile(target.mobile || '');
+      const subBtn = document.getElementById('callRemarkSubmitBtn');
+      if (subBtn) { subBtn.disabled = false; subBtn.textContent = '✓ सुरक्षित करें'; }
       if (targetNameEl) targetNameEl.textContent = `${target.name} (${target.mobile})`;
       if (remarkText) remarkText.value = '';
       const targetAmtEl = document.getElementById('callRemarkTargetAmount');
-      if (targetAmtEl) targetAmtEl.value = target.target_amount || '';
+      if (targetAmtEl) targetAmtEl.value = target.target_amount > 0 ? String(target.target_amount) : '';
       const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
-      if (achievedAmtEl) achievedAmtEl.value = '';
+      if (achievedAmtEl) achievedAmtEl.value = target.achieved_amount > 0 ? String(target.achieved_amount) : '';
       const effDates = getEffectiveTargetDates(target);
       const tStartEl = document.getElementById('callRemarkTargetStartDate');
       if (tStartEl) tStartEl.value = effDates.startDate || '';
@@ -6908,16 +7938,21 @@ ${link}
     window.speechSynthesis.speak(utterance);
   }
 
-  // Checkbox Queue Toggles
+  // Checkbox Queue Toggles (Selects ALL filtered contacts across ALL pages, not just current page 20)
   function toggleSelectAll(checked) {
+    const hiddenSet = getHiddenMobilesSet();
+    const allFiltered = filterFollowupEntries(
+      getLocalDiaryEntries().filter(e => !hiddenSet.has(sanitize10DigitMobile(e.mobile || '')) && !hiddenSet.has(e.id))
+    );
+    allFiltered.forEach(e => {
+      if (e && e.id) {
+        if (checked) selectedContactIds.add(e.id);
+        else selectedContactIds.delete(e.id);
+      }
+    });
     const checkboxes = document.querySelectorAll('.diary-contact-checkbox');
     checkboxes.forEach(cb => {
       cb.checked = checked;
-      const id = cb.getAttribute('data-id');
-      if (id) {
-        if (checked) selectedContactIds.add(id);
-        else selectedContactIds.delete(id);
-      }
     });
     hubCurrentQueueIndex = 0;
     hubSentCount = 0;
@@ -7051,15 +8086,34 @@ ${link}
     }, 1200);
   }
 
+  function findEntryForCallRemarkModal(entries) {
+    const idEl = document.getElementById('callRemarkContactId');
+    const rawId = idEl ? String(idEl.value || '').trim() : '';
+    const modalMob = idEl ? sanitize10DigitMobile(idEl.dataset.mobile || '') : '';
+    const rawAsMob = sanitize10DigitMobile(rawId);
+    const activeTarget = (typeof hubCurrentQueueIndex !== 'undefined') ? getHubQueueList()[hubCurrentQueueIndex] : null;
+    let entry = null;
+    if (rawId || modalMob) {
+      entry = entries.find(item =>
+        (rawId && item.id != null && String(item.id) === rawId) ||
+        (modalMob && sanitize10DigitMobile(item.mobile || '') === modalMob) ||
+        (rawAsMob.length === 10 && sanitize10DigitMobile(item.mobile || '') === rawAsMob)
+      );
+    }
+    if (!entry && !rawId && !modalMob && activeTarget) {
+      const aMob = sanitize10DigitMobile(activeTarget.mobile || '');
+      entry = entries.find(item =>
+        (activeTarget.id != null && item.id != null && String(item.id) === String(activeTarget.id)) ||
+        (aMob && sanitize10DigitMobile(item.mobile || '') === aMob)
+      );
+    }
+    return entry;
+  }
+
   // Quick 1-Tap Call Outcome Handlers (Points 6 & 7)
   function recordQuickCallOutcome(outcomeType) {
-    const activeTarget = (typeof hubCurrentQueueIndex !== 'undefined') ? getHubQueueList()[hubCurrentQueueIndex] : null;
-    const rawId = document.getElementById('callRemarkContactId')?.value;
-    const targetId = rawId || activeTarget?.id || activeTarget?.mobile;
-    if (!targetId) return;
-
     const entries = getLocalDiaryEntries();
-    const entry = entries.find(item => (item.id === targetId || sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(targetId)) || (activeTarget && sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(activeTarget.mobile)));
+    const entry = findEntryForCallRemarkModal(entries);
     if (!entry) return;
 
     if (!entry.activity_log) entry.activity_log = [];
@@ -7155,79 +8209,88 @@ ${link}
       btn.textContent = '✓ सुरक्षित हो रहा है...';
     }
 
-    const activeTarget = (typeof hubCurrentQueueIndex !== 'undefined') ? getHubQueueList()[hubCurrentQueueIndex] : null;
-    const rawId = document.getElementById('callRemarkContactId')?.value;
-    const targetId = rawId || activeTarget?.id || activeTarget?.mobile;
-    const remark = (document.getElementById('callRemarkText')?.value || '').trim();
-    const finalRemark = remark || '📞 कॉल पर बातचीत संपन्न';
-    const nextDate = document.getElementById('callRemarkNextDate')?.value || '';
-    const targetAmt = Number(document.getElementById('callRemarkTargetAmount')?.value) || 0;
-    const achievedAmt = Number(document.getElementById('callRemarkAchievedAmount')?.value) || 0;
-    const targetStartDate = document.getElementById('callRemarkTargetStartDate')?.value || '';
-    const targetEndDate = document.getElementById('callRemarkTargetEndDate')?.value || '';
-    const radarTargets = getRadarTargets();
-    const isCustomTargetDates = Boolean(
-      (targetStartDate && targetStartDate !== (radarTargets.startDate || '')) ||
-      (targetEndDate && targetEndDate !== (radarTargets.endDate || ''))
-    );
+    try {
+      const remark = (document.getElementById('callRemarkText')?.value || '').trim();
+      const finalRemark = remark || '📞 कॉल पर बातचीत संपन्न';
+      const nextDate = document.getElementById('callRemarkNextDate')?.value || '';
+      const rawTargetStr = (document.getElementById('callRemarkTargetAmount')?.value ?? '').trim();
+      const rawAchievedStr = (document.getElementById('callRemarkAchievedAmount')?.value ?? '').trim();
+      const targetAmt = rawTargetStr === '' ? 0 : Math.max(0, Number(rawTargetStr) || 0);
+      const achievedAmt = rawAchievedStr === '' ? 0 : Math.max(0, Number(rawAchievedStr) || 0);
+      const targetStartDate = document.getElementById('callRemarkTargetStartDate')?.value || '';
+      const targetEndDate = document.getElementById('callRemarkTargetEndDate')?.value || '';
+      const radarTargets = getRadarTargets();
+      const isCustomTargetDates = Boolean(
+        (targetStartDate && targetStartDate !== (radarTargets.startDate || '')) ||
+        (targetEndDate && targetEndDate !== (radarTargets.endDate || ''))
+      );
 
-    const entries = getLocalDiaryEntries();
-    const entry = entries.find(item => (targetId && (item.id === targetId || sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(targetId))) || (activeTarget && sanitize10DigitMobile(item.mobile) === sanitize10DigitMobile(activeTarget.mobile)));
-    if (entry) {
-      if (!entry.activity_log) entry.activity_log = [];
-      entry.activity_log.unshift({
-        type: 'call',
-        remark: finalRemark,
-        target_amount: targetAmt,
-        achieved_amount: achievedAmt,
-        target_start_date: targetStartDate || radarTargets.startDate || '',
-        target_end_date: targetEndDate || radarTargets.endDate || '',
-        timestamp: new Date().toISOString(),
-        next_followup_date: nextDate
-      });
-      if (nextDate) entry.next_followup_date = nextDate;
-      if (targetAmt > 0) {
+      const entries = getLocalDiaryEntries();
+      const entry = findEntryForCallRemarkModal(entries);
+      if (entry) {
+        if (!entry.activity_log) entry.activity_log = [];
+        entry.activity_log.unshift({
+          type: 'call',
+          remark: finalRemark,
+          target_amount: targetAmt,
+          achieved_amount: achievedAmt,
+          target_start_date: targetStartDate || radarTargets.startDate || '',
+          target_end_date: targetEndDate || radarTargets.endDate || '',
+          timestamp: new Date().toISOString(),
+          next_followup_date: nextDate
+        });
+        if (nextDate) entry.next_followup_date = nextDate;
+        // Direct bidirectional update: allows increasing, decreasing, OR resetting to 0
         entry.target_amount = targetAmt;
-        entry.target_dates_custom = isCustomTargetDates;
-        if (isCustomTargetDates) {
-          entry.target_start_date = targetStartDate;
-          entry.target_end_date = targetEndDate;
+        if (targetAmt > 0) {
+          entry.target_dates_custom = isCustomTargetDates;
+          if (isCustomTargetDates) {
+            entry.target_start_date = targetStartDate;
+            entry.target_end_date = targetEndDate;
+          } else {
+            entry.target_start_date = '';
+            entry.target_end_date = '';
+          }
         } else {
+          entry.target_dates_custom = false;
           entry.target_start_date = '';
           entry.target_end_date = '';
         }
+        entry.achieved_amount = achievedAmt;
+        entry.followup_done = true;
+        saveLocalDiaryEntries(entries);
+        syncDiaryToVaultAsync(entries);
+        incrementTodayActionCount('call');
       }
-      if (achievedAmt > 0) entry.achieved_amount = (Number(entry.achieved_amount) || 0) + achievedAmt;
-      entry.followup_done = true;
-      saveLocalDiaryEntries(entries);
-      syncDiaryToVaultAsync(entries);
-
-      // Increment Today's Call Count
-      incrementTodayActionCount('call');
+    } catch (err) {
+      console.warn('saveCallRemark notice:', err);
+    } finally {
+      closeCallRemarkModal();
     }
 
-    closeCallRemarkModal();
-    renderDiaryFollowups();
-    renderTodoPlanner();
-    if (typeof renderGrowthProjection === 'function') renderGrowthProjection();
+    try { if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups(); } catch (_) { }
+    try { if (typeof renderTodoPlanner === 'function') renderTodoPlanner(); } catch (_) { }
+    try { if (typeof renderGrowthProjection === 'function') renderGrowthProjection(); } catch (_) { }
+    try { if (typeof renderAllocatedTargetsList === 'function' && isAllocatedTargetsListOpen) renderAllocatedTargetsList(); } catch (_) { }
 
     // Auto-advance Follow-up Hub Queue to next contact immediately
-    if (typeof hubCurrentQueueIndex !== 'undefined') {
-      const hList = getHubQueueList();
-      if (hList.length > 0) {
-        if (hubCurrentQueueIndex < hList.length - 1) {
-          hubCurrentQueueIndex++;
-        } else {
-          hubCurrentQueueIndex = 0;
+    try {
+      if (typeof hubCurrentQueueIndex !== 'undefined') {
+        const hList = getHubQueueList();
+        if (hList.length > 0) {
+          if (hubCurrentQueueIndex < hList.length - 1) {
+            hubCurrentQueueIndex++;
+          } else {
+            hubCurrentQueueIndex = 0;
+          }
+          updateHubQueueProgressUI();
         }
-        updateHubQueueProgressUI();
       }
-    }
-
-    if (activeQueueList.length > 0 && activeQueueIndex < activeQueueList.length - 1) {
-      activeQueueIndex++;
-      executeCurrentQueueItem();
-    }
+      if (activeQueueList.length > 0 && activeQueueIndex < activeQueueList.length - 1) {
+        activeQueueIndex++;
+        executeCurrentQueueItem();
+      }
+    } catch (_) { }
     if (typeof showToast === 'function') showToast('✅ रिमार्क व टारगेट सुरक्षित हुआ! अगला संपर्क लोड हो गया।', 'success');
   }
 
@@ -7571,11 +8634,16 @@ ${link}
       const tStartEl = document.getElementById('callRemarkTargetStartDate');
       const tEndEl = document.getElementById('callRemarkTargetEndDate');
 
-      if (targetIdInput) targetIdInput.value = entry.id || entry.mobile;
+      if (targetIdInput) {
+        targetIdInput.value = entry.id || entry.mobile || '';
+        targetIdInput.dataset.mobile = sanitize10DigitMobile(entry.mobile || '');
+      }
+      const subBtn = document.getElementById('callRemarkSubmitBtn');
+      if (subBtn) { subBtn.disabled = false; subBtn.textContent = '✓ सुरक्षित करें'; }
       if (targetNameEl) targetNameEl.textContent = `${entry.name} (+91 ${entry.mobile})`;
       if (remarkText) remarkText.value = '';
-      if (targetAmtEl) targetAmtEl.value = entry.target_amount || '';
-      if (achievedAmtEl) achievedAmtEl.value = '';
+      if (targetAmtEl) targetAmtEl.value = entry.target_amount > 0 ? String(entry.target_amount) : '';
+      if (achievedAmtEl) achievedAmtEl.value = entry.achieved_amount > 0 ? String(entry.achieved_amount) : '';
       const effDates = getEffectiveTargetDates(entry);
       if (tStartEl) tStartEl.value = effDates.startDate || '';
       if (tEndEl) tEndEl.value = effDates.endDate || '';
@@ -10677,6 +11745,13 @@ ${link}
     shareTargetForContactOnWhatsApp: shareTargetForContactOnWhatsApp,
     toggleAllocatedTargetsList: toggleAllocatedTargetsList,
     renderAllocatedTargetsList: renderAllocatedTargetsList,
+    updateRetailWeekValue: updateRetailWeekValue,
+    addRetailCalcWeek: addRetailCalcWeek,
+    removeRetailCalcWeek: removeRetailCalcWeek,
+    fillConsumerTargetIntoWeek1: fillConsumerTargetIntoWeek1,
+    updateGenBizValue: updateGenBizValue,
+    updatePowerTeamValue: updatePowerTeamValue,
+    updateTeamCalcPct: updateTeamCalcPct,
     saveCallRemark: saveCallRemark,
     openEditCategoryModal: openEditCategoryModal,
     closeEditCategoryModal: closeEditCategoryModal,
@@ -10728,6 +11803,8 @@ ${link}
     downloadDiaryReport: downloadDiaryReport,
     setIncomeTarget: setIncomeTarget,
     handleCashflowSubmit: handleCashflowSubmit,
+    deleteCashflowItem: deleteCashflowItem,
+    renderCashflowSummary: renderCashflowSummary,
     toggleExpenseCategories: toggleExpenseCategories,
     toggleLegacyTools: toggleLegacyTools,
     markFollowupDone: markFollowupDone,

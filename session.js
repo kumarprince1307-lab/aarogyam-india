@@ -360,9 +360,10 @@
         localStorage.removeItem('AI_PHONEBOOK_CACHE');
         localStorage.removeItem('AI_DIARY_TODAY_COUNTS');
         try {
+            const isMyTeamMobileScopedKey = (key) => /^(AAROGYAM_SMART_DIARY_ENTRIES|AAROGYAM_SMART_CASHFLOW|AI_KHATABOOK_ENTRIES|AI_KB_ENTRIES|AI_DIARY_TODO_TASKS|AI_DIARY_STARRED_CONTACTS|AI_DIARY_TODAY_COUNTS|AI_DIARY_USER_POINTS|AI_SAVED_CUSTOM_MSGS|SMART_ETAILER_RADAR_TARGETS|SMART_ETAILER_INCOME_CALC)_\d{10}$/.test(key);
             for (let i = localStorage.length - 1; i >= 0; i--) {
                 const k = localStorage.key(i);
-                if (k && (
+                if (k && !isMyTeamMobileScopedKey(k) && (
                     k.startsWith('AI_KHATABOOK_') || 
                     k.startsWith('AAROGYAM_SMART_') || 
                     k.startsWith('AI_KB_') || 

@@ -826,9 +826,10 @@
       try { localStorage.removeItem(k); } catch (_) { }
     });
     try {
+      const isMyTeamMobileScopedKey = (key) => /^(AAROGYAM_SMART_DIARY_ENTRIES|AAROGYAM_SMART_CASHFLOW|AI_KHATABOOK_ENTRIES|AI_KB_ENTRIES|AI_DIARY_TODO_TASKS|AI_DIARY_STARRED_CONTACTS|AI_DIARY_TODAY_COUNTS|AI_DIARY_USER_POINTS|AI_SAVED_CUSTOM_MSGS|SMART_ETAILER_RADAR_TARGETS|SMART_ETAILER_INCOME_CALC)_\d{10}$/.test(key);
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i);
-        if (k && (
+        if (k && !isMyTeamMobileScopedKey(k) && (
           k.startsWith('AOI_') ||
           k.startsWith('AI_PURCHASED_') ||
           k.startsWith('AI_KB_') ||
@@ -2113,18 +2114,21 @@
 
     // Passive touchstart / pointerenter listener for links
     document.addEventListener('touchstart', (e) => {
-      const a = e.target.closest('a[href]');
+      const targetEl = (e.target && typeof e.target.closest === 'function') ? e.target : (e.target && e.target.parentElement);
+      const a = targetEl && typeof targetEl.closest === 'function' ? targetEl.closest('a[href]') : null;
       if (a && a.href) prefetchNavigationUrl(a.href);
     }, { passive: true });
 
     document.addEventListener('pointerenter', (e) => {
-      const a = e.target.closest('a[href]');
+      const targetEl = (e.target && typeof e.target.closest === 'function') ? e.target : (e.target && e.target.parentElement);
+      const a = targetEl && typeof targetEl.closest === 'function' ? targetEl.closest('a[href]') : null;
       if (a && a.href) prefetchNavigationUrl(a.href);
     }, { passive: true });
 
     // 3. Instant Visual Feedback & Micro-Haptics on Navigation Clicks
     document.addEventListener('click', (e) => {
-      const a = e.target.closest('.u-nav-tab, .drawer-nav-item-btn, .drawer-sub-link-item, .sakhi-floating-pill, .header-menu-btn, .header-nav-link');
+      const targetEl = (e.target && typeof e.target.closest === 'function') ? e.target : (e.target && e.target.parentElement);
+      const a = targetEl && typeof targetEl.closest === 'function' ? targetEl.closest('.u-nav-tab, .drawer-nav-item-btn, .drawer-sub-link-item, .sakhi-floating-pill, .header-menu-btn, .header-nav-link') : null;
       if (!a || !a.href) return;
 
       try {

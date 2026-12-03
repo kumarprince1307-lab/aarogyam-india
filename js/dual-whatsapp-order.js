@@ -290,6 +290,7 @@
 
     if (totalCount === 0) {
       cancelAutoHideTimer();
+      document.body.classList.remove('aim-wa-cart-open');
       if (drawer) {
         drawer.style.transform = 'translateY(150%) scale(0.9)';
         drawer.style.display = 'none';
@@ -306,6 +307,9 @@
     }
 
     drawer.style.display = 'block';
+    if (document.getElementById('nsMobileBar') || document.querySelector('.ns-mobile-bar')) {
+      document.body.classList.add('aim-has-ns-mobile-bar');
+    }
 
     let totalMrp = 0;
     cartItems.forEach(item => {
@@ -319,6 +323,7 @@
 
     // A) If Minimized: Show Discreet Left-Floating Pill
     if (isDrawerMinimized) {
+      document.body.classList.remove('aim-wa-cart-open');
       drawer.className = 'sticky-order-drawer-wrap minimized-bubble';
       drawer.onmouseenter = null;
       drawer.onmouseleave = null;
@@ -335,6 +340,7 @@
     }
 
     // B) Full Compact Floating Card on Left Side
+    document.body.classList.add('aim-wa-cart-open');
     drawer.className = 'sticky-order-drawer-wrap left-floating-card';
     
     // Pause auto-hide timer when user hovers or interacts with the card
@@ -585,7 +591,7 @@
         border: 1.5px solid #10b981 !important;
         border-radius: 16px !important;
         box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 4px 12px rgba(16,185,129,0.2) !important;
-        z-index: 9995 !important;
+        z-index: 99995 !important;
         padding: 12px 14px !important;
         width: 320px !important;
         max-width: calc(100vw - 40px) !important;
@@ -604,10 +610,22 @@
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
-        z-index: 9995 !important;
+        z-index: 99995 !important;
         width: auto !important;
         transform: translateY(0) scale(1) !important;
         transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      }
+
+      @media (max-width: 768px) {
+        body.aim-has-ns-mobile-bar .sticky-order-drawer-wrap.left-floating-card {
+          bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+          left: 10px !important;
+          width: min(312px, calc(100vw - 68px)) !important;
+        }
+        body.aim-has-ns-mobile-bar .sticky-order-drawer-wrap.minimized-bubble {
+          bottom: calc(144px + env(safe-area-inset-bottom, 0px)) !important;
+          left: 10px !important;
+        }
       }
 
       .compact-order-card-content {
@@ -951,7 +969,9 @@
 
   function initNsMobileBarToggle() {
     const bar = document.getElementById('nsMobileBar') || document.querySelector('.ns-mobile-bar');
-    if (!bar || bar.querySelector('.ns-bar-compress-btn')) return;
+    if (!bar) return;
+    document.body.classList.add('aim-has-ns-mobile-bar');
+    if (bar.querySelector('.ns-bar-compress-btn')) return;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ns-bar-compress-btn';
@@ -962,9 +982,15 @@
     };
     let isCompressed = false;
     try { isCompressed = sessionStorage.getItem('aim_ns_bar_compressed') === '1'; } catch (e) {}
-    syncState(isCompressed);
+    syncState(isCompressed || document.body.classList.contains('aim-wa-cart-open'));
     btn.onclick = function (e) {
       e.stopPropagation();
+      if (document.body.classList.contains('aim-wa-cart-open')) {
+        if (typeof window.minimizeWhatsAppCart === 'function') window.minimizeWhatsAppCart(true);
+        syncState(false);
+        try { sessionStorage.setItem('aim_ns_bar_compressed', '0'); } catch (err) {}
+        return;
+      }
       isCompressed = !bar.classList.contains('ns-mobile-bar--compressed');
       syncState(isCompressed);
       try { sessionStorage.setItem('aim_ns_bar_compressed', isCompressed ? '1' : '0'); } catch (err) {}
