@@ -1,6 +1,28 @@
 {
   "recordings": [
     {
+      "id": "VID_S605447",
+      "format": "short_reel",
+      "platform": "youtube",
+      "channel_id": "CH_AAROGYAM_MAIN",
+      "title": "🌱 ह्यूमिक एसिड क्या है? जड़ों का विकास और मिट्टी की उर्वरता कैसे बढ़ाता है? ‪",
+      "description": "🔥 Biofit Mix Rootx क्या है? जानिए ह्यूमिक एसिड का कमाल और जड़ों के विकास में इसकी भूमिका!\n\nhttps://aarogyamindia.online/aarogyam-sakhi.html\n\n🌱 BIOFIT MIX ROOTX | ह्यूमिक एसिड और जड़ों के विकास की जानकारी",
+      "subject": "Crop Protection",
+      "category": "Crop Protection",
+      "video_url": "https://youtube.com/shorts/ShBQyPB-C7M?si=eiW8MkHCS4EfDnXM",
+      "youtube_url": "https://youtube.com/shorts/ShBQyPB-C7M?si=eiW8MkHCS4EfDnXM",
+      "youtube_id": "ShBQyPB-C7M",
+      "thumbnail": "https://img.youtube.com/vi/ShBQyPB-C7M/hqdefault.jpg",
+      "duration": "0:58",
+      "speaker": "आरोग्यम कृषि विशेषज्ञ",
+      "access_tier": "all",
+      "pinned": false,
+      "priority": 50,
+      "order_type": "normal",
+      "status": "active",
+      "created_at": "2026-12-02T09:44:06.730Z"
+    },
+    {
       "id": "VID_S823695",
       "format": "short_reel",
       "platform": "youtube",
@@ -921,8 +943,7 @@
         "VID_513998",
         "VID_378682",
         "VID_M10001",
-        "VID_S238828",
-        "VID_S478905"
+        "VID_S238828"
       ]
     }
   ]
