@@ -3933,7 +3933,11 @@
           "discount_pct": 0,
           "description": "ब्राह्मी, शंखपुष्पी व ओमेगा-3 DHA चॉकलेट कुकी फ्लेवर में। हाइट ग्रोथ, मजबूत हड्डियां और तेज याददाश्त।",
           "badge": "🧒 बच्चों की लंबाई व तेज दिमाग",
-          "pack_size": "400 gm"
+          "pack_size": "400 gm",
+          "gallery_images": [
+            "/images/products/product-naturamore-kids-400g-424317-5wr6.webp",
+            "/images/products/product-naturamore-kids-400g-437447-uptq.webp"
+          ]
         },
         {
           "id": "ns_health_plus",
@@ -5656,7 +5660,11 @@
           "ingredients": "व्हे प्रोटीन, ब्राह्मी, शंखपुष्पी, ओमेगा-3 डीएचए, विटामिन्स A, B12, C, D व चॉकलेट फ्लेवर",
           "precautions": "4 वर्ष से छोटे बच्चों को न दें। दूध में अच्छी तरह घोलकर ही पिलाएं।",
           "pack_size": "400 gm",
-          "price": 1225
+          "price": 1225,
+          "gallery_images": [
+            "/images/products/product-naturamore-kids-400g-424317-5wr6.webp",
+            "/images/products/product-naturamore-kids-400g-437447-uptq.webp"
+          ]
         },
         {
           "id": "ns_herbs_facewash",
@@ -6711,7 +6719,11 @@
           "pack_size": "400 gm",
           "dose": "1 छोटा चम्मच (10 ग्राम) दिन में एक बार दूध में मिलाकर (4 वर्ष से ऊपर के बच्चों के लिए)।",
           "badge": "🧒 बच्चों की लंबाई व तेज दिमाग",
-          "whatsapp_link": "https://wa.me/917974422572"
+          "whatsapp_link": "https://wa.me/917974422572",
+          "gallery_images": [
+            "/images/products/product-naturamore-kids-400g-424317-5wr6.webp",
+            "/images/products/product-naturamore-kids-400g-437447-uptq.webp"
+          ]
         }
       ],
       "page_kpi_sections": [],
