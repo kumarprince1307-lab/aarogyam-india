@@ -34,7 +34,7 @@ const ROUTES = {
   'webinars': () => import(`./admin-pages-webinars.js?v=34.2`).then(m => m.initWebinars()),
   'webinar-reports': () => import('./admin-pages-webinar-reports.js?v=33.6').then(m => m.initWebinarReports()),
   'webinar-leads': () => import('./admin-pages-webinar-reports.js?v=33.6').then(m => m.initWebinarReports()),
-  'tube-studio': () => import('./admin-pages-tube-studio.js?v=2.0').then(m => m.initTubeStudio()),
+  'tube-studio': () => import('./admin-pages-tube-studio.js?v=3.0').then(m => m.initTubeStudio()),
   'page-studio': () => import('./admin-pages-page-studio.js?v=1.0').then(m => m.initPageStudio()),
   'landing-page-control': () => import('./admin-pages-landing-page-control.js?v=2.0').then(m => m.initLandingPageControl()),
   'admin-app': () => import('./admin-pages-admin-app.js').then(m => m.initAdminApp()),
