@@ -84,12 +84,24 @@
   // -------------------------------------------------------------
   // 1. DATA LOADER (CENTRAL SERVER JSON SINGLE SOURCE OF TRUTH)
   // -------------------------------------------------------------
-  async function loadToastsConfigAndItems() {
+  let lastConfigFetchTs = 0;
+  let configFetchInFlight = null;
+
+  async function loadToastsConfigAndItems(force = false) {
+    const now = Date.now();
+    if (!force && lastConfigFetchTs && (now - lastConfigFetchTs < 300000)) {
+      return;
+    }
+    if (configFetchInFlight) return configFetchInFlight;
+
+    configFetchInFlight = (async () => {
+    try {
     let serverLoaded = false;
     try {
-      const cacheBust = Date.now();
-      const res = await fetch('/data/store-shelves-config.json?v=' + cacheBust);
+      const cacheBucket = Math.floor(Date.now() / 300000);
+      const res = await fetch('/data/store-shelves-config.json?v=' + cacheBucket);
       if (res.ok) {
+        lastConfigFetchTs = Date.now();
         const json = await res.json();
         serverLoaded = true;
         if (json.toasts_config) {
@@ -149,6 +161,11 @@
         }
       ];
     }
+    } finally {
+      configFetchInFlight = null;
+    }
+    })();
+    return configFetchInFlight;
   }
 
   // -------------------------------------------------------------
@@ -866,8 +883,12 @@
       }
     });
 
-    // Check periodically for fresh pushes from admin across all active mobile clients
-    setInterval(loadToastsConfigAndItems, 45000);
+    // Check periodically (every 5 minutes, only when tab is visible) to save egress
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadToastsConfigAndItems();
+      }
+    }, 300000);
   }
 
   if (document.readyState === 'loading') {

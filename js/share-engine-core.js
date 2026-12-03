@@ -123,11 +123,20 @@ class UniversalShareEngine {
     // Handle incoming visitors via shared link (Click & Visit)
     handleIncomingAttribution() {
         const urlParams = new URLSearchParams(window.location.search);
-        const incomingShareId = urlParams.get('share_id');
+        const incomingShareId = (urlParams.get('share_id') || urlParams.get('ref') || urlParams.get('share_token') || '').trim();
 
         if (incomingShareId) {
             // Save incoming share_id to localStorage so registration can use it later
+            localStorage.setItem('AOI_REFERRER_ID', incomingShareId);
             localStorage.setItem('AI_PENDING_REFERRAL', incomingShareId);
+
+            const curPath = (window.location.pathname || '/').toLowerCase();
+            const sessKey = `AI_CLICK_LOGGED_${incomingShareId.toUpperCase()}_${curPath}`;
+            if (window.__AI_CLICK_LOGGED__ || sessionStorage.getItem(sessKey) === '1') {
+                return;
+            }
+            window.__AI_CLICK_LOGGED__ = true;
+            sessionStorage.setItem(sessKey, '1');
 
             // ==========================================
             // 2. TRACK 'click' & 'visit' EVENTS IN SUPABASE
@@ -138,7 +147,8 @@ class UniversalShareEngine {
                 trackAttributionEvent({
                     event_type: 'click',
                     share_token: incomingShareId,
-                    referral_code: incomingShareId
+                    referral_code: incomingShareId,
+                    asset_id: window.location.pathname || '/'
                 });
 
                 // Track Visit
@@ -146,7 +156,8 @@ class UniversalShareEngine {
                 trackAttributionEvent({
                     event_type: 'visit',
                     share_token: incomingShareId,
-                    referral_code: incomingShareId
+                    referral_code: incomingShareId,
+                    asset_id: window.location.pathname || '/'
                 });
             }
         }

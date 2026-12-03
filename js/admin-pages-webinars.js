@@ -509,6 +509,29 @@ export async function initWebinars() {
         </div>
       </div>
 
+      <!-- YouTube Studio Live Summary Strip for Upload & Analytics Hub -->
+      <div id="adm_tube_studio_summary" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:14px;">
+        <div style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:10px 12px;">
+          <div style="font-size:0.72rem; color:#94a3b8; font-weight:700;">👁️ कुल असली व्यूज</div>
+          <div id="adm_studio_total_views" style="font-size:1.3rem; font-weight:900; color:#38bdf8;">0</div>
+        </div>
+        <div style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:10px 12px;">
+          <div style="font-size:0.72rem; color:#94a3b8; font-weight:700;">⏱️ कुल वॉच टाइम</div>
+          <div id="adm_studio_total_watch" style="font-size:1.3rem; font-weight:900; color:#10b981;">0m</div>
+        </div>
+        <div style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:10px 12px;">
+          <div style="font-size:0.72rem; color:#94a3b8; font-weight:700;">❤️ कुल लाइक्स</div>
+          <div id="adm_studio_total_likes" style="font-size:1.3rem; font-weight:900; color:#f43f5e;">0</div>
+        </div>
+        <div style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:10px 12px;">
+          <div style="font-size:0.72rem; color:#94a3b8; font-weight:700;">💬 कुल कमेंट्स</div>
+          <div id="adm_studio_total_comments" style="font-size:1.3rem; font-weight:900; color:#a855f7;">0</div>
+        </div>
+        <div style="background:linear-gradient(135deg,#991b1b,#450a0a); border:1px solid #ef4444; border-radius:10px; padding:10px 12px; display:flex; align-items:center; justify-content:center;">
+          <a href="#tube-studio" data-route="tube-studio" style="color:#fff; text-decoration:none; font-weight:800; font-size:0.8rem; text-align:center;">📊 पूरा YouTube Studio एनालिटिक्स खोलें &rarr;</a>
+        </div>
+      </div>
+
       <!-- Real-time Live Search & Filter Bar -->
       <div style="background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 16px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
         <div style="flex: 1.4; min-width: 200px; position: relative;">
@@ -549,6 +572,7 @@ export async function initWebinars() {
               <th style="padding: 12px 10px; width: 140px;">फॉर्मेट / चैनल</th>
               <th style="padding: 12px 10px;">शीर्षक एवं विवरण</th>
               <th style="padding: 12px 10px; width: 130px;">श्रेणी व अवधि</th>
+              <th style="padding: 12px 10px; width: 170px;">📊 YouTube Studio आँकड़े</th>
               <th style="padding: 12px 10px; text-align: right; width: 180px;">एक्शन</th>
             </tr>
           </thead>
@@ -809,6 +833,7 @@ export async function initWebinars() {
   // INITIALIZE DATA & EVENT BINDINGS
   // -------------------------------------------------------------
   let serverRecordingIds = new Set();
+  let liveTubeStatsMap = {};
 
   function updateTubeSyncBanner(errorMsg = '') {
     const banner = document.getElementById('adm-tube-sync-banner');
@@ -902,6 +927,36 @@ export async function initWebinars() {
         if (Array.isArray(p) && p.length > 0) allPlaylists = p;
       }
     } catch(e) {}
+
+    // 4. Fetch live AarogyamTube Stats from Supabase for Studio View (Zero-Egress compact columns)
+    try {
+      const sbUrl = 'https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/tube_video_stats?select=video_id,views,likes,comments_count,total_watch_seconds,completions&limit=400';
+      const sbKey = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
+      const stRes = await fetch(sbUrl, { headers: { 'apikey': sbKey, 'Authorization': `Bearer ${sbKey}` } });
+      if (stRes.ok) {
+        const stArr = await stRes.json();
+        if (Array.isArray(stArr)) {
+          liveTubeStatsMap = {};
+          let sumV = 0, sumW = 0, sumL = 0, sumC = 0;
+          stArr.forEach(s => {
+            if (!s || !s.video_id) return;
+            liveTubeStatsMap[s.video_id] = s;
+            sumV += Number(s.views || 0);
+            sumW += Number(s.total_watch_seconds || 0);
+            sumL += Number(s.likes || 0);
+            sumC += Number(s.comments_count || 0);
+          });
+          const elV = document.getElementById('adm_studio_total_views');
+          const elW = document.getElementById('adm_studio_total_watch');
+          const elL = document.getElementById('adm_studio_total_likes');
+          const elC = document.getElementById('adm_studio_total_comments');
+          if (elV) elV.textContent = sumV.toLocaleString('hi-IN');
+          if (elW) elW.textContent = Math.round(sumW / 60).toLocaleString('hi-IN') + 'm';
+          if (elL) elL.textContent = sumL.toLocaleString('hi-IN');
+          if (elC) elC.textContent = sumC.toLocaleString('hi-IN');
+        }
+      }
+    } catch (_) { }
 
     populateMasterWebinarForm();
     renderSectionsList();
@@ -1373,7 +1428,7 @@ export async function initWebinars() {
     if (filteredList.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="6" style="text-align: center; padding: 26px; color: var(--admin-muted);">
+          <td colspan="7" style="text-align: center; padding: 26px; color: var(--admin-muted);">
             ${allRecordings.length === 0 ? 'लाइब्रेरी में अभी कोई वीडियो नहीं है।' : '🔍 खोजे गए फ़िल्टर के अनुसार कोई वीडियो नहीं मिला।'}
           </td>
         </tr>
@@ -1423,10 +1478,10 @@ export async function initWebinars() {
               ${r.priority ? `<span style="font-size: 0.65rem; background: #8b5cf6; color: #fff; padding: 1px 5px; border-radius: 3px; font-weight: 700;">🔢 P:${r.priority}</span>` : ''}
             </div>
           </td>
-          <td style="padding: 10px;">
-            <div style="font-weight: 700; color: #f8fafc; font-size: 0.88rem;">${r.title}</div>
+          <td style="padding: 10px; max-width: 260px;">
+            <div style="font-weight: 700; color: #f8fafc; font-size: 0.88rem; white-space: normal; word-break: break-word;">${r.title}</div>
             <div style="font-size: 0.74rem; color: #64748b;">${r.speaker || 'आरोग्यम विशेषज्ञ'}</div>
-            ${r.description ? `<div style="font-size: 0.72rem; color: #94a3b8; margin-top: 2px; display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;">${r.description}</div>` : ''}
+            ${r.description ? `<div style="font-size: 0.72rem; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px;">${r.description}</div>` : ''}
           </td>
           <td style="padding: 10px;">
             <span style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 0.74rem; color: #cbd5e1; font-weight: 700;">
@@ -1435,6 +1490,22 @@ export async function initWebinars() {
             <div style="color: #94a3b8; font-family: monospace; font-size: 0.75rem; margin-top: 4px;">
               ⏱️ ${r.duration || '0:58'}
             </div>
+          </td>
+          <td style="padding: 10px; font-size: 0.76rem; white-space: nowrap;">
+            ${(() => {
+              const st = liveTubeStatsMap[r.id] || liveTubeStatsMap[r.youtube_id] || {};
+              const v = Number(st.views || 0);
+              const l = Number(st.likes || 0);
+              const c = Number(st.comments_count || 0);
+              const ws = Number(st.total_watch_seconds || 0);
+              const wStr = ws >= 60 ? `${Math.round(ws / 60)}m` : `${ws}s`;
+              return `
+                <div style="display:flex; flex-direction:column; gap:3px;">
+                  <div><strong style="color:#38bdf8;">👁️ ${v}</strong> <span style="color:#64748b;">•</span> <strong style="color:#10b981;">⏱️ ${wStr}</strong></div>
+                  <div><strong style="color:#f43f5e;">❤️ ${l}</strong> <span style="color:#64748b;">•</span> <strong style="color:#a855f7;">💬 ${c}</strong></div>
+                </div>
+              `;
+            })()}
           </td>
           <td style="padding: 10px; text-align: right; white-space: nowrap;">
             <button type="button" onclick="window.moveRecordingItem(${actualIdx}, -1)" class="admin-button small-button" style="background: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid #3b82f6; padding: 4px 8px; font-weight: 800; margin-right: 3px;" title="ऊपर ले जाएं" ${actualIdx === 0 ? 'disabled style="opacity:0.3;"' : ''}>▲</button>

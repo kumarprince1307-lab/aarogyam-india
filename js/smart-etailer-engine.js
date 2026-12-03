@@ -1263,6 +1263,14 @@
     // 0. Instant Cache-First Render (0.01s instant UI without network delay)
     renderCachedOrEmptyTeam();
 
+    const teamSyncKey = 'AI_TEAM_PROFILES_SYNC_TS_' + (myMob || myShareId || 'anon');
+    try {
+      const lastTeamSync = Number(sessionStorage.getItem(teamSyncKey) || 0);
+      if (lastTeamSync && (Date.now() - lastTeamSync < 300000) && localStorage.getItem('AI_DIRECT_REFERRALS_CACHE') !== null) {
+        return;
+      }
+    } catch (_) { }
+
     // 1. Fetch from Supabase profiles (UUID-safe and REST fallback enabled)
     try {
       const isUuid = (str) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ''));
@@ -1281,6 +1289,9 @@
             fetch(qUrl, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } })
               .then(r => r.json())
               .then(d => {
+                if (Array.isArray(d)) {
+                  try { sessionStorage.setItem(teamSyncKey, String(Date.now())); } catch (_) { }
+                }
                 if (Array.isArray(d) && d.length > 0) {
                   localStorage.setItem('AI_DIRECT_REFERRALS_CACHE', JSON.stringify(d));
                   renderTeamCardsHtml(d);
@@ -1298,6 +1309,7 @@
           const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
           client.from('profiles').select('id, full_name, mobile, district, address, share_id, referral_mobile, referral_code, referred_by, is_active, role, membership_level, created_at').or(filterStr).order('created_at', { ascending: false }).limit(1000).then(({ data, error }) => {
             if (!error && data && data.length > 0) {
+              try { sessionStorage.setItem(teamSyncKey, String(Date.now())); } catch (_) { }
               localStorage.setItem('AI_DIRECT_REFERRALS_CACHE', JSON.stringify(data));
               renderTeamCardsHtml(data);
               if (typeof renderEntryPageContactList === 'function') renderEntryPageContactList(1);
@@ -2100,18 +2112,22 @@
     if (savedCfg) diaryGlobalConfig = { ...diaryGlobalConfig, ...JSON.parse(savedCfg) };
   } catch (_) { }
 
-  // Sync Global Quotas in Background once
+  // Sync Global Quotas in Background once (15-min sessionStorage guard)
   try {
-    fetch('https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/site_configs?key=eq.SMART_ETAILER_GLOBAL_CONFIG&limit=1', {
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Accept': 'application/json' }
-    }).then(r => r.json()).then(arr => {
-      if (Array.isArray(arr) && arr[0] && arr[0].value) {
-        const val = typeof arr[0].value === 'string' ? JSON.parse(arr[0].value) : arr[0].value;
-        diaryGlobalConfig = { ...diaryGlobalConfig, ...val };
-        localStorage.setItem('SMART_ETAILER_GLOBAL_CONFIG', JSON.stringify(diaryGlobalConfig));
-        updateDiaryHeroLevel();
-      }
-    }).catch(() => { });
+    const lastGlobalCfgSync = Number(sessionStorage.getItem('AI_GLOBAL_CFG_SYNC_TS') || 0);
+    if (!lastGlobalCfgSync || (Date.now() - lastGlobalCfgSync >= 900000) || !localStorage.getItem('SMART_ETAILER_GLOBAL_CONFIG')) {
+      fetch('https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/site_configs?key=eq.SMART_ETAILER_GLOBAL_CONFIG&select=value&limit=1', {
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Accept': 'application/json' }
+      }).then(r => r.json()).then(arr => {
+        try { sessionStorage.setItem('AI_GLOBAL_CFG_SYNC_TS', String(Date.now())); } catch (_) { }
+        if (Array.isArray(arr) && arr[0] && arr[0].value) {
+          const val = typeof arr[0].value === 'string' ? JSON.parse(arr[0].value) : arr[0].value;
+          diaryGlobalConfig = { ...diaryGlobalConfig, ...val };
+          localStorage.setItem('SMART_ETAILER_GLOBAL_CONFIG', JSON.stringify(diaryGlobalConfig));
+          updateDiaryHeroLevel();
+        }
+      }).catch(() => { });
+    }
   } catch (_) { }
 
   function getScopedDiaryKey(baseName) {
@@ -10380,6 +10396,14 @@ ${link}
       }
       if (!myMob || myMob.length < 10) return;
 
+      const kbSyncKey = 'AI_KB_SYNC_TS_' + myMob;
+      try {
+        const lastKbSync = Number(sessionStorage.getItem(kbSyncKey) || 0);
+        if (lastKbSync && (Date.now() - lastKbSync < 300000)) {
+          return;
+        }
+      } catch (_) { }
+
       console.log('🔄 Fetching live Khatabook entries from Supabase for mobile:', myMob);
       let fetchedRows = null;
 
@@ -10391,7 +10415,8 @@ ${link}
             .from('khatabook_entries')
             .select('*')
             .or('distributor_mobile.eq.' + myMob + ',customer_mobile.eq.' + myMob)
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false })
+            .limit(500);
           if (!error && Array.isArray(data)) {
             fetchedRows = data;
           } else if (error) {
@@ -10405,7 +10430,7 @@ ${link}
       // Method 2: Guaranteed Direct REST API Fallback
       if (!fetchedRows && typeof fetch === 'function') {
         try {
-          const queryUrl = sbUrl + '?or=(distributor_mobile.eq.' + myMob + ',customer_mobile.eq.' + myMob + ')&order=created_at.desc';
+          const queryUrl = sbUrl + '?or=(distributor_mobile.eq.' + myMob + ',customer_mobile.eq.' + myMob + ')&order=created_at.desc&limit=500';
           const res = await fetch(queryUrl, {
             headers: {
               'apikey': sbKey,
@@ -10421,6 +10446,7 @@ ${link}
       }
 
       if (Array.isArray(fetchedRows)) {
+        try { sessionStorage.setItem(kbSyncKey, String(Date.now())); } catch (_) { }
         console.log('✅ Loaded ' + fetchedRows.length + ' live Khatabook entries from Supabase cloud!');
         const local = getKbEntries();
         const mergedMap = new Map();
@@ -10448,6 +10474,7 @@ ${link}
   async function loadCloudSurveysIntoDiary() {
     try {
       const myMob = getUserMobile();
+      try { if (myMob) sessionStorage.removeItem('AI_KB_SYNC_TS_' + myMob); } catch (_) { }
       if (!myMob) return;
 
       const myShareId = getAppUserShareId();
@@ -10581,6 +10608,7 @@ ${link}
 
     try {
       const myMob = getUserMobile();
+      try { if (myMob) sessionStorage.removeItem('AI_KB_SYNC_TS_' + myMob); } catch (_) { }
       const payload = {
         distributor_mobile: entry.distributor_mobile || myMob || '9999999999',
         distributor_name: entry.distributor_name || getUserDisplayName(),
@@ -12036,6 +12064,7 @@ ${link}
       item.customer_name !== targetName
     );
     saveKbEntries(entries);
+    try { const myMob = getUserMobile(); if (myMob) sessionStorage.removeItem('AI_KB_SYNC_TS_' + myMob); } catch (_) { }
 
     // Delete from Supabase in background
     const client = getActiveDbClient();
@@ -12062,6 +12091,7 @@ ${link}
     let entries = getKbEntries();
     entries = entries.filter(e => e.id !== txId);
     saveKbEntries(entries);
+    try { const myMob = getUserMobile(); if (myMob) sessionStorage.removeItem('AI_KB_SYNC_TS_' + myMob); } catch (_) { }
 
     // Delete from Supabase
     const client = getActiveDbClient();
@@ -13174,6 +13204,13 @@ ${link}
   // -------------------------------------------------------------
   async function syncRemoteAdminSettings() {
     try {
+      try {
+        const lastSync = Number(sessionStorage.getItem('AI_SITE_CONFIGS_SYNC_TS') || 0);
+        if (lastSync && (Date.now() - lastSync < 900000) && localStorage.getItem('AI_ADMIN_SMART_ETAILER_CONFIG')) {
+          return;
+        }
+      } catch (_) { }
+
       const client = getActiveDbClient();
       if (client) {
         const { data } = await client
@@ -13181,6 +13218,7 @@ ${link}
           .select('key, value');
 
         if (data && Array.isArray(data)) {
+          try { sessionStorage.setItem('AI_SITE_CONFIGS_SYNC_TS', String(Date.now())); } catch (_) { }
           data.forEach(row => {
             if (row.key === 'smart_etailer_config' && row.value) {
               const remoteConfig = row.value;

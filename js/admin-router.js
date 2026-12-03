@@ -30,10 +30,12 @@ const ROUTES = {
   'broadcast': () => import('./admin-pages-reports.js?v=21.0').then(m => (m.initReports ? m.initReports() : m.renderReports(document.getElementById('page-content')))),
   'google-leads': () => import('./admin-pages-google-leads.js?v=1.0').then(m => m.initGoogleLeads()),
   'auto-whatsapp': () => import('./admin-pages-auto-whatsapp.js?v=1.0').then(m => m.initAutoWhatsapp()),
-  'all-webinars': () => import(`./admin-pages-webinars.js?v=34.1`).then(m => m.initWebinars()),
-  'webinars': () => import(`./admin-pages-webinars.js?v=34.1`).then(m => m.initWebinars()),
-  'webinar-reports': () => import('./admin-pages-webinar-reports.js?v=33.5').then(m => m.initWebinarReports()),
-  'webinar-leads': () => import('./admin-pages-webinar-reports.js?v=33.5').then(m => m.initWebinarReports()),
+  'all-webinars': () => import(`./admin-pages-webinars.js?v=34.2`).then(m => m.initWebinars()),
+  'webinars': () => import(`./admin-pages-webinars.js?v=34.2`).then(m => m.initWebinars()),
+  'webinar-reports': () => import('./admin-pages-webinar-reports.js?v=33.6').then(m => m.initWebinarReports()),
+  'webinar-leads': () => import('./admin-pages-webinar-reports.js?v=33.6').then(m => m.initWebinarReports()),
+  'tube-studio': () => import('./admin-pages-tube-studio.js?v=2.0').then(m => m.initTubeStudio()),
+  'page-studio': () => import('./admin-pages-page-studio.js?v=1.0').then(m => m.initPageStudio()),
   'landing-page-control': () => import('./admin-pages-landing-page-control.js?v=2.0').then(m => m.initLandingPageControl()),
   'admin-app': () => import('./admin-pages-admin-app.js').then(m => m.initAdminApp()),
   'smart-etailer': () => import('./admin-pages-smart-etailer.js?v=20261203_v43').then(m => m.initSmartEtailerAdmin()),
@@ -80,6 +82,9 @@ const ROUTE_ALIASES = {
   'announcements': 'promotions',
   'sakhi-ai': 'sakhi-ai-hub',
   'sakhi': 'sakhi-ai-hub',
+  'aarogyamtube-studio': 'tube-studio',
+  'youtube-studio': 'tube-studio',
+  'tube-analytics': 'tube-studio',
   'help': 'support'
 };
 

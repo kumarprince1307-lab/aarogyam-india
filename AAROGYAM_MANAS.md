@@ -608,6 +608,95 @@
 - **लोकल कैशे + मैनुअल `🔄 Refresh`:** एडमिन पैनल पहले लोकल कैशे (`AI_ADMIN_COACHING_CACHE_V1`) से खुलेगा और केवल `Refresh` दबाने पर ही Supabase से ताज़ा डेटा लेगा।
 - **नाम व सर्वे संख्या फ़िल्टर + आसान हिंदी WhatsApp कोचिंग:** एडमिन किसी भी यूज़र को चुनकर उसका टारगेट, अचीव, कुल सर्वे बनाम बाँटे गए टारगेट देख सकेगा, तथा यूज़र को और उसके नीचे प्रत्येक साथी को **Aarogyam India की ओर से आसान बोलचाल की हिंदी में Netsurf टारगेट रिमाइंडर WhatsApp** भेज सकेगा; साथ ही `#all-surveys` में प्रत्येक सर्वे के असली यूज़र की पहचान व सही `+91` WhatsApp लिंक दिखेगा।
 
+---
+
+## XXXIII. सार्वभौमिक शेयर-क्लिक, AAROGYAMTUBE YOUTUBE-STUDIO एनालिटिक्स एवं जीरो-एग्रेस यूज़र व्यवहार संविधान (SHARE-CLICK, YOUTUBE-STUDIO ANALYTICS & USER BEHAVIOR DOCTRINE)
+> **लागू तिथि:** 03 दिसंबर 2026 | **स्थिति:** संविधान में पूर्णतः संहिताबद्ध स्थायी नियम (Strictly Immutable)
+
+### 1. शुद्ध शेयर, लिंक-क्लिक व प्रोफ़ाइल रिपोर्टिंग नियम (100% Real `share_logs` & Zero Fake Floors):
+- **समान डेटाबेस स्कीमा (`share_logs`):** सभी शेयर मोडल (`universal-nav-drawer.js`, `share-engine-core.js`, `book-marketing-card.js`, `ucas-app.js`, `tube.html`) केवल वैध कॉलम्स (`share_token`, `referral_code`, `event_type`, `share_channel`, `asset_type`, `asset_id`, `asset_title`, `landing_url`) में ही लिखेंगे; गायब `increment_share_count` RPC व अमान्य `page`/`url` कॉलम्स पर निर्भर नहीं होंगे।
+- **नकली बेसलाइन निषिद्ध (Zero Hardcoded Floors):** User Profile (`ucas-db.js`), सखी पासबुक (`aarogyam-sakhi-ai.js`) व एडमिन कन्वर्जन (`admin-pages-reports.js`) में `283`/`474`/`875`/`defaultPromoters`/`charCode % 4` जैसे नकली आँकड़े निषिद्ध हैं; केवल वास्तविक `share_logs` व सर्वर-एग्रीगेटेड **`get_share_stats_summary()`** RPC (`database/15_share_stats_rpc.sql`) से ही गिनती होगी।
+- **10-शेयर चैलेंज अपरिवर्तित:** `AarogyamPromotionGateway.recordShareAction()` व वॉलिट रिवॉर्ड सिस्टम पूरी तरह सुरक्षित रहेगा।
+
+### 2. AarogyamTube पब्लिक बनाम एडमिन YouTube-Studio सत्यता नियम:
+- **डेटाबेस शुद्धता बनाम पब्लिक डिस्प्ले:** `tube_video_stats` टेबुल में हमेशा वास्तविक `0+` गिनती (`views`, `likes`, `comments_count`, `total_watch_seconds`) ही सेव होगी। पब्लिक पोर्टल (`tube.html`) पर Watch Time छिपाकर केवल **`1000 + असली व्यूज`** व **`10 + असली लाइक्स`** 5-मिनट `sessionStorage` कैशे से प्रदर्शित होंगे।
+- **एडमिन 4-स्थान दृश्यता:** वास्तविक YouTube-Studio आँकड़े Dashboard (`admin-pages-dashboard.js` टॉप), वीडियो अपलोड हब (`admin-pages-webinars.js`), यूज़र विवरण (`admin-pages-user-details.js`), वेबिनार रिपोर्ट (`admin-pages-webinar-reports.js`), व Marketing Hub Studio (`admin-pages-reports.js`) पाँचों जगह दिखेंगे।
+
+### 3. पेज समय, यूज़र व्यवहार व AI Brain जीरो-एग्रेस नियम (`database/16_user_behavior_and_analytics_rpc.sql`):
+- **अतिरिक्त विज़िट गिनती निषिद्ध:** पेज छोड़ते/छुपाते समय (`visibilitychange` / `pagehide` / `beforeunload`) `aarogyam-telemetry.js` केवल **`increment_page_duration()`** (`keepalive: true`) से समय जोड़ेगा, जिससे `page_visit_stats.visits` दोबारा न बढ़े।
+- **कॉम्पैक्ट व्यवहार व रुचि एग्रीगेशन:** **`user_behavior_events`** (`log_user_behavior` 0-egress RPC) व **`get_user_interest_summary()`** RPC द्वारा ही किस यूज़र ने क्या देखा/लाइक किया व किस विषय में रुचि है — ट्रैक होगा।
+- **ऑपरेशनल जीरो-एग्रेस कैश गार्ड:** `recent-purchase-toast.js` (5-मिनट बकेट/पोलिंग), `smart-etailer-engine.js` (टीम व खाताबुक 5-मिनट + `site_configs` 15-मिनट कैश), व `team-security-guard.js` (अनलॉक्ड वॉल्ट 5-मिनट कैश) बिना UI या `surveys` टेबुल बदले सक्रिय रहेंगे।
+
+---
+
+## XXXIV. आगामी मास्टर टू-डू रोडमैप (NEXT PROJECT TO-DO): CENTRAL AI BRAIN & AUTO-PERSONALIZATION
+> **दर्ज तिथि:** 03 दिसंबर 2026 | **स्थिति:** टू-डू में सुरक्षित (24-घंटे के लाइव Share/Tube/Page डेटा व Egress सत्यापन के बाद प्रारंभ किया जाएगा)
+
+### 1. मुख्य लक्ष्य (1 केंद्रीय दिमाग़ `user_ai_brain`, बाकी सभी पेरिफेरल):
+- **Phase 1 (`database/17_central_ai_brain.sql`):** `public.user_ai_brain` (प्रति यूज़र 1 कॉम्पैक्ट रो: `score_agri`, `score_dairy`, `score_health`, `score_netsurf`, `score_business`, `primary_domain`, `user_nature`, `buyer_temperature`, `top_topics`, `recommended_book_id`, `recommended_video_id`, `recommended_page`) + Zero-Egress `upsert_user_brain_signal()` व `rebuild_user_ai_brain_from_history()` RPC।
+- **Phase 2 (सभी 111 पेजों के Sensors जोड़ना):** `universal-nav-drawer.js` / कॉमन लोडर द्वारा सभी पब्लिक पेजों (42+ कंटेंट पेज व My Team के 5 पेजों सहित) पर `aarogyam-telemetry.js` सुनिश्चित करना, तथा `ai-user-intent-brain.js` को `localStorage` कैद से हटाकर 15-मिनट कैश वाले असली `user_ai_brain` से जोड़ना।
+- **Phase 3 (4 स्वतः पर्सनलाइज्ड आउटपुट — No Manual Work):**
+  1. **AarogyamTube (`tube.html`):** प्रत्येक यूज़र के `primary_domain` व `top_topics` के अनुसार वीडियो व रील्स की होम सीक्वेंसिंग (सबसे पहले उसकी रुचि के विषय वाले नए वीडियो)।
+  2. **नया `video_toast` व Smart Toast (`recent-purchase-toast.js`):** Round-Robin की जगह यूज़र की रुचि के हिसाब से Video Toast (`/tube.html?vid=...`), E-Book Toast और Sakhi Question Toast (Landing/Reader/Checkout सुरक्षा नियम अपरिवर्तित)।
+  3. **Smart User Notifications (`user-notifications.js`):** रोज़ 1-बार Auto Video/Topic Notification व `target_domain` आधारित Broadcast फ़िल्टरिंग।
+  4. **Aarogyam Sakhi AI (`aarogyam-sakhi-ai.js`):** 360° Brain समरी पढ़कर स्मार्ट स्वागत व प्रतिक्रिया के अंत में सटीक 1 वीडियो + 1 ई-बुक कार्ड।
+- **Phase 4 (`admin/ai-brain.html` + Daily AI Calling/WA Queue):** नया **`🧠 Central AI Brain Hub`** पेज — जहाँ हर यूज़र का 360° स्वभाव, Hot/Warm/Cold स्कोर, आख़िरी गतिविधियाँ और **रोज़ के लिए ऑटो-लिखे गए WhatsApp संदेश + 1-क्लिक Calling कतार** उपलब्ध रहेगी।
+
+---
+
+## XXXV. 24-घंटे लाइव डेटा व ईग्रेस सत्यापन बेसलाइन (REAL-TIME DATA SNAPSHOT)
+> **सत्यापन समय:** `2026-12-03 14:32 IST` | **स्रोत:** लाइव Supabase REST API (`count=exact` एवं पूर्ण रो योग) — **04 दिसंबर 2026 को 24 घंटे बाद क्रॉस-चेक हेतु संदर्भ मान**
+
+### 1. सभी प्रमुख टेबल्स की लाइव संख्या (Baseline Counts):
+| टेबुल / इवेंट | आज की संख्या (`03-Dec-2026`) | 24 घंटे बाद क्या जांचना है? |
+| :--- | :--- | :--- |
+| **`profiles` (कुल जॉइन यूज़र)** | **573** (`Active: 213`) | नए रजिस्ट्रेशन सही जुड़ रहे हैं या नहीं |
+| **`share_logs` (कुल लॉग्स)** | **1,934** | सभी शेयर, क्लिक, विज़िट, रजिस्ट्रेशन जुड़ना |
+| — `event_type = 'share'` | **288** | पेज/बुक/वीडियो शेयर करने पर बढ़ना |
+| — `event_type = 'click'` | **565** | शेयर किए लिंक को दूसरे ब्राउज़र में खोलने पर बढ़ना |
+| — `event_type = 'visit'` | **564** | लैंडिंग/प्रोमो विज़िट्स |
+| — `event_type = 'registration'` | **495** | रेफरल से नए जुड़ाव |
+| — Video Shares (`asset_type='video'`) | **0** *(नया टैग Push के बाद गिनना शुरू होगा)* | वीडियो शेयर बटन दबाने पर बढ़ना चाहिए |
+| **`surveys` (लीड्स/सर्वे)** | **75** | सर्वे व लैंडिंग लीड्स |
+| **`purchases` (कुल खरीद)** | **250** | सफल ऑर्डर |
+| **`khatabook_entries`** | **19** | खाताबुक एंट्री व सिंक |
+| **`user_behavior_events` (नई टेबुल)** | **43** | वीडियो View/Like/Watch व पेज समय एंट्री बढ़ना |
+
+### 2. AarogyamTube (`tube_video_stats`) का लाइव डेटा:
+- **कुल ट्रैक वीडियो:** `50` | **कुल Views:** `1,197` | **कुल 100% Complete:** `64` | **कुल Likes:** `14` | **कुल Comments:** `8` | **कुल Watch Time:** `4,468 सेकंड (~74.5 मिनट)`
+- **Top 10 वीडियो बेसलाइन:**
+  1. `VID_S432998`: views=`114`, likes=`0`, comments=`0`, watch=`60s` (*#NPK IN #dripirrigation*)
+  2. `VID_S041329`: views=`90`, likes=`1`, comments=`1`, watch=`166s` (*सब्जी की खेती का डॉक्टर बुक क्यों खरीदे*)
+  3. `VID_S019796`: views=`89`, likes=`1`, comments=`2`, watch=`546s` (*टमाटर को रोगों से कैसे बचाए*)
+  4. `VID_187128`: views=`82`, likes=`1`, comments=`1`, watch=`255s` (*जोड़ों के दर्द से राहत!*)
+  5. `VID_242806`: views=`63`, likes=`1`, comments=`0`, watch=`248s` (*Joint pain se paresan hai*)
+  6. `VID_082318`: views=`59`, likes=`0`, comments=`0`, watch=`60s` (*Yadi aap joint pain se paresan*)
+  7. `VID_S238828`: views=`50`, likes=`1`, comments=`0`, watch=`244s` (*आपकी अपनी FREE AI सखी*)
+  8. `VID_S706483`: views=`41`, likes=`0`, comments=`0`, watch=`0s` (*सावधान किसान!*)
+  9. `VID_S771406`: views=`36`, likes=`0`, comments=`0`, watch=`60s` (*क्या आप जॉइंट पेन से परेशान*)
+  10. `VID_S540013`: views=`34`, likes=`1`, comments=`1`, watch=`180s` (*कचड़े गोबर से खाद*)
+
+### 3. वेबसाइट पेजों (`page_visit_stats`) का लाइव डेटा:
+- **कुल ट्रैक पेज:** `38` | **कुल Visits:** `23,766` | **कुल Duration:** `2,739 सेकंड`
+- **Top 15 पेज बेसलाइन (ध्यान दें: Push के बाद `dur` `0s` से बढ़कर असली सेकंड दिखने लगेंगे):**
+  1. `index.html`: visits=`14003`, dur=`0s`
+  2. `netsurf.html`: visits=`1172`, dur=`95s`
+  3. `netsurf-products.html`: visits=`905`, dur=`0s`
+  4. `health.html`: visits=`782`, dur=`0s`
+  5. `tube.html`: visits=`603`, dur=`2224s`
+  6. `krishi-panchang.html`: visits=`583`, dur=`0s`
+  7. `agriculture.html`: visits=`566`, dur=`0s`
+  8. `ebook.html`: visits=`433`, dur=`0s`
+  9. `reader.html`: visits=`417`, dur=`0s`
+  10. `diabetes.html`: visits=`408`, dur=`45s`
+  11. `joint-care.html`: visits=`374`, dur=`60s`
+  12. `pashu-palan.html`: visits=`371`, dur=`120s`
+  13. `dental-care.html`: visits=`311`, dur=`0s`
+  14. `sexual-wellness.html`: visits=`309`, dur=`0s`
+  15. `hair-care.html`: visits=`293`, dur=`0s`
+
+
+
 
 
 

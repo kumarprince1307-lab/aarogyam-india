@@ -118,6 +118,73 @@ function renderSakhiDashboardWidget(sakhi) {
   `;
 }
 
+function renderTubeDashboardWidget(tube) {
+  if (!tube) return '';
+  const most = Array.isArray(tube.mostWatched) ? tube.mostWatched : [];
+  const least = Array.isArray(tube.leastWatched) ? tube.leastWatched : [];
+
+  return `
+    <div class="admin-section" id="tube-summary-widget" style="background: linear-gradient(135deg, rgba(127,29,29,0.3) 0%, rgba(15,23,42,0.75) 100%); border: 1.5px solid rgba(239,68,68,0.4); border-radius: 16px; padding: 18px 20px; margin-bottom: 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background: #dc2626; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">📺</div>
+          <div>
+            <h3 style="margin: 0; font-size: 1.12rem; font-weight: 900; color: #f8fafc;">AarogyamTube — असली वीडियो प्रदर्शन (Views, Likes &amp; Shares)</h3>
+            <p style="margin: 2px 0 0 0; font-size: 0.78rem; color: #fca5a5;">कौन-सा वीडियो सबसे ज़्यादा देखा गया और कौन-सा कम — 100% असली डेटाबेस रिपोर्ट</p>
+          </div>
+        </div>
+        <a href="#tube-studio" data-route="tube-studio" class="admin-button small-button" style="background: #dc2626; color: #fff; border: none; font-weight: 800; font-size: 0.78rem; padding: 6px 14px; border-radius: 20px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+          <span>Tube Studio खोलें &rarr;</span>
+        </a>
+      </div>
+
+      <div class="kpi-group" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px;">
+        <div class="kpi-card" style="background: rgba(15,23,42,0.7); border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; padding: 12px 14px;">
+          <div class="kpi-label" style="color: #94a3b8; font-size: 0.75rem; font-weight: 700;">👁️ कुल असली व्यूज</div>
+          <div class="kpi-value" style="color: #38bdf8; font-size: 1.45rem; font-weight: 900;">${(tube.totalViews || 0).toLocaleString('en-IN')}</div>
+        </div>
+        <div class="kpi-card" style="background: rgba(15,23,42,0.7); border: 1px solid rgba(244,63,94,0.3); border-radius: 12px; padding: 12px 14px;">
+          <div class="kpi-label" style="color: #94a3b8; font-size: 0.75rem; font-weight: 700;">❤️ कुल असली लाइक्स</div>
+          <div class="kpi-value" style="color: #f43f5e; font-size: 1.45rem; font-weight: 900;">${(tube.totalLikes || 0).toLocaleString('en-IN')}</div>
+        </div>
+        <div class="kpi-card" style="background: rgba(15,23,42,0.7); border: 1px solid rgba(245,158,11,0.3); border-radius: 12px; padding: 12px 14px;">
+          <div class="kpi-label" style="color: #94a3b8; font-size: 0.75rem; font-weight: 700;">🚀 कुल वीडियो शेयर्स</div>
+          <div class="kpi-value" style="color: #f59e0b; font-size: 1.45rem; font-weight: 900;">${(tube.totalVideoShares || 0).toLocaleString('en-IN')}</div>
+        </div>
+        <div class="kpi-card" style="background: rgba(15,23,42,0.7); border: 1px solid rgba(16,185,129,0.3); border-radius: 12px; padding: 12px 14px;">
+          <div class="kpi-label" style="color: #94a3b8; font-size: 0.75rem; font-weight: 700;">⏱️ कुल वॉच टाइम</div>
+          <div class="kpi-value" style="color: #10b981; font-size: 1.45rem; font-weight: 900;">${(tube.totalWatchMinutes || 0).toLocaleString('en-IN')}m</div>
+        </div>
+        <div class="kpi-card" style="background: rgba(15,23,42,0.7); border: 1px solid rgba(168,85,247,0.3); border-radius: 12px; padding: 12px 14px;">
+          <div class="kpi-label" style="color: #94a3b8; font-size: 0.75rem; font-weight: 700;">💬 कुल कमेंट्स</div>
+          <div class="kpi-value" style="color: #a855f7; font-size: 1.45rem; font-weight: 900;">${(tube.totalComments || 0).toLocaleString('en-IN')}</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+        <div style="background: rgba(15,23,42,0.65); border: 1px solid rgba(16,185,129,0.25); border-radius: 10px; padding: 10px 12px;">
+          <div style="font-size: 0.78rem; font-weight: 800; color: #4ade80; margin-bottom: 6px;">🔥 सबसे ज़्यादा देखे गए वीडियो</div>
+          ${most.length === 0 ? '<div style="font-size:0.75rem;color:#64748b;">कोई डेटा नहीं</div>' : most.map((v, idx) => `
+            <div style="display:flex; justify-content:space-between; gap:8px; font-size:0.76rem; color:#e2e8f0; padding:3px 0; border-bottom:1px dashed rgba(255,255,255,0.06);">
+              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">#${idx + 1} ${v.title || v.video_id}</span>
+              <strong style="color:#38bdf8; flex-shrink:0;">👁️ ${v.views || 0} | ❤️ ${v.likes || 0}</strong>
+            </div>
+          `).join('')}
+        </div>
+        <div style="background: rgba(15,23,42,0.65); border: 1px solid rgba(245,158,11,0.25); border-radius: 10px; padding: 10px 12px;">
+          <div style="font-size: 0.78rem; font-weight: 800; color: #fbbf24; margin-bottom: 6px;">📉 सबसे कम देखे गए वीडियो</div>
+          ${least.length === 0 ? '<div style="font-size:0.75rem;color:#64748b;">कोई डेटा नहीं</div>' : least.map((v, idx) => `
+            <div style="display:flex; justify-content:space-between; gap:8px; font-size:0.76rem; color:#cbd5e1; padding:3px 0; border-bottom:1px dashed rgba(255,255,255,0.06);">
+              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">#${idx + 1} ${v.title || v.video_id}</span>
+              <strong style="color:#fbbf24; flex-shrink:0;">👁️ ${v.views || 0} | ❤️ ${v.likes || 0}</strong>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderKpiGroup(kpis) {
   return `<div class="kpi-row">
     ${kpis.map(kpi => `<div class="kpi-card"><div class="kpi-label">${kpi.label}</div><div class="kpi-value">${kpi.value}</div></div>`).join('')}
@@ -648,9 +715,12 @@ export async function initDashboard() {
 
     const todayData = priorityResult.data;
 
-    // Render Initial View: Today's Pulse Hub + Lazy Load Full Dashboard Button
+    // Render Initial View: Today's Pulse Hub + Immediate Visible AarogyamTube Summary + Lazy Full Dashboard Toggle
     content.innerHTML = `
       ${renderTodayPriorityHub(todayData)}
+      <div id="top-tube-dashboard-wrap" style="margin-top: 20px;">
+        ${renderTubeDashboardWidget(todayData.tubeSummary)}
+      </div>
 
       <!-- Lazy Load Full Dashboard Toggle Container -->
       <div style="margin: 28px 0 20px; text-align: center;">
@@ -780,7 +850,8 @@ async function loadFullDashboard(container) {
       recentActivity,
       todaysCheckoutSummary,
       todaysBirthdays,
-      sakhiSummary
+      sakhiSummary,
+      tubeSummary
     } = result.data;
 
     const ucasSummary = ucasRes.success ? ucasRes.data : {};

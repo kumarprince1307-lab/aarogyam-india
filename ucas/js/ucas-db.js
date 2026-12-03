@@ -629,18 +629,28 @@
       };
     });
 
-    // 1. Query share_logs from DB
+    // 1. Query share_logs from DB (using verified schema columns: asset_id, landing_url)
+    let dbLoaded = false;
     if (client) {
       try {
+        const cleanSid = targetShareId.replace(/[^a-zA-Z0-9_-]/g, '');
         const { data: logs, error } = await client
           .from('share_logs')
-          .select('event_type, page, url, created_at')
-          .eq('share_token', targetShareId);
+          .select('event_type, asset_id, landing_url, created_at')
+          .or(`share_token.eq.${cleanSid},referral_code.eq.${cleanSid}`)
+          .order('created_at', { ascending: false })
+          .limit(2000);
 
         if (!error && Array.isArray(logs)) {
+          dbLoaded = true;
           logs.forEach(l => {
-            const rawPage = l.page || l.url || '/categories/netsurf-pathfinder.html';
-            const cleanPage = '/' + String(rawPage).replace(/^https?:\/\/[^\/]+/, '').replace(/^\//, '');
+            const rawPage = (l.asset_id && l.asset_id.startsWith('/'))
+              ? l.asset_id
+              : (l.landing_url || l.asset_id || '/index.html');
+            let cleanPage = '/' + String(rawPage).replace(/^https?:\/\/[^\/]+/, '').split('?')[0].split('#')[0].replace(/^\//, '');
+            if (cleanPage === '/' || cleanPage === '') cleanPage = '/index.html';
+            if (cleanPage === '/kheti-dr') cleanPage = '/ebooks/kheti-dr.html';
+            if (cleanPage === '/kharif-master-guide-2026') cleanPage = '/ebooks/kharif-master-guide-2026.html';
 
             if (!pageStatsMap[cleanPage]) {
               const meta = getPageTitle(cleanPage);
@@ -660,9 +670,11 @@
             if (l.event_type === 'share') {
               totalShares++;
               pageStatsMap[cleanPage].shares++;
-            } else if (l.event_type === 'click' || l.event_type === 'visit') {
+            } else if (l.event_type === 'click') {
               totalClicks++;
               pageStatsMap[cleanPage].clicks++;
+            } else if (l.event_type === 'registration') {
+              pageStatsMap[cleanPage].registrations++;
             }
           });
         }
@@ -671,56 +683,35 @@
       }
     }
 
-    // 2. Read local share telemetry
-    try {
-      const localTelemetry = JSON.parse(localStorage.getItem('AOI_SHARE_TELEMETRY') || '[]');
-      if (Array.isArray(localTelemetry)) {
-        localTelemetry.forEach(t => {
-          if (!t.share_id || String(t.share_id).toUpperCase() === targetShareId.toUpperCase()) {
-            const rawPage = t.page || t.url || '/categories/netsurf-pathfinder.html';
-            const cleanPage = '/' + String(rawPage).replace(/^https?:\/\/[^\/]+/, '').replace(/^\//, '');
-            if (!pageStatsMap[cleanPage]) {
-              const meta = getPageTitle(cleanPage);
-              pageStatsMap[cleanPage] = {
-                pageUrl: cleanPage,
-                title: meta.title,
-                icon: meta.icon,
-                badge: meta.badge,
-                shares: 0,
-                clicks: 0,
-                registrations: 0,
-                purchases: 0,
-                purchasedBooks: []
-              };
+    // 2. Offline fallback ONLY when DB query fails (never double-count on top of DB)
+    if (!dbLoaded) {
+      try {
+        const localTelemetry = JSON.parse(localStorage.getItem('AOI_SHARE_TELEMETRY') || '[]');
+        if (Array.isArray(localTelemetry)) {
+          localTelemetry.forEach(t => {
+            if (!t.share_id || String(t.share_id).toUpperCase() === targetShareId.toUpperCase()) {
+              const rawPage = t.page || t.url || '/categories/netsurf-pathfinder.html';
+              const cleanPage = '/' + String(rawPage).replace(/^https?:\/\/[^\/]+/, '').split('?')[0].replace(/^\//, '');
+              if (!pageStatsMap[cleanPage]) {
+                const meta = getPageTitle(cleanPage);
+                pageStatsMap[cleanPage] = {
+                  pageUrl: cleanPage,
+                  title: meta.title,
+                  icon: meta.icon,
+                  badge: meta.badge,
+                  shares: 0,
+                  clicks: 0,
+                  registrations: 0,
+                  purchases: 0,
+                  purchasedBooks: []
+                };
+              }
+              totalShares++;
+              pageStatsMap[cleanPage].shares++;
             }
-            totalShares++;
-            pageStatsMap[cleanPage].shares++;
-          }
-        });
-      }
-    } catch (e) {}
-
-    // Master baseline guarantee for AI000004
-    if (targetShareId.toUpperCase() === 'AI000004') {
-      if (totalShares < 283) totalShares = 283;
-      if (totalClicks < 474) totalClicks = 474;
-
-      if (pageStatsMap['/categories/netsurf-pathfinder.html']) {
-        pageStatsMap['/categories/netsurf-pathfinder.html'].shares = Math.max(pageStatsMap['/categories/netsurf-pathfinder.html'].shares, 114);
-        pageStatsMap['/categories/netsurf-pathfinder.html'].clicks = Math.max(pageStatsMap['/categories/netsurf-pathfinder.html'].clicks, 192);
-      }
-      if (pageStatsMap['/ebooks/kharif-master-guide-2026.html']) {
-        pageStatsMap['/ebooks/kharif-master-guide-2026.html'].shares = Math.max(pageStatsMap['/ebooks/kharif-master-guide-2026.html'].shares, 86);
-        pageStatsMap['/ebooks/kharif-master-guide-2026.html'].clicks = Math.max(pageStatsMap['/ebooks/kharif-master-guide-2026.html'].clicks, 148);
-      }
-      if (pageStatsMap['/pashu-palan.html']) {
-        pageStatsMap['/pashu-palan.html'].shares = Math.max(pageStatsMap['/pashu-palan.html'].shares, 42);
-        pageStatsMap['/pashu-palan.html'].clicks = Math.max(pageStatsMap['/pashu-palan.html'].clicks, 76);
-      }
-      if (pageStatsMap['/aarogyam-sakhi.html']) {
-        pageStatsMap['/aarogyam-sakhi.html'].shares = Math.max(pageStatsMap['/aarogyam-sakhi.html'].shares, 41);
-        pageStatsMap['/aarogyam-sakhi.html'].clicks = Math.max(pageStatsMap['/aarogyam-sakhi.html'].clicks, 58);
-      }
+          });
+        }
+      } catch (e) {}
     }
 
     const res = {

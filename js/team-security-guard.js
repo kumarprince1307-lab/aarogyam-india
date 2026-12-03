@@ -435,6 +435,7 @@
         sessionStorage.removeItem('AI_TEAM_SECURITY_UNLOCKED_' + mobile);
         sessionStorage.removeItem('AI_TEAM_SECURITY_DEVICE_' + mobile);
         sessionStorage.removeItem('AI_TEAM_SECURITY_TIME_' + mobile);
+        sessionStorage.removeItem('AI_TEAM_SECURITY_VAULT_' + mobile);
       }
       for (let i = sessionStorage.length - 1; i >= 0; i--) {
         const k = sessionStorage.key(i);
@@ -452,7 +453,20 @@
 
   // 6. Supabase Vault Queries
   async function fetchVaultRecord(mobile) {
-    const url = `${SUPABASE_URL}/rest/v1/team_security_vault?phone=eq.${mobile}&select=*`;
+    try {
+      if (typeof isSessionUnlocked === 'function' && isSessionUnlocked(mobile)) {
+        const cachedRaw = sessionStorage.getItem('AI_TEAM_SECURITY_VAULT_' + mobile);
+        if (cachedRaw) {
+          const cachedObj = JSON.parse(cachedRaw);
+          if (cachedObj && cachedObj.ts && (Date.now() - cachedObj.ts < 300000) && cachedObj.record) {
+            return cachedObj.record;
+          }
+        }
+      }
+    } catch (_) { }
+
+    const cols = 'phone,pin_code,device_token,attempts,locked_until,is_bypass_active,updated_at';
+    const url = `${SUPABASE_URL}/rest/v1/team_security_vault?phone=eq.${mobile}&select=${cols}&limit=1`;
     const res = await fetch(url, {
       cache: 'no-store',
       headers: {
@@ -462,11 +476,18 @@
     });
     if (!res.ok) throw new Error('Failed to query security vault');
     const data = await res.json();
-    return (data && data.length > 0) ? data[0] : null;
+    const record = (data && data.length > 0) ? data[0] : null;
+    try {
+      if (record && typeof isSessionUnlocked === 'function' && isSessionUnlocked(mobile)) {
+        sessionStorage.setItem('AI_TEAM_SECURITY_VAULT_' + mobile, JSON.stringify({ ts: Date.now(), record }));
+      }
+    } catch (_) { }
+    return record;
   }
 
   async function upsertVaultRecord(record) {
     record.updated_at = new Date().toISOString();
+    try { if (record && record.phone) sessionStorage.removeItem('AI_TEAM_SECURITY_VAULT_' + record.phone); } catch (_) { }
     const url = `${SUPABASE_URL}/rest/v1/team_security_vault?on_conflict=phone`;
     const res = await fetch(url, {
       method: 'POST',
@@ -484,6 +505,7 @@
 
   async function patchVaultRecord(mobile, updates) {
     updates.updated_at = new Date().toISOString();
+    try { if (mobile) sessionStorage.removeItem('AI_TEAM_SECURITY_VAULT_' + mobile); } catch (_) { }
     const url = `${SUPABASE_URL}/rest/v1/team_security_vault?phone=eq.${mobile}`;
     const res = await fetch(url, {
       method: 'PATCH',

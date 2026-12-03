@@ -438,9 +438,12 @@
         if (typeof client.from === 'function') {
           client.from('share_logs').insert([{
             share_token: shareId,
+            referral_code: shareId,
             event_type: 'share',
-            page: cleanPage,
-            url: window.location.origin + cleanPage,
+            share_channel: 'ucas_page',
+            asset_type: cleanPage.includes('tube') ? 'video' : 'page',
+            asset_id: cleanPage,
+            landing_url: window.location.origin + cleanPage,
             created_at: new Date().toISOString()
           }]).then(() => {}).catch(() => {});
         }
@@ -581,9 +584,12 @@
     const sid = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (user.share_id || user.mobile || 'AI000004');
     const shareUrl = `https://aarogyamindia.online/tube.html?ref=${encodeURIComponent(sid)}`;
 
-    // 🎥 Real-time share telemetry record
-    recordLocalPageShare('/tube.html', sid);
-    if (typeof window.recordModalShareEvent === 'function') window.recordModalShareEvent('whatsapp_direct', shareUrl, 'UCAS Tube Video Link');
+    // 🎥 Real-time share telemetry record (single unified event)
+    if (typeof window.recordModalShareEvent === 'function') {
+      window.recordModalShareEvent('whatsapp_direct', shareUrl, 'UCAS Tube Video Link');
+    } else {
+      recordLocalPageShare('/tube.html', sid);
+    }
 
     const msg = `📺 *नमस्ते किसान भाई!* 🙏\n\nआरोग्यम इंडिया पर कृषि, पशुपालन, बागवानी और जैविक खेती के बेहतरीन वीडियो और रील्स उपलब्ध हैं।\n\n👉 *नीचे दिए गए विशेष लिंक से वीडियो देखें और चैनल शेयर करें:*\n${shareUrl}\n\nधन्यवाद!\n_आरोग्यम इंडिया_`;
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');

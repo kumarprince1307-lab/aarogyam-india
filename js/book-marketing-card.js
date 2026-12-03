@@ -235,7 +235,7 @@
         </a>
 
         <!-- 2. Facebook Button -->
-        <a href="https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}" target="_blank" class="ai-share-btn-item ch-facebook" onclick="window.closeShareDrawer()">
+        <a href="https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}" target="_blank" class="ai-share-btn-item ch-facebook" onclick="if(window.recordModalShareEvent)window.recordModalShareEvent('facebook','${data.url}','${data.title.replace(/'/g, "\\'")}'); window.closeShareDrawer();">
           <div class="ai-share-icon-wrap" style="background:#1877F2;color:#fff;">
             <i class="fa-brands fa-facebook-f"></i>
           </div>
@@ -247,7 +247,7 @@
         </a>
 
         <!-- 3. Twitter / X Button -->
-        <a href="https://twitter.com/intent/tweet?text=${encodedText}" target="_blank" class="ai-share-btn-item ch-twitter" onclick="window.closeShareDrawer()">
+        <a href="https://twitter.com/intent/tweet?text=${encodedText}" target="_blank" class="ai-share-btn-item ch-twitter" onclick="if(window.recordModalShareEvent)window.recordModalShareEvent('twitter','${data.url}','${data.title.replace(/'/g, "\\'")}'); window.closeShareDrawer();">
           <div class="ai-share-icon-wrap" style="background:#000000;color:#fff;">
             <i class="fa-brands fa-x-twitter"></i>
           </div>
@@ -259,7 +259,7 @@
         </a>
 
         <!-- 4. Telegram Button -->
-        <a href="https://t.me/share/url?url=${encodedUrl}&text=${encodedText}" target="_blank" class="ai-share-btn-item ch-telegram" onclick="window.closeShareDrawer()">
+        <a href="https://t.me/share/url?url=${encodedUrl}&text=${encodedText}" target="_blank" class="ai-share-btn-item ch-telegram" onclick="if(window.recordModalShareEvent)window.recordModalShareEvent('telegram','${data.url}','${data.title.replace(/'/g, "\\'")}'); window.closeShareDrawer();">
           <div class="ai-share-icon-wrap" style="background:#229ED9;color:#fff;">
             <i class="fa-brands fa-telegram"></i>
           </div>
@@ -304,6 +304,7 @@
 
     function performCopy(e) {
       if (e) e.stopPropagation();
+      if (window.recordModalShareEvent) window.recordModalShareEvent('copylink', data.url, data.title);
       navigator.clipboard.writeText(data.url).then(() => {
         if (copyBadge) {
           copyBadge.textContent = '✅ कॉपी हो गया!';

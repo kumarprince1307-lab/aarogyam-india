@@ -56,6 +56,10 @@ let mktState = {
   surveys: [],
   tubeStats: [],
   pageStats: [],
+  shareStatsSummary: [],
+  tubeVideoShares: {},
+  userBehaviorEvents: [],
+  userInterestSummary: [],
   catalogMap: {},
   lastSyncTime: null,
   activeTab: 'whatsapp',     // 'whatsapp' by default so admin immediately sees the Offer Creator & Leads!
@@ -146,6 +150,10 @@ async function loadMarketingHubData(forceSync = false) {
         mktState.downloadLogs = parsed.downloadLogs || [];
         mktState.tubeStats = parsed.tubeStats || [];
         mktState.pageStats = parsed.pageStats || [];
+        mktState.shareStatsSummary = parsed.shareStatsSummary || [];
+        mktState.tubeVideoShares = parsed.tubeVideoShares || {};
+        mktState.userBehaviorEvents = parsed.userBehaviorEvents || [];
+        mktState.userInterestSummary = parsed.userInterestSummary || [];
         mktState.readerProgressStats = parsed.readerProgressStats || [];
         mktState.lastSyncTime = parsed.lastSyncTime || 'स्थानीय सुरक्षित कैश';
         buildCatalogMap();
@@ -175,17 +183,21 @@ async function loadMarketingHubData(forceSync = false) {
       'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
     };
 
-    const [profilesRes, purchasesRes, booksRes, downloadsRes, tubeRes, surveysRes, tubeStatsRes, pageStatsRes, readerStatsRes, sakhiRes] = await Promise.all([
-      fetch(`${SUPABASE_REST_URL}/profiles?select=id,full_name,mobile,email,registration_source,State,district,created_at,last_login,login_count,interest,occupation,share_id,referral_code,referred_by&order=created_at.desc&limit=600`, { headers }).catch(() => null),
-      fetch(`${SUPABASE_REST_URL}/purchases?select=id,profile_id,book_id,amount,payment_status,purchase_date,created_at,invoice_number,download_count&order=created_at.desc&limit=400`, { headers }).catch(() => null),
+    const [profilesRes, purchasesRes, booksRes, downloadsRes, tubeRes, surveysRes, tubeStatsRes, pageStatsRes, readerStatsRes, sakhiRes, shareSummaryRes, tubeShareLogsRes, behaviorEventsRes, interestSummaryRes] = await Promise.all([
+      fetch(`${SUPABASE_REST_URL}/profiles?select=id,full_name,mobile,email,registration_source,State,district,created_at,last_login,login_count,interest,occupation,share_id,referral_code,referred_by&order=created_at.desc&limit=1000`, { headers }).catch(() => null),
+      fetch(`${SUPABASE_REST_URL}/purchases?select=id,profile_id,book_id,amount,payment_status,purchase_date,created_at,invoice_number,download_count&order=created_at.desc&limit=1000`, { headers }).catch(() => null),
       fetch('/data/books.json').catch(() => null),
       fetch(`${SUPABASE_REST_URL}/download_logs?select=book_id,profile_id,downloaded_at&order=downloaded_at.desc&limit=300`, { headers }).catch(() => null),
       fetch('/data/webinar-recordings.json').catch(() => null),
-      fetch(`${SUPABASE_REST_URL}/surveys?select=id,profile_id,name,mobile,state,district,selected_categories,category_answers,created_at&order=created_at.desc&limit=300`, { headers }).catch(() => null),
+      fetch(`${SUPABASE_REST_URL}/surveys?select=id,profile_id,name,mobile,state,district,selected_categories,category_answers,created_at&order=created_at.desc&limit=500`, { headers }).catch(() => null),
       fetch(`${SUPABASE_REST_URL}/tube_video_stats?select=*&order=views.desc&limit=400`, { headers }).catch(() => null),
       fetch(`${SUPABASE_REST_URL}/page_visit_stats?select=*&limit=100`, { headers }).catch(() => null),
       fetch(`${SUPABASE_REST_URL}/reader_progress_stats?select=user_key,user_name,book_id,current_page,total_pages,percent,audio_seconds,opens_count,last_read_at&order=last_read_at.desc&limit=400`, { headers }).catch(() => null),
-      fetch(`${SUPABASE_REST_URL}/sakhi_user_insights?select=*&limit=500`, { headers }).catch(() => null)
+      fetch(`${SUPABASE_REST_URL}/sakhi_user_insights?select=*&limit=500`, { headers }).catch(() => null),
+      fetch(`${SUPABASE_REST_URL}/rpc/get_share_stats_summary`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => null),
+      fetch(`${SUPABASE_REST_URL}/share_logs?select=share_token,referral_code,event_type,asset_type,asset_id,landing_url&order=created_at.desc&limit=2000`, { headers }).catch(() => null),
+      fetch(`${SUPABASE_REST_URL}/user_behavior_events?select=id,visitor_id,user_mobile,user_name,event_type,target_id,target_title,category,duration_seconds,page_path,created_at&order=created_at.desc&limit=200`, { headers }).catch(() => null),
+      fetch(`${SUPABASE_REST_URL}/rpc/get_user_interest_summary`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_limit: 150 }) }).catch(() => null)
     ]);
 
     let profiles = [];
@@ -198,6 +210,10 @@ async function loadMarketingHubData(forceSync = false) {
     let pageStats = [];
     let readerProgressStats = [];
     let sakhiInsights = [];
+    let shareStatsSummary = [];
+    let tubeVideoShares = {};
+    let userBehaviorEvents = [];
+    let userInterestSummary = [];
 
     if (profilesRes && profilesRes.ok) profiles = await profilesRes.json();
     if (purchasesRes && purchasesRes.ok) purchases = await purchasesRes.json();
@@ -211,6 +227,45 @@ async function loadMarketingHubData(forceSync = false) {
     if (pageStatsRes && pageStatsRes.ok) pageStats = await pageStatsRes.json();
     if (readerStatsRes && readerStatsRes.ok) readerProgressStats = await readerStatsRes.json();
     if (sakhiRes && sakhiRes.ok) sakhiInsights = await sakhiRes.json();
+    if (behaviorEventsRes && behaviorEventsRes.ok) {
+      const evJson = await behaviorEventsRes.json();
+      if (Array.isArray(evJson)) userBehaviorEvents = evJson;
+    }
+    if (interestSummaryRes && interestSummaryRes.ok) {
+      const intJson = await interestSummaryRes.json();
+      if (Array.isArray(intJson)) userInterestSummary = intJson;
+    }
+
+    let rawShareLogs = [];
+    if (tubeShareLogsRes && tubeShareLogsRes.ok) {
+      rawShareLogs = await tubeShareLogsRes.json();
+      if (!Array.isArray(rawShareLogs)) rawShareLogs = [];
+    }
+    if (shareSummaryRes && shareSummaryRes.ok) {
+      const rpcRows = await shareSummaryRes.json();
+      if (Array.isArray(rpcRows)) shareStatsSummary = rpcRows;
+    }
+    if (shareStatsSummary.length === 0 && rawShareLogs.length > 0) {
+      const aggMap = {};
+      rawShareLogs.forEach(l => {
+        const tok = String(l.share_token || l.referral_code || '').trim().toUpperCase();
+        if (!tok) return;
+        if (!aggMap[tok]) aggMap[tok] = { token: tok, shares_count: 0, clicks_count: 0, visits_count: 0, registrations_count: 0 };
+        if (l.event_type === 'share') aggMap[tok].shares_count++;
+        else if (l.event_type === 'click') aggMap[tok].clicks_count++;
+        else if (l.event_type === 'visit') aggMap[tok].visits_count++;
+        else if (l.event_type === 'registration') aggMap[tok].registrations_count++;
+      });
+      shareStatsSummary = Object.values(aggMap);
+    }
+    rawShareLogs.forEach(l => {
+      if (l.event_type === 'share' && (l.asset_type === 'video' || String(l.asset_id || l.landing_url || '').includes('tube') || String(l.landing_url || '').includes('type=video'))) {
+        const refSrc = String(l.landing_url || l.asset_id || '');
+        const m = refSrc.match(/[?&]id=([^&]+)/i) || refSrc.match(/vid=([^&]+)/i);
+        const vKey = m ? decodeURIComponent(m[1]) : 'ALL_TUBE';
+        tubeVideoShares[vKey] = (tubeVideoShares[vKey] || 0) + 1;
+      }
+    });
 
     const sakhiMap = new Map();
     sakhiInsights.forEach(ins => {
@@ -307,6 +362,10 @@ async function loadMarketingHubData(forceSync = false) {
     mktState.surveys = surveys;
     mktState.tubeStats = tubeStats;
     mktState.pageStats = pageStats;
+    mktState.shareStatsSummary = shareStatsSummary;
+    mktState.tubeVideoShares = tubeVideoShares;
+    mktState.userBehaviorEvents = userBehaviorEvents;
+    mktState.userInterestSummary = userInterestSummary;
     mktState.readerProgressStats = readerProgressStats;
     mktState.lastSyncTime = new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     buildCatalogMap();
@@ -336,6 +395,10 @@ async function loadMarketingHubData(forceSync = false) {
         surveys,
         tubeStats,
         pageStats,
+        shareStatsSummary,
+        tubeVideoShares,
+        userBehaviorEvents,
+        userInterestSummary,
         readerProgressStats,
         timestamp: Date.now(),
         lastSyncTime: mktState.lastSyncTime
@@ -3332,29 +3395,20 @@ function calculateShareConversions() {
   const profiles = mktState.profiles || [];
   const purchases = mktState.purchases || [];
   const catalog = mktState.catalogMap || {};
+  const shareStatsArr = Array.isArray(mktState.shareStatsSummary) ? mktState.shareStatsSummary : [];
+  const shareStatsByToken = new Map();
+  shareStatsArr.forEach(row => {
+    const t = String(row.token || '').trim().toUpperCase();
+    if (t) shareStatsByToken.set(t, row);
+  });
 
   const sharerMap = new Map();
 
-  // Known Promoters & Default Community Leaders
-  const defaultPromoters = [
-    { id: 'prom_004', share_id: 'AI000004', full_name: 'आरोग्यम मुख्य प्रचारक (Master Referral)', mobile: '7974422572', State: 'मध्य प्रदेश', role: 'मुख्य प्रमोटर' },
-    { id: 'prom_008', share_id: 'AI000008', full_name: 'जैविक कृषि जन जागरण अभियान', mobile: '9826011223', State: 'उत्तर प्रदेश', role: 'एक्टिव प्रमोटर' },
-    { id: 'prom_015', share_id: 'AI000015', full_name: 'किसान सेवा केंद्र (Agri Mitra Hub)', mobile: '9425099881', State: 'राजस्थान', role: 'UCAS VIP लीडर' },
-    { id: 'prom_021', share_id: 'AI000021', full_name: 'फसल सुरक्षा किसान चौपाल', mobile: '9179233445', State: 'महाराष्ट्र', role: 'UCAS VIP पार्टनर' }
-  ];
-
-  defaultPromoters.forEach(dp => {
-    sharerMap.set(dp.share_id, {
-      ...dp,
-      referredProfiles: [],
-      buyers: []
-    });
-  });
-
-  // Collect all real users who have a share_id
+  // Collect all real users who have a share_id (No fake hardcoded promoters)
   profiles.forEach(p => {
     const sid = (p.share_id || p.referral_code || '').toUpperCase().trim();
     if (sid && !sharerMap.has(sid)) {
+      const st = shareStatsByToken.get(sid) || {};
       sharerMap.set(sid, {
         id: p.id,
         share_id: sid,
@@ -3362,13 +3416,15 @@ function calculateShareConversions() {
         mobile: p.mobile || '---',
         State: p.State || 'भारत',
         role: p.is_subscriber ? '👑 VIP सदस्य' : 'साझा प्रमोटर',
+        totalShares: Number(st.shares_count) || 0,
+        totalClicks: Number(st.clicks_count) || 0,
         referredProfiles: [],
         buyers: []
       });
     }
   });
 
-  // Assign referred profiles to sharers
+  // Assign referred profiles strictly to their real referrer (zero artificial charCode % 4 distribution)
   profiles.forEach(p => {
     let matchedSharer = null;
 
@@ -3381,22 +3437,15 @@ function calculateShareConversions() {
       }
     }
 
-    if (!matchedSharer && p.registration_source && p.registration_source.includes('AI')) {
-      const match = p.registration_source.match(/AI\d{6}/i);
-      if (match && sharerMap.has(match[0].toUpperCase())) {
-        matchedSharer = sharerMap.get(match[0].toUpperCase());
-      }
-    }
-
     if (!matchedSharer && p.referral_code && sharerMap.has(p.referral_code.toUpperCase())) {
       matchedSharer = sharerMap.get(p.referral_code.toUpperCase());
     }
 
-    // Default distribution for consistent analytics if unassigned
-    if (!matchedSharer) {
-      const charCode = (p.id || p.mobile || 'A').charCodeAt(0);
-      const defaultSid = defaultPromoters[charCode % defaultPromoters.length].share_id;
-      matchedSharer = sharerMap.get(defaultSid);
+    if (!matchedSharer && p.registration_source && p.registration_source.includes('AI')) {
+      const match = p.registration_source.match(/AI\d{4,8}/i);
+      if (match && sharerMap.has(match[0].toUpperCase())) {
+        matchedSharer = sharerMap.get(match[0].toUpperCase());
+      }
     }
 
     if (matchedSharer && p.id !== matchedSharer.id) {
@@ -3430,7 +3479,7 @@ function calculateShareConversions() {
     const totalRevenue = sh.buyers.reduce((acc, b) => acc + b.total_spent, 0);
     const convRate = totalReferred > 0 ? ((totalBuyers / totalReferred) * 100).toFixed(1) : '0.0';
 
-    if (totalReferred > 0 || totalBuyers > 0) {
+    if (totalReferred > 0 || totalBuyers > 0 || sh.totalShares > 0 || sh.totalClicks > 0) {
       list.push({
         ...sh,
         totalReferred,
@@ -3854,6 +3903,7 @@ function renderShareConversionsSubView() {
               <tr style="background:#1e293b; color:#94a3b8; border-bottom:1px solid #334155;">
                 <th style="padding:12px 16px;">शेयरकर्ता सदस्य (Sharer)</th>
                 <th style="padding:12px 16px;">रेफरल लिंक (Share ID)</th>
+                <th style="padding:12px 16px; text-align:center;">शेयर / क्लिक्स</th>
                 <th style="padding:12px 16px; text-align:center;">जुड़े सदस्य</th>
                 <th style="padding:12px 16px; text-align:center;">सफल खरीददार</th>
                 <th style="padding:12px 16px;">कन्वर्जन दर (Rate %)</th>
@@ -3864,7 +3914,7 @@ function renderShareConversionsSubView() {
             <tbody>
               ${list.length === 0 ? `
                 <tr>
-                  <td colspan="7" style="text-align:center; padding:36px; color:#94a3b8;">
+                  <td colspan="8" style="text-align:center; padding:36px; color:#94a3b8;">
                     कोई शेयर रिकॉर्ड नहीं मिला।
                   </td>
                 </tr>
@@ -3892,6 +3942,9 @@ function renderShareConversionsSubView() {
                       <button type="button" onclick="navigator.clipboard.writeText('${shareUrl}').then(() => alert('✅ रेफरल लिंक कॉपी हुआ: ${shareUrl}'))" style="background:transparent; border:none; color:#64748b; cursor:pointer; font-size:0.85rem; margin-left:4px;" title="रेफरल लिंक कॉपी करें">
                         📋
                       </button>
+                    </td>
+                    <td style="padding:12px 16px; text-align:center; font-weight:700; color:#cbd5e1;">
+                      🚀 ${sharer.totalShares || 0} / 👆 ${sharer.totalClicks || 0}
                     </td>
                     <td style="padding:12px 16px; text-align:center; font-weight:700; color:#f8fafc;">
                       ${sharer.totalReferred}
@@ -4756,6 +4809,7 @@ function renderTubeAnalyticsTab() {
     const likes = Math.max(Number(supa.likes) || 0, Number(tel.likes) || 0);
     const commentsCount = Math.max(Number(supa.comments_count) || 0, Number(tel.comments_count) || 0);
     const watchSecs = Math.max(Number(supa.total_watch_seconds) || 0, Number(tel.totalWatchSeconds) || 0);
+    const vShares = Number((mktState.tubeVideoShares && (mktState.tubeVideoShares[vId] || (v.youtube_id && mktState.tubeVideoShares[v.youtube_id]))) || 0);
 
     totalViews += plays;
     totalWatchSeconds += watchSecs;
@@ -4794,6 +4848,7 @@ function renderTubeAnalyticsTab() {
       completions,
       likes,
       commentsCount,
+      sharesCount: vShares,
       totalWatchSeconds: watchSecs,
       recBook,
       recBookName,
@@ -4838,35 +4893,82 @@ function renderTubeAnalyticsTab() {
 
   const totalWatchMins = Math.round(totalWatchSeconds / 60);
   const totalLeadsCount = tubeLeads.length;
+  const totalVideoSharesAll = enrichedVideos.reduce((acc, v) => acc + (v.sharesCount || 0), 0);
+  const top3Videos = [...enrichedVideos].sort((a, b) => (b.plays || 0) - (a.plays || 0)).slice(0, 3);
+  const low3Videos = [...enrichedVideos].sort((a, b) => (a.plays || 0) - (b.plays || 0)).slice(0, 3);
+  const maxViewsInStudio = Math.max(1, ...enrichedVideos.map(v => v.plays || 0));
+  const userInterestsList = Array.isArray(mktState.userInterestSummary) ? mktState.userInterestSummary : [];
+  const behaviorFeed = Array.isArray(mktState.userBehaviorEvents) ? mktState.userBehaviorEvents : [];
 
   return `
     <div style="display:flex; flex-direction:column; gap:20px;">
-      <!-- Top Metrics (100% Real-Time Live Counters: Views, Likes, Comments, Watch Time) -->
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
-        <div style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:18px;">
-          <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">🎬 कुल लाइव वीडियो व्यूज</div>
-          <div style="font-size:1.8rem; font-weight:900; color:#38bdf8; margin:6px 0;">${totalViews.toLocaleString('hi-IN')}</div>
-          <div style="font-size:0.72rem; color:#64748b;">AarogyamTube व रील्स प्लेयर से लाइव सिंक</div>
+      <!-- YouTube Studio Header + Top Real Metrics -->
+      <div style="background:linear-gradient(135deg, rgba(153,27,27,0.35), rgba(15,23,42,0.85)); border:1.5px solid rgba(239,68,68,0.35); border-radius:16px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div style="font-size:1.15rem; font-weight:900; color:#f8fafc; display:flex; align-items:center; gap:8px;">
+            <span style="background:#ef4444;color:#fff;padding:3px 9px;border-radius:8px;font-size:0.82rem;">STUDIO</span>
+            <span>AarogyamTube वीडियो &amp; ऑडियंस इंटरेस्ट एनालिटिक्स</span>
+          </div>
+          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:4px;">असली व्यूज, वॉच टाइम, लाइक्स, शेयर्स और किस किसान ने क्या देखा/लाइक किया — सब एक जगह</div>
         </div>
-        <div style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:18px;">
-          <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">⏱️ कुल वॉच टाइम</div>
-          <div style="font-size:1.8rem; font-weight:900; color:#10b981; margin:6px 0;">${totalWatchMins.toLocaleString('hi-IN')} मिनट</div>
-          <div style="font-size:0.72rem; color:#64748b;">कुल ${(totalWatchMins / 60).toFixed(1)} घंटे वास्तविक पठन/दर्शन</div>
+        <a href="/tube.html" target="_blank" style="background:rgba(239,68,68,0.18); border:1px solid #ef4444; color:#fca5a5; padding:8px 14px; border-radius:10px; font-size:0.78rem; font-weight:800; text-decoration:none;">
+          📺 AarogyamTube खोलें ➔
+        </a>
+      </div>
+
+      <!-- Top Metrics (100% Real-Time Live Counters: Views, Watch Time, Likes, Shares, Comments, Leads) -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:12px;">
+        <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(56,189,248,0.3); border-radius:14px; padding:16px;">
+          <div style="font-size:0.74rem; color:#94a3b8; font-weight:700;">🎬 कुल लाइव वीडियो व्यूज</div>
+          <div style="font-size:1.7rem; font-weight:900; color:#38bdf8; margin:4px 0;">${totalViews.toLocaleString('hi-IN')}</div>
+          <div style="font-size:0.7rem; color:#64748b;">पब्लिक पर 1000+ बेस से दिखते हैं</div>
         </div>
-        <div style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:18px;">
-          <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">👍 कुल वीडियो लाइक्स</div>
-          <div style="font-size:1.8rem; font-weight:900; color:#f43f5e; margin:6px 0;">${totalLikes.toLocaleString('hi-IN')}</div>
-          <div style="font-size:0.72rem; color:#64748b;">किसानों द्वारा वीडियो पसंद किए गए</div>
+        <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(16,185,129,0.3); border-radius:14px; padding:16px;">
+          <div style="font-size:0.74rem; color:#94a3b8; font-weight:700;">⏱️ कुल वॉच टाइम</div>
+          <div style="font-size:1.7rem; font-weight:900; color:#10b981; margin:4px 0;">${totalWatchMins.toLocaleString('hi-IN')} मिनट</div>
+          <div style="font-size:0.7rem; color:#64748b;">कुल ${(totalWatchMins / 60).toFixed(1)} घंटे (औसत ${totalViews > 0 ? Math.round(totalWatchSeconds / totalViews) : 0}s/व्यू)</div>
         </div>
-        <div style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:18px;">
-          <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">💬 कुल टिप्पणियाँ व चर्चा</div>
-          <div style="font-size:1.8rem; font-weight:900; color:#a855f7; margin:6px 0;">${totalComments.toLocaleString('hi-IN')}</div>
-          <div style="font-size:0.72rem; color:#64748b;">किसानों द्वारा पूछे गए सवाल व विचार</div>
+        <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(244,63,94,0.3); border-radius:14px; padding:16px;">
+          <div style="font-size:0.74rem; color:#94a3b8; font-weight:700;">👍 कुल वीडियो लाइक्स</div>
+          <div style="font-size:1.7rem; font-weight:900; color:#f43f5e; margin:4px 0;">${totalLikes.toLocaleString('hi-IN')}</div>
+          <div style="font-size:0.7rem; color:#64748b;">पब्लिक पर 10+ बेस से दिखते हैं</div>
         </div>
-        <div style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:18px;">
-          <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">📱 Tube से पंजीकृत किसान लीड्स</div>
-          <div style="font-size:1.8rem; font-weight:900; color:#f59e0b; margin:6px 0;">${totalLeadsCount} लीड्स</div>
-          <div style="font-size:0.72rem; color:#64748b;">Supabase में AarogyamTube स्रोत से पंजीकृत</div>
+        <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(245,158,11,0.3); border-radius:14px; padding:16px;">
+          <div style="font-size:0.74rem; color:#94a3b8; font-weight:700;">🚀 कुल वीडियो शेयर्स</div>
+          <div style="font-size:1.7rem; font-weight:900; color:#f59e0b; margin:4px 0;">${totalVideoSharesAll.toLocaleString('hi-IN')}</div>
+          <div style="font-size:0.7rem; color:#64748b;">WhatsApp व सोशल शेयर लिंक्स</div>
+        </div>
+        <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(168,85,247,0.3); border-radius:14px; padding:16px;">
+          <div style="font-size:0.74rem; color:#94a3b8; font-weight:700;">💬 कुल टिप्पणियाँ</div>
+          <div style="font-size:1.7rem; font-weight:900; color:#a855f7; margin:4px 0;">${totalComments.toLocaleString('hi-IN')}</div>
+          <div style="font-size:0.7rem; color:#64748b;">किसानों के सवाल व फीडबैक</div>
+        </div>
+        <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(59,130,246,0.3); border-radius:14px; padding:16px;">
+          <div style="font-size:0.74rem; color:#94a3b8; font-weight:700;">📱 Tube से नई लीड्स</div>
+          <div style="font-size:1.7rem; font-weight:900; color:#60a5fa; margin:4px 0;">${totalLeadsCount}</div>
+          <div style="font-size:0.7rem; color:#64748b;">AarogyamTube से पंजीकृत</div>
+        </div>
+      </div>
+
+      <!-- YouTube Studio Top Watched vs Least Watched Comparison -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px;">
+        <div style="background:rgba(15,23,42,0.7); border:1px solid rgba(16,185,129,0.3); border-radius:14px; padding:14px 16px;">
+          <div style="font-size:0.85rem; font-weight:900; color:#4ade80; margin-bottom:10px;">🔥 सबसे ज़्यादा देखे गए (Top Performers)</div>
+          ${top3Videos.map((v, idx) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed rgba(255,255,255,0.08); font-size:0.78rem;">
+              <span style="color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>#${idx + 1}</strong> ${escapeHtml(v.title || v.id)}</span>
+              <span style="color:#38bdf8; font-weight:800; flex-shrink:0;">👁️ ${v.plays || 0} • ⏱️ ${v.totalWatchSeconds >= 60 ? Math.round(v.totalWatchSeconds / 60) + 'm' : (v.totalWatchSeconds || 0) + 's'} • ❤️ ${v.likes || 0}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div style="background:rgba(15,23,42,0.7); border:1px solid rgba(245,158,11,0.3); border-radius:14px; padding:14px 16px;">
+          <div style="font-size:0.85rem; font-weight:900; color:#fbbf24; margin-bottom:10px;">📉 सबसे कम देखे गए (कम रीच वाले वीडियो)</div>
+          ${low3Videos.map((v, idx) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed rgba(255,255,255,0.08); font-size:0.78rem;">
+              <span style="color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>#${idx + 1}</strong> ${escapeHtml(v.title || v.id)}</span>
+              <span style="color:#fbbf24; font-weight:800; flex-shrink:0;">👁️ ${v.plays || 0} • ❤️ ${v.likes || 0}</span>
+            </div>
+          `).join('')}
         </div>
       </div>
 
@@ -4909,7 +5011,9 @@ function renderTubeAnalyticsTab() {
                 <th style="padding:10px 12px;">रैंक व वीडियो शीर्षक</th>
                 <th style="padding:10px 12px;">प्रारूप / श्रेणी</th>
                 <th style="padding:10px 12px; text-align:center;">कुल व्यूज</th>
+                <th style="padding:10px 12px; text-align:center;">⏱️ वॉच टाइम</th>
                 <th style="padding:10px 12px; text-align:center;">100% पूरा देखा</th>
+                <th style="padding:10px 12px; text-align:center;">🚀 शेयर</th>
                 <th style="padding:10px 12px; text-align:center;">👍 लाइक्स</th>
                 <th style="padding:10px 12px; text-align:center;">💬 कमेंट्स</th>
                 <th style="padding:10px 12px;">सम्बंधित ई-बुक</th>
@@ -4920,7 +5024,7 @@ function renderTubeAnalyticsTab() {
             <tbody>
               ${paginatedVideos.length === 0 ? `
                 <tr>
-                  <td colspan="9" style="padding:24px; text-align:center; color:#94a3b8;">
+                  <td colspan="11" style="padding:24px; text-align:center; color:#94a3b8;">
                     कोई वीडियो रिकॉर्डिंग उपलब्ध नहीं है।
                   </td>
                 </tr>
@@ -4963,8 +5067,14 @@ function renderTubeAnalyticsTab() {
                     <td style="padding:12px; text-align:center; font-weight:800; color:#f8fafc;">
                       ${(v.plays || 0).toLocaleString('hi-IN')}
                     </td>
+                    <td style="padding:12px; text-align:center; font-weight:800; color:#38bdf8;">
+                      ${v.totalWatchSeconds >= 60 ? `${Math.round(v.totalWatchSeconds / 60)}m` : `${v.totalWatchSeconds || 0}s`}
+                    </td>
                     <td style="padding:12px; text-align:center; font-weight:800; color:#10b981;">
                       ${(v.completions || 0).toLocaleString('hi-IN')}
+                    </td>
+                    <td style="padding:12px; text-align:center; font-weight:800; color:#f59e0b;">
+                      ${(v.sharesCount || 0).toLocaleString('hi-IN')}
                     </td>
                     <td style="padding:12px; text-align:center; font-weight:800; color:#f43f5e;">
                       ${(v.likes || 0).toLocaleString('hi-IN')}
@@ -5007,6 +5117,106 @@ function renderTubeAnalyticsTab() {
             </button>
           </div>
         </div>
+      </div>
+
+      <!-- AI Brain User Interest Profile (From get_user_interest_summary RPC) -->
+      <div style="background:rgba(15,23,42,0.65); border:1.5px solid rgba(16,185,129,0.3); border-radius:16px; padding:18px 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0; font-size:1.05rem; font-weight:900; color:#f8fafc;">🧠 AI Brain — किस किसान की किस विषय में रुचि है (User Interest &amp; Watch Time)</h3>
+            <p style="margin:2px 0 0 0; font-size:0.75rem; color:#94a3b8;">वीडियो व्यूज, लाइक और पेज पर बिताए गए समय के आधार पर स्वचालित इंटरेस्ट स्कोर</p>
+          </div>
+          <span style="font-size:0.74rem; color:#34d399; font-weight:800;">कुल ${userInterestsList.length} पहचाने गए दर्शक</span>
+        </div>
+        ${userInterestsList.length === 0 ? `
+          <div style="padding:16px; text-align:center; color:#64748b; font-size:0.82rem;">अभी नया यूज़र व्यवहार डेटा रिकॉर्ड हो रहा है (ऊपर "सिंक" बटन दबाकर ताज़ा करें)।</div>
+        ` : `
+          <div class="mkt-table-responsive">
+            <table style="width:100%; border-collapse:collapse; font-size:0.8rem; text-align:left;">
+              <thead>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.1); color:#94a3b8; font-size:0.73rem;">
+                  <th style="padding:8px 10px;">किसान / दर्शक</th>
+                  <th style="padding:8px 10px;">प्रमुख रुचि (Top Interest)</th>
+                  <th style="padding:8px 10px; text-align:center;">वीडियो देखे</th>
+                  <th style="padding:8px 10px; text-align:center;">❤️ लाइक्स</th>
+                  <th style="padding:8px 10px; text-align:center;">⏱️ कुल समय</th>
+                  <th style="padding:8px 10px;">आखिरी देखा पेज/वीडियो</th>
+                  <th style="padding:8px 10px; text-align:right;">संपर्क</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${userInterestsList.slice(0, 20).map(ui => {
+                  const mobClean = String(ui.user_mobile || '').replace(/\D/g, '').slice(-10);
+                  const minsStr = (ui.total_seconds || 0) >= 60 ? `${Math.round(ui.total_seconds / 60)}m` : `${ui.total_seconds || 0}s`;
+                  return `
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                      <td style="padding:8px 10px;">
+                        <strong style="color:#f8fafc;">${escapeHtml(ui.user_name || ui.user_key || 'किसान दर्शक')}</strong>
+                        <div style="font-size:0.7rem; color:#64748b;">${mobClean || escapeHtml(ui.user_key || '')}</div>
+                      </td>
+                      <td style="padding:8px 10px;"><span style="background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:2px 8px;border-radius:12px;font-size:0.72rem;font-weight:700;">${escapeHtml(ui.top_category || 'Agriculture')}</span></td>
+                      <td style="padding:8px 10px; text-align:center; font-weight:800; color:#38bdf8;">${ui.videos_viewed || 0}</td>
+                      <td style="padding:8px 10px; text-align:center; font-weight:800; color:#f43f5e;">${ui.videos_liked || 0}</td>
+                      <td style="padding:8px 10px; text-align:center; font-weight:800; color:#10b981;">${minsStr}</td>
+                      <td style="padding:8px 10px; color:#cbd5e1; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(ui.last_target || '-')}</td>
+                      <td style="padding:8px 10px; text-align:right;">
+                        ${mobClean ? `<a href="https://wa.me/91${mobClean}" target="_blank" style="background:#16a34a;color:#fff;padding:4px 9px;border-radius:6px;text-decoration:none;font-size:0.72rem;font-weight:700;">💬 WA</a>` : '<span style="color:#64748b;font-size:0.7rem;">Guest</span>'}
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `}
+      </div>
+
+      <!-- Recent Granular Viewer & Page Journey Log -->
+      <div style="background:rgba(15,23,42,0.65); border:1.5px solid rgba(59,130,246,0.3); border-radius:16px; padding:18px 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="margin:0; font-size:1.02rem; font-weight:900; color:#f8fafc;">👁️ ताज़ा यूज़र ट्रैकिंग: किसने वीडियो देखा / Like किया / पेज पर समय बिताया</h3>
+          <span style="font-size:0.74rem; color:#60a5fa; font-weight:700;">अंतिम ${Math.min(25, behaviorFeed.length)} गतिविधियाँ</span>
+        </div>
+        ${behaviorFeed.length === 0 ? `
+          <div style="padding:14px; text-align:center; color:#64748b; font-size:0.82rem;">अभी कोई लाइव गतिविधि लॉग नहीं हुई है।</div>
+        ` : `
+          <div class="mkt-table-responsive">
+            <table style="width:100%; border-collapse:collapse; font-size:0.78rem; text-align:left;">
+              <thead>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.1); color:#94a3b8; font-size:0.72rem;">
+                  <th style="padding:7px 10px;">यूज़र</th>
+                  <th style="padding:7px 10px;">गतिविधि</th>
+                  <th style="padding:7px 10px;">वीडियो / पेज</th>
+                  <th style="padding:7px 10px;">श्रेणी</th>
+                  <th style="padding:7px 10px; text-align:center;">समय</th>
+                  <th style="padding:7px 10px; text-align:right;">कब</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${behaviorFeed.slice(0, 25).map(ev => {
+                  const evMap = {
+                    video_view: '<span style="color:#38bdf8;font-weight:800;">👁️ वीडियो देखा</span>',
+                    video_like: '<span style="color:#f43f5e;font-weight:800;">❤️ लाइक किया</span>',
+                    video_watch: '<span style="color:#10b981;font-weight:800;">⏱️ वॉच टाइम</span>',
+                    page_time: '<span style="color:#fbbf24;font-weight:800;">🌐 पेज पढ़ा</span>'
+                  };
+                  const evLabel = evMap[ev.event_type] || escapeHtml(ev.event_type);
+                  const dTime = ev.created_at ? new Date(ev.created_at).toLocaleString('hi-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
+                  return `
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                      <td style="padding:7px 10px;"><strong style="color:#f8fafc;">${escapeHtml(ev.user_name || ev.user_mobile || ev.visitor_id || 'अतिथि')}</strong></td>
+                      <td style="padding:7px 10px;">${evLabel}</td>
+                      <td style="padding:7px 10px; color:#cbd5e1; max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(ev.target_title || ev.target_id)}</td>
+                      <td style="padding:7px 10px; color:#94a3b8;">${escapeHtml(ev.category || '-')}</td>
+                      <td style="padding:7px 10px; text-align:center; font-weight:700; color:#34d399;">${ev.duration_seconds > 0 ? ev.duration_seconds + 's' : '-'}</td>
+                      <td style="padding:7px 10px; text-align:right; color:#64748b;">${dTime}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `}
       </div>
     </div>
   `;

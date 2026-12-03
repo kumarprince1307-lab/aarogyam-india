@@ -380,8 +380,8 @@ export async function fetchTodayPriorityDashboardData() {
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
     const todayIso = todayStart.toISOString();
 
-    // 3 lightning-fast indexed queries restricted to today
-    const [profilesRes, purchasesRes, checkoutRes] = await Promise.all([
+    // 3 lightning-fast indexed queries restricted to today + compact Tube stats
+    const [profilesRes, purchasesRes, checkoutRes, tubeStatsRes, tubeSharesRes] = await Promise.all([
       db.from('profiles')
         .select('id, full_name, mobile, created_at, registration_source')
         .gte('created_at', todayIso)
@@ -398,7 +398,21 @@ export async function fetchTodayPriorityDashboardData() {
         .in('status', ['initiated', 'dropped', 'failed'])
         .gte('created_at', todayIso)
         .order('created_at', { ascending: false })
-        .limit(100)
+        .limit(100),
+      (async () => {
+        try {
+          return await db.from('tube_video_stats').select('video_id, title, category, views, likes, comments_count, total_watch_seconds').order('views', { ascending: false }).limit(100);
+        } catch (_) {
+          return { data: [] };
+        }
+      })(),
+      (async () => {
+        try {
+          return await db.from('share_logs').select('id', { count: 'exact', head: true }).eq('event_type', 'share').eq('asset_type', 'video');
+        } catch (_) {
+          return { count: 0 };
+        }
+      })()
     ]);
 
     const todayProfiles = profilesRes.data || [];
@@ -471,6 +485,17 @@ export async function fetchTodayPriorityDashboardData() {
     });
 
     const totalRevenueToday = enrichedPurchases.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const tubeRowsToday = (tubeStatsRes && Array.isArray(tubeStatsRes.data)) ? tubeStatsRes.data : [];
+    const sortedTubeToday = [...tubeRowsToday].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+    const tubeSummary = {
+      totalViews: tubeRowsToday.reduce((s, r) => s + (Number(r.views) || 0), 0),
+      totalLikes: tubeRowsToday.reduce((s, r) => s + (Number(r.likes) || 0), 0),
+      totalComments: tubeRowsToday.reduce((s, r) => s + (Number(r.comments_count) || 0), 0),
+      totalVideoShares: Number(tubeSharesRes && tubeSharesRes.count) || 0,
+      totalWatchMinutes: Math.round(tubeRowsToday.reduce((s, r) => s + (Number(r.total_watch_seconds) || 0), 0) / 60),
+      mostWatched: sortedTubeToday.slice(0, 3),
+      leastWatched: [...sortedTubeToday].reverse().slice(0, 3)
+    };
 
     return {
       success: true,
@@ -483,7 +508,8 @@ export async function fetchTodayPriorityDashboardData() {
         },
         todayProfiles,
         todayPurchases: enrichedPurchases,
-        todayDropped
+        todayDropped,
+        tubeSummary
       }
     };
   } catch (error) {
@@ -533,7 +559,9 @@ export async function fetchDashboardData(params = {}) {
       periodSharesRes,
       periodClicksRes,
       periodVisitorsRes,
-      sakhiInsightsRes
+      sakhiInsightsRes,
+      tubeStatsRes,
+      tubeSharesRes
     ] = await Promise.all([
       fetchShareEngineSummaryData(), // Reuse the existing summary function
       db.from('purchases').select('amount, profile_id').or('payment_status.eq.success,payment_status.is.null').gte('purchase_date', startDateForFilter.toISOString()).lt('purchase_date', apiEndDate.toISOString()),
@@ -555,6 +583,20 @@ export async function fetchDashboardData(params = {}) {
           return await db.from('sakhi_user_insights').select('primary_domain, interaction_count, user_name, mobile, created_at').order('created_at', { ascending: false }).limit(200);
         } catch (_) {
           return { data: [] };
+        }
+      })(),
+      (async () => {
+        try {
+          return await db.from('tube_video_stats').select('video_id, title, category, views, likes, total_watch_seconds').order('views', { ascending: false }).limit(100);
+        } catch (_) {
+          return { data: [] };
+        }
+      })(),
+      (async () => {
+        try {
+          return await db.from('share_logs').select('id', { count: 'exact', head: true }).eq('event_type', 'share').eq('asset_type', 'video');
+        } catch (_) {
+          return { count: 0 };
         }
       })()
     ]);
@@ -704,6 +746,17 @@ export async function fetchDashboardData(params = {}) {
       recentUsers: allSakhi.slice(0, 5)
     };
 
+    const tubeRows = (tubeStatsRes && Array.isArray(tubeStatsRes.data)) ? tubeStatsRes.data : [];
+    const sortedByViews = [...tubeRows].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+    const tubeSummary = {
+      totalViews: tubeRows.reduce((s, r) => s + (Number(r.views) || 0), 0),
+      totalLikes: tubeRows.reduce((s, r) => s + (Number(r.likes) || 0), 0),
+      totalVideoShares: Number(tubeSharesRes && tubeSharesRes.count) || 0,
+      totalWatchMinutes: Math.round(tubeRows.reduce((s, r) => s + (Number(r.total_watch_seconds) || 0), 0) / 60),
+      mostWatched: sortedByViews.slice(0, 3),
+      leastWatched: [...sortedByViews].reverse().slice(0, 3)
+    };
+
     const resultData = {
       success: true,
       data: {
@@ -715,7 +768,8 @@ export async function fetchDashboardData(params = {}) {
         todaysBirthdays,
         todaysCheckoutSummary,
         recentActivity: sortedActivity,
-        sakhiSummary
+        sakhiSummary,
+        tubeSummary
       }
     };
     _adminMemoryCache.set(cacheKey, { data: resultData, ts: Date.now() });
@@ -997,8 +1051,8 @@ export async function fetchUsers(params = {}) {
     const db = window.dbClient;
     if (!db) throw new Error("Supabase client not available.");
 
-    // Step 1: Fetch all profiles (all standard and dynamic fields)
-    let queryBuilder = db.from('profiles').select('*');
+    // Step 1: Fetch all profiles (explicit lightweight columns)
+    let queryBuilder = db.from('profiles').select('id, full_name, mobile, email, registration_source, is_active, created_at, share_id, referral_code, referral_mobile, referred_by, wallet_balance, pwa_installed, app_installed, app_installed_at, notifications_enabled, push_subscription').limit(2000);
 
     if (params.status && params.status !== 'all') {
       if (params.status === 'installed') {
@@ -1048,13 +1102,21 @@ export async function fetchUsers(params = {}) {
     let aggData = window[CACHE_KEY];
 
     if (!aggData || (Date.now() - aggData.ts > CACHE_TTL)) {
-      const [purchasesRes, shareLogsRes, allProfileRelationsRes, downloadLogsRes, surveysRes, sakhiInsightsRes, referralsRes, walletsRes, walletTxnsRes] = await Promise.all([
-        db.from('purchases').select('profile_id, amount, download_count').or('payment_status.eq.success,payment_status.is.null').limit(1500),
-        // Fetch only essential tokens & events without heavy URLs/descriptions to save 80% egress
-        db.from('share_logs').select('share_token, referral_code, event_type, created_at').limit(1500),
-        db.from('profiles').select('id, referred_by, referral_code, share_id').limit(2000), // Fetch all referral relationships
+      const [purchasesRes, shareStatsRpcRes, allProfileRelationsRes, downloadLogsRes, surveysRes, sakhiInsightsRes, referralsRes, walletsRes, walletTxnsRes] = await Promise.all([
+        db.from('purchases').select('profile_id, book_id, amount, download_count').or('payment_status.eq.success,payment_status.is.null').limit(2000),
+        // Try zero-egress server-side share_logs summary RPC first; fallback to ordered fetch if RPC not deployed yet
+        (async () => {
+          try {
+            const rpcRes = await db.rpc('get_share_stats_summary');
+            if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+              return { isRpcSummary: true, data: rpcRes.data, error: null };
+            }
+          } catch (_) {}
+          return await db.from('share_logs').select('share_token, referral_code, event_type, asset_title, created_at').order('created_at', { ascending: false }).limit(5000);
+        })(),
+        db.from('profiles').select('id, referred_by, referral_code, share_id').limit(2500), // Fetch all referral relationships
         profileIds.length > 0 ? db.from('download_logs').select('profile_id').in('profile_id', profileIds.slice(0, 300)) : Promise.resolve({ data: [] }),
-        db.from('surveys').select('id, profile_id, name, mobile, state, district, occupation, created_at').limit(1000),
+        db.from('surveys').select('id, profile_id, name, mobile, state, district, occupation, category_answers, created_at').limit(1000),
         (async () => {
           try {
             return await db.from('sakhi_user_insights').select('profile_id, user_name, mobile, interaction_count, primary_domain').limit(500);
@@ -1063,7 +1125,7 @@ export async function fetchUsers(params = {}) {
           }
         })(),
         // Referrals table for tracking friend registrations & joins
-        db.from('referrals').select('id, referred_by, referral_code, status, joined_at, reward_amount').limit(1500),
+        db.from('referrals').select('id, referred_by, referral_code, status, joined_at, reward_amount').limit(2000),
         // Wallets table
         (async () => {
           try {
@@ -1085,7 +1147,7 @@ export async function fetchUsers(params = {}) {
       aggData = {
         ts: Date.now(),
         purchasesRes,
-        shareLogsRes,
+        shareLogsRes: shareStatsRpcRes,
         allProfileRelationsRes,
         downloadLogsRes,
         surveysRes,
@@ -1206,21 +1268,35 @@ export async function fetchUsers(params = {}) {
     }, {});
 
     const shareStatsMap = {};
-    allShareLogs.forEach(log => {
-      const t1 = (log.share_token || '').toUpperCase().trim();
-      const t2 = (log.referral_code || '').toUpperCase().trim();
-      const tokens = new Set([t1, t2].filter(Boolean));
-      tokens.forEach(token => {
-        if (!shareStatsMap[token]) {
-          shareStatsMap[token] = { shares: 0, clicks: 0, visitors: 0, registrations: 0, logs: [] };
-        }
-        if (log.event_type === 'share') shareStatsMap[token].shares++;
-        if (log.event_type === 'click') shareStatsMap[token].clicks++;
-        if (log.event_type === 'visit') shareStatsMap[token].visitors++;
-        if (log.event_type === 'registration') shareStatsMap[token].registrations++;
-        shareStatsMap[token].logs.push(log);
+    if (shareLogsRes && shareLogsRes.isRpcSummary) {
+      allShareLogs.forEach(row => {
+        const token = (row.token || '').toUpperCase().trim();
+        if (!token) return;
+        shareStatsMap[token] = {
+          shares: Number(row.shares_count) || 0,
+          clicks: Number(row.clicks_count) || 0,
+          visitors: Number(row.visits_count) || 0,
+          registrations: Number(row.registrations_count) || 0,
+          logs: []
+        };
       });
-    });
+    } else {
+      allShareLogs.forEach(log => {
+        const t1 = (log.share_token || '').toUpperCase().trim();
+        const t2 = (log.referral_code || '').toUpperCase().trim();
+        const tokens = new Set([t1, t2].filter(Boolean));
+        tokens.forEach(token => {
+          if (!shareStatsMap[token]) {
+            shareStatsMap[token] = { shares: 0, clicks: 0, visitors: 0, registrations: 0, logs: [] };
+          }
+          if (log.event_type === 'share') shareStatsMap[token].shares++;
+          if (log.event_type === 'click') shareStatsMap[token].clicks++;
+          if (log.event_type === 'visit') shareStatsMap[token].visitors++;
+          if (log.event_type === 'registration') shareStatsMap[token].registrations++;
+          shareStatsMap[token].logs.push(log);
+        });
+      });
+    }
 
     const downloadCounts = allDownloads.reduce((acc, log) => {
         const profileId = log.profile_id;
@@ -1453,10 +1529,11 @@ export async function fetchPurchases(params = {}) {
         const db = window.dbClient;
         if (!db) throw new Error("Supabase client not available.");
 
-        // 1. Fetch base purchases
+        // 1. Fetch base purchases (bounded to prevent full table egress)
         let queryBuilder = db.from('purchases')
             .select('payment_id, amount, purchase_date, payment_status, profile_id, book_id')
-            .order('purchase_date', { ascending: false });
+            .order('purchase_date', { ascending: false })
+            .limit(1500);
 
         // Server-side filters
         if (params.status && params.status !== 'all') {
@@ -1836,6 +1913,59 @@ export async function fetchUserDetails(userId) {
       console.warn('Error fetching sakhi user insights:', e);
     }
 
+    // Fetch share_logs exact counts for this user (0-egress head counts)
+    let userShareCounts = { shares: 0, clicks: 0, visitors: 0 };
+    const uShareId = (profile.share_id || profile.referral_code || '').trim().toUpperCase();
+    if (uShareId) {
+      try {
+        const [shC, clC, viC] = await Promise.all([
+          db.from('share_logs').select('id', { count: 'exact', head: true }).or(`share_token.eq.${uShareId},referral_code.eq.${uShareId}`).eq('event_type', 'share'),
+          db.from('share_logs').select('id', { count: 'exact', head: true }).or(`share_token.eq.${uShareId},referral_code.eq.${uShareId}`).eq('event_type', 'click'),
+          db.from('share_logs').select('id', { count: 'exact', head: true }).or(`share_token.eq.${uShareId},referral_code.eq.${uShareId}`).eq('event_type', 'visit')
+        ]);
+        userShareCounts = {
+          shares: shC.count || 0,
+          clicks: clC.count || 0,
+          visitors: viC.count || 0
+        };
+      } catch (_) {}
+    }
+
+    // Fetch per-user AarogyamTube & Page Behavior events (bounded, graceful fallback if table pending)
+    let behaviorEvents = [];
+    let behaviorSummary = { videosViewed: 0, videosLiked: 0, totalSeconds: 0, topCategory: 'General' };
+    try {
+      const cleanMobUser = String(profile.mobile || '').replace(/\D/g, '').slice(-10);
+      if (actualUuid || cleanMobUser) {
+        let bq = db
+          .from('user_behavior_events')
+          .select('event_type, target_id, target_title, category, duration_seconds, page_path, created_at')
+          .order('created_at', { ascending: false })
+          .limit(60);
+        if (actualUuid && cleanMobUser) {
+          bq = bq.or(`profile_id.eq.${actualUuid},user_mobile.eq.${cleanMobUser}`);
+        } else if (actualUuid) {
+          bq = bq.eq('profile_id', actualUuid);
+        } else {
+          bq = bq.eq('user_mobile', cleanMobUser);
+        }
+        const { data: bRows, error: bErr } = await bq;
+        if (!bErr && Array.isArray(bRows)) {
+          behaviorEvents = bRows;
+          const catScores = {};
+          bRows.forEach(ev => {
+            if (ev.event_type === 'video_view') behaviorSummary.videosViewed++;
+            if (ev.event_type === 'video_like') behaviorSummary.videosLiked++;
+            behaviorSummary.totalSeconds += Number(ev.duration_seconds || 0);
+            const c = ev.category || 'General';
+            catScores[c] = (catScores[c] || 0) + 10 + Number(ev.duration_seconds || 0);
+          });
+          const topC = Object.entries(catScores).sort((a, b) => b[1] - a[1])[0];
+          if (topC) behaviorSummary.topCategory = topC[0];
+        }
+      }
+    } catch (_) {}
+
     const userDetails = {
       id: profile.id,
       name: profile.full_name,
@@ -1843,6 +1973,11 @@ export async function fetchUserDetails(userId) {
       email: profile.email,
       source: profile.registration_source,
       shareId: profile.share_id || '',
+      totalShares: userShareCounts.shares,
+      totalClicks: userShareCounts.clicks,
+      totalVisitors: userShareCounts.visitors,
+      behaviorEvents,
+      behaviorSummary,
       joined: joinedDateFormatted,
       joinedDate: joinedDateFormatted,
       joinedTime: joinedTimeFormatted,
@@ -2341,8 +2476,8 @@ export async function fetchSalesReport(params = {}) {
         const db = window.dbClient;
         if (!db) throw new Error("Supabase client not available.");
 
-        let purchasesQuery = db.from('purchases').select('purchase_date, amount, book_id').or('payment_status.eq.success,payment_status.is.null');
-        let profilesQuery = db.from('profiles').select('created_at');
+        let purchasesQuery = db.from('purchases').select('purchase_date, amount, book_id').or('payment_status.eq.success,payment_status.is.null').limit(2000);
+        let profilesQuery = db.from('profiles').select('created_at').limit(2000);
 
         if (params.startDate && params.endDate) {
             purchasesQuery = purchasesQuery.gte('purchase_date', params.startDate).lt('purchase_date', params.endDate);
@@ -2409,8 +2544,8 @@ export async function fetchReferralReport(params = {}) {
         if (!db) throw new Error("Supabase client not available.");
 
         const [profilesRes, purchasesRes] = await Promise.all([
-            db.from('profiles').select('id, full_name, share_id, referred_by'),
-            db.from('purchases').select('profile_id, amount').or('payment_status.eq.success,payment_status.is.null')
+            db.from('profiles').select('id, full_name, share_id, referred_by').limit(2000),
+            db.from('purchases').select('profile_id, amount').or('payment_status.eq.success,payment_status.is.null').limit(2000)
         ]);
 
         if (profilesRes.error) throw profilesRes.error;
@@ -3056,8 +3191,8 @@ export async function fetchUserUcasDetail(userId) {
       };
     }
 
-    // Fetch survey responses count for each landing page
-    const allSurveysRes = await db.from('surveys').select('id, category_answers');
+    // Fetch survey responses count ONLY for surveys linked to landing pages (low-egress)
+    const allSurveysRes = await db.from('surveys').select('id, category_answers').not('category_answers->>landing_page_id', 'is', null).limit(500);
     const allSurveys = allSurveysRes.data || [];
     landingPages = landingPages.map(lp => {
       const respCount = allSurveys.filter(s => {
@@ -3148,7 +3283,7 @@ export async function fetchAllPhonebook(params = {}) {
     const db = getAdminDb();
     if (!db) throw new Error("Supabase client not available.");
 
-    let query = db.from('phonebook').select('*').order('created_at', { ascending: false });
+    let query = db.from('phonebook').select('id, profile_id, name, mobile, place, source, created_at').order('created_at', { ascending: false }).limit(1000);
 
     if (params.userId && params.userId !== 'all') {
       query = query.eq('profile_id', params.userId);
@@ -3207,7 +3342,7 @@ export async function fetchAllSurveys(params = {}) {
     const db = getAdminDb();
     if (!db) throw new Error("Supabase client not available.");
 
-    let query = db.from('surveys').select('id, profile_id, name, mobile, age, sex, state, district, village, occupation, category_answers, created_at').order('created_at', { ascending: false });
+    let query = db.from('surveys').select('id, profile_id, name, mobile, age, sex, state, district, village, occupation, category_answers, created_at').order('created_at', { ascending: false }).limit(1000);
 
     if (params.district && params.district !== 'all') {
       query = query.ilike('district', `%${params.district}%`);
@@ -3318,10 +3453,10 @@ export async function fetchAllLandingPages(params = {}) {
       }
     }
 
-    // Fetch survey responses count and owner details
+    // Fetch survey responses count ONLY for surveys linked to landing pages (low-egress)
     let surveys = [];
     if (db) {
-      const { data: sData } = await db.from('surveys').select('id, category_answers');
+      const { data: sData } = await db.from('surveys').select('id, category_answers').not('category_answers->>landing_page_id', 'is', null).limit(500);
       if (sData) surveys = sData;
     }
 

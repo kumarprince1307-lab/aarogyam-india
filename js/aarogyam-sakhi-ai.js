@@ -3953,12 +3953,7 @@ if (typeof document !== 'undefined') {
       }
       userWallet = Math.max(cachedWallet, walletEngineBal);
 
-      // Baseline for Master Account before background sync finishes (verified in DB: 875 shares, 479 direct, 1487 wallet)
-      if (isMaster) {
-        userShares = Math.max(userShares, 875);
-        userDirect = Math.max(userDirect, 479);
-        userWallet = Math.max(userWallet, 1487);
-      }
+      // Master account uses genuine DB values synced in background (no inflated fake share floor)
     } catch (_) {}
 
     return { userShares, userDirect, userWallet, userName, userPhone, userShareId };
@@ -4008,8 +4003,8 @@ if (typeof document !== 'undefined') {
             }
           }
 
-          // 3. Fetch share logs count
-          const shRes = await fetch(SUPABASE_URL + '/rest/v1/share_logs?share_token=eq.' + sId + '&select=id', { headers: { ...headers, 'Prefer': 'count=exact' } });
+          // 3. Fetch real share_logs count (share events only, Range 0-0 for minimal egress)
+          const shRes = await fetch(SUPABASE_URL + '/rest/v1/share_logs?share_token=eq.' + encodeURIComponent(sId) + '&event_type=eq.share&select=id', { headers: { ...headers, 'Prefer': 'count=exact', 'Range': '0-0' } });
           const scr = shRes.headers.get('content-range');
           if (scr) {
             const count = parseInt(scr.split('/')[1], 10);

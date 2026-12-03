@@ -35,6 +35,7 @@ export async function initWebinarReports() {
   let allAttendeesData = [];
   let allSharesData = [];
   let allVideoViewsData = [];
+  let allTubeStats = [];
   let allProfiles = [];
 
   content.innerHTML = `
@@ -220,15 +221,19 @@ export async function initWebinarReports() {
     if (!db) return;
 
     try {
-      const [profilesRes, surveysRes, shareLogsRes] = await Promise.all([
-        db.from('profiles').select('id, full_name, mobile, email, registration_source, share_id, referral_code, is_active').order('created_at', { ascending: false }),
-        db.from('surveys').select('id, profile_id, name, mobile, state, district, occupation, selected_categories, category_answers, created_at').order('created_at', { ascending: false }),
-        db.from('share_logs').select('share_token, event_type, created_at').order('created_at', { ascending: false })
+      const [profilesRes, surveysRes, shareLogsRes, tubeStatsRes, behaviorRes] = await Promise.all([
+        db.from('profiles').select('id, full_name, mobile, email, registration_source, share_id, referral_code, is_active, State, district').order('created_at', { ascending: false }).limit(2000),
+        db.from('surveys').select('id, profile_id, name, mobile, state, district, occupation, selected_categories, category_answers, created_at').order('created_at', { ascending: false }).limit(1000),
+        db.from('share_logs').select('share_token, referral_code, event_type, asset_type, asset_id, asset_title, created_at').order('created_at', { ascending: false }).limit(2500),
+        (async () => { try { return await db.from('tube_video_stats').select('video_id, title, category, views, completions, likes, comments_count, total_watch_seconds').order('views', { ascending: false }).limit(250); } catch (_) { return { data: [] }; } })(),
+        (async () => { try { return await db.from('user_behavior_events').select('id, visitor_id, profile_id, user_mobile, user_name, share_id, event_type, target_id, target_title, category, duration_seconds, referrer_code, created_at').in('event_type', ['video_view', 'video_like', 'video_watch']).order('created_at', { ascending: false }).limit(300); } catch (_) { return { data: [] }; } })()
       ]);
 
       allProfiles = profilesRes.data || [];
       const allSurveys = surveysRes.data || [];
       const allLogs = shareLogsRes.data || [];
+      allTubeStats = (tubeStatsRes && Array.isArray(tubeStatsRes.data)) ? tubeStatsRes.data : [];
+      const behaviorRows = (behaviorRes && Array.isArray(behaviorRes.data)) ? behaviorRes.data : [];
 
       // 1. Separate Webinar Registrations vs Video Watches
       const webinarSurveys = [];
@@ -272,6 +277,35 @@ export async function initWebinarReports() {
           webinarSurveys.push(s);
         }
       });
+
+      // 1B. Merge Real AarogyamTube user behavior (who watched / liked / watched seconds)
+      behaviorRows.forEach(ev => {
+        const mobClean = String(ev.user_mobile || '').replace(/\D/g, '').slice(-10);
+        const viewerProf = allProfiles.find(p => (ev.profile_id && p.id === ev.profile_id) || (mobClean && p.mobile && p.mobile.includes(mobClean)));
+        const sponsorRef = ev.referrer_code || (viewerProf && (viewerProf.referral_code || viewerProf.share_id)) || 'ALL_USERS';
+        const sponsor = allProfiles.find(p => p.share_id === sponsorRef || p.referral_code === sponsorRef);
+        let mappedAct = 'view';
+        if (ev.event_type === 'video_like') mappedAct = 'like';
+        else if (ev.event_type === 'video_watch') mappedAct = 'view';
+
+        allVideoViewsData.push({
+          id: 'ube_' + ev.id,
+          name: ev.user_name || (viewerProf && viewerProf.full_name) || (ev.visitor_id ? `अतिथि (${ev.visitor_id.slice(-5)})` : 'किसान दर्शक'),
+          mobile: mobClean || (viewerProf && viewerProf.mobile) || 'N/A',
+          state: (viewerProf && (viewerProf.State || viewerProf.state)) || '',
+          district: (viewerProf && viewerProf.district) || '',
+          actionType: mappedAct,
+          comment: ev.duration_seconds > 0 ? `⏱️ ${ev.duration_seconds}s देखा (${ev.category || 'AarogyamTube'})` : `${ev.category || 'AarogyamTube'}`,
+          videoTitle: ev.target_title || ev.target_id || 'AarogyamTube वीडियो',
+          videoId: ev.target_id || '',
+          viewedAt: ev.created_at,
+          sponsorId: sponsorRef,
+          sponsorName: (sponsor && sponsor.full_name) || (sponsorRef === 'ALL_USERS' ? '🌐 Direct / Tube' : sponsorRef)
+        });
+      });
+
+      // Sort combined video viewer activities newest first
+      allVideoViewsData.sort((a, b) => new Date(b.viewedAt || 0) - new Date(a.viewedAt || 0));
 
       // 2. Map Attendees
       allAttendeesData = webinarSurveys.map(s => {
@@ -852,26 +886,42 @@ export async function initWebinarReports() {
     });
   }
 
-  // TAB 5: Video Performance & Analytics (Top Leaderboard & Per-Video Inspector)
+  // TAB 5: Video Performance & Analytics (Connected to live tube_video_stats + per-user behavior)
   function renderVideoAnalyticsTable() {
     if (!containerAnalytics) return;
 
-    // 1. Calculate Video-wise Performance Aggregations
+    // 1. Calculate Video-wise Performance Aggregations (merge live tube_video_stats + survey/behavior records)
     const videoStatsMap = {};
+    allTubeStats.forEach(ts => {
+      const vKey = ts.title || ts.video_id || 'Unknown Video';
+      videoStatsMap[vKey] = {
+        title: vKey,
+        videoId: ts.video_id,
+        views: Number(ts.views || 0),
+        likes: Number(ts.likes || 0),
+        shares: 0,
+        comments: Number(ts.comments_count || 0),
+        watchSeconds: Number(ts.total_watch_seconds || 0),
+        total: Number(ts.views || 0) + Number(ts.likes || 0) + Number(ts.comments_count || 0)
+      };
+    });
+
     allVideoViewsData.forEach(v => {
       const vKey = v.videoTitle || v.videoId || 'Unknown Video';
       if (!videoStatsMap[vKey]) {
-        videoStatsMap[vKey] = { title: vKey, videoId: v.videoId, views: 0, likes: 0, shares: 0, comments: 0, total: 0 };
+        videoStatsMap[vKey] = { title: vKey, videoId: v.videoId, views: 0, likes: 0, shares: 0, comments: 0, watchSeconds: 0, total: 0 };
       }
       const act = v.actionType || 'view';
-      if (act === 'view') videoStatsMap[vKey].views++;
-      else if (act === 'like') videoStatsMap[vKey].likes++;
-      else if (act === 'share') videoStatsMap[vKey].shares++;
-      else if (act === 'comment') videoStatsMap[vKey].comments++;
-      videoStatsMap[vKey].total++;
+      if (act === 'share') { videoStatsMap[vKey].shares++; videoStatsMap[vKey].total++; }
+      else if (!allTubeStats.some(ts => ts.video_id === v.videoId || ts.title === vKey)) {
+        if (act === 'view') videoStatsMap[vKey].views++;
+        else if (act === 'like') videoStatsMap[vKey].likes++;
+        else if (act === 'comment') videoStatsMap[vKey].comments++;
+        videoStatsMap[vKey].total++;
+      }
     });
 
-    const topVideosList = Object.values(videoStatsMap).sort((a, b) => b.total - a.total);
+    const topVideosList = Object.values(videoStatsMap).sort((a, b) => (b.views - a.views) || (b.total - a.total));
     const uniqueTitles = Object.keys(videoStatsMap).sort();
 
     const views = getFilteredAnalyticsViews();
@@ -889,7 +939,7 @@ export async function initWebinarReports() {
       <div style="background:rgba(30,41,59,0.7); border:1px solid #334155; border-radius:12px; padding:16px; margin-bottom:16px;">
         <div style="font-size:0.95rem; font-weight:800; color:#fff; display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
           <span style="display:flex; align-items:center; gap:8px;">
-            <span>🏆</span> <span>टॉप लोकप्रिय वीडियो लीडरबोर्ड (Top Performing Videos)</span>
+            <span>🏆</span> <span>टॉप लोकप्रिय वीडियो लीडरबोर्ड (लाइव Tube + वेबिनार)</span>
           </span>
           <span style="font-size:0.75rem; color:#94a3b8;">कुल ${topVideosList.length} वीडियो सक्रिय</span>
         </div>
@@ -897,30 +947,30 @@ export async function initWebinarReports() {
         ${topVideosList.length === 0 ? `
           <div style="color:#94a3b8; font-size:0.85rem; text-align:center; padding:10px;">अभी तक कोई वीडियो इंटरैक्शन नहीं हुआ है।</div>
         ` : `
-          <div class="admin-table-wrapper" style="max-height:220px; overflow-y:auto;">
+          <div class="admin-table-wrapper" style="max-height:240px; overflow-y:auto;">
             <table class="admin-table" style="font-size:0.82rem;">
               <thead>
                 <tr>
                   <th>#</th>
                   <th>वीडियो शीर्षक (Video Title)</th>
-                  <th style="color:#60a5fa;">👁️ व्यूज (Views)</th>
-                  <th style="color:#f87171;">❤️ लाइक्स (Likes)</th>
-                  <th style="color:#4ade80;">📤 शेयर (Shares)</th>
-                  <th style="color:#c084fc;">💬 कमेंट्स (Comments)</th>
-                  <th>कुल गतिविधि</th>
+                  <th style="color:#60a5fa;">👁️ व्यूज</th>
+                  <th style="color:#34d399;">⏱️ वॉच टाइम</th>
+                  <th style="color:#f87171;">❤️ लाइक्स</th>
+                  <th style="color:#4ade80;">📤 शेयर</th>
+                  <th style="color:#c084fc;">💬 कमेंट्स</th>
                   <th>फिल्टर</th>
                 </tr>
               </thead>
               <tbody>
-                ${topVideosList.slice(0, 10).map((tv, idx) => `
+                ${topVideosList.slice(0, 15).map((tv, idx) => `
                   <tr style="${selectedAnalyticsVideoTitle === tv.title ? 'background:rgba(37,99,235,0.15);' : ''}">
                     <td><strong>#${idx + 1}</strong></td>
                     <td><strong style="color:#fff;">🎬 ${tv.title}</strong></td>
                     <td><span style="color:#60a5fa; font-weight:700;">${tv.views}</span></td>
+                    <td><span style="color:#34d399; font-weight:700;">${tv.watchSeconds >= 60 ? Math.round(tv.watchSeconds / 60) + 'm' : tv.watchSeconds + 's'}</span></td>
                     <td><span style="color:#f87171; font-weight:700;">${tv.likes}</span></td>
                     <td><span style="color:#4ade80; font-weight:700;">${tv.shares}</span></td>
                     <td><span style="color:#c084fc; font-weight:700;">${tv.comments}</span></td>
-                    <td><strong style="color:#38bdf8;">${tv.total}</strong></td>
                     <td>
                       <button type="button" class="admin-button small-button btn-filter-analytics-video" data-vtitle="${tv.title}" style="background:${selectedAnalyticsVideoTitle === tv.title ? '#2563eb' : '#1e293b'}; color:#fff; font-size:0.72rem; padding:2px 8px;">
                         ${selectedAnalyticsVideoTitle === tv.title ? '✓ चयनित' : '🔍 दर्शक देखें'}

@@ -4,7 +4,7 @@
    No private user data caching.
    ========================================================================== */
 
-const CACHE_NAME = 'ucas-v1-shell-v17';
+const CACHE_NAME = 'ucas-v1-shell-v18';
 const STATIC_ASSETS = [
   '/ucas/index.html',
   '/ucas/landing.html',

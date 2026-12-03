@@ -517,6 +517,8 @@ function renderProfile(detail, ucasData) {
         <div class="admin-data-card"><h4>Email</h4><p>${detail.email || 'N/A'}</p></div>
         <div class="admin-data-card"><h4>Registration Source</h4><p>${detail.source || 'N/A'}</p></div>
         <div class="admin-data-card"><h4>Joined Date & Time</h4><p>${detail.joinedDate || detail.joined || 'N/A'} ${detail.joinedTime || ''}</p></div>
+        <div class="admin-data-card"><h4>Total Shares</h4><p><strong style="color:#38bdf8;">${detail.totalShares || 0}</strong></p></div>
+        <div class="admin-data-card"><h4>Total Link Clicks</h4><p><strong style="color:#10b981;">${detail.totalClicks || 0}</strong></p></div>
       </div>
     </div>
 
@@ -567,6 +569,9 @@ function renderProfile(detail, ucasData) {
     <!-- 7.5 Aarogyam Sakhi AI Insights Section -->
     ${renderSakhiAiUserSection(detail)}
 
+    <!-- 7.6 AarogyamTube Videos, Page Time & AI Interest Section -->
+    ${renderUserBehaviorSection(detail)}
+
     <!-- 7. Purchases Section -->
     <div class="admin-section">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
@@ -580,6 +585,61 @@ function renderProfile(detail, ucasData) {
 
     <!-- 8. Permissions Matrix Section -->
     ${renderPermissionsSection(detail.id, permissions)}
+  `;
+}
+
+function renderUserBehaviorSection(detail) {
+  const events = Array.isArray(detail?.behaviorEvents) ? detail.behaviorEvents : [];
+  const summary = detail?.behaviorSummary || { videosViewed: 0, videosLiked: 0, totalSeconds: 0, topCategory: 'General' };
+  const totalMins = summary.totalSeconds >= 60 ? `${Math.round(summary.totalSeconds / 60)}m` : `${summary.totalSeconds || 0}s`;
+
+  const evBadges = {
+    video_view: '<span class="admin-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">👁️ वीडियो देखा</span>',
+    video_like: '<span class="admin-pill" style="background:rgba(244,63,94,0.15);color:#f43f5e;">❤️ लाइक किया</span>',
+    video_watch: '<span class="admin-pill" style="background:rgba(16,185,129,0.15);color:#34d399;">⏱️ वॉच टाइम</span>',
+    page_time: '<span class="admin-pill" style="background:rgba(245,158,11,0.15);color:#fbbf24;">🌐 पेज पढ़ा</span>'
+  };
+
+  return `
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title">🎬 AarogyamTube वीडियो, पेज समय व रुचि (User Interest &amp; Behavior)</div>
+      </div>
+      <div class="admin-data-grid" style="margin-bottom: 12px;">
+        <div class="admin-data-card"><h4>🎯 मुख्य रुचि (Interest)</h4><p><strong>${summary.topCategory || 'General'}</strong></p></div>
+        <div class="admin-data-card"><h4>👁️ देखे गए वीडियो</h4><p><strong>${summary.videosViewed || 0}</strong></p></div>
+        <div class="admin-data-card"><h4>❤️ वीडियो लाइक्स</h4><p><strong>${summary.videosLiked || 0}</strong></p></div>
+        <div class="admin-data-card"><h4>⏱️ कुल वॉच/पेज समय</h4><p><strong>${totalMins}</strong></p></div>
+      </div>
+      ${events.length === 0 ? `
+        <div class="admin-empty-sm">इस यूजर की अभी तक कोई नई वीडियो/पेज गतिविधि दर्ज नहीं हुई है।</div>
+      ` : `
+        <div class="admin-table-wrapper" style="max-height: 280px; overflow-y: auto;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>गतिविधि</th>
+                <th>वीडियो / पेज</th>
+                <th>विषय (Category)</th>
+                <th>समय</th>
+                <th>तारीख</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${events.slice(0, 25).map(ev => `
+                <tr>
+                  <td>${evBadges[ev.event_type] || ev.event_type}</td>
+                  <td><strong>${ev.target_title || ev.target_id}</strong></td>
+                  <td>${ev.category || '-'}</td>
+                  <td><strong>${ev.duration_seconds > 0 ? ev.duration_seconds + 's' : '-'}</strong></td>
+                  <td>${ev.created_at ? new Date(ev.created_at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `}
+    </div>
   `;
 }
 

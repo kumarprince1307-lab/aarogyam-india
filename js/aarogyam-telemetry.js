@@ -31,6 +31,7 @@
       if (typeof window === 'undefined' || !window.fetch) return;
       fetch(`${SUPABASE_REST_URL}/rpc/${rpcName}`, {
         method: 'POST',
+        keepalive: true,
         headers: {
           'apikey': SUPABASE_ANON_KEY,
           'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
@@ -58,6 +59,58 @@
     } catch (e) {
       console.warn('[Telemetry] Storage quota note:', e);
     }
+  }
+
+  // Identify Current Logged In User & Persistent Visitor ID
+  function getOrCreateVisitorId() {
+    try {
+      let vid = localStorage.getItem('AI_VISITOR_ID');
+      if (!vid) {
+        vid = 'VIS_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        localStorage.setItem('AI_VISITOR_ID', vid);
+      }
+      return vid;
+    } catch (e) {
+      return 'VIS_ANON';
+    }
+  }
+
+  function getActiveReferrerCode() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      const r = p.get('ref') || p.get('share_id') || p.get('sponsor') || '';
+      if (r) return String(r).trim().slice(0, 40);
+      return String(localStorage.getItem('aim_last_sponsor_id') || localStorage.getItem('aim_upline_share_id') || '').trim().slice(0, 40);
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function sendBehaviorEvent(eventType, targetId, targetTitle = '', category = 'General', durationSeconds = 0, pagePath = '') {
+    try {
+      if (!targetId) return;
+      const user = getCurrentUserIdentity();
+      let shareId = '';
+      try {
+        const uRaw = JSON.parse(localStorage.getItem('AI_USER') || '{}');
+        shareId = uRaw.share_id || '';
+      } catch (e) {}
+
+      sendRpcIncrement('log_user_behavior', {
+        p_visitor_id: String(getOrCreateVisitorId()),
+        p_profile_id: (user.id && user.id !== 'anonymous') ? String(user.id) : '',
+        p_user_mobile: String(user.mobile || ''),
+        p_user_name: String(user.name || ''),
+        p_share_id: String(shareId || ''),
+        p_event_type: String(eventType || 'page_time'),
+        p_target_id: String(targetId),
+        p_target_title: String(targetTitle || targetId).slice(0, 200),
+        p_category: String(category || 'General').slice(0, 80),
+        p_duration_seconds: Math.max(0, Math.min(3600, Math.round(Number(durationSeconds) || 0))),
+        p_page_path: String(pagePath || window.location.pathname || '/').slice(0, 240),
+        p_referrer_code: getActiveReferrerCode()
+      });
+    } catch (e) {}
   }
 
   // Identify Current Logged In User
@@ -153,6 +206,7 @@
   // 1. PAGE VISIT & USER INTEREST TRACKER
   // ====================================================================
   let pageStartTime = Date.now();
+  let lastEngagementFlushTs = Date.now();
 
   function trackPageVisit() {
     try {
@@ -213,18 +267,37 @@
     }
   }
 
-  // Update engagement duration when user leaves or hides page
+  // Update engagement duration when user leaves or hides page (non-duplicating delta flush)
   function updatePageEngagement() {
     try {
-      const durationSeconds = Math.max(1, Math.round((Date.now() - pageStartTime) / 1000));
+      const now = Date.now();
+      const durationSeconds = Math.max(0, Math.min(1800, Math.round((now - lastEngagementFlushTs) / 1000)));
+      lastEngagementFlushTs = now;
+      if (durationSeconds < 3) return;
+
       const path = window.location.pathname || '/';
       const cleanPageName = path.split('/').pop() || 'index.html';
+      const catInfo = detectPageCategory(path);
       const store = getStorageJson(STORAGE_PAGE_VISITS, { pages: {}, categories: {}, totalVisits: 0 });
 
       if (store.pages && store.pages[cleanPageName]) {
         store.pages[cleanPageName].totalDurationSeconds = (store.pages[cleanPageName].totalDurationSeconds || 0) + durationSeconds;
         setStorageJson(STORAGE_PAGE_VISITS, store);
       }
+
+      sendRpcIncrement('increment_page_duration', {
+        p_key: String(cleanPageName),
+        dur_secs: durationSeconds
+      });
+
+      sendBehaviorEvent(
+        'page_time',
+        cleanPageName,
+        document.title || cleanPageName,
+        catInfo.subCategory || catInfo.categoryLabel || catInfo.category || 'General',
+        durationSeconds,
+        path
+      );
     } catch (e) {}
   }
 
@@ -307,6 +380,7 @@
         stat_type: 'view',
         watch_secs: 0
       });
+      sendBehaviorEvent('video_view', videoId, title || videoId, category || 'Agriculture', 0, '/tube.html');
     } catch (e) {}
   }
 
@@ -338,6 +412,7 @@
         stat_type: 'like',
         watch_secs: 0
       });
+      sendBehaviorEvent('video_like', videoId, title || store.videos[videoId].title || videoId, category || store.videos[videoId].category || 'Agriculture', 0, '/tube.html');
     } catch(e) {}
   }
 
@@ -372,26 +447,49 @@
     } catch(e) {}
   }
 
-  function trackVideoProgress(videoId, watchedSeconds, isCompleted = false) {
+  function trackVideoProgress(videoId, watchedSeconds, isCompleted = false, title = '', category = 'Agriculture') {
     try {
-      if (!videoId || !watchedSeconds) return;
+      const secs = Math.max(0, Math.min(3600, Math.round(Number(watchedSeconds) || 0)));
+      if (!videoId || (secs <= 0 && !isCompleted)) return;
       const store = getStorageJson(STORAGE_TUBE_TELEMETRY, { videos: {}, totalViews: 0, totalWatchMinutes: 0 });
-      
-      if (store.videos && store.videos[videoId]) {
-        store.videos[videoId].totalWatchSeconds = (store.videos[videoId].totalWatchSeconds || 0) + watchedSeconds;
-        if (isCompleted) {
-          store.videos[videoId].completions = (store.videos[videoId].completions || 0) + 1;
-          sendRpcIncrement('increment_video_stat', {
-            v_id: String(videoId),
-            v_title: String(store.videos[videoId].title || videoId),
-            v_category: String(store.videos[videoId].category || 'Agriculture'),
-            stat_type: 'completion',
-            watch_secs: watchedSeconds || 60
-          });
-        }
-        store.totalWatchMinutes = Math.round(Object.values(store.videos).reduce((acc, v) => acc + (v.totalWatchSeconds || 0), 0) / 60);
-        setStorageJson(STORAGE_TUBE_TELEMETRY, store);
+      if (!store.videos) store.videos = {};
+      if (!store.videos[videoId]) {
+        store.videos[videoId] = {
+          videoId,
+          title: title || `AarogyamTube Video (${videoId})`,
+          category: category || 'Agriculture',
+          plays: 0,
+          completions: 0,
+          likes: 0,
+          comments_count: 0,
+          totalWatchSeconds: 0,
+          lastPlayedAt: Date.now()
+        };
       }
+
+      store.videos[videoId].totalWatchSeconds = (store.videos[videoId].totalWatchSeconds || 0) + secs;
+      if (isCompleted) {
+        store.videos[videoId].completions = (store.videos[videoId].completions || 0) + 1;
+      }
+      sendRpcIncrement('increment_video_stat', {
+        v_id: String(videoId),
+        v_title: String(store.videos[videoId].title || title || videoId),
+        v_category: String(store.videos[videoId].category || category || 'Agriculture'),
+        stat_type: isCompleted ? 'completion' : 'watch',
+        watch_secs: secs
+      });
+      if (secs >= 5 || isCompleted) {
+        sendBehaviorEvent(
+          'video_watch',
+          videoId,
+          store.videos[videoId].title || title || videoId,
+          store.videos[videoId].category || category || 'Agriculture',
+          secs,
+          '/tube.html'
+        );
+      }
+      store.totalWatchMinutes = Math.round(Object.values(store.videos).reduce((acc, v) => acc + (v.totalWatchSeconds || 0), 0) / 60);
+      setStorageJson(STORAGE_TUBE_TELEMETRY, store);
     } catch (e) {}
   }
 
@@ -582,10 +680,15 @@
     trackPageVisit();
   }
 
-  // Track engagement on unload/visibility change
+  // Track engagement on unload/pagehide/visibility change without double-counting hidden idle time
   window.addEventListener('beforeunload', updatePageEngagement);
+  window.addEventListener('pagehide', updatePageEngagement);
   document.addEventListener('visibilitychange', function() {
-    if (document.visibilityState === 'hidden') updatePageEngagement();
+    if (document.visibilityState === 'hidden') {
+      updatePageEngagement();
+    } else if (document.visibilityState === 'visible') {
+      lastEngagementFlushTs = Date.now();
+    }
   });
 
 })(window);

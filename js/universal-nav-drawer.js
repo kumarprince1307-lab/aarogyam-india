@@ -348,14 +348,19 @@
   // -------------------------------------------------------------
   window.recordModalShareEvent = function (platform, targetUrl, title) {
     try {
-      const sId = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : 'AI000004';
+      const cleanShareId = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : 'AI000004';
+      const sId = String(cleanShareId || 'AI000004').trim().toUpperCase();
+      const resolvedUrl = targetUrl || window.location.href;
+      let cleanPath = window.location.pathname || '/';
+      try { cleanPath = new URL(resolvedUrl, window.location.origin).pathname || cleanPath; } catch (_) { }
       const event = {
         id: 'sh_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
         share_id: sId,
+        event_type: 'share',
         platform: platform || 'universal',
         title: title || document.title || 'Aarogyam India',
-        page: window.location.pathname,
-        url: targetUrl || window.location.href,
+        page: cleanPath,
+        url: resolvedUrl,
         timestamp: new Date().toISOString()
       };
       const shares = JSON.parse(localStorage.getItem('AOI_SHARE_TELEMETRY') || '[]');
@@ -364,13 +369,31 @@
       localStorage.setItem('AOI_SHARE_TELEMETRY', JSON.stringify(shares));
 
       if (typeof fetch === 'function') {
-        fetch('https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/rpc/increment_share_count', {
+        const assetType = cleanPath.includes('tube')
+          ? 'video'
+          : ((cleanPath.includes('book') || cleanPath.includes('kheti-dr') || cleanPath.includes('kharif') || cleanPath.includes('bundle')) ? 'book' : 'page');
+        const payload = {
+          event_type: 'share',
+          share_token: sId,
+          referral_code: sId,
+          share_channel: platform || 'universal',
+          asset_type: assetType,
+          asset_id: cleanPath,
+          asset_title: String(title || document.title || 'Aarogyam India').slice(0, 200),
+          landing_url: resolvedUrl,
+          referrer: document.referrer || null,
+          created_at: new Date().toISOString()
+        };
+        fetch('https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/share_logs', {
           method: 'POST',
+          keepalive: true,
           headers: {
             'apikey': 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU',
-            'Content-Type': 'application/json'
+            'Authorization': 'Bearer sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU',
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
           },
-          body: JSON.stringify({ p_share_token: sId })
+          body: JSON.stringify(payload)
         }).catch(() => { });
       }
 
@@ -2177,11 +2200,72 @@
     window.addEventListener('load', finishUniversalNavProgress);
   }
 
+  // -------------------------------------------------------------
+  // 14. UNIVERSAL INCOMING SHARE LINK CLICK TRACKER (ZERO-EGRESS)
+  // -------------------------------------------------------------
+  function trackIncomingReferralClickOnce() {
+    try {
+      if (window.__AI_CLICK_LOGGED__) return;
+      const params = new URLSearchParams(window.location.search || '');
+      const rawRef = params.get('share_id') || params.get('share_token') || params.get('ref');
+      if (!rawRef) return;
+      const cleanRef = String(rawRef).trim().toUpperCase();
+      if (!/^AI\d{4,8}$/i.test(cleanRef)) return;
+
+      const curPath = (window.location.pathname || '/').toLowerCase();
+      if (curPath.startsWith('/admin')) return;
+
+      // Skip self-click only when visitor is genuinely logged in with the same share_id
+      const isLogged = (window.V1_SESSION && typeof window.V1_SESSION.isLoggedIn === 'function')
+        ? window.V1_SESSION.isLoggedIn()
+        : Boolean(localStorage.getItem('AI_SESSION'));
+      if (isLogged) {
+        const ownId = String((typeof window.getUserShareId === 'function') ? window.getUserShareId() : '').trim().toUpperCase();
+        if (ownId && ownId === cleanRef) return;
+      }
+
+      const sessKey = `AI_CLICK_LOGGED_${cleanRef}_${curPath}`;
+      if (sessionStorage.getItem(sessKey) === '1') return;
+      sessionStorage.setItem(sessKey, '1');
+      window.__AI_CLICK_LOGGED__ = true;
+
+      if (typeof fetch === 'function') {
+        const assetType = curPath.includes('tube')
+          ? 'video'
+          : ((curPath.includes('book') || curPath.includes('kheti-dr') || curPath.includes('kharif') || curPath.includes('bundle')) ? 'book' : 'page');
+        fetch('https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/share_logs', {
+          method: 'POST',
+          keepalive: true,
+          headers: {
+            'apikey': 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU',
+            'Authorization': 'Bearer sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU',
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({
+            event_type: 'click',
+            share_token: cleanRef,
+            referral_code: cleanRef,
+            asset_type: assetType,
+            asset_id: window.location.pathname || '/',
+            landing_url: window.location.href,
+            referrer: document.referrer || null,
+            created_at: new Date().toISOString()
+          })
+        }).catch(() => { });
+      }
+    } catch (_) { }
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initUniversalDrawerAndSakhi);
+    document.addEventListener('DOMContentLoaded', () => {
+      initUniversalDrawerAndSakhi();
+      trackIncomingReferralClickOnce();
+    });
   } else {
     initUniversalDrawerAndSakhi();
     resetDockIdleTimer();
+    trackIncomingReferralClickOnce();
   }
   window.addEventListener('load', () => {
     purgeBookLandingDrawerNav();
