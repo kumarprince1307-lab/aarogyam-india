@@ -3569,7 +3569,9 @@ if (typeof document !== 'undefined') {
           'क्षमा करें',
           'इसकी जानकारी अभी उपलब्ध नहीं',
           'कृपया स्पष्ट सवाल पूछें',
-          'दायरे से अलग है'
+          'दायरे से अलग है',
+          'आपकी भेजी गई फोटो का विज़न विश्लेषण दर्ज कर लिया गया है',
+          'प्रमुख विषयों में से चुनें'
         ];
         if (!jawab || jawab.length < 25 || fallbackPhrases.some(fp => jawab.includes(fp))) {
           auditStatus = 'FAIL';
@@ -5478,6 +5480,7 @@ if (typeof document !== 'undefined') {
     t = t.replace(/(?:बायोफिट\s*ब्रेड|बायोफिट\s*ब्रीड|बायोफिट\s*ब्रिड|biofit\s*bread|biofit\s*breed)/gi, 'बायोफिट पेट-वेट');
     t = t.replace(/(?:vak\s*ke\s*bare|vak\s*kya|वन\s*के\s*बारे|van\s*ke\s*bare)/gi, 'माइकोराइजा vam के बारे');
     t = t.replace(/(?:सेट\s*के\s*बारे|set\s*khad|set\s*ke\s*bare)/gi, 'शेत खाद');
+    t = t.replace(/(^|[\s,?.!])शेट(?=$|[\s,?.!।])/g, '$1शेत');
     t = t.replace(/(?:मुझे\s*एनपी\b|एनपी\s*के\s*बारे|npk\s*set|एन\s*पी\s*के)/gi, 'एनपीके सेट');
     t = t.replace(/(?:माइक्रो\s*राजा|micro\s*raja)/gi, 'माइकोराइजा');
     t = t.replace(/\b(?:हब्र्स|habrs|harbs)\b/gi, 'हर्ब्स');
@@ -10596,7 +10599,9 @@ ${matchedCrop.yieldHacks.map(h => `• ${h}`).join('\n')}
 
   // 17. DEDICATED SPRAY CALENDAR ROUTER (CROPS & GENERAL MENU)
   function handleDedicatedSprayQuery(cleanQ, query) {
-    const isSprayQ = cleanQ.includes('स्प्रे') || cleanQ.includes('spray') || cleanQ.includes('दवा का छिड़काव') || cleanQ.includes('छिड़काव');
+    const isMustardCrop = (isTermInQuery(cleanQ, 'सरसों') || isTermInQuery(cleanQ, 'sarso') || isTermInQuery(cleanQ, 'mustard')) && !isKeywordNegatedInQuery(cleanQ, 'सरसों');
+    const isMustardPlanOrBranch = isMustardCrop && /(?:शाखा|फुटाव|फूटान|प्लान|plan|शेड्यूल|schedule|पैदावार|कल्ले|आगे)/i.test(cleanQ) && !/(?:माहू|चेपा|मोयला|लाही|इल्ली|सुंडी|उकठा|सफेद)/i.test(cleanQ);
+    const isSprayQ = cleanQ.includes('स्प्रे') || cleanQ.includes('spray') || cleanQ.includes('दवा का छिड़काव') || cleanQ.includes('छिड़काव') || isMustardPlanOrBranch;
     if (!isSprayQ) return false;
 
     const isWheat = (isTermInQuery(cleanQ, 'गेहूं') || isTermInQuery(cleanQ, 'gehu') || isTermInQuery(cleanQ, 'wheat')) && !isKeywordNegatedInQuery(cleanQ, 'गेहूं');
@@ -14897,6 +14902,11 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       : (window.sakhiMaster200QABank || []);
     if (!qaBank || qaBank.length === 0) return false;
 
+    // 0. Never hijack Twist / Exclusion / Priority / Multi-topic queries!
+    const isTwistOrMulti = /(?:छोड़|छोड़ो|छोड़िए|बाद\s*में|पहले\s+|नहीं\s*चाहिए|मत\s+बता|दोनों|साथ\s*में|एक\s*साथ|दो\s*हिस्सों|2\s*हिस्से|उल्टा\s*दावा|निष्कर्ष)/i.test(q) ||
+      (/\bऔर\b/.test(q) && q.split(/\s+और\s+/).length >= 2 && /(?:बताओ|बताएं|दवा|उपाय|इलाज|क्या\s*करें|मेरी|मेरे|मुझे|सास|पति|पत्नी)/i.test(q));
+    if (isTwistOrMulti) return false;
+
     // 1. Exact canonical question match or high-score inclusion
     for (const item of qaBank) {
       const itemQ = item.question || (item.questions && item.questions[0]) || item.title || '';
@@ -14907,22 +14917,62 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       }
     }
 
-    // 2. High-precision keyword matching with Devanagari word boundary protection
-    // (Protects against 'रचना' triggering 'चना', '200' triggering '206', etc.)
+    // 2. Scored keyword matching with Devanagari word boundary + crop-conflict protection
+    const CROPS = [
+      ['गेहूं', 'गेंहू', 'gehu', 'wheat'],
+      ['सरसों', 'सरसो', 'sarso', 'sarson', 'mustard'],
+      ['चना', 'चने', 'chana', 'chane', 'gram'],
+      ['धान', 'चावल', 'dhan', 'paddy', 'rice'],
+      ['आलू', 'aalu', 'aaloo', 'potato'],
+      ['टमाटर', 'tamatar', 'tomato'],
+      ['गन्ना', 'गन्ने', 'ganna', 'ganne', 'sugarcane'],
+      ['मिर्च', 'mirch', 'chilli'],
+      ['प्याज', 'pyaj', 'onion'],
+      ['लहसुन', 'lahsun', 'garlic'],
+      ['मूंगफली', 'moongfali', 'groundnut'],
+      ['सोयाबीन', 'soyabean', 'soybean'],
+      ['कपास', 'kapas', 'cotton'],
+      ['तरबूज', 'tarbooj', 'watermelon'],
+      ['लौकी', 'lauki'],
+      ['भिंडी', 'bhindi'],
+      ['मक्का', 'makka', 'maize']
+    ];
+    const detectCrops = (text) => CROPS.filter(group => group.some(w => new RegExp('(?:^|[^\\u0900-\\u097Fa-zA-Z0-9])' + w + '(?:[^\\u0900-\\u097Fa-zA-Z0-9]|$)', 'i').test(text))).map(g => g[0]);
+    const qCrops = detectCrops(q + ' ' + raw);
+
+    let bestItem = null;
+    let bestScore = 0;
+
     for (const item of qaBank) {
+      const itemText = ((item.question || '') + ' ' + (item.title || '')).toLowerCase();
+      if (qCrops.length > 0) {
+        const itemCrops = detectCrops(itemText);
+        if (itemCrops.length > 0 && !qCrops.some(c => itemCrops.includes(c))) {
+          continue; // Never return Wheat QA for Mustard/Chana/Watermelon query!
+        }
+      }
+
+      let score = 0;
       if (item.keywords && Array.isArray(item.keywords)) {
         for (const kw of item.keywords) {
           const kwLower = (kw || '').toLowerCase().trim();
           if (!kwLower) continue;
-
-          // Safe Devanagari Word Boundary Test
           const kwRegex = new RegExp('(?:^|[^\\u0900-\\u097Fa-zA-Z0-9])' + kwLower.replace(/[.*+?^$\\{}()|[\]\\]/g, '\\$&') + '(?:[^\\u0900-\\u097Fa-zA-Z0-9]|$)', 'i');
           if (kwRegex.test(q) || kwRegex.test(raw)) {
-            renderMaster200QABox(item);
-            return true;
+            score += (kwLower.includes(' ') || kwLower.length >= 6) ? 20 : 15;
           }
         }
       }
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestItem = item;
+      }
+    }
+
+    if (bestItem && bestScore >= 20) {
+      renderMaster200QABox(bestItem);
+      return true;
     }
     return false;
   }
@@ -18206,14 +18256,33 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     return true;
   }
 
-  // 2.5 GOBAR COMPOST & BIOFIT CULTURE ENRICHMENT (गोबर खाद संवर्धन, शेत, बायो-NPK, गुड़, छाछ)
+  // 2.5 GOBAR COMPOST & BIOFIT CULTURE ENRICHMENT (गोबर खाद / मिट्टी संवर्धन, शेत, बायो-NPK, गुड़, छाछ)
   function handleGobarCompostCultureQueries(cleanQ, rawQ, directives) {
     const q = (cleanQ || '').toLowerCase();
     const raw = (rawQ || '').toLowerCase();
 
+    const hasShet = q.includes('शेत') || q.includes('शेट') || q.includes('shet');
+    const hasSoilOrDrySoil = q.includes('मिट्टी') || q.includes('mitti') || q.includes('सूखी मिट्टी') || q.includes('sukhi mitti');
+    if (hasShet && hasSoilOrDrySoil && !q.includes('गोबर') && !q.includes('gobar')) {
+      sakhiConversationState.lastActiveDomain = 'krishi';
+      const isDrySoil = q.includes('सूखी') || q.includes('sukhi');
+      const title = isDrySoil
+        ? '🌱 सूखी मिट्टी में बायोफिट शेत (SHET) मिलाने का सही वैज्ञानिक नियम'
+        : '🌱 मिट्टी में बायोफिट शेत (SHET) मिलाने की सही विधि';
+      const baseBody = isDrySoil
+        ? `**सावधानी रखें — सूखी मिट्टी में सीधे शेत मिलाने से पूरा लाभ नहीं मिलेगा!**\n\n**कारण:** बायोफिट शेत (SHET) में करोड़ों जीवित लाभकारी जीवाणु (Microbes) होते हैं, जिन्हें सक्रिय होने और बढ़ने के लिए **नमी (Moisture) व कार्बनिक पदार्थ** चाहिए। बिल्कुल सूखी मिट्टी में जीवाणु निष्क्रिय (Dormant) या नष्ट हो सकते हैं।\n\n---\n\n### ✅ सबसे सही व असरदार 2 तरीके:\n1. **भुरभुरी नम मिट्टी / गोबर खाद के साथ:** यदि खेत में छिड़काव/भुरकाव करना है, तो 1 लीटर शेत को **50-100 किलो सड़ी गोबर खाद या हल्की नम मिट्टी** में मिलाकर छांव में 12-24 घंटे रखें, फिर खेत में डालकर **तुरंत हल्की सिंचाई (पानी)** लगा दें।\n2. **सिंचाई के पानी के साथ (सबसे सरल):** 1 लीटर शेत प्रति एकड़ को सीधे सिंचाई के पानी (नाली या ड्रिप) के साथ बहाएं ताकि नमी में जीवाणु जड़ों तक पहुंच जाएं।\n\n> ⚠️ **नोट:** शेत के साथ रासायनिक कीटनाशक, फफूंदनाशक या यूरिया न मिलाएं।`
+        : `**हाँ, भुरभुरी व हल्की नम मिट्टी या गोबर खाद में शेत (SHET) मिलाकर खेत में डाल सकते हैं!**\n\n1. **सही अनुपात:** 1 लीटर बायोफिट शेत प्रति एकड़ को 50-100 किग्रा सड़ी गोबर खाद या हल्की नम मिट्टी में मिलाकर खेत में बिखेरें।\n2. **अनिवार्य नियम:** डालने के तुरंत बाद खेत में हल्की नमी या सिंचाई अवश्य रखें ताकि जीवित जीवाणु जड़ों तक सक्रिय हो सकें।`;
+      const finalBody = formatAnswerAccordingToDirectives(title, baseBody, directives, cleanQ, 'krishi');
+      renderCrispSpecialBox(title, finalBody, [
+        { text: '🐄 गोबर खाद में शेत कल्चर विधि', query: 'गोबर खाद में शेत और गुड़ छाछ कैसे मिलाएं' },
+        { text: '🌱 शेत (SHET) कीमत व विवरण', query: 'शेत प्रोडक्ट की जानकारी' }
+      ], 'krishi', 'shet_soil_mix_guidance');
+      return true;
+    }
+
     const hasGobar = q.includes('गोबर') || q.includes('gobar') || raw.includes('ગોબર') || raw.includes('છાણ');
     const hasCultureOrCompost = (
-      q.includes('शेत') || q.includes('shet') || q.includes('कल्चर') || q.includes('culture') ||
+      q.includes('शेत') || q.includes('शेट') || q.includes('shet') || q.includes('कल्चर') || q.includes('culture') ||
       q.includes('छाछ') || q.includes('chhash') || q.includes('गुड़') || q.includes('gud') ||
       q.includes('संवर्धन') || q.includes('सड़ा') || q.includes('ट्रैक्टर') || q.includes('ट्रॉली') ||
       raw.includes('કલ્ચર') || raw.includes('છાશ') || raw.includes('ગોળ') || raw.includes('ટ્રેક્ટર')

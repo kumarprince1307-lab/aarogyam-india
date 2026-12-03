@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v209.0';
+const STATIC_CACHE = 'aarogyam-public-static-v210.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v166.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v167.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -173,7 +173,8 @@ self.addEventListener('fetch', (event) => {
           url.pathname === '/terms.html' ||
           url.pathname === '/disclaimer.html' ||
           url.pathname === '/' ||
-          url.pathname === '/index.html'
+          url.pathname === '/index.html' ||
+          url.pathname === '/aarogyam-sakhi.html'
         ) {
           try {
             const netRes = await fetch(request, { cache: 'no-cache' });
@@ -265,7 +266,11 @@ self.addEventListener('fetch', (event) => {
       url.pathname.includes('cart.js') ||
       url.pathname.includes('home-revamp.css') ||
       url.pathname.includes('netsurf-career.css') ||
-      url.pathname.includes('netsurf-products-master.json')
+      url.pathname.includes('netsurf-products-master.json') ||
+      url.pathname.includes('aarogyam-sakhi-ai.js') ||
+      url.pathname.includes('sakhi-desi-nlp.js') ||
+      url.pathname.includes('sakhi-knowledge-vault-v2.js') ||
+      url.pathname.includes('sakhi-vision-engine.js')
     ) {
       event.respondWith(
         fetch(request, { cache: 'no-cache' })

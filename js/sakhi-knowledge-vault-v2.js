@@ -518,7 +518,7 @@
       let timeoutId = null;
       if (typeof AbortController !== 'undefined') {
         controller = new AbortController();
-        timeoutId = setTimeout(() => controller.abort(), 6500);
+        timeoutId = setTimeout(() => controller.abort(), 15000);
       }
 
       const res = await fetch('/api/sakhi-chat', {

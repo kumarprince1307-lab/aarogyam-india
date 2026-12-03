@@ -94,14 +94,14 @@
     'jhadna': 'hairfall', 'jhadte': 'hairfall', 'झड़ना': 'hairfall', 'गिरना': 'hairfall',
     'chehra': 'skin', 'face': 'skin', 'muhase': 'acne', 'pimples': 'acne', 'कील': 'acne', 'मुंहासे': 'acne', 'झाइयां': 'pigmentation', 'jhaiya': 'pigmentation',
 
-    // Netsurf Business & Plan
+    // Netsurf Business & Plan (Require explicit Netsurf / Capping / Earning context — never hijack crop 'प्लान')
     'capping': 'netsurf_plan', 'कैपिंग': 'netsurf_plan', '819250': 'netsurf_plan', '819000': 'netsurf_plan', '8.19': 'netsurf_plan',
-    'netsurf': 'netsurf_plan', 'नेट्सर्फ': 'netsurf_plan', 'business': 'netsurf_plan', 'plan': 'netsurf_plan', 'बिज़नेस': 'netsurf_plan', 'प्लान': 'netsurf_plan',
+    'netsurf': 'netsurf_plan', 'नेट्सर्फ': 'netsurf_plan', 'नेटसर्फ': 'netsurf_plan',
     'saving': 'consumer_saving', 'discount': 'consumer_saving', 'बचत': 'consumer_saving', 'छूट': 'consumer_saving',
 
     // Products
     'stimrich': 'stimrich', 'स्टिमरिच': 'stimrich', 'bio99': 'bio99', 'bio-99': 'bio99', 'बायो99': 'bio99', 'बायो-99': 'bio99',
-    'shet': 'shet', 'शेत': 'shet', 'wrapup': 'wrapup', 'wrap-up': 'wrapup', 'रैपअप': 'wrapup', 'intact': 'intact', 'इंटैक्ट': 'intact'
+    'shet': 'shet', 'शेत': 'shet', 'शेट': 'shet', 'wrapup': 'wrapup', 'wrap-up': 'wrapup', 'रैपअप': 'wrapup', 'intact': 'intact', 'इंटैक्ट': 'intact'
   };
 
   // 3. MASTER AAROGYAM KNOWLEDGE REGISTRY (High Accuracy Certified Responses)
@@ -479,8 +479,26 @@
     // Matches tokenized query against certified solutions
     classify: function (rawQuery) {
       const tokenized = this.tokenize(rawQuery);
+      const qClean = tokenized.clean;
+
+      // Never intercept Twist, Exclusion, Priority, or Multi-Topic / Multi-Domain queries!
+      // Let processKnowledgeQuery's handleMultiTopicAndTwistQueries & handleDualQueryResolver handle them.
+      const hasTwistOrMultiMarker = /(?:छोड़|छोड़ो|छोड़िए|बाद\s*में|पहले\s+|नहीं\s*चाहिए|मत\s+बता|chhodo|chhod\s*do|baad\s*me|pehle\s+|nahi\s+chahiye|दोनों|साथ\s*में|एक\s*साथ|दो\s*हिस्सों|2\s*हिस्से|उल्टा\s*दावा|निष्कर्ष|और\s+(?:मेरी|मेरे|मुझे|हमारा|हमारे|सास|पति|पत्नी|बेटा|बेटी|फसल|गाय|भैंस|शुगर|घुटने|चेहरे|बाल)|तथा\s+)/i.test(qClean);
+
+      if (hasTwistOrMultiMarker) {
+        return {
+          query: rawQuery,
+          tokenized: tokenized,
+          match: null,
+          confidence: 0,
+          isSovereignMatch: false,
+          bypassReason: 'twist_or_multi_marker'
+        };
+      }
+
       let bestMatch = null;
       let highestScore = 0;
+      const matchedDomains = new Set();
 
       // Scan certified solutions
       for (const [key, solution] of Object.entries(CERTIFIED_SOLUTIONS)) {
@@ -499,6 +517,9 @@
 
         // Calculate confidence percentage
         const score = (matchCount / requiredKeywords.length) * 100;
+        if (score >= 60 && matchCount > 0) {
+          matchedDomains.add(solution.domain);
+        }
         if (score > highestScore && matchCount > 0) {
           highestScore = score;
           bestMatch = {
@@ -511,6 +532,18 @@
             matchedTags: tokenized.tags
           };
         }
+      }
+
+      // If tokens span 2+ distinct domains (e.g. Agri + Health, Pashu + Health), hand off to Multi-Domain Router!
+      if (matchedDomains.size > 1) {
+        return {
+          query: rawQuery,
+          tokenized: tokenized,
+          match: null,
+          confidence: 0,
+          isSovereignMatch: false,
+          bypassReason: 'multi_domain_detected'
+        };
       }
 
       // Check for learned vault entries in localStorage
