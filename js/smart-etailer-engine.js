@@ -7388,7 +7388,7 @@ ${link}
       const origin = (typeof window !== 'undefined' && window.location && window.location.origin && !window.location.origin.startsWith('file:'))
         ? window.location.origin
         : 'https://aarogyamindia.online';
-      return origin + rel + '?v=20261203';
+      return origin + rel + '?v=20261204';
     };
     const safeFetchJson = async (rel) => {
       try {
@@ -7396,7 +7396,7 @@ ${link}
         if (res.ok) return await res.json();
       } catch (_) {}
       try {
-        const res2 = await fetch('https://aarogyamindia.online' + rel + '?v=20261203');
+        const res2 = await fetch('https://aarogyamindia.online' + rel + '?v=20261204');
         if (res2.ok) return await res2.json();
       } catch (_) {}
       return null;
@@ -12292,6 +12292,7 @@ ${link}
     sanitize10DigitMobile: sanitize10DigitMobile,
     pickFromPhonebook: pickFromPhonebook,
     setAutomationMode: setAutomationMode,
+    loadFollowupHubCatalogData: loadFollowupHubCatalogData,
     handleMainSubjectChange: handleMainSubjectChange,
     handleSubItemChange: handleSubItemChange,
     handleImageAttach: handleImageAttach,
@@ -13354,11 +13355,15 @@ ${link}
     try { updateCloudBackupStatusBanner(); } catch (_) { }
     renderDirectTeamCards();
     renderDiaryFollowups();
+    try {
+      await loadFollowupHubCatalogData();
+    } catch (_) { }
     setTimeout(() => {
-      handleMainSubjectChange('crop_doctor');
-      populateDiarySubItemDropdown('crop_doctor');
+      const hubMainSubject = document.getElementById('hubMainSubjectSelect')?.value || 'crop_doctor';
+      handleMainSubjectChange(hubMainSubject);
+      populateDiarySubItemDropdown(hubMainSubject);
       updateHubQueueProgressUI();
-    }, 200);
+    }, 50);
     populateCustomFilterDropdowns();
     renderTodoPlanner();
     renderIncomeTarget();
