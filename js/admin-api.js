@@ -1052,7 +1052,7 @@ export async function fetchUsers(params = {}) {
     if (!db) throw new Error("Supabase client not available.");
 
     // Step 1: Fetch all profiles (explicit lightweight columns)
-    let queryBuilder = db.from('profiles').select('id, full_name, mobile, email, registration_source, is_active, created_at, share_id, referral_code, referral_mobile, referred_by, wallet_balance, pwa_installed, app_installed, app_installed_at, notifications_enabled, push_subscription').limit(2000);
+    let queryBuilder = db.from('profiles').select('id, full_name, mobile, email, registration_source, is_active, created_at, share_id, referral_code, referral_mobile, referred_by, wallet_balance, pwa_installed, notifications_enabled, push_subscription').limit(2000);
 
     if (params.status && params.status !== 'all') {
       if (params.status === 'installed') {
@@ -1085,7 +1085,7 @@ export async function fetchUsers(params = {}) {
     queryBuilder = queryBuilder.order('created_at', { ascending: false });
 
     const { data: profiles, error: profilesError } = await queryBuilder;
-    if (profilesError) console.error("fetchUsers query error:", profilesError.message);
+    if (profilesError) throw profilesError;
     let validProfiles = (profiles || []).filter(p => 
       p && 
       p.registration_source !== 'DELETED_BY_ADMIN' && 

@@ -326,11 +326,11 @@ export async function initAllSurveys() {
       });
 
       const usersArr = Array.from(usersMap.values()).map(u => {
-        u.effectiveSurveyCount = Math.max(u.totalContacts, u.surveysList.length);
-        u.unassignedCount = Math.max(0, u.effectiveSurveyCount - u.targetsGivenCount);
+        u.effectiveSurveyCount = u.surveysList.length;
+        u.unassignedCount = Math.max(0, u.totalContacts - u.targetsGivenCount);
         return u;
       });
-      const payload = { fetchedAt: new Date().toISOString(), users: usersArr };
+      const payload = { fetchedAt: new Date().toISOString(), totalSurveyRows: surveysRows.length, users: usersArr };
       memoryPayload = payload;
       try { localStorage.setItem(ADMIN_COACH_CACHE_KEY, JSON.stringify(payload)); } catch (_) { }
       userPage = 1;
@@ -477,7 +477,7 @@ export async function initAllSurveys() {
 
     const coachMsg =
       `🙏 नमस्ते ${u.name} जी!\n\n` +
-      `आपकी Netsurf डायरी में कुल *${u.effectiveSurveyCount} लोग* जुड़े हैं, लेकिन आपने अभी तक सिर्फ़ *${u.targetsGivenCount} लोगों* को ही टारगेट दिया है (*${u.unassignedCount} लोग* अभी भी बाकी हैं)।\n` +
+      `आपकी Netsurf डायरी में कुल *${u.totalContacts} लोग* जुड़े हैं, लेकिन आपने अभी तक सिर्फ़ *${u.targetsGivenCount} लोगों* को ही टारगेट दिया है (*${u.unassignedCount} लोग* अभी भी बाकी हैं)।\n` +
       `• 🎯 आपका मासिक Netsurf टारगेट: ₹${u.universalTarget.toLocaleString('hi-IN')}\n` +
       `• 🏆 अब तक पूरा हुआ: ₹${u.personalAchieved.toLocaleString('hi-IN')}\n\n` +
       `कृपया बचे हुए बाकी सभी *${u.unassignedCount} साथियों* में भी टारगेट बांटें और उनसे फोन पर बात करें — तभी आपका लक्ष्य समय पर पूरा हो पाएगा! 💪\n` +
@@ -597,26 +597,37 @@ export async function initAllSurveys() {
       return;
     }
 
+    const profileUsers = payload.users
+      .filter(u => Boolean(String(u.profileId || '').trim()))
+      .map(u => ({
+        ...u,
+        effectiveSurveyCount: Array.isArray(u.surveysList) ? u.surveysList.length : 0,
+        unassignedCount: Math.max(0, (Number(u.totalContacts) || 0) - (Number(u.targetsGivenCount) || 0))
+      }));
+    const cachedSurveyCount = payload.users.reduce((total, u) => total + (Array.isArray(u.surveysList) ? u.surveysList.length : 0), 0);
+    const grandSurveys = Number.isFinite(Number(payload.totalSurveyRows))
+      ? Number(payload.totalSurveyRows)
+      : cachedSurveyCount;
+
     if (statusEl && payload.fetchedAt) {
       statusEl.textContent = `💾 लोकल कैशे से लोड • आखिरी सिंक: ${new Date(payload.fetchedAt).toLocaleString('hi-IN')}`;
     }
 
-    let grandPersonal = 0, grandTeam = 0, grandAchieved = 0, grandSurveys = 0;
-    payload.users.forEach(u => {
+    let grandPersonal = 0, grandTeam = 0, grandAchieved = 0;
+    profileUsers.forEach(u => {
       grandPersonal += (Number(u.universalTarget) || 0);
       grandTeam += (Number(u.allocatedTotal) || 0);
       grandAchieved += (Number(u.personalAchieved) || 0);
-      grandSurveys += (Number(u.effectiveSurveyCount) || 0);
     });
     const setG = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     setG('admGrandPersonalTarget', `₹${grandPersonal.toLocaleString('hi-IN')}`);
     setG('admGrandTeamTarget', `₹${grandTeam.toLocaleString('hi-IN')}`);
     setG('admGrandAchieved', `₹${grandAchieved.toLocaleString('hi-IN')}`);
-    setG('admGrandCounts', `${payload.users.length} Users • ${grandSurveys} Surveys`);
+    setG('admGrandCounts', `${profileUsers.length} Users • ${grandSurveys} Surveys`);
 
     const q = (document.getElementById('admSurveysDirSearch')?.value || '').trim().toLowerCase();
     const sortMode = document.getElementById('admSurveysDirSort')?.value || 'desc_surveys';
-    let list = payload.users.slice();
+    let list = profileUsers.slice();
     if (q) list = list.filter(u => (u.name || '').toLowerCase().includes(q) || (u.mobile || '').includes(q));
     if (sortMode === 'gte_10') list = list.filter(u => u.effectiveSurveyCount >= 10);
     else if (sortMode === 'gte_25') list = list.filter(u => u.effectiveSurveyCount >= 25);
@@ -654,7 +665,7 @@ export async function initAllSurveys() {
               <th style="padding:8px 10px; text-align:right;">Personal Target</th>
               <th style="padding:8px 10px; text-align:right;">Team Target (बाँटा)</th>
               <th style="padding:8px 10px; text-align:right;">Achieved</th>
-              <th style="padding:8px 10px; text-align:center;">सर्वे / बाकी</th>
+              <th style="padding:8px 10px; text-align:center;">सर्वे / डायरी लक्ष्य</th>
               <th style="padding:8px 10px; text-align:center;">Activity व डिटेल</th>
             </tr>
           </thead>
@@ -668,7 +679,7 @@ export async function initAllSurveys() {
                   <td style="padding:8px 10px; text-align:right; font-weight:900; color:#facc15;">₹${u.universalTarget.toLocaleString('hi-IN')}</td>
                   <td style="padding:8px 10px; text-align:right; font-weight:900; color:#c084fc;">₹${u.allocatedTotal.toLocaleString('hi-IN')}</td>
                   <td style="padding:8px 10px; text-align:right; font-weight:900; color:#4ade80;">₹${u.personalAchieved.toLocaleString('hi-IN')}</td>
-                  <td style="padding:8px 10px; text-align:center; color:#cbd5e1;"><strong>${u.effectiveSurveyCount}</strong> कुल<div style="font-size:0.70rem; color:#fb7185;">${u.targetsGivenCount} को / ${u.unassignedCount} बाकी</div></td>
+                  <td style="padding:8px 10px; text-align:center; color:#cbd5e1;"><strong>${u.effectiveSurveyCount}</strong> सर्वे<div style="font-size:0.70rem; color:#fb7185;">डायरी: ${u.totalContacts} • लक्ष्य: ${u.targetsGivenCount} को / ${u.unassignedCount} बाकी</div></td>
                   <td style="padding:8px 10px; text-align:center;">
                     <button type="button" class="btn-toggle-user-card" data-mob="${u.mobile}" style="background:${isExp ? '#f59e0b' : '#2563eb'}; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-weight:800; font-size:0.75rem; cursor:pointer;">
                       ${isExp ? '🔼 बंद करें' : '📂 Activity & Target'}
@@ -698,7 +709,7 @@ export async function initAllSurveys() {
                 <div style="background:#0f172a; padding:5px; border-radius:6px;"><div style="color:#94a3b8;">Team Target</div><strong style="color:#c084fc;">₹${u.allocatedTotal.toLocaleString('hi-IN')}</strong></div>
                 <div style="background:#0f172a; padding:5px; border-radius:6px;"><div style="color:#94a3b8;">Achieved</div><strong style="color:#4ade80;">₹${u.personalAchieved.toLocaleString('hi-IN')}</strong></div>
               </div>
-              <div style="font-size:0.74rem; color:#cbd5e1; margin-top:6px;">📊 सर्वे: <strong>${u.effectiveSurveyCount}</strong> • टारगेट मिला: <strong>${u.targetsGivenCount}</strong> • बाकी: <strong style="color:#fb7185;">${u.unassignedCount}</strong></div>
+              <div style="font-size:0.74rem; color:#cbd5e1; margin-top:6px;">📊 सर्वे: <strong>${u.effectiveSurveyCount}</strong> • डायरी संपर्क: <strong>${u.totalContacts}</strong> • टारगेट मिला: <strong>${u.targetsGivenCount}</strong> • बाकी: <strong style="color:#fb7185;">${u.unassignedCount}</strong></div>
               ${isExp ? renderExpandedInlineUserCard(u) : ''}
             </div>
           `;

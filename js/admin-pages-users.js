@@ -531,6 +531,8 @@ export async function initUsers() {
     } else {
       console.error("fetchUsers failed:", result.error);
       updateSyncBadge('⚠️ Sync failed');
+      container.innerHTML = '<div class="admin-error"><strong>यूज़र डेटा लोड नहीं हो सका।</strong><br>कृपया कनेक्शन या डेटाबेस क्वेरी की समस्या जांचें और फिर से प्रयास करें।</div>';
+      return;
     }
 
     applyFilters();
