@@ -12,6 +12,16 @@ const SUPABASE_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
 
 let allVaultRecords = [];
 let adminPassRevealed = false;
+let teamNamesByMobile = {};
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 export async function initTeamSecurity() {
   initAdminLayout('🔐 My Team सुरक्षा व PIN रीसेट हब', 'लीडर वर्कबेंच, बहीखाता, डायरी और टू-डू पेजों के 4-अंकीय PIN, डिवाइस टोकन और 15-मिनट लॉक का नियंत्रण केंद्र');
@@ -125,7 +135,7 @@ export async function initTeamSecurity() {
 
       <!-- Search Input -->
       <div class="admin-card" style="padding:14px; background:#1e293b; border:1px solid #334155; border-radius:12px; margin-bottom:18px;">
-        <input type="text" id="vaultSearchInput" placeholder="यूज़र मोबाइल नंबर से खोजें (उदा. 6260004158 या 9826...)" 
+        <input type="text" id="vaultSearchInput" placeholder="यूज़र का नाम या मोबाइल नंबर से खोजें (उदा. राहुल या 6260004158)"
           style="width:100%; padding:10px 14px; background:#0f172a; border:1px solid #334155; border-radius:8px; color:#fff; font-size:0.92rem; font-weight:700; box-sizing:border-box; outline:none;">
       </div>
 
@@ -136,6 +146,7 @@ export async function initTeamSecurity() {
           <thead>
             <tr style="border-bottom:1px solid #334155; background:#0f172a;">
               <th style="padding:10px; text-align:left; color:#94a3b8; font-size:0.78rem;">#</th>
+              <th style="padding:10px; text-align:left; color:#94a3b8; font-size:0.78rem;">नाम</th>
               <th style="padding:10px; text-align:left; color:#94a3b8; font-size:0.78rem;">मोबाइल नंबर</th>
               <th style="padding:10px; text-align:left; color:#94a3b8; font-size:0.78rem;">4-अंकीय PIN</th>
               <th style="padding:10px; text-align:left; color:#94a3b8; font-size:0.78rem;">अधिकृत डिवाइस टोकन</th>
@@ -312,6 +323,25 @@ async function loadVaultData() {
       localStorage.setItem('AI_ADMIN_TEST_BYPASS', adminRec.is_bypass_active ? 'true' : 'false');
       sessionStorage.setItem('AI_CLOUD_BYPASS', adminRec.is_bypass_active ? 'true' : 'false');
     }
+
+    try {
+      const profileRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=mobile,full_name&limit=2000`, {
+        cache: 'no-store',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      if (profileRes.ok) {
+        const profiles = await profileRes.json();
+        teamNamesByMobile = {};
+        (Array.isArray(profiles) ? profiles : []).forEach(profile => {
+          const cleanMobile = String(profile.mobile || '').replace(/\D/g, '').slice(-10);
+          const name = String(profile.full_name || '').trim();
+          if (cleanMobile && name) teamNamesByMobile[cleanMobile] = name;
+        });
+      }
+    } catch (_) { }
 
     renderAdminTable(allVaultRecords);
     renderVaultTable(allVaultRecords);
@@ -517,6 +547,8 @@ function renderVaultTable(list) {
 
   teamUsers.forEach((r, idx) => {
     const isLocked = r.locked_until && new Date(r.locked_until).getTime() > Date.now();
+    const cleanPhone = String(r.phone || '').replace(/\D/g, '').slice(-10);
+    const teamName = teamNamesByMobile[cleanPhone] || 'नाम उपलब्ध नहीं';
 
     let devDisplay = '<span style="color:#64748b; font-size:0.80rem;">अनबाउंड (सभी फोन खुले हैं)</span>';
     if (r.device_token) {
@@ -528,6 +560,9 @@ function renderVaultTable(list) {
     tr.style.borderBottom = '1px solid #334155';
     tr.innerHTML = `
       <td style="padding:10px;">${idx + 1}</td>
+      <td style="padding:10px;">
+        <strong style="color:#facc15; font-size:0.92rem;">${escapeHtml(teamName)}</strong>
+      </td>
       <td style="padding:10px;">
         <strong style="color:#f8fafc; font-size:0.95rem;">+91 ${r.phone}</strong>
       </td>
@@ -574,7 +609,14 @@ function filterTable(q) {
     renderVaultTable(allVaultRecords);
     return;
   }
-  const filtered = allVaultRecords.filter(r => (r.phone && r.phone.includes(query)) || (r.pin_code && r.pin_code.includes(query)));
+  const filtered = allVaultRecords.filter(r => {
+    const cleanPhone = String(r.phone || '').replace(/\D/g, '').slice(-10);
+    const name = String(teamNamesByMobile[cleanPhone] || '').toLowerCase();
+    return (r.phone && r.phone.includes(query))
+      || (cleanPhone && cleanPhone.includes(query))
+      || name.includes(query)
+      || (r.pin_code && r.pin_code.includes(query));
+  });
   renderVaultTable(filtered);
 }
 
