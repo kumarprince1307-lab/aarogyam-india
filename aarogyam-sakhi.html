@@ -441,6 +441,13 @@
         font-size: 0.85rem !important;
       }
 
+      .sakhi-sound-toggle-btn {
+        width: 30px !important;
+        height: 30px !important;
+        flex-shrink: 0 !important;
+        font-size: 0.85rem !important;
+      }
+
       .sakhi-messages-wrap {
         padding: 12px 10px !important;
         flex: 1 1 0% !important;
@@ -784,6 +791,10 @@
               aria-label="शेयर करें">
               <i class="fa-solid fa-share-nodes"></i>
             </button>
+            <button type="button" class="sakhi-sound-toggle-btn" id="sakhiHeaderSoundToggleBtn"
+              aria-label="सखी की आवाज़ म्यूट करें" aria-pressed="true" title="सखी आवाज़ चालू है (म्यूट करने हेतु क्लिक करें)">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
             <!-- Dynamic Real-Time Temperature ("27'c bas") -->
             <button type="button" class="sakhi-weather-pill-btn" id="sakhiHeaderWeatherBtn"
               onclick="window.openSakhiWeatherForecast()" title="लाइव मौसम व तापमान देखें"
@@ -989,11 +1000,11 @@
   <script src="/js/sakhi-persona-engine.js?v=20261102_v39_tutorial_live"></script>
   <script src="/js/sakhi-tutorial-guide.js?v=20261102_v39_tutorial_live"></script>
   <script src="/js/sakhi-notification-engine.js?v=20261103_v40_vault2"></script>
-  <script src="/js/sakhi-knowledge-vault-v2.js?v=20261205_v807_sakhi_address_guard"></script>
+  <script src="/js/sakhi-knowledge-vault-v2.js?v=20261205_v808_sakhi_tts_toggle"></script>
   <script src="/js/sakhi-moderation-engine.js?v=20261105_v42_dual_lock"></script>
   <script src="/js/wallet-reward-engine.js?v=20261107_v2_passbook_guide"></script>
-  <script src="/js/sakhi-desi-nlp.js?v=20261205_v807_sakhi_address_guard"></script>
-  <script src="/js/aarogyam-sakhi-ai.js?v=20261205_v807_sakhi_address_guard"></script>
+  <script src="/js/sakhi-desi-nlp.js?v=20261205_v808_sakhi_tts_toggle"></script>
+  <script src="/js/aarogyam-sakhi-ai.js?v=20261205_v808_sakhi_tts_toggle"></script>
   <script>
     (function () {
       function lockWindowScroll() {

@@ -20988,14 +20988,10 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       };
     }
 
-    const soundBtn = document.getElementById('sakhiSoundToggleBtn');
-    if (soundBtn) {
+    document.querySelectorAll('.sakhi-sound-toggle-btn').forEach(soundBtn => {
       soundBtn.onclick = toggleSound;
-      soundBtn.innerHTML = isSoundEnabled
-        ? '<i class="fa-solid fa-volume-high"></i>'
-        : '<i class="fa-solid fa-volume-xmark" style="color:#ef4444;"></i>';
-      soundBtn.title = isSoundEnabled ? 'सखी आवाज़ चालू है (म्यूट करने हेतु क्लिक करें)' : 'सखी आवाज़ म्यूट है (चालू करने हेतु क्लिक करें)';
-    }
+    });
+    updateSoundToggleButtons();
 
     const micBtn = document.getElementById('sakhiMicBtn');
     if (micBtn) {
@@ -21030,13 +21026,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       localStorage.setItem('sakhi_sound_enabled', isSoundEnabled ? 'true' : 'false');
     } catch (e) { }
 
-    const btn = document.getElementById('sakhiSoundToggleBtn');
-    if (btn) {
-      btn.innerHTML = isSoundEnabled
-        ? '<i class="fa-solid fa-volume-high"></i>'
-        : '<i class="fa-solid fa-volume-xmark" style="color:#ef4444;"></i>';
-      btn.title = isSoundEnabled ? 'सखी आवाज़ चालू है (म्यूट करने हेतु क्लिक करें)' : 'सखी आवाज़ म्यूट है (चालू करने हेतु क्लिक करें)';
-    }
+    updateSoundToggleButtons();
 
     if (!isSoundEnabled) {
       stopAllSpeech();
@@ -21048,6 +21038,17 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
         showSakhiMicroToast('🔊 सखी आवाज़ चालू कर दी गई है');
       }
     }
+  }
+
+  function updateSoundToggleButtons() {
+    document.querySelectorAll('.sakhi-sound-toggle-btn').forEach(btn => {
+      btn.innerHTML = isSoundEnabled
+        ? '<i class="fa-solid fa-volume-high"></i>'
+        : '<i class="fa-solid fa-volume-xmark" style="color:#ef4444;"></i>';
+      btn.title = isSoundEnabled ? 'सखी आवाज़ चालू है (म्यूट करने हेतु क्लिक करें)' : 'सखी आवाज़ म्यूट है (चालू करने हेतु क्लिक करें)';
+      btn.setAttribute('aria-label', isSoundEnabled ? 'सखी की आवाज़ म्यूट करें' : 'सखी की आवाज़ चालू करें');
+      btn.setAttribute('aria-pressed', String(isSoundEnabled));
+    });
   }
 
   window.openSakhiModal = function () {
