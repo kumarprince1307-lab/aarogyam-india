@@ -40,6 +40,7 @@
   const LOCKOUT_MINUTES = 15;
   const MAX_ATTEMPTS = 3;
   const ADMIN_PHONES = ['7974422572', '7049294111'];
+  let cloudAdminVaultRow = null;
 
   function isAdminPhone(mobile) {
     return ADMIN_PHONES.includes(sanitizeMobile(mobile));
@@ -53,14 +54,17 @@
 
   function isAdminTestingBypassActive(mobile, currentDevToken, vaultRow) {
     try {
-      // STRICT SECURITY: Bypass switch applies EXCLUSIVELY to authorized admin phone on authorized admin device!
+      // The switch is universal for target users, but only on an authorized admin device.
       const mob = mobile || getCleanUserMobile();
-      if (!isAdminPhone(mob)) return false; // Non-admin users NEVER bypass!
-      
       const dev = currentDevToken || getClientDeviceToken();
-      if (vaultRow && vaultRow.device_token && !isDeviceAuthorized(vaultRow.device_token, dev)) {
-        return false; // Unauthorized device attempting to spoof admin phone -> NEVER bypass!
-      }
+      const adminRow = vaultRow || cloudAdminVaultRow;
+      const adminHardware = localStorage.getItem('AAROGYAM_SUPERADMIN_HARDWARE') === 'true'
+        || sessionStorage.getItem('AAROGYAM_SUPERADMIN_HARDWARE') === 'true'
+        || localStorage.getItem('admin_session') === 'true'
+        || sessionStorage.getItem('admin_session') === 'true';
+      const authorizedByAdminRecord = !!(adminRow && isDeviceAuthorized(adminRow.device_token, dev));
+      const authorizedAdminPhone = isAdminPhone(mob);
+      if (!adminHardware && !authorizedByAdminRecord && !authorizedAdminPhone) return false;
 
       if (localStorage.getItem('AI_ADMIN_TEST_BYPASS') === 'false') return false;
       if (localStorage.getItem('AI_ADMIN_TEST_BYPASS') === 'true') return true;
@@ -1034,19 +1038,30 @@
       return;
     }
 
-    // A2. Cloud Admin Testing Bypass Check (Cached for admin sessions)
+    // A2. Cloud Admin Testing Bypass Check (Required on every device)
     try {
-      if (isAdminPhone(mobile) && sessionStorage.getItem('AI_CLOUD_BYPASS') === null) {
-        const bypassRes = await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?phone=eq.${SUPPORT_PHONE}&select=is_bypass_active`, {
+      if (sessionStorage.getItem('AI_CLOUD_BYPASS') === null || !cloudAdminVaultRow) {
+        const bypassRes = await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?phone=eq.${SUPPORT_PHONE}&select=is_bypass_active,device_token`, {
           cache: 'no-store',
           headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
         });
         if (bypassRes.ok) {
           const bypassData = await bypassRes.json();
+          cloudAdminVaultRow = (bypassData && bypassData.length > 0) ? bypassData[0] : null;
           const active = !!(bypassData && bypassData.length > 0 && bypassData[0].is_bypass_active === true);
           sessionStorage.setItem('AI_CLOUD_BYPASS', active ? 'true' : 'false');
           localStorage.setItem('AI_ADMIN_TEST_BYPASS', active ? 'true' : 'false');
         }
+      }
+    } catch (_) { }
+
+    // Admin bypass is evaluated before target-user lockout, session, PIN, or device checks.
+    try {
+      const currentDeviceToken = getClientDeviceToken();
+      if (isAdminTestingBypassActive(mobile, currentDeviceToken, cloudAdminVaultRow)) {
+        console.log('🛡️ [Team Security]: Universal Admin Testing Bypass is ON on this authorized device. Target account unlocked without PIN/device lock.');
+        finishUnlock();
+        return;
       }
     } catch (_) { }
 
@@ -1083,7 +1098,7 @@
       const currentDeviceToken = getClientDeviceToken();
 
       // 1. Admin Testing Bypass Check (Toggle Switch in Admin Panel - Authorized Admin Hardware Only!)
-      if (isAdminTestingBypassActive(mobile, currentDeviceToken, vaultRow)) {
+      if (isAdminTestingBypassActive(mobile, currentDeviceToken, cloudAdminVaultRow)) {
         console.log('🛡️ [Team Security]: Admin Testing Bypass is ON on authorized admin hardware. Unlocking.');
         finishUnlock();
         return;

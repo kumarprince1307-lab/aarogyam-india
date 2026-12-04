@@ -159,10 +159,31 @@ export async function initTeamSecurity() {
     const isChecked = e.target.checked;
     localStorage.setItem('AI_ADMIN_TEST_BYPASS', isChecked ? 'true' : 'false');
     sessionStorage.setItem('AI_CLOUD_BYPASS', isChecked ? 'true' : 'false');
+    if (isChecked) {
+      localStorage.setItem('AAROGYAM_SUPERADMIN_HARDWARE', 'true');
+      sessionStorage.setItem('AAROGYAM_SUPERADMIN_HARDWARE', 'true');
+    }
     updateBypassUI(isChecked);
 
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?phone=eq.7974422572`, {
+      const clientToken = localStorage.getItem('AI_DEVICE_TOKEN') || '';
+      const getRes = await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?phone=eq.7974422572&select=device_token`, {
+        cache: 'no-store',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      let deviceToken = clientToken;
+      if (getRes.ok) {
+        const rows = await getRes.json();
+        const existing = rows && rows[0] && rows[0].device_token ? String(rows[0].device_token) : '';
+        const tokens = existing.split(',').map(t => t.trim()).filter(Boolean);
+        if (clientToken && !tokens.includes(clientToken)) tokens.push(clientToken);
+        deviceToken = tokens.join(',');
+      }
+
+      const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?phone=eq.7974422572`, {
         method: 'PATCH',
         headers: {
           'apikey': SUPABASE_KEY,
@@ -170,10 +191,21 @@ export async function initTeamSecurity() {
           'Content-Type': 'application/json',
           'Prefer': 'return=representation'
         },
-        body: JSON.stringify({ is_bypass_active: isChecked, updated_at: new Date().toISOString() })
+        body: JSON.stringify({
+          is_bypass_active: isChecked,
+          device_token: deviceToken,
+          updated_at: new Date().toISOString()
+        })
       });
+      if (!patchRes.ok) {
+        const errText = await patchRes.text();
+        throw new Error(`Bypass cloud save failed (${patchRes.status}): ${errText}`);
+      }
+      localStorage.setItem('AAROGYAM_SUPERADMIN_HARDWARE', 'true');
+      sessionStorage.setItem('AAROGYAM_SUPERADMIN_HARDWARE', 'true');
     } catch (err) {
       console.warn('Bypass patch cloud error:', err);
+      alert('⚠️ बाईपास स्विच इस डिवाइस पर बदला गया, लेकिन क्लाउड सेव नहीं हुआ: ' + err.message);
     }
   });
 

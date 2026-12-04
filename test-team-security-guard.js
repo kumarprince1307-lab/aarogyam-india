@@ -203,7 +203,7 @@ function testServiceWorker() {
   process.stdout.write('Test 8: Service Worker Cache Manifest check... ');
   const swPath = path.join(__dirname, 'sw.js');
   const swContent = fs.readFileSync(swPath, 'utf8');
-  assert.ok(swContent.includes('aarogyam-public-static-v146.0'), 'sw.js must be v146.0');
+  assert.ok(swContent.includes('aarogyam-public-static-v214.0'), 'sw.js must be v214.0');
   assert.ok(swContent.includes('/js/team-security-guard.js'), 'sw.js must cache team-security-guard.js');
   console.log('✅ PASSED (sw.js precaching team-security-guard.js)');
 }

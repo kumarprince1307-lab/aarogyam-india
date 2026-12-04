@@ -2217,7 +2217,14 @@
   function isMyTeamSecurityUnlocked(mob) {
     try {
       if (!mob || mob.length !== 10) return true;
-      if (localStorage.getItem('AI_ADMIN_TEST_BYPASS') === 'true') return true;
+      const isAuthorizedAdminDevice =
+        localStorage.getItem('AAROGYAM_SUPERADMIN_HARDWARE') === 'true'
+        || sessionStorage.getItem('AAROGYAM_SUPERADMIN_HARDWARE') === 'true'
+        || localStorage.getItem('admin_session') === 'true'
+        || sessionStorage.getItem('admin_session') === 'true'
+        || mob === '7974422572'
+        || mob === '7049294111';
+      if (isAuthorizedAdminDevice && localStorage.getItem('AI_ADMIN_TEST_BYPASS') === 'true') return true;
       const secActive = localStorage.getItem('AI_TEAM_SECURITY_ACTIVE_' + mob);
       if (secActive === 'false') return true;
       if (sessionStorage.getItem('AI_TEAM_SECURITY_UNLOCKED_' + mob) === '1') return true;

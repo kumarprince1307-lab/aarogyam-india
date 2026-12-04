@@ -9,7 +9,7 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v213.0';
+const STATIC_CACHE = 'aarogyam-public-static-v214.0';
 const AUTO_UPDATE_BROADCAST = true;
 const PAGES_CACHE = 'aarogyam-public-pages-v170.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
