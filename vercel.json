@@ -11,6 +11,14 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/share/video/:id/:ref",
+      "destination": "/api/share?type=video&id=:id&share_id=:ref"
+    },
+    {
+      "source": "/share/video/:id",
+      "destination": "/api/share?type=video&id=:id"
+    },
+    {
       "source": "/categories/netsurf-products.html",
       "has": [
         {
@@ -126,7 +134,25 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate, s-maxage=30, stale-while-revalidate=60"
+          "value": "public, max-age=0, must-revalidate, s-maxage=0"
+        }
+      ]
+    },
+    {
+      "source": "/data/universal-promotions.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate, s-maxage=0"
+        }
+      ]
+    },
+    {
+      "source": "/share/video/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
         }
       ]
     },
@@ -135,7 +161,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800"
+          "value": "no-cache, no-store, must-revalidate"
         }
       ]
     }

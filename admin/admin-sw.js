@@ -1,6 +1,6 @@
 /* Aarogyam India Admin - Isolated Service Worker (V77) */
 
-const CACHE_NAME = 'aarogyam-admin-shell-v82';
+const CACHE_NAME = 'aarogyam-admin-shell-v83';
 
 const OFFLINE_FALLBACK = '/admin/offline.html';
 

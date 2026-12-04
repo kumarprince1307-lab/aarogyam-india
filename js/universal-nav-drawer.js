@@ -51,6 +51,14 @@
     const base = targetUrl || window.location.href;
     const urlObj = new URL(base, window.location.origin);
     const shareId = window.getUserShareId();
+    if (urlObj.pathname.startsWith('/share/video/')) {
+      const parts = urlObj.pathname.split('/').filter(Boolean);
+      if (parts.length >= 3) {
+        urlObj.pathname = `/share/video/${parts[2]}/${encodeURIComponent(shareId)}`;
+        urlObj.search = '';
+        return urlObj.toString();
+      }
+    }
     urlObj.searchParams.set('share_id', shareId);
     urlObj.searchParams.delete('from');
     urlObj.searchParams.delete('ref');
@@ -369,7 +377,16 @@
       localStorage.setItem('AOI_SHARE_TELEMETRY', JSON.stringify(shares));
 
       if (typeof fetch === 'function') {
-        const assetType = cleanPath.includes('tube')
+        let parsedShareUrl = null;
+        try { parsedShareUrl = new URL(resolvedUrl, window.location.origin); } catch (_) { }
+        const shareQueryType = parsedShareUrl ? (parsedShareUrl.searchParams.get('type') || '') : '';
+        const shareQueryVid = parsedShareUrl ? (parsedShareUrl.searchParams.get('id') || parsedShareUrl.searchParams.get('vid') || '') : '';
+        const videoPathMatch = cleanPath.match(/^\/share\/video\/([^\/]+)/i);
+        const isVideoShare = cleanPath.includes('tube') || Boolean(videoPathMatch) || ['video', 'short', 'masterclass'].includes(shareQueryType.toLowerCase());
+        const resolvedVidId = videoPathMatch ? decodeURIComponent(videoPathMatch[1]) : shareQueryVid;
+        const normalizedAssetId = isVideoShare && resolvedVidId ? `/tube.html?vid=${encodeURIComponent(resolvedVidId)}` : cleanPath;
+
+        const assetType = isVideoShare
           ? 'video'
           : ((cleanPath.includes('book') || cleanPath.includes('kheti-dr') || cleanPath.includes('kharif') || cleanPath.includes('bundle')) ? 'book' : 'page');
         const payload = {
@@ -378,7 +395,7 @@
           referral_code: sId,
           share_channel: platform || 'universal',
           asset_type: assetType,
-          asset_id: cleanPath,
+          asset_id: normalizedAssetId,
           asset_title: String(title || document.title || 'Aarogyam India').slice(0, 200),
           landing_url: resolvedUrl,
           referrer: document.referrer || null,
@@ -678,8 +695,8 @@
       const vidParam = params.get('vid') || params.get('v') || params.get('video') || '';
       if (vidParam) {
         const shareId = typeof window.getUserShareId === 'function' ? window.getUserShareId() : 'AI000004';
-        const shareApiUrl = `${window.location.origin}/api/share?type=video&id=${encodeURIComponent(vidParam)}&share_id=${encodeURIComponent(shareId)}`;
-        window.openUniversalShareModal(document.title, '', shareApiUrl);
+        const cleanShareUrl = `${window.location.origin}/share/video/${encodeURIComponent(vidParam)}/${encodeURIComponent(shareId)}`;
+        window.openUniversalShareModal(document.title, '', cleanShareUrl);
         return;
       }
     }

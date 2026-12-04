@@ -745,7 +745,7 @@ export async function initPromotionsPage() {
       if (bd) {
         const bdTitle = bd.title || bd.name || 'मेगा कॉम्बो बंडल विशेष ऑफर';
         const bdPrice = bd.offerPrice || bd.price || 149;
-        const bdCover = bd.cover_image || bd.bannerImage || '/images/books/kharif-master-guide-2026-cover.webp';
+        const bdCover = bd.ogImage || bd.cover_image || bd.bannerImage || '/images/books/kharif-master-guide-2026-cover.webp';
         document.getElementById('edit-promo-title').value = bdTitle;
         document.getElementById('edit-promo-subtitle').value = bd.subtitle || 'सभी विशेष ई-बुक्स का सम्पूर्ण संग्रह भारी छूट पर उपलब्ध।';
         document.getElementById('edit-promo-badge').value = bd.badge || '🎁 कॉम्बो महाबचत';
@@ -1168,7 +1168,7 @@ export async function initPromotionsPage() {
     });
   }
 
-  // --- SAVE & PUBLISH WORLD WIDE (GIT / VERCEL SYNC) ---
+  // --- SAVE & PUBLISH WORLD WIDE (GIT / VERCEL SYNC + INSTANT CLOUD SYNC) ---
   document.getElementById('btn-save-all-promos')?.addEventListener('click', async () => {
     // 1. Automatically harvest current form fields so admin changes are never lost!
     harvestCurrentForm();
@@ -1178,27 +1178,73 @@ export async function initPromotionsPage() {
     btn.disabled = true;
     btn.innerHTML = '⏳ प्रकाशित हो रहा है...';
 
-    promotionsData.updated_at = new Date().toISOString();
+    const nowIso = new Date().toISOString();
+    promotionsData.updated_at = nowIso;
 
-    // 0. Save immediately to LocalStorage (100% Zero-Loss on Mobile & Desktop)
-    try {
-      localStorage.setItem('AAROGYAM_UNIVERSAL_PROMOTIONS', JSON.stringify(promotionsData));
-    } catch (_) {}
+    // Dynamically set active_campaign_id to the currently edited active promo (or first active promo)
+    const editedItem = (currentEditingIndex >= 0 && promotionsData.promotions[currentEditingIndex])
+      ? promotionsData.promotions[currentEditingIndex]
+      : null;
+    if (editedItem && editedItem.is_active) {
+      promotionsData.active_campaign_id = editedItem.id;
+    } else {
+      const firstActive = (promotionsData.promotions || []).find(p => p && p.is_active);
+      promotionsData.active_campaign_id = firstActive ? firstActive.id : '';
+    }
 
-    let success = true; // LocalStorage guarantees local live status
-    let errMsg = '';
-
-    // 1. Port 5505 (Local disk sync if running locally)
     const isLocal = (
-      window.location.hostname === '127.0.0.1' || 
+      window.location.hostname === '127.0.0.1' ||
       window.location.hostname === 'localhost' ||
       window.location.hostname.startsWith('192.168.') ||
       window.location.hostname.startsWith('10.') ||
       window.location.hostname.endsWith('.local')
     );
+    const apiUrl = isLocal ? 'https://aarogyamindia.online/api/auto-sync-book' : '/api/auto-sync-book';
+
+    // 1. Auto-extract any inline data:image/* base64 strings into clean /images/banners/ files
+    //    so universal-promotions.json stays lightweight and never hits GitHub/Vercel payload limits
+    if (Array.isArray(promotionsData.promotions)) {
+      for (let i = 0; i < promotionsData.promotions.length; i++) {
+        const p = promotionsData.promotions[i];
+        if (p && typeof p.image_url === 'string' && p.image_url.startsWith('data:image/')) {
+          try {
+            const fileName = `promo-${Date.now()}-${i}.webp`;
+            const upRes = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'upload_asset',
+                path: `images/banners/${fileName}`,
+                base64: p.image_url
+              })
+            });
+            if (upRes.ok) {
+              p.image_url = `/images/banners/${fileName}`;
+              if (i === currentEditingIndex) {
+                const imgInput = document.getElementById('edit-promo-image-url');
+                if (imgInput) imgInput.value = p.image_url;
+              }
+            }
+          } catch (imgErr) {
+            console.warn('Promo base64 image upload note:', imgErr);
+          }
+        }
+      }
+    }
+
+    // 2. Save to LocalStorage (Admin instant local state)
+    try {
+      localStorage.setItem('AAROGYAM_UNIVERSAL_PROMOTIONS', JSON.stringify(promotionsData));
+    } catch (_) {}
+
+    let gitSynced = false;
+    let cloudSynced = false;
+    let errMsg = '';
+
+    // 3. Port 5505 (Local disk sync if running locally)
     if (isLocal) {
       try {
-        const localRes = await fetch('http://127.0.0.1:5505', {
+        await fetch('http://127.0.0.1:5505', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1208,15 +1254,38 @@ export async function initPromotionsPage() {
             auto_push: false
           })
         });
-        if (localRes.ok) success = true;
       } catch (e) {
         console.warn('Port 5505 local note:', e);
       }
     }
 
-    // 2. Production Vercel Auto-Sync API (GitHub Atomic Commit)
+    // 4. Instant Cloud Broadcast via Supabase site_configs (<1 sec live on all users' mobiles!)
     try {
-      const apiUrl = isLocal ? 'https://aarogyamindia.online/api/auto-sync-book' : '/api/auto-sync-book';
+      const SB_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
+      const SB_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
+      const sbRes = await fetch(`${SB_URL}/rest/v1/site_configs?on_conflict=key`, {
+        method: 'POST',
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': `Bearer ${SB_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify({
+          key: 'universal_promotions_live',
+          value: promotionsData,
+          updated_at: nowIso
+        })
+      });
+      if (sbRes.ok) {
+        cloudSynced = true;
+      }
+    } catch (sbErr) {
+      console.warn('Cloud promo instant broadcast notice:', sbErr);
+    }
+
+    // 5. Production Vercel Auto-Sync API (GitHub Atomic Commit -> data/universal-promotions.json)
+    try {
       const apiRes = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1227,9 +1296,9 @@ export async function initPromotionsPage() {
       });
       const data = await apiRes.json().catch(() => ({}));
       if (apiRes.ok && data.success) {
-        success = true;
+        gitSynced = true;
       } else {
-        errMsg = data.error || 'Server sync error';
+        errMsg = data.error || `Git sync HTTP ${apiRes.status}`;
       }
     } catch (err) {
       errMsg = err.message;
@@ -1238,10 +1307,14 @@ export async function initPromotionsPage() {
     btn.disabled = false;
     btn.innerHTML = origText;
 
-    if (success) {
-      showToast('🎉 बधाई! सभी प्रमोशन व त्योहार अभियान विश्वव्यापी (World Wide) लाइव हो गए हैं!', '#10b981');
+    if (gitSynced && cloudSynced) {
+      showToast('🎉 बधाई! नया प्रमोशन तुरंत सभी के मोबाइल (Cloud + Git) पर लाइव हो गया है!', '#10b981');
+    } else if (gitSynced) {
+      showToast('🎉 बधाई! प्रमोशन GitHub व वेबसाइट पर लाइव हो गया है!', '#10b981');
+    } else if (cloudSynced) {
+      showToast('⚡ प्रमोशन अभी सभी के मोबाइल पर लाइव हो गया है (Git सिंक चेतावनी: ' + (errMsg || 'जांचें') + ')', '#10b981');
     } else {
-      showToast('प्रकाशित करने में त्रुटि: ' + (errMsg || 'पुनः प्रयास करें।'), '#ef4444');
+      showToast('❌ विश्वव्यापी लाइव करने में त्रुटि: ' + (errMsg || 'कृपया पुनः प्रयास करें।'), '#ef4444');
     }
   });
 

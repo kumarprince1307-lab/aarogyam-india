@@ -1604,23 +1604,67 @@ _(नोट: यह 5 पॉइंट्स उपहार केवल नए 
             }
 
             try {
-                // Fetch dynamic promotions JSON (Instant cache buster with relative fallback)
+                // 1. Fetch dynamic promotions JSON (bypass HTTP & SW cache)
                 const cacheBust = Date.now();
                 let data = null;
                 try {
-                    let resp = await fetch('/data/universal-promotions.json?v=' + cacheBust);
+                    let resp = await fetch('/data/universal-promotions.json?v=' + cacheBust, { cache: 'no-store' });
                     if (!resp.ok) {
-                        resp = await fetch('../data/universal-promotions.json?v=' + cacheBust);
+                        resp = await fetch('../data/universal-promotions.json?v=' + cacheBust, { cache: 'no-store' });
                     }
                     if (resp.ok) data = await resp.json();
                 } catch (_) {
                     try {
-                        const fallbackResp = await fetch('../data/universal-promotions.json?v=' + cacheBust);
+                        const fallbackResp = await fetch('../data/universal-promotions.json?v=' + cacheBust, { cache: 'no-store' });
                         if (fallbackResp.ok) data = await fallbackResp.json();
                     } catch (e2) {}
                 }
 
-                // Merge with localStorage overrides (Admin local/mobile updates go live instantly!)
+                // 2. Check instant live promotion broadcast (site_configs: universal_promotions_live)
+                //    Throttled via localStorage cache (30s) so Admin edits go live on ALL mobiles within seconds
+                try {
+                    const CLOUD_CACHE_KEY = 'AI_PROMO_CLOUD_CACHE_V1';
+                    let cloudPromo = null;
+                    let shouldFetchCloud = true;
+                    try {
+                        const cachedCloud = JSON.parse(localStorage.getItem(CLOUD_CACHE_KEY) || 'null');
+                        if (cachedCloud && cachedCloud.ts && (Date.now() - cachedCloud.ts < 30000) && cachedCloud.data) {
+                            cloudPromo = cachedCloud.data;
+                            shouldFetchCloud = false;
+                        }
+                    } catch (_) {}
+
+                    if (shouldFetchCloud) {
+                        const SB_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
+                        const SB_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
+                        const cRes = await fetch(`${SB_URL}/rest/v1/site_configs?key=eq.universal_promotions_live&select=value,updated_at&limit=1`, {
+                            cache: 'no-store',
+                            headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+                        });
+                        if (cRes.ok) {
+                            const cRows = await cRes.json();
+                            if (Array.isArray(cRows) && cRows[0] && cRows[0].value && Array.isArray(cRows[0].value.promotions)) {
+                                cloudPromo = cRows[0].value;
+                                if (!cloudPromo.updated_at && cRows[0].updated_at) {
+                                    cloudPromo.updated_at = cRows[0].updated_at;
+                                }
+                                try {
+                                    localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: cloudPromo }));
+                                } catch (_) {}
+                            }
+                        }
+                    }
+
+                    if (cloudPromo && Array.isArray(cloudPromo.promotions)) {
+                        const cloudTime = new Date(cloudPromo.updated_at || 0).getTime();
+                        const serverTime = data && data.updated_at ? new Date(data.updated_at).getTime() : 0;
+                        if (!data || !data.promotions || cloudTime >= serverTime) {
+                            data = cloudPromo;
+                        }
+                    }
+                } catch (_) {}
+
+                // 3. Merge with localStorage overrides ONLY if strictly newer (Admin device preview)
                 try {
                     const localPromoStr = localStorage.getItem('AAROGYAM_UNIVERSAL_PROMOTIONS');
                     if (localPromoStr) {
@@ -1630,13 +1674,6 @@ _(नोट: यह 5 पॉइंट्स उपहार केवल नए 
                             const serverTime = data && data.updated_at ? new Date(data.updated_at).getTime() : 0;
                             if (!data || !data.promotions || localTime > serverTime) {
                                 data = localPromo;
-                            } else {
-                                const serverIds = new Set((data.promotions || []).map(p => p.id));
-                                localPromo.promotions.forEach(lp => {
-                                    if (lp && lp.is_active && !serverIds.has(lp.id)) {
-                                        data.promotions.push(lp);
-                                    }
-                                });
                             }
                         }
                     }

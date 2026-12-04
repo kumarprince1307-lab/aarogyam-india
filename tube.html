@@ -4263,9 +4263,9 @@
   <script src="/js/global-guest-modal.js?v=1.2"></script>
   <script src="/js/user-notifications.js?v=20260926_v16"></script>
   <script src="/js/wallet-reward-engine.js?v=20261107_v3_passbook" defer></script>
-  <script src="/js/aarogyam-promotion-gateway.js?v=20261111_v23_link_normalize" defer></script>
+  <script src="/js/aarogyam-promotion-gateway.js?v=20261204_v231" defer></script>
   <script src="/js/recent-purchase-toast.js"></script>
-  <script src="/js/universal-nav-drawer.js?v=20261204_v704"></script>
+  <script src="/js/universal-nav-drawer.js?v=20261204_v705"></script>
   <script type="module" src="/js/public-pwa.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -5711,7 +5711,7 @@
         if (!reel) return;
         const uObj = JSON.parse(localStorage.getItem('AI_USER') || '{}');
         const userShare = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (uObj.share_id || refShareId || 'AI000004');
-        const shareUrl = `https://aarogyamindia.online/api/share?type=video&id=${encodeURIComponent(reel.id)}&ref=${encodeURIComponent(userShare)}`;
+        const shareUrl = `https://aarogyamindia.online/share/video/${encodeURIComponent(reel.id)}/${encodeURIComponent(userShare)}`;
         if (typeof window.recordModalShareEvent === 'function') window.recordModalShareEvent('whatsapp_direct', shareUrl, reel.title);
         const promoText = buildVideoSharePromoText(reel, shareUrl);
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(promoText)}`, '_blank');
@@ -5724,7 +5724,7 @@
         logVideoActivity('share', reel);
         const uObj = JSON.parse(localStorage.getItem('AI_USER') || '{}');
         const userShare = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (uObj.share_id || refShareId || 'AI000004');
-        const shareUrl = `https://aarogyamindia.online/api/share?type=video&id=${encodeURIComponent(reel.id)}&ref=${encodeURIComponent(userShare)}`;
+        const shareUrl = `https://aarogyamindia.online/share/video/${encodeURIComponent(reel.id)}/${encodeURIComponent(userShare)}`;
         const promoText = buildVideoSharePromoText(reel, shareUrl);
 
         // Direct 5-channel universal share modal (no double popup)
@@ -6297,7 +6297,7 @@
         if (!vid) return;
         const uObj = JSON.parse(localStorage.getItem('AI_USER') || '{}');
         const userShare = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (uObj.share_id || refShareId || 'AI000004');
-        const shareUrl = `https://aarogyamindia.online/api/share?type=video&id=${encodeURIComponent(vid.id)}&ref=${encodeURIComponent(userShare)}`;
+        const shareUrl = `https://aarogyamindia.online/share/video/${encodeURIComponent(vid.id)}/${encodeURIComponent(userShare)}`;
         if (typeof window.recordModalShareEvent === 'function') window.recordModalShareEvent('whatsapp_direct', shareUrl, vid.title);
         const promoText = buildVideoSharePromoText(vid, shareUrl);
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(promoText)}`, '_blank');
@@ -6310,7 +6310,7 @@
         logVideoActivity('share', vid);
         const uObj = JSON.parse(localStorage.getItem('AI_USER') || '{}');
         const userShare = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (uObj.share_id || refShareId || 'AI000004');
-        const shareUrl = `https://aarogyamindia.online/api/share?type=video&id=${encodeURIComponent(vid.id)}&ref=${encodeURIComponent(userShare)}`;
+        const shareUrl = `https://aarogyamindia.online/share/video/${encodeURIComponent(vid.id)}/${encodeURIComponent(userShare)}`;
         const promoText = buildVideoSharePromoText(vid, shareUrl);
 
         // Direct 5-channel universal share modal (no double popup)
@@ -6333,7 +6333,7 @@
         if (!vid) return;
         const uObj = JSON.parse(localStorage.getItem('AI_USER') || '{}');
         const userShare = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (uObj.share_id || refShareId || 'AI000004');
-        const shareUrl = `https://aarogyamindia.online/api/share?type=video&id=${encodeURIComponent(vid.id)}&ref=${encodeURIComponent(userShare)}`;
+        const shareUrl = `https://aarogyamindia.online/share/video/${encodeURIComponent(vid.id)}/${encodeURIComponent(userShare)}`;
         if (typeof window.recordModalShareEvent === 'function') window.recordModalShareEvent('copylink', shareUrl, vid.title);
         navigator.clipboard.writeText(shareUrl).then(() => {
           alert('📋 मास्टरक्लास वीडियो शेयर लिंक कॉपी हो गया!\n' + shareUrl);
@@ -6346,7 +6346,7 @@
         const userShare = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (uObj.share_id || refShareId || 'AI000004');
         const match = allRecordings.find(x => x.id === vidId) || allRecordings.find(x => extractYoutubeVideoId(x.video_url) === vidId);
         const title = vidTitle || match?.title || 'AarogyamTube Video';
-        const shareUrl = `https://aarogyamindia.online/api/share?type=video&id=${encodeURIComponent(vidId)}&ref=${encodeURIComponent(userShare)}`;
+        const shareUrl = `https://aarogyamindia.online/share/video/${encodeURIComponent(vidId)}/${encodeURIComponent(userShare)}`;
 
         logVideoActivity('share', match || { id: vidId, title: title });
 

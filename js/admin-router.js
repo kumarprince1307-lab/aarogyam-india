@@ -26,7 +26,7 @@ const ROUTES = {
   'downloads': () => import('./admin-pages-downloads.js').then(m => m.initDownloads()),
   'reports': () => import('./admin-pages-reports.js?v=21.0').then(m => (m.initReports ? m.initReports() : m.renderReports(document.getElementById('page-content')))),
   'notifications': () => import('./admin-pages-notifications.js').then(m => m.initNotifications()),
-  'promotions': () => import('./admin-pages-promotions.js?v=20261111_v7_livebooks_fixed').then(m => m.initPromotionsPage()),
+  'promotions': () => import('./admin-pages-promotions.js?v=20261204_v8_cloud_git_sync').then(m => m.initPromotionsPage()),
   'broadcast': () => import('./admin-pages-reports.js?v=21.0').then(m => (m.initReports ? m.initReports() : m.renderReports(document.getElementById('page-content')))),
   'google-leads': () => import('./admin-pages-google-leads.js?v=1.0').then(m => m.initGoogleLeads()),
   'auto-whatsapp': () => import('./admin-pages-auto-whatsapp.js?v=1.0').then(m => m.initAutoWhatsapp()),

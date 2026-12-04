@@ -1179,7 +1179,9 @@ module.exports = async function handler(req, res) {
     }
     
     const shareParamKey = query.share_id ? 'share_id' : 'ref';
-    const canonicalShareUrl = `${HOST_ORIGIN}/api/share?${wbOrVid.is_video ? 'type=video&id=' + encodeURIComponent(wbOrVid.id) : 'type=webinar'}${queryShareId ? '&' + shareParamKey + '=' + encodeURIComponent(queryShareId) : ''}`;
+    const canonicalShareUrl = wbOrVid.is_video
+      ? `${HOST_ORIGIN}/share/video/${encodeURIComponent(wbOrVid.id)}${queryShareId ? '/' + encodeURIComponent(queryShareId) : ''}`
+      : `${HOST_ORIGIN}/api/share?type=webinar${queryShareId ? '&' + shareParamKey + '=' + encodeURIComponent(queryShareId) : ''}`;
 
     // Always serve lightweight OG HTML (never a CDN-cached 302 redirect to tube.html)
     // so mobile Facebook App / m.facebook.com / crawlers always read video OG tags

@@ -152,18 +152,28 @@ async function createBlob(base64Content, token) {
 }
 
 async function commitFile(filePath, base64Content, commitMessage, token) {
-  const existingSha = await getFileSha(filePath, token);
-  const body = {
-    message: commitMessage,
-    content: base64Content,
-    branch: GITHUB_BRANCH
-  };
-  if (existingSha) {
-    body.sha = existingSha;
+  const cleanPath = encodeURIComponent(filePath).replace(/%2F/g, '/');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const existingSha = await getFileSha(filePath, token);
+    const body = {
+      message: commitMessage,
+      content: base64Content,
+      branch: GITHUB_BRANCH
+    };
+    if (existingSha) {
+      body.sha = existingSha;
+    }
+    try {
+      const res = await githubRequest(`contents/${cleanPath}`, 'PUT', token, body);
+      return res.data;
+    } catch (err) {
+      const msg = String(err?.message || '');
+      if (attempt === 0 && (msg.includes('409') || msg.toLowerCase().includes('does not match') || msg.toLowerCase().includes('sha'))) {
+        continue;
+      }
+      throw err;
+    }
   }
-
-  const res = await githubRequest(`contents/${encodeURIComponent(filePath).replace(/%2F/g, '/')}`, 'PUT', token, body);
-  return res.data;
 }
 
 function updateHtmlWithPageConfig(html, page) {
