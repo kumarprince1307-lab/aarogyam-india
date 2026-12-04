@@ -198,6 +198,72 @@ runTest('Learns new question via learnAnswer and resolves it locally subsequentl
   assert.strictEqual(reClass.match.speech.includes('नीम की पत्तियों'), true);
 });
 
+runTest('Remembers a direct request not to use a gendered title', () => {
+  localStorage.clear();
+  const remembered = SakhiDesiNLP.rememberAddressCorrection('Tumne mujhe fir se didi bola, mai didi nahi hu');
+  assert.strictEqual(remembered, true);
+  assert.strictEqual(SakhiDesiNLP.getAddressPreference(), 'neutral');
+  assert.strictEqual(
+    SakhiDesiNLP.sanitizePreferredAddress('नमस्ते Aarogyam Master दीदी आपने पूछा था'),
+    'नमस्ते Aarogyam Master जी आपने पूछा था'
+  );
+  assert.strictEqual(
+    SakhiDesiNLP.sanitizePreferredAddress('दीदी शब्द का अर्थ बताइए'),
+    'दीदी शब्द का अर्थ बताइए'
+  );
+  localStorage.clear();
+  assert.strictEqual(SakhiDesiNLP.rememberAddressCorrection('मुझे दीदी मत कहो'), true);
+  assert.strictEqual(SakhiDesiNLP.sanitizePreferredAddress('नमस्ते दीदी!'), 'नमस्ते जी!');
+});
+
+runTest('Does not infer an address preference from an unrelated mention of sister', () => {
+  localStorage.clear();
+  localStorage.setItem('AI_PROFILE', JSON.stringify({ gender: 'male' }));
+  const remembered = SakhiDesiNLP.rememberAddressCorrection('Meri behen ko salah chahiye');
+  assert.strictEqual(remembered, false);
+  assert.strictEqual(SakhiDesiNLP.getAddressPreference(), '');
+});
+
+runTest('Uses neutral address when profile gender is missing instead of guessing from the name', () => {
+  localStorage.clear();
+  localStorage.setItem('AI_PROFILE', JSON.stringify({ name: 'Sunita' }));
+  assert.strictEqual(SakhiDesiNLP.getAddressPreference(), 'neutral');
+  assert.strictEqual(
+    SakhiDesiNLP.sanitizePreferredAddress('नमस्ते दीदी! राम-राम भैया!'),
+    'नमस्ते जी! राम-राम जी!'
+  );
+  localStorage.setItem('AI_PROFILE', JSON.stringify({ name: 'Amit', gender: 'male' }));
+  assert.strictEqual(SakhiDesiNLP.getAddressPreference(), '');
+});
+
+runTest('Routes product ordering to the order guide instead of a product-only match', () => {
+  const res = SakhiDesiNLP.classify('joint care capsule kaise mangwaye');
+  assert.strictEqual(res.isSovereignMatch, true);
+  assert.strictEqual(res.match.id, 'general_purchase');
+});
+
+runTest('Does not answer an unsupported product estimate from a generic product match', () => {
+  const res = SakhiDesiNLP.classify('Mujhe Rajesh ke liye joint care aur Naturamore ka istimet dena hai');
+  assert.strictEqual(res.isSovereignMatch, false);
+  assert.strictEqual(res.bypassReason, 'estimate_intent');
+});
+
+runTest('Hands contextual estimate follow-ups to the conversation-aware answer path', () => {
+  const res = SakhiDesiNLP.classify('Iska istmet Rajesh ji ko bhejna hai');
+  assert.strictEqual(res.isSovereignMatch, false);
+  assert.strictEqual(res.bypassReason, 'contextual_follow_up');
+});
+
+runTest('Does not use a similar learned crop answer for a fruit-selling question', () => {
+  localStorage.setItem('SAKHI_LEARNED_VAULT_V2', JSON.stringify([{
+    id: 'orange-drop',
+    question: 'santre ka fal girna rog aur gummosis ka karan',
+    answer: 'संतरे में फल ड्रॉप व गमोसिस की जानकारी।'
+  }]));
+  const res = SakhiDesiNLP.classify('santre ko bechne ka tarika');
+  assert.strictEqual(res.isSovereignMatch, false);
+});
+
 // ----------------------------------------------------
 // TEST GROUP 8: SPEED & ZERO-LATENCY BENCHMARK
 // ----------------------------------------------------

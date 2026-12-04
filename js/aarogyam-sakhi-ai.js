@@ -4137,6 +4137,10 @@ if (typeof document !== 'undefined') {
     removeTypingIndicator();
     const wrap = document.getElementById('sakhiMessagesWrap');
     if (!wrap) return;
+    if (window.SakhiDesiNLP && typeof window.SakhiDesiNLP.sanitizePreferredAddress === 'function') {
+      htmlContent = window.SakhiDesiNLP.sanitizePreferredAddress(htmlContent);
+      speechText = window.SakhiDesiNLP.sanitizePreferredAddress(speechText);
+    }
 
     // 🛡️ UNIVERSAL ZERO-BLANK SHIELD (Never let an empty response bubble reach the user)
     const textContentOnly = (htmlContent || '').replace(/<[^>]+>/g, '').trim();
@@ -5251,6 +5255,10 @@ if (typeof document !== 'undefined') {
 
       // Direct Clean Normalization & Processing
       let cleanNormQ = normalizeQueryText(effectiveQuery);
+      if (window.SakhiDesiNLP && typeof window.SakhiDesiNLP.rememberAddressCorrection === 'function') {
+        window.SakhiDesiNLP.rememberAddressCorrection(query);
+        if (effectiveQuery !== query) window.SakhiDesiNLP.rememberAddressCorrection(effectiveQuery);
+      }
 
       // 🛡️ User Frustration & Wrong-Answer Context Breaker (Prevents Lauki vs Wheat Context Trap)
       if (window.SakhiModeration && typeof window.SakhiModeration.isFrustrated === 'function' && window.SakhiModeration.isFrustrated(cleanNormQ)) {
@@ -16307,9 +16315,17 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     const prof = getCachedSakhiProfile();
     const rawName = (typeof getUserName === 'function' ? getUserName() : '') || prof.name || prof.full_name || localStorage.getItem('SAKHI_USER_NAME') || localStorage.getItem('aim_user_name') || '';
     const cleanName = rawName.replace(/^(श्री|श्रीमती|सुश्री|डॉ|डॉक्टर|mr|mrs|ms)\.?\s*/gi, '').replace(/\s*(जी|ji|bhai|भाई|didi|दीदी)$/gi, '').trim();
+    const addressPreference = window.SakhiDesiNLP && typeof window.SakhiDesiNLP.getAddressPreference === 'function'
+      ? window.SakhiDesiNLP.getAddressPreference()
+      : '';
+    if (addressPreference === 'neutral') {
+      if (context === 'village') return 'नमस्ते जी! 🌸 गाँव की सीधी-सरल बोली में समझें:';
+      if (context === 'crop') return cleanName ? `नमस्ते ${cleanName} जी! 🌸` : 'नमस्ते किसान साथी! 🌸';
+      return cleanName ? `नमस्ते ${cleanName} जी! 🌸` : 'नमस्ते जी! 🌸';
+    }
 
     // 1. Detect Gender & Age
-    let gender = (prof.gender || '').toLowerCase();
+    const gender = (prof.gender || '').toLowerCase();
     let age = parseInt(prof.age, 10);
     if (isNaN(age) && prof.dob) {
       try {
@@ -16318,32 +16334,6 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
           age = new Date().getFullYear() - parseInt(birthYearMatch[0], 10);
         }
       } catch (_) { }
-    }
-
-    const lowerClean = cleanName.toLowerCase();
-    const femalePrefixes = ['श्रीमती', 'सुश्री', 'बहन', 'दीदी', 'माताजी', 'mrs', 'ms', 'miss', 'smt'];
-    const femaleKeywords = [
-      'manju', 'मंजू', 'मन्जू', 'lata', 'लता', 'devi', 'देवी', 'bai', 'बाई', 'rani', 'रानी',
-      'pooja', 'puja', 'पूजा', 'anita', 'अनिता', 'sunita', 'सुनीता', 'rekha', 'रेखा', 'seema', 'sima', 'सीमा',
-      'aarti', 'arti', 'आरती', 'priya', 'प्रिया', 'neha', 'नेहा', 'kajal', 'काजल', 'kiran', 'किरण',
-      'shanti', 'शांति', 'geeta', 'gita', 'गीता', 'sarita', 'सरिता', 'kavita', 'कविता', 'mamta', 'ममता',
-      'asha', 'आशा', 'kamla', 'कमला', 'pushpa', 'पुष्पा', 'radha', 'राधा', 'meena', 'mina', 'मीना',
-      'jyoti', 'ज्योति', 'preeti', 'priti', 'प्रीति', 'monika', 'मोनिका', 'poonam', 'पूनम', 'reena', 'rina', 'रीना',
-      'vandana', 'वंदना', 'komal', 'कोमल', 'anjali', 'अंजली', 'sheetal', 'शीतल', 'chhaya', 'छाया',
-      'uma', 'उमा', 'parvati', 'पार्वती', 'laxmi', 'लक्ष्मी', 'saraswati', 'सरस्वती', 'durga', 'दुर्गा', 'santosh'
-    ];
-
-    if (!gender || gender === 'unknown') {
-      if (femalePrefixes.some(p => lowerClean.startsWith(p) || rawName.toLowerCase().startsWith(p))) {
-        gender = 'female';
-      } else if (femaleKeywords.some(fk => lowerClean.includes(fk))) {
-        gender = 'female';
-      } else {
-        const pPersona = (typeof loadSakhiUserPersona === 'function') ? loadSakhiUserPersona() : null;
-        if (pPersona && pPersona.user_tone === 'homemaker') {
-          gender = 'female';
-        }
-      }
     }
 
     // 2. Appropriate Salutation by Gender and Age

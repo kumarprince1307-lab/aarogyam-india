@@ -478,10 +478,16 @@
       const rawName = (typeof localStorage !== 'undefined' ? (localStorage.getItem('aarogyam_user_name') || localStorage.getItem('SAKHI_USER_NAME') || prof.name || '') : '').trim();
       const cleanName = rawName.replace(/^(श्री|श्रीमती|सुश्री|डॉ|डॉक्टर|mr|mrs|ms)\.?\s*/gi, '').replace(/\s*(जी|ji|bhai|भाई|didi|दीदी)$/gi, '').trim();
       const gender = (prof.gender || '').toLowerCase();
-      
-      if (gender === 'female') {
+      const addressPreference = typeof window !== 'undefined' && window.SakhiDesiNLP &&
+        typeof window.SakhiDesiNLP.getAddressPreference === 'function'
+        ? window.SakhiDesiNLP.getAddressPreference()
+        : '';
+
+      if (addressPreference === 'neutral') {
+        userSalutationRule = `लिंग का अनुमान न लगाएं। उपयोगकर्ता को केवल "${cleanName ? cleanName + ' जी' : 'जी'}" कहें; "दीदी", "बहन", "भाई" या अन्य रिश्ते वाले संबोधन न करें।`;
+      } else if (gender === 'female') {
         userSalutationRule = `उपयोगकर्ता महिला हैं${cleanName ? ` (नाम: "${cleanName}")` : ''}। उन्हें सम्मानपूर्वक "नमस्ते ${cleanName ? cleanName + ' दीदी' : 'दीदी / बहन जी'}!" या "राम-राम दीदी!" से संबोधित करें। कभी भी "भाई/बहन" स्लैश न लगाएं।`;
-      } else if (gender === 'male' || (cleanName && !['user', 'guest', 'farmer'].includes(cleanName.toLowerCase()))) {
+      } else if (gender === 'male') {
         userSalutationRule = `उपयोगकर्ता पुरुष हैं${cleanName ? ` (नाम: "${cleanName}")` : ''}। उन्हें सम्मानपूर्वक "राम-राम ${cleanName ? cleanName + ' भाई' : 'किसान साथी'}!" या "नमस्ते ${cleanName ? cleanName + ' जी' : 'भाई जी'}!" से संबोधित करें। कभी भी "भाई/बहन" स्लैश न लगाएं।`;
       } else if (cleanName) {
         userSalutationRule = `उपयोगकर्ता का नाम "${cleanName}" है। उन्हें सम्मानपूर्वक "नमस्ते ${cleanName} जी!" या "राम-राम जी!" से संबोधित करें। कभी भी "भाई/बहन" स्लैश न लगाएं।`;

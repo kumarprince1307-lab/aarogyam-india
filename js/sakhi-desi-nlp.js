@@ -78,7 +78,7 @@
     'cfc': 'cfc_plus', 'cfcplus': 'cfc_plus', 'सीएफसी': 'cfc_plus', 'petvet': 'cfc_plus', 'pet vet': 'cfc_plus', 'पेटवेट': 'cfc_plus', 'पेट वेट': 'cfc_plus',
 
     // Purchase / Order
-    'kharid': 'purchase', 'kharide': 'purchase', 'kharidna': 'purchase', 'kharido': 'purchase', 'buy': 'purchase', 'order': 'purchase', 'mangana': 'purchase', 'milega': 'purchase', 'खरीद': 'purchase', 'खरीदना': 'purchase', 'खरीदें': 'purchase', 'ऑर्डर': 'purchase', 'मंगाना': 'purchase', 'मिलेगा': 'purchase', 'लेना': 'purchase',
+    'kharid': 'purchase', 'kharide': 'purchase', 'kharidna': 'purchase', 'kharido': 'purchase', 'buy': 'purchase', 'order': 'purchase', 'mangana': 'purchase', 'mangwaye': 'purchase', 'mangwao': 'purchase', 'mangwana': 'purchase', 'milega': 'purchase', 'खरीद': 'purchase', 'खरीदना': 'purchase', 'खरीदें': 'purchase', 'ऑर्डर': 'purchase', 'मंगाना': 'purchase', 'मंगवाएं': 'purchase', 'मंगवाना': 'purchase', 'मंगवाओ': 'purchase', 'मिलेगा': 'purchase', 'लेना': 'purchase',
 
     // Health & Ayurveda
     'ghutna': 'joints', 'ghutne': 'joints', 'gathiya': 'joints', 'sandhiwat': 'joints', 'joint': 'joints', 'joints': 'joints', 'घुटने': 'joints', 'गठिया': 'joints', 'जोड़ों': 'joints', 'जोड़': 'joints',
@@ -438,8 +438,80 @@
     }
   };
 
+  const LEARNED_QUERY_STOP_WORDS = new Set([
+    'a', 'an', 'the', 'me', 'ko', 'ka', 'ke', 'ki', 'hai', 'hain', 'hu', 'hoon', 'h',
+    'mein', 'mai', 'main', 'mera', 'meri', 'mere', 'mujhe', 'mujhko', 'batao', 'bataye',
+    'kya', 'kaise', 'kyu', 'aur', 'se', 'par', 'liye', 'ab', 'iska', 'iski', 'iske',
+    'isse', 'uska', 'uski', 'uske', 'usse', 'ye', 'yeh', 'wo', 'woh', 'ji', 'please',
+    'का', 'के', 'की', 'है', 'हैं', 'हूँ', 'में', 'को', 'से', 'पर', 'लिए', 'मुझे',
+    'मेरा', 'मेरी', 'मेरे', 'बताओ', 'बताइए', 'क्या', 'कैसे', 'क्यों', 'और', 'अब',
+    'इसका', 'इसकी', 'इसके', 'इससे', 'इसपर', 'उसका', 'उसकी', 'उसके', 'उससे',
+    'यह', 'ये', 'वह', 'वो', 'जी'
+  ]);
+
+  function getLearnedContentTerms(rawText) {
+    const clean = SecurityGuard.sanitizeText(rawText).toLowerCase();
+    const words = clean.split(/[\s,?.!;:।]+/).filter(word =>
+      word.length > 1 && !LEARNED_QUERY_STOP_WORDS.has(word)
+    );
+    return new Set(words.map(word => PHONETIC_STEM_MAP[word] || word));
+  }
+
+  function getAddressPreferenceKey() {
+    let profile = {};
+    let user = {};
+    try { profile = JSON.parse(localStorage.getItem('AI_PROFILE') || '{}'); } catch (_) { }
+    try { user = JSON.parse(localStorage.getItem('AI_USER') || '{}'); } catch (_) { }
+    const identity = profile.id || profile.mobile || profile.phone || user.id || user.mobile || user.phone ||
+      localStorage.getItem('aarogyam_user_phone') || localStorage.getItem('aim_user_mobile') ||
+      localStorage.getItem('SAKHI_USER_PHONE') || localStorage.getItem('user_phone') ||
+      localStorage.getItem('user_mobile') || 'guest';
+    const safeIdentity = String(identity).replace(/[^a-zA-Z0-9_-]/g, '_');
+    return `SAKHI_ADDRESS_PREFERENCE_${safeIdentity}`;
+  }
+
   // 4. DESI NLP CLASSIFIER & CONFIDENCE SCORER
   const SakhiDesiNLP = {
+    getAddressPreference: function () {
+      if (typeof localStorage === 'undefined') return '';
+      try {
+        const savedPreference = localStorage.getItem(getAddressPreferenceKey());
+        if (savedPreference) return savedPreference;
+        const profile = JSON.parse(localStorage.getItem('AI_PROFILE') || '{}');
+        const gender = String(profile.gender || '').trim().toLowerCase();
+        return gender === 'male' || gender === 'female' ? '' : 'neutral';
+      } catch (err) {
+        console.warn('[Sakhi Address Preference] Could not read the saved preference:', err);
+        return 'neutral';
+      }
+    },
+
+    rememberAddressCorrection: function (rawQuery) {
+      if (!rawQuery || typeof localStorage === 'undefined') return false;
+      const query = SecurityGuard.sanitizeText(rawQuery).toLowerCase();
+      const romanAddressCorrection =
+        /(?:\b(?:mujhe|mujhko)\b.{0,35}\b(?:didi|दीदी|बहन|sister)\b.{0,30}\b(?:mat|nahi|nahin|never|don't|do not)\b)|(?:\b(?:didi|दीदी|बहन|sister)\b.{0,30}\b(?:mat\s+bolo|nahi\s+bolo|nahin\s+bolo|mat\s+bolna|nahi\s+bolna|nahin\s+bolna|nahi\s+hu|nahin\s+hu|not\s+me|don't\s+call|do\s+not\s+call)\b)|(?:\b(?:don't|do\s+not|never|stop)\s+(?:call|address|refer\s+to)\s+me\b.{0,30}\b(?:didi|दीदी|बहन|sister)\b)/i.test(query);
+      const hindiAddressCorrection =
+        /(?:मुझे|मुझको|मुझसे).{0,35}(?:दीदी|बहन).{0,30}(?:मत|नहीं|नही|कभी\s+नहीं|बोल|बुला)|(?:दीदी|बहन).{0,30}(?:मत\s+(?:बोलो|बोलना|कहो)|नहीं\s+(?:बोलो|बोलना|कहना|हूँ)|नही\s+(?:बोलो|बोलना|कहना|हूँ))/i.test(query);
+      if (!romanAddressCorrection && !hindiAddressCorrection) return false;
+
+      try {
+        localStorage.setItem(getAddressPreferenceKey(), 'neutral');
+        return true;
+      } catch (err) {
+        console.warn('[Sakhi Address Preference] Could not save the preference:', err);
+        return false;
+      }
+    },
+
+    sanitizePreferredAddress: function (text) {
+      if (typeof text !== 'string' || this.getAddressPreference() !== 'neutral') return text;
+      return text.replace(
+        /(^|[\s>])(?:दीदी|दिदी|didi|बहन\s+जी|बहन|माताजी|भाई|भैया|भाईजी|ताऊजी|चाचाजी)(?=\s*(?:आप|आपने|आपको|आपकी|आपका|तुम|तुमने|क्षमा|धन्यवाद|कृपया|[!,.?।]|$))/gi,
+        '$1जी'
+      );
+    },
+
     // Normalizes text into clean tokens & extracts semantic entities
     tokenize: function (rawQuery) {
       const clean = SecurityGuard.sanitizeText(rawQuery).toLowerCase();
@@ -493,6 +565,50 @@
           confidence: 0,
           isSovereignMatch: false,
           bypassReason: 'twist_or_multi_marker'
+        };
+      }
+
+      const hasContextualFollowUp = /(?:^|\s)(?:iska|iski|iske|isko|isse|ispar|isake|isaki|uska|uski|uske|usko|usse|uspar|ye|yeh|wo|woh|this|that|it)(?:\s|$)|(?:इसका|इसकी|इसके|इसको|इससे|इसपर|उसका|उसकी|उसके|उसको|उससे|उसपर|यह|ये|वह|वो|उसे)/i.test(qClean);
+      if (hasContextualFollowUp) {
+        return {
+          query: rawQuery,
+          tokenized: tokenized,
+          match: null,
+          confidence: 0,
+          isSovereignMatch: false,
+          bypassReason: 'contextual_follow_up'
+        };
+      }
+
+      const hasEstimateIntent = /\b(?:estimate|estimet|istimet|istmet|estimete|cost|budget|price|pricing)\b/i.test(qClean) ||
+        /(?:एस्टीमेट|अनुमान|अंदाज़ा|अंदाजा|लागत|खर्च|बजट|कीमत|दाम)/i.test(qClean);
+      if (hasEstimateIntent) {
+        return {
+          query: rawQuery,
+          tokenized: tokenized,
+          match: null,
+          confidence: 0,
+          isSovereignMatch: false,
+          bypassReason: 'estimate_intent'
+        };
+      }
+
+      if (tokenized.tags.includes('purchase')) {
+        const solution = CERTIFIED_SOLUTIONS.general_purchase;
+        return {
+          query: rawQuery,
+          tokenized: tokenized,
+          match: {
+            id: 'general_purchase',
+            domain: solution.domain,
+            entity: solution.entity,
+            confidence: 100,
+            speech: solution.speech,
+            renderHtml: solution.renderHtml,
+            matchedTags: tokenized.tags
+          },
+          confidence: 100,
+          isSovereignMatch: true
         };
       }
 
@@ -553,16 +669,13 @@
           if (vaultRaw) {
             const vault = JSON.parse(vaultRaw);
             if (Array.isArray(vault)) {
+              const queryTerms = getLearnedContentTerms(rawQuery);
               for (let i = 0; i < vault.length; i++) {
                 const item = vault[i];
-                const itemQ = (item.question || '').toLowerCase();
-                // Simple sub-token overlap
-                let vMatch = 0;
-                for (let j = 0; j < tokenized.words.length; j++) {
-                  if (itemQ.includes(tokenized.words[j])) vMatch++;
-                }
-                const vScore = tokenized.words.length > 0 ? (vMatch / tokenized.words.length) * 90 : 0;
-                if (vScore > highestScore && vScore >= 65) {
+                const itemTerms = getLearnedContentTerms(item.question || '');
+                const vMatch = Array.from(queryTerms).filter(term => itemTerms.has(term)).length;
+                const vScore = queryTerms.size > 0 ? (vMatch / queryTerms.size) * 90 : 0;
+                if (queryTerms.size >= 2 && vMatch >= 2 && vScore > highestScore && vScore >= 65) {
                   highestScore = vScore;
                   bestMatch = {
                     id: 'vault_' + item.id,
