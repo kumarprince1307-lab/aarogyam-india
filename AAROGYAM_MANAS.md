@@ -695,11 +695,25 @@
   14. `sexual-wellness.html`: visits=`309`, dur=`0s`
   15. `hair-care.html`: visits=`293`, dur=`0s`
 
+---
 
+## XXXVI. सुरक्षा सुदृढ़ीकरण आगामी टू-डू रोडमैप (SECURITY HARDENING ROADMAP — TO-DO)
+> **दर्ज तिथि:** 04 दिसंबर 2026 | **स्थिति:** टू-डू में सुरक्षित (भविष्य के चरणबद्ध कार्य हेतु — अभी लागू नहीं)
 
+### उद्देश्य:
+वर्तमान में चलते हुए एडमिन पैनल, सखी AI या यूज़र प्रवाह को बिना तोड़े, सर्वर-साइड सत्यापन व न्यूनतम-अनुमति (Least-Privilege) सुरक्षा को चरणबद्ध तरीके से लागू करना:
 
-
-
-
-
+- [ ] **चरण 1 — सर्वर-साइड Admin लॉगिन व सेशन सुरक्षा (`/api/admin-auth`):**
+  - `team_security_vault` की पासवर्ड, PIN व डिवाइस-टोकन जाँच को ब्राउज़र (`js/admin-login.js`) से हटाकर सर्वरलेस फंक्शन में स्थानांतरित करना।
+  - पुराने हार्डकोडेड फ़ॉलबैक (`V1_PASSWORD`, `DEFAULT_MASTER_PIN`, `OWNER_RESCUE_KEY`) हटाना और `localStorage.admin_session` मात्र के बजाय सर्वर-साइन किया हुआ `HttpOnly` सेशन/JWT जारी करना।
+- [ ] **चरण 2 — Admin API Endpoints, Secrets रोटेशन व PHP सफ़ाई:**
+  - `api/auto-sync-book.js` (GitHub सिंक) और `api/send-wake-up-push.js` (वेब पुश) पर चरण 1 के एडमिन सेशन की सर्वर-साइड जाँच अनिवार्य करना।
+  - `api/send-wake-up-push.js` से हार्डकोडेड `VAPID_PRIVATE_KEY` फ़ॉलबैक हटाकर नई VAPID कुंजी को केवल Vercel Environment Variables में रखना व पुरानी कुंजियाँ रोटेट करना।
+  - अनावश्यक/असुरक्षित PHP फ़ाइलों (`api/save_*.php`, `save-recordings.php`) की उपयोगिता जाँचकर या तो हटाना या उन पर सर्वर-साइड प्रमाणीकरण लगाना।
+- [ ] **चरण 3 — Supabase RLS (Least-Privilege) और Admin डेटा प्रॉक्सी:**
+  - `team_security_vault`, `profiles`, `wallets`, `wallet_transactions`, `sakhi_chat_audit_logs`, `user_behavior_events`, `surveys`, `product_leads` आदि से `anon` की खुली `SELECT`/`ALL` (`USING (true)`) अनुमतियाँ हटाना।
+  - एडमिन डैशबोर्ड व रिपोर्ट्स के लिए सत्यापित एडमिन सेशन आधारित सर्वर प्रॉक्सी या Supabase Authenticated टोकन लागू करना ताकि एडमिन पैनल बिना रुकावट चलता रहे।
+- [ ] **चरण 4 — Sakhi AI (`/api/sakhi-chat`) सर्वर-साइड कोटा व प्रॉम्प्ट लॉक + Security Headers:**
+  - `api/sakhi-chat.js` पर `systemInstruction` लॉक, मॉडल allowlist, और `sakhi_device_quotas` / `is_blocked` व rate-limit की सर्वर-साइड जाँच जोड़ना (ताकि कोई सीधे API कॉल करके `SakhiQuotaEngine` की लिमिट बाईपास न कर सके)।
+  - `vercel.json` में मानक ब्राउज़र सुरक्षा headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, CSP) जोड़ना।
 

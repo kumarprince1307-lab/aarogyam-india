@@ -150,14 +150,14 @@ const SITE_PAGES_FALLBACK_MAP = {
     id: 'page_netsurf_pathfinder',
     destUrl: 'https://aarogyamindia.online/categories/netsurf-pathfinder.html',
     og_title: '🎉 Netsurf Q3 Pathfinder 2026-27 | TeamFest प्रमोशनल प्लान',
-    og_description: 'नेट्सर्फ अक्टूबर, नवंबर व दिसंबर 2026 महा-अभियान: नया iStock मात्र ₹25,550 में, 30% न्यू E-Tailer छूट, 15% वीकली रॉकस्टार इंसेंटिव, क्लब सक्षम व अस्मिता 1% एक्स्ट्रा पेआउट और 2N/3D लक्ज़री टूर!',
+    og_description: 'नेट्सर्फ अक्टूबर, नवंबर व दिसंबर 2026 महा-अभियान: 4-वीक रॉकस्टार इंसेंटिव, क्लब सक्षम व अस्मिता 1% एक्स्ट्रा पेआउट और 2N/3D लक्ज़री टूर!',
     og_image: 'https://aarogyamindia.online/images/banners/netsurf-pathfinadr-q3.webp'
   },
   'pathfinder': {
     id: 'page_netsurf_pathfinder',
     destUrl: 'https://aarogyamindia.online/categories/netsurf-pathfinder.html',
     og_title: '🎉 Netsurf Q3 Pathfinder 2026-27 | TeamFest प्रमोशनल प्लान',
-    og_description: 'नेट्सर्फ अक्टूबर, नवंबर व दिसंबर 2026 महा-अभियान: नया iStock मात्र ₹25,550 में, 30% न्यू E-Tailer छूट, 15% वीकली रॉकस्टार इंसेंटिव, क्लब सक्षम व अस्मिता 1% एक्स्ट्रा पेआउट और 2N/3D लक्ज़री टूर!',
+    og_description: 'नेट्सर्फ अक्टूबर, नवंबर व दिसंबर 2026 महा-अभियान: 4-वीक रॉकस्टार इंसेंटिव, क्लब सक्षम व अस्मिता 1% एक्स्ट्रा पेआउट और 2N/3D लक्ज़री टूर!',
     og_image: 'https://aarogyamindia.online/images/banners/netsurf-pathfinadr-q3.webp'
   },
   'health': {
@@ -766,13 +766,13 @@ function fetchLandingPageFromSupabase(lpId) {
   });
 }
 
-const CRAWLER_USER_AGENTS = /facebookexternalhit|Facebot|Twitterbot|LinkedInBot|TelegramBot|WhatsApp|Slackbot|Discordbot|SkypeUriPreview|Google-Structured-Data-Testing-Tool|Googlebot|bingbot|DuckDuckBot|Baiduspider|YandexBot/i;
+const CRAWLER_USER_AGENTS = /facebookexternalhit|Facebot|FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Meta|ExternalHit|Twitterbot|LinkedInBot|TelegramBot|WhatsApp|Slackbot|Discordbot|SkypeUriPreview|Pinterest|Applebot|okhttp|Google-Structured-Data-Testing-Tool|Googlebot|bingbot|DuckDuckBot|Baiduspider|YandexBot/i;
 
 function isBotScraper(userAgent) {
   if (!userAgent) return true; // Default to serving crawler HTML for unknown scrapers
   if (/WhatsApp/i.test(userAgent)) return true;
-  if (/facebookexternalhit|Facebot|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot/i.test(userAgent)) return true;
-  const isHumanBrowser = /Mozilla\/5\.0.*(Mobile|Android|iPhone|iPad|Safari|Chrome)/i.test(userAgent) && !/facebookexternalhit|Facebot|Twitterbot|WhatsApp/i.test(userAgent);
+  if (/facebookexternalhit|Facebot|FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Meta|ExternalHit|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot|Pinterest|Applebot|okhttp/i.test(userAgent)) return true;
+  const isHumanBrowser = /Mozilla\/5\.0.*(Mobile|Android|iPhone|iPad|Safari|Chrome)/i.test(userAgent);
   if (isHumanBrowser) return false;
   return CRAWLER_USER_AGENTS.test(userAgent);
 }
@@ -1181,15 +1181,11 @@ module.exports = async function handler(req, res) {
     const shareParamKey = query.share_id ? 'share_id' : 'ref';
     const canonicalShareUrl = `${HOST_ORIGIN}/api/share?${wbOrVid.is_video ? 'type=video&id=' + encodeURIComponent(wbOrVid.id) : 'type=webinar'}${queryShareId ? '&' + shareParamKey + '=' + encodeURIComponent(queryShareId) : ''}`;
 
-    const userAgent = String(req.headers['user-agent'] || '');
-    const isCrawler = isBotScraper(userAgent);
-
-    if (!isCrawler && !query.debug) {
-      res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400');
-      return res.redirect(302, destUrl);
-    }
-
-    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400');
+    // Always serve lightweight OG HTML (never a CDN-cached 302 redirect to tube.html)
+    // so mobile Facebook App / m.facebook.com / crawlers always read video OG tags
+    // while human visitors redirect immediately via client JS.
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Vary', 'User-Agent');
     const isWebp = finalOgImage.toLowerCase().endsWith('.webp');
     const isPng = finalOgImage.toLowerCase().endsWith('.png');
     const imgMime = isWebp ? 'image/webp' : (isPng ? 'image/png' : 'image/jpeg');
@@ -1235,7 +1231,7 @@ module.exports = async function handler(req, res) {
   <script>
     (function() {
       try {
-        window.location.replace("${destUrl}");
+        window.location.replace(${JSON.stringify(destUrl)});
       } catch (e) {}
     })();
   </script>

@@ -673,6 +673,16 @@
       window.sharePanchangWhatsApp();
       return;
     }
+    if (p.includes('tube')) {
+      const params = new URLSearchParams(window.location.search);
+      const vidParam = params.get('vid') || params.get('v') || params.get('video') || '';
+      if (vidParam) {
+        const shareId = typeof window.getUserShareId === 'function' ? window.getUserShareId() : 'AI000004';
+        const shareApiUrl = `${window.location.origin}/api/share?type=video&id=${encodeURIComponent(vidParam)}&share_id=${encodeURIComponent(shareId)}`;
+        window.openUniversalShareModal(document.title, '', shareApiUrl);
+        return;
+      }
+    }
     window.openUniversalShareModal(document.title, '', window.location.href);
   };
 

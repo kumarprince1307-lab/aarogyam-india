@@ -60,7 +60,7 @@
     const wrap = document.getElementById('pfHeroCarouselWrap');
     if (!wrap || !pathfinderData.hero_banners) return;
 
-    const banners = pathfinderData.hero_banners;
+    const banners = pathfinderData.hero_banners.filter(b => !b.disabled);
     wrap.innerHTML = `
       <div class="pf-carousel-stage" id="pfCarouselStage">
         ${banners.map((b, i) => `
@@ -125,7 +125,7 @@
     const wrap = document.getElementById('pfKpiGrid');
     if (!wrap || !pathfinderData.kpi_summary) return;
 
-    wrap.innerHTML = pathfinderData.kpi_summary.map(item => `
+    wrap.innerHTML = pathfinderData.kpi_summary.filter(item => !item.disabled).map(item => `
       <div class="pf-kpi-card" onclick="window.scrollToPfSection('${item.target || 'pfCelebrateWrap'}')" title="${item.label} पर जाएं" role="button" tabindex="0">
         <div class="pf-kpi-top-row">
           <span class="pf-kpi-badge">${item.badge}</span>
@@ -158,15 +158,7 @@
     if (!el || !pathfinderData.segments?.celebrate) return;
     const seg = pathfinderData.segments.celebrate;
 
-    el.innerHTML = `
-      <div class="pf-segment-header">
-        <div class="pf-seg-tag">PILLAR 1</div>
-        <h3 class="pf-seg-title">${seg.pillar_title}</h3>
-        <button type="button" class="pf-audio-btn" onclick="window.playSegmentAudio('celebrate')" title="ऑडियो सुनें">
-          <i class="fa-solid fa-volume-high"></i> <span>ऑडियो विवरण</span>
-        </button>
-      </div>
-
+    const newEtailerHtml = (seg.new_etailer_offer && !seg.new_etailer_offer.disabled) ? `
       <!-- New E-Tailer Card -->
       <div class="pf-offer-hero-card">
         <div class="pf-offer-badge">🎉 अक्टूबर एक्सक्लूसिव ऑफर</div>
@@ -180,6 +172,18 @@
       <div class="pf-floating-banner-wrap">
         <img src="/images/banners/30 offer-banner-1.webp" alt="Netsurf 30% New E-Tailer Offer" class="pf-floating-banner-img" onerror="this.onerror=null;this.src='/images/banners/30_offer_banner_1.webp';" loading="lazy" />
       </div>
+    ` : '';
+
+    el.innerHTML = `
+      <div class="pf-segment-header">
+        <div class="pf-seg-tag">PILLAR 1</div>
+        <h3 class="pf-seg-title">${seg.pillar_title}</h3>
+        <button type="button" class="pf-audio-btn" onclick="window.playSegmentAudio('celebrate')" title="ऑडियो सुनें">
+          <i class="fa-solid fa-volume-high"></i> <span>ऑडियो विवरण</span>
+        </button>
+      </div>
+
+      ${newEtailerHtml}
 
       <!-- Weekly Rockstar Table -->
       <div class="pf-card-box" id="pfRockstarCard">
@@ -248,7 +252,7 @@
 
       <!-- Segment Share Button -->
       <div class="pf-seg-share-wrap">
-        <button type="button" class="pf-share-seg-btn" onclick="window.sharePathfinderSegment('celebrate', 'रॉकस्टार एवं न्यू E-Tailer ऑफर')">
+        <button type="button" class="pf-share-seg-btn" onclick="window.sharePathfinderSegment('celebrate', 'वीकली रॉकस्टार व चैंपियन ऑफर')">
           <i class="fa-solid fa-share-nodes"></i> <span>यह रॉकस्टार ऑफर अपनी टीम को शेयर करें</span>
         </button>
       </div>
@@ -464,6 +468,11 @@
     const el = document.getElementById('pfIstockWrap');
     if (!el || !pathfinderData.segments?.istock) return;
     const seg = pathfinderData.segments.istock;
+    if (seg.disabled) {
+      el.style.display = 'none';
+      el.innerHTML = '';
+      return;
+    }
 
     el.innerHTML = `
       <div class="pf-segment-header">
@@ -614,7 +623,7 @@
     const listEl = document.getElementById('pfUnifiedFaqList');
     if (!listEl || !pathfinderData.faqs) return;
 
-    listEl.innerHTML = pathfinderData.faqs.map((f, i) => {
+    listEl.innerHTML = pathfinderData.faqs.filter(f => !f.disabled).map((f, i) => {
       const numStr = String(i + 1).padStart(2, '0');
       return `
         <div class="pf-faq-click-card" onclick="window.askSakhiQuestion('${encodeURIComponent(f.question)}')">
@@ -762,7 +771,7 @@
     let shareUrl = `${origin}/categories/netsurf-pathfinder.html?share_id=${encodeURIComponent(shareId)}`;
     if (hashAnchor) shareUrl += `#${hashAnchor}`;
 
-    const textMsg = `🎉 *NETSURF Q3 PATHFINDER 2026-27 — TEAMFEST* 🏆\n━━━━━━━━━━━━━━━━━━━━\n✨ *${titleContext}*\n\n🔥 *त्योहारों के मौसम में नेट्सर्फ का सबसे बड़ा अभियान:*\n👉 *नया iStock मात्र ₹25,550 में* (₹73,000 की जगह, 27% छूट)\n👉 *30% न्यू E-Tailer छूट* (₹7,500+ के पहले बिल पर)\n👉 *वीकली रॉकस्टार* (15% अतिरिक्त इंसेंटिव + ₹2,000 गिफ्ट)\n👉 *क्लब सक्षम व अस्मिता* (दिसंबर तक 1% एक्स्ट्रा पेआउट)\n👉 *2N/3D लक्ज़री फास्टट्रैक टूर* (सिंगल 2.4L व कपल 3.0L)\n👉 *TeamFest हॉल ऑफ फेम सम्मान!*\n\n👇 *पूरा पाथफाइंडर प्लान और अपना लेवल यहाँ देखें:*\n${shareUrl}\n\n👤 *सत्यापित सहयोगी:* ${getUserName()} (ID: ${shareId})`;
+    const textMsg = `🎉 *NETSURF Q3 PATHFINDER 2026-27 — TEAMFEST* 🏆\n━━━━━━━━━━━━━━━━━━━━\n✨ *${titleContext}*\n\n🔥 *त्योहारों के मौसम में नेट्सर्फ का सबसे बड़ा अभियान:*\n👉 *वीकली रॉकस्टार* (15% अतिरिक्त इंसेंटिव + ₹2,000 गिफ्ट)\n👉 *क्लब सक्षम व अस्मिता* (दिसंबर तक 1% एक्स्ट्रा पेआउट)\n👉 *2N/3D लक्ज़री फास्टट्रैक टूर* (सिंगल 2.4L व कपल 3.0L)\n👉 *TeamFest हॉल ऑफ फेम सम्मान!*\n\n👇 *पूरा पाथफाइंडर प्लान और अपना लेवल यहाँ देखें:*\n${shareUrl}\n\n👤 *सत्यापित सहयोगी:* ${getUserName()} (ID: ${shareId})`;
 
     executeRichShareWithImage({
       title: `Netsurf Q3 Pathfinder — ${titleContext}`,

@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v210.0';
+const STATIC_CACHE = 'aarogyam-public-static-v211.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v167.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v168.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -263,6 +263,7 @@ self.addEventListener('fetch', (event) => {
       url.pathname.includes('dual-whatsapp-order.js') ||
       url.pathname.includes('netsurf-products-catalog.js') ||
       url.pathname.includes('netsurf-career.js') ||
+      url.pathname.includes('pathfinder-quarter') ||
       url.pathname.includes('cart.js') ||
       url.pathname.includes('home-revamp.css') ||
       url.pathname.includes('netsurf-career.css') ||
