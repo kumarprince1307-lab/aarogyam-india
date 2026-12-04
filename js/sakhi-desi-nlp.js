@@ -505,11 +505,27 @@
     },
 
     sanitizePreferredAddress: function (text) {
-      if (typeof text !== 'string' || this.getAddressPreference() !== 'neutral') return text;
-      return text.replace(
-        /(^|[\s>])(?:दीदी|दिदी|didi|बहन\s+जी|बहन|माताजी|भाई|भैया|भाईजी|ताऊजी|चाचाजी)(?=\s*(?:आप|आपने|आपको|आपकी|आपका|तुम|तुमने|क्षमा|धन्यवाद|कृपया|[!,.?।]|$))/gi,
-        '$1जी'
+      if (typeof text !== 'string') return text;
+      const addressPreference = this.getAddressPreference();
+      let disallowedTitles = '';
+      if (addressPreference === 'neutral') {
+        disallowedTitles = 'दीदी|दिदी|didi|बहन\\s+जी|बहन|माताजी|भाई|भैया|भाईजी|ताऊजी|चाचाजी';
+      } else {
+        let profile = {};
+        try { profile = JSON.parse(localStorage.getItem('AI_PROFILE') || '{}'); } catch (_) { }
+        const gender = String(profile.gender || '').trim().toLowerCase();
+        if (gender === 'male') {
+          disallowedTitles = 'दीदी|दिदी|didi|बहन\\s+जी|बहन|माताजी';
+        } else if (gender === 'female') {
+          disallowedTitles = 'भाई|भैया|भाईजी|ताऊजी|चाचाजी';
+        }
+      }
+      if (!disallowedTitles) return text;
+      const directAddressPattern = new RegExp(
+        `(^|[\\s>])(?:${disallowedTitles})(?=\\s*(?:आप|आपने|आपको|आपकी|आपका|तुम|तुमने|क्षमा|धन्यवाद|कृपया|[!,.?।]|$))`,
+        'gi'
       );
+      return text.replace(directAddressPattern, '$1जी');
     },
 
     // Normalizes text into clean tokens & extracts semantic entities

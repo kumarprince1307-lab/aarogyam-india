@@ -236,6 +236,20 @@ runTest('Uses neutral address when profile gender is missing instead of guessing
   assert.strictEqual(SakhiDesiNLP.getAddressPreference(), '');
 });
 
+runTest('Blocks opposite-gender titles in direct address while allowing the profile-appropriate title', () => {
+  localStorage.clear();
+  localStorage.setItem('AI_PROFILE', JSON.stringify({ name: 'Aarogyam Master', gender: 'male' }));
+  assert.strictEqual(
+    SakhiDesiNLP.sanitizePreferredAddress('नमस्ते Aarogyam Master दीदी आपने पूछा था'),
+    'नमस्ते Aarogyam Master जी आपने पूछा था'
+  );
+  assert.strictEqual(SakhiDesiNLP.sanitizePreferredAddress('राम-राम भाई!'), 'राम-राम भाई!');
+
+  localStorage.setItem('AI_PROFILE', JSON.stringify({ name: 'Sunita', gender: 'female' }));
+  assert.strictEqual(SakhiDesiNLP.sanitizePreferredAddress('नमस्ते दीदी!'), 'नमस्ते दीदी!');
+  assert.strictEqual(SakhiDesiNLP.sanitizePreferredAddress('राम-राम भैया!'), 'राम-राम जी!');
+});
+
 runTest('Routes product ordering to the order guide instead of a product-only match', () => {
   const res = SakhiDesiNLP.classify('joint care capsule kaise mangwaye');
   assert.strictEqual(res.isSovereignMatch, true);
