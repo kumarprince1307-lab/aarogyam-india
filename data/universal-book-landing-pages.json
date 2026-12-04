@@ -63,18 +63,12 @@
         "text": "⚡ सीमित समय ऑफर: यह स्पेशल डिस्काउंट केवल अगले 15 मिनट के लिए मान्य है!"
       },
       "video": {
-        "enabled": true,
-        "youtube_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "enabled": false,
+        "youtube_url": "",
         "title": "🎥 इस पुस्तक में आपको क्या-क्या मिलेगा? (Video Overview)",
         "description": "खरीफ फसलों की सुरक्षा और वैज्ञानिक खेती के गुर सीखें सीधे कृषि विशेषज्ञों से।"
       },
-      "videos": [
-        {
-          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-          "title": "🎥 खरीफ फसल मास्टर गाइड - वीडियो डेमो",
-          "ratio": "16:9"
-        }
-      ],
+      "videos": [],
       "value_stack": {
         "book_mrp": 299,
         "vip_value": 1999,

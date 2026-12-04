@@ -1453,22 +1453,22 @@
         <div style="font-size:0.80rem; font-weight:800; color:#38bdf8; margin-bottom:8px;">
           📹 वीडियो ट्यूटोरियल चुनें:
         </div>
-        <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;">
-          <button type="button" class="btn-tutorial-video-tab" onclick="window.AarogyamETailer.switchTutorialVideo('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?enablejsapi=1', this)" style="background:#2563eb; color:#ffffff; border:1.5px solid #60a5fa; padding:6px 12px; border-radius:8px; font-size:0.76rem; font-weight:800; cursor:pointer; white-space:nowrap;">
-            📹 1. 30-सेकंड डायरी एंट्री
+        <div id="tutorialVideoTabsContainer" style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;">
+          <button type="button" class="btn-tutorial-video-tab" data-tab-idx="0" onclick="window.AarogyamETailer.switchTutorialVideo(this.dataset.embedUrl || '', this)" style="background:#2563eb; color:#ffffff; border:1.5px solid #60a5fa; padding:6px 12px; border-radius:8px; font-size:0.76rem; font-weight:800; cursor:pointer; white-space:nowrap;">
+            📹 1. AarogyamTube प्रशिक्षण 1
           </button>
-          <button type="button" class="btn-tutorial-video-tab" onclick="window.AarogyamETailer.switchTutorialVideo('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?enablejsapi=1', this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:6px 12px; border-radius:8px; font-size:0.76rem; font-weight:800; cursor:pointer; white-space:nowrap;">
-            📹 2. खाता बुक व उधारी हिसाब
+          <button type="button" class="btn-tutorial-video-tab" data-tab-idx="1" onclick="window.AarogyamETailer.switchTutorialVideo(this.dataset.embedUrl || '', this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:6px 12px; border-radius:8px; font-size:0.76rem; font-weight:800; cursor:pointer; white-space:nowrap;">
+            📹 2. AarogyamTube प्रशिक्षण 2
           </button>
-          <button type="button" class="btn-tutorial-video-tab" onclick="window.AarogyamETailer.switchTutorialVideo('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?enablejsapi=1', this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:6px 12px; border-radius:8px; font-size:0.76rem; font-weight:800; cursor:pointer; white-space:nowrap;">
-            📹 3. 1-टैप WhatsApp फॉलो-अप
+          <button type="button" class="btn-tutorial-video-tab" data-tab-idx="2" onclick="window.AarogyamETailer.switchTutorialVideo(this.dataset.embedUrl || '', this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:6px 12px; border-radius:8px; font-size:0.76rem; font-weight:800; cursor:pointer; white-space:nowrap;">
+            📹 3. AarogyamTube प्रशिक्षण 3
           </button>
         </div>
       </div>
 
       <!-- Video Player Embed -->
       <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:12px; margin-bottom:16px; background:#000; border:1.5px solid #1e3a8a;">
-        <iframe id="tutorialVideoIframe" src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?enablejsapi=1" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none;" allowfullscreen></iframe>
+        <iframe id="tutorialVideoIframe" src="" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none;" allowfullscreen></iframe>
       </div>
 
       <!-- 8-Level System Explanation Table -->

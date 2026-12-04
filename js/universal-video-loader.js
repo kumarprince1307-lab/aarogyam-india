@@ -12,12 +12,13 @@
   async function fetchRecordings() {
     if (_cachedRecordings) return _cachedRecordings;
     try {
-      const cacheBucket = Math.floor(Date.now() / 3600000);
+      const cacheBucket = Math.floor(Date.now() / 300000);
       let res = await fetch(`/data/webinar-recordings.json?v=${cacheBucket}`);
       if (!res.ok) res = await fetch(`../data/webinar-recordings.json?v=${cacheBucket}`);
       if (res.ok) {
         const data = await res.json();
-        _cachedRecordings = data.recordings || [];
+        const rawList = Array.isArray(data) ? data : (data.recordings || []);
+        _cachedRecordings = rawList.filter(v => v && v.status !== 'archived' && !/dQw4w9WgXcQ/i.test(`${v.video_url || ''} ${v.youtube_url || ''} ${v.youtube_id || ''}`));
         return _cachedRecordings;
       }
     } catch (e) {
@@ -147,12 +148,39 @@
     };
   }
 
+  function matchesSmartCategory(video, catTarget) {
+    if (!catTarget) return false;
+    const text = `${video.category || ''} ${video.subject || ''} ${video.title || ''}`.toLowerCase();
+    if (text.includes(catTarget)) return true;
+    if (['agriculture', 'agri', 'crop', 'kheti', 'fasal'].some(k => catTarget.includes(k))) {
+      return /(crop|organic|agri|kheti|fasal|किसान|फसल|खेती|खाद|जैविक)/i.test(text);
+    }
+    if (['dairy', 'pashu', 'cattle', 'animal'].some(k => catTarget.includes(k))) {
+      return /(dairy|cattle|animal|pashu|पशु|गाय|भैंस|दूध)/i.test(text);
+    }
+    if (['health', 'diabetes', 'joint', 'hair', 'skin', 'weight', 'liver', 'dental', 'kids', 'womens', 'thyroid', 'heart', 'sexual'].some(k => catTarget.includes(k))) {
+      return /(health|care|स्वास्थ्य|आयुर्वेद|दर्द|शुगर|रोग|मधुमेह)/i.test(text);
+    }
+    if (['netsurf', 'business', 'ebook', 'etailer'].some(k => catTarget.includes(k))) {
+      return /(netsurf|e book|ebook|business|बिजनेस|ई-बुक|नेटसर्फ)/i.test(text);
+    }
+    return false;
+  }
+
   async function initUniversalVideoShowcase() {
     const containers = document.querySelectorAll('.universal-video-showcase');
     if (!containers.length) return;
 
-    const recordings = await fetchRecordings();
-    if (!recordings || !recordings.length) return;
+    const rawRecordings = await fetchRecordings();
+    if (!rawRecordings || !rawRecordings.length) return;
+
+    // Sort dynamically: pinned / priority first, then newest
+    const recordings = [...rawRecordings].sort((a, b) => {
+      const aPinned = (a.pinned || a.order_type === 'pinned') ? 1 : 0;
+      const bPinned = (b.pinned || b.order_type === 'pinned') ? 1 : 0;
+      if (aPinned !== bPinned) return bPinned - aPinned;
+      return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+    });
 
     containers.forEach(container => {
       if (container.dataset.cmsLoaded === '1') return; // Preserves CMS custom configured videos
@@ -174,22 +202,27 @@
           }
         }
 
-        // Check category / subject
-        if (catTarget) {
-          const vCat = String(v.category || '').toLowerCase();
-          const vSub = String(v.subject || '').toLowerCase();
-          if (vCat.includes(catTarget) || vSub.includes(catTarget)) return true;
+        // Smart category / subject matching
+        if (catTarget && matchesSmartCategory(v, catTarget)) {
+          return true;
         }
 
         return false;
       });
 
-      // Fallback: If no exact target match, grab general active videos
-      if (!matching.length) {
-        matching = recordings.slice(0, maxCount);
-      } else {
-        matching = matching.slice(0, maxCount);
+      // Top-up up to maxCount (3-4 videos) from active AarogyamTube recordings
+      if (matching.length < maxCount) {
+        const seen = new Set(matching.map(m => m.id || m.youtube_id));
+        for (const r of recordings) {
+          if (matching.length >= maxCount) break;
+          const key = r.id || r.youtube_id;
+          if (!seen.has(key)) {
+            seen.add(key);
+            matching.push(r);
+          }
+        }
       }
+      matching = matching.slice(0, maxCount);
 
       if (!matching.length) {
         container.style.display = 'none';
@@ -253,8 +286,17 @@
             const title = decodeURIComponent(card.getAttribute('data-title') || 'AarogyamTube Video');
             const vidId = card.getAttribute('data-vid-id');
             const ytId = card.getAttribute('data-yt-id');
-            const shareUrl = vidId ? `/tube.html?vid=${vidId}` : (ytId ? `/tube.html?yt=${ytId}` : '/tube.html');
-            if (window.AarogyamShareEngine) {
+            const cleanId = vidId || ytId;
+            const shareId = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : 'AI000004';
+            const origin = window.location.origin || 'https://aarogyamindia.online';
+            const shareUrl = cleanId ? `${origin}/share/video/${encodeURIComponent(cleanId)}/${encodeURIComponent(shareId)}` : `${origin}/tube.html`;
+            if (typeof window.openUniversalShareModal === 'function') {
+              window.openUniversalShareModal({
+                title: title,
+                text: `🎬 *${title}*\n\n${shareUrl}`,
+                url: shareUrl
+              });
+            } else if (window.AarogyamShareEngine) {
               window.AarogyamShareEngine.share({
                 title: title,
                 text: `${title} - AarogyamTube पर देखें:`,

@@ -3190,7 +3190,7 @@ Instant Download & Lifetime Access
   });
 
   document.getElementById('btn_add_video_item')?.addEventListener('click', () => {
-    currentVideos.push({ url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', title: '🎥 नया वीडियो डेमो', ratio: '16:9' });
+    currentVideos.push({ url: '', title: '🎥 नया वीडियो', ratio: '16:9' });
     renderVideosInBuilder();
   });
 
@@ -6777,7 +6777,7 @@ Instant Download & Lifetime Access
   // Video Repeaters for Free Demo
   window.addFdVideoRow = function (url = '', title = '') {
     currentFdVideos.push({
-      url: url || 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      url: url || '',
       title: title || `📺 वीडियो भाग #${currentFdVideos.length + 1}`
     });
     window.renderFdVideosList();

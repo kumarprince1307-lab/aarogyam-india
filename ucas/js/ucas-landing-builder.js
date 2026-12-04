@@ -342,7 +342,7 @@
       detectedYoutubeId = null;
       detectedYoutubeThumbnail = null;
       if (helperEl) {
-        helperEl.innerHTML = `<span style="color:var(--text-muted);">उदा. https://youtu.be/dQw4w9WgXcQ या https://youtube.com/shorts/...</span>`;
+        helperEl.innerHTML = `<span style="color:var(--text-muted);">उदा. https://youtu.be/VIDEO_ID या https://youtube.com/shorts/...</span>`;
       }
     }
 

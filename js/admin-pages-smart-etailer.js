@@ -76,7 +76,7 @@ export async function initSmartEtailerAdmin(initialTargetTab = null) {
   const savedTutorial = JSON.parse(localStorage.getItem('AI_ADMIN_TUTORIAL_CONFIG') || JSON.stringify({
     title: '🎥 स्मार्ट ई-टेलर ट्यूटोरियल & ट्रेनिंग गाइड',
     subtitle: '15 दिन में ₹8,19,250 और 15% शुक्रवार क्लोजिंग सीखने की सरल विधि',
-    video_url: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?enablejsapi=1',
+    video_url: '',
     steps: [
       'कंज्यूमर सर्वे: 30 सेकंड में किसान की समस्या चुनें और 1-क्लिक में WhatsApp नुस्खा भेजें।',
       'खाता बुक: नकद व उधारी दर्ज करें — यह स्वतः शुक्रवार 15% रिटेल बोनस में जुड़ेगा।',
@@ -706,15 +706,15 @@ export async function initSmartEtailerAdmin(initialTargetTab = null) {
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:14px; margin-bottom:16px;">
             <div style="background:#0f172a; padding:12px; border-radius:8px; border:1px solid #334155;">
               <label style="display:block; font-size:0.78rem; color:#60a5fa; margin-bottom:4px; font-weight:700;">📹 वीडियो 1: 30-सेकंड डायरी एंट्री YouTube Embed URL:</label>
-              <input type="text" id="admin-tutorial-video-url" class="admin-input" style="width:100%; background:#1e293b; border:1px solid #475569; color:#fff; padding:8px; border-radius:6px; font-size:0.80rem;" value="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?enablejsapi=1">
+              <input type="text" id="admin-tutorial-video-url" class="admin-input" style="width:100%; background:#1e293b; border:1px solid #475569; color:#fff; padding:8px; border-radius:6px; font-size:0.80rem;" value="" placeholder="खाली छोड़ें (AarogyamTube वीडियो स्वतः दिखेंगे)">
             </div>
             <div style="background:#0f172a; padding:12px; border-radius:8px; border:1px solid #334155;">
               <label style="display:block; font-size:0.78rem; color:#60a5fa; margin-bottom:4px; font-weight:700;">📹 वीडियो 2: खाता बुक व उधारी हिसाब YouTube Embed URL:</label>
-              <input type="text" id="admin-tutorial-video-2-url" class="admin-input" style="width:100%; background:#1e293b; border:1px solid #475569; color:#fff; padding:8px; border-radius:6px; font-size:0.80rem;" value="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?enablejsapi=1">
+              <input type="text" id="admin-tutorial-video-2-url" class="admin-input" style="width:100%; background:#1e293b; border:1px solid #475569; color:#fff; padding:8px; border-radius:6px; font-size:0.80rem;" value="" placeholder="खाली छोड़ें (AarogyamTube वीडियो स्वतः दिखेंगे)">
             </div>
             <div style="background:#0f172a; padding:12px; border-radius:8px; border:1px solid #334155;">
               <label style="display:block; font-size:0.78rem; color:#60a5fa; margin-bottom:4px; font-weight:700;">📹 वीडियो 3: 1-टैप WhatsApp फॉलो-अप YouTube Embed URL:</label>
-              <input type="text" id="admin-tutorial-video-3-url" class="admin-input" style="width:100%; background:#1e293b; border:1px solid #475569; color:#fff; padding:8px; border-radius:6px; font-size:0.80rem;" value="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?enablejsapi=1">
+              <input type="text" id="admin-tutorial-video-3-url" class="admin-input" style="width:100%; background:#1e293b; border:1px solid #475569; color:#fff; padding:8px; border-radius:6px; font-size:0.80rem;" value="" placeholder="खाली छोड़ें (AarogyamTube वीडियो स्वतः दिखेंगे)">
             </div>
           </div>
 
@@ -1764,7 +1764,7 @@ export async function initSmartEtailerAdmin(initialTargetTab = null) {
     const tutObj = {
       title: title || '🎥 स्मार्ट ई-टेलर ट्यूटोरियल & ट्रेनिंग गाइड',
       subtitle: subtitle || '15 दिन में ₹8,19,250 और 15% शुक्रवार क्लोजिंग सीखने की सरल विधि',
-      video_url: videoUrl || 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?enablejsapi=1',
+      video_url: videoUrl || '',
       steps: steps.length ? steps : [
         'कंज्यूमर सर्वे: 30 सेकंड में किसान की समस्या चुनें और 1-क्लिक में WhatsApp नुस्खा भेजें।',
         'खाता बुक: नकद व उधारी दर्ज करें — यह स्वतः शुक्रवार 15% रिटेल बोनस में जुड़ेगा।',

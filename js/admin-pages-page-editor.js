@@ -548,20 +548,7 @@ export async function initPageEditor() {
                 "desc": "UPI, PhonePe, GPay व कार्ड्स"
             }
         ],
-        "videos": [
-            {
-                "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-                "title": "📖 खरीफ मास्टर गाइड - अंदर के पेज व डेमो",
-                "desc": "300+ वास्तविक फोटो और स्प्रे साइंस चार्ट का लाइव प्रीव्यू।",
-                "ratio": "16:9"
-            },
-            {
-                "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-                "title": "📲 24×7 WhatsApp AI डॉक्टर सहायता कैसे काम करती है?",
-                "desc": "किताब पढ़ते समय सवाल पूछने और तुरंत समाधान पाने का तरीका।",
-                "ratio": "16:9"
-            }
-        ],
+        "videos": [],
         "marketing_cards": [
             {
                 "book_id": "BK001",
@@ -679,14 +666,7 @@ export async function initPageEditor() {
                 "desc": "कृषि विशेषज्ञों का डिजिटल सहयोग"
             }
         ],
-        "videos": [
-            {
-                "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-                "title": "🎥 खरीफ फसलों में रोग व कीट प्रबंधन कैसे करें?",
-                "desc": "खेत पर विशेषज्ञों द्वारा तैयार विस्तृत वीडियो गाइड।",
-                "ratio": "16:9"
-            }
-        ],
+        "videos": [],
         "marketing_cards": [
             {
                 "book_id": "BK001",
@@ -1729,20 +1709,7 @@ export async function initPageEditor() {
                 "desc": "100% सुरक्षित चेकआउट"
             }
         ],
-        "videos": [
-            {
-                "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-                "title": "📖 खरीफ फसल मास्टर गाइड - अंदर के पेज व डेमो",
-                "desc": "300+ वास्तविक फोटो और स्प्रे साइंस चार्ट का लाइव प्रीव्यू।",
-                "ratio": "16:9"
-            },
-            {
-                "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-                "title": "📲 24×7 WhatsApp AI डॉक्टर सहायता कैसे काम करती है?",
-                "desc": "किताब पढ़ते समय सवाल पूछने और तुरंत समाधान पाने का तरीका।",
-                "ratio": "16:9"
-            }
-        ],
+        "videos": [],
         "marketing_cards": [
             {
                 "book_id": "BK001",
@@ -2014,14 +1981,7 @@ export async function initPageEditor() {
                 "desc": "किताब पढ़ते समय त्वरित समाधान"
             }
         ],
-        "videos": [
-            {
-                "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-                "title": "🎥 खरीफ फसल मास्टर गाइड - वीडियो ओवरव्यू व डेमो",
-                "desc": "धान, सोयाबीन व मक्का की सम्पूर्ण सुरक्षा तकनीक।",
-                "ratio": "16:9"
-            }
-        ],
+        "videos": [],
         "marketing_cards": [
             {
                 "book_id": "BK002",
@@ -2118,14 +2078,7 @@ export async function initPageEditor() {
                 "desc": "WhatsApp पर तुरंत समाधान"
             }
         ],
-        "videos": [
-            {
-                "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-                "title": "🎥 खेती का डॉक्टर - वीडियो डेमो व गाइड",
-                "desc": "फसलों के मुख्य रोगों की पहचान व वैज्ञानिक स्प्रे विधि।",
-                "ratio": "16:9"
-            }
-        ],
+        "videos": [],
         "marketing_cards": [
             {
                 "book_id": "BK001",
@@ -4879,14 +4832,7 @@ export async function initPageEditor() {
                 "answer": "1 एकड़ तालाब के लिए 500 मिलीलीटर Aqua Culture को 20 लीटर पानी में मिलाकर तालाब के चारों ओर समान रूप से छिड़कें।"
             }
         ],
-        "videos": [
-            {
-                "id": "v_aqua_1",
-                "title": "तालाब में अमोनिया व पानी का pH कैसे ठीक करें?",
-                "youtube_id": "dQw4w9WgXcQ",
-                "badge": "गाइड"
-            }
-        ]
+        "videos": []
     },
     {
         "id": "page_pashu_murgi",
@@ -5089,14 +5035,7 @@ export async function initPageEditor() {
                 "answer": "पहले 24 घंटे हल्के गुनगुने पानी में गुड़ और इलेक्ट्रोलाइट्स देना चाहिए ताकि यात्रा का तनाव दूर हो।"
             }
         ],
-        "videos": [
-            {
-                "id": "v_poultry_1",
-                "title": "देसी मुर्गी फार्मिंग में मुनाफा कैसे दोगुना करें?",
-                "youtube_id": "dQw4w9WgXcQ",
-                "badge": "पोल्ट्री गाइड"
-            }
-        ]
+        "videos": []
     },
     {
         "id": "page_pashu_dog",
@@ -5299,14 +5238,7 @@ export async function initPageEditor() {
                 "answer": "गर्मियों में 10-15 दिन में एक बार और सर्दियों में 20-25 दिन में एक बार हल्के गुनगुने पानी और हर्बल शैम्पू से नहलाएं।"
             }
         ],
-        "videos": [
-            {
-                "id": "v_dog_1",
-                "title": "डॉग में टिक्स और बाल झड़ने का घरेलू व प्राकृतिक इलाज",
-                "youtube_id": "dQw4w9WgXcQ",
-                "badge": "केयर गाइड"
-            }
-        ]
+        "videos": []
     },
     {
         "id": "page_pashu_bakra",
@@ -5509,14 +5441,7 @@ export async function initPageEditor() {
                 "answer": "तुरंत Pet-Vet Digest दें और मीठा सोडा (20 ग्राम) थोड़े गुनगुने पानी में पिलाएं। दाना बंद कर सूखा चारा दें।"
             }
         ],
-        "videos": [
-            {
-                "id": "v_goat_1",
-                "title": "स्टॉल-फेड बकरा पालन: 4 महीने में 40 किलो वजन कैसे करें?",
-                "youtube_id": "dQw4w9WgXcQ",
-                "badge": "गोट फार्मिंग"
-            }
-        ]
+        "videos": []
     },
     {
         "id": "page_agri_kharif",
@@ -5648,14 +5573,7 @@ export async function initPageEditor() {
                 "answer": "फूल आने की शुरुआत में Biofit Stimrich (1.5 ml/लीटर) और Bio-99 (0.3 ml/लीटर) का छिड़काव करें।"
             }
         ],
-        "videos": [
-            {
-                "id": "v_kharif_1",
-                "title": "खरीफ फसलों में कम लागत में अधिक कल्ले और फलियां कैसे पाएं?",
-                "youtube_id": "dQw4w9WgXcQ",
-                "badge": "खरीफ गाइड"
-            }
-        ]
+        "videos": []
     },
     {
         "id": "page_agri_rabi",
@@ -5777,14 +5695,7 @@ export async function initPageEditor() {
                 "answer": "लक्षण दिखते ही प्रभावित क्षेत्रों में तुरंत जैविक कवकनाशी का छिड़काव करें और नाइट्रोजन अधिक न दें।"
             }
         ],
-        "videos": [
-            {
-                "id": "v_rabi_1",
-                "title": "गेहूं में 25 क्विंटल प्रति एकड़ पैदावार लेने का वैज्ञानिक फॉर्मूला",
-                "youtube_id": "dQw4w9WgXcQ",
-                "badge": "रबी स्पेशल"
-            }
-        ]
+        "videos": []
     },
     {
         "id": "page_agri_jayad",
@@ -5906,14 +5817,7 @@ export async function initPageEditor() {
                 "answer": "फल पकने के 15 दिन पहले पोटाश और सूक्ष्म पोषक तत्वों का जैविक छिड़काव करें और सिंचाई हल्की करें।"
             }
         ],
-        "videos": [
-            {
-                "id": "v_jayad_1",
-                "title": "तरबूज और खरबूजे की खेती से 60 दिन में लाखों कैसे कमाएं?",
-                "youtube_id": "dQw4w9WgXcQ",
-                "badge": "जायद स्पेशल"
-            }
-        ]
+        "videos": []
     },
     {
         "id": "page_agri_fruits",
@@ -6042,14 +5946,7 @@ export async function initPageEditor() {
                 "answer": "फूल आते समय सिंचाई बिल्कुल बंद रखनी चाहिए, जब फल मटर के दाने के बराबर हो जाएं तब हल्की सिंचाई शुरू करें।"
             }
         ],
-        "videos": [
-            {
-                "id": "v_fruits_1",
-                "title": "केले और आम में एक्सपोर्ट क्वालिटी फल तैयार करने का रहस्य",
-                "youtube_id": "dQw4w9WgXcQ",
-                "badge": "बागवानी मास्टर"
-            }
-        ]
+        "videos": []
     },
     {
         "id": "page_agri_flowers",
@@ -6171,14 +6068,7 @@ export async function initPageEditor() {
                 "answer": "सुबह के समय जब ओस सूख जाए तब फूलों की तुड़ाई करें। इससे फूल मंडी तक ताजे रहते हैं।"
             }
         ],
-        "videos": [
-            {
-                "id": "v_flowers_1",
-                "title": "गेंदे की खेती: 1 एकड़ में 2 लाख का शुद्ध मुनाफा कैसे लें?",
-                "youtube_id": "dQw4w9WgXcQ",
-                "badge": "फूल गाइड"
-            }
-        ]
+        "videos": []
     },
     {
         "id": "page_agri_doctor",
@@ -6300,14 +6190,7 @@ export async function initPageEditor() {
                 "answer": "आरोग्यम सखी AI पर अपनी फसल की स्पष्ट फोटो भेजें, AI तुरंत रोग की पहचान कर जैविक उपाय बताएगा।"
             }
         ],
-        "videos": [
-            {
-                "id": "v_doctor_1",
-                "title": "फसल में कीट व फंगस को बिना जहर के कैसे खत्म करें?",
-                "youtube_id": "dQw4w9WgXcQ",
-                "badge": "डॉक्टर गाइड"
-            }
-        ]
+        "videos": []
     },
     {
         "id": "page_agri_medicinal",
@@ -6510,14 +6393,7 @@ export async function initPageEditor() {
                 "answer": "जब पौधे की पत्तियां पीली पड़ने लगें और फल लाल हो जाएं (150-170 दिन में), तब जड़ें निकालने का सही समय होता है।"
             }
         ],
-        "videos": [
-            {
-                "id": "v_medicinal_1",
-                "title": "अश्वगंधा की वैज्ञानिक खेती से 1 एकड़ में 2 लाख का शुद्ध मुनाफा",
-                "youtube_id": "dQw4w9WgXcQ",
-                "badge": "औषधीय गाइड"
-            }
-        ]
+        "videos": []
     }
 ];
 

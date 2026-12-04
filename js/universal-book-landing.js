@@ -2316,6 +2316,13 @@ if (typeof window !== 'undefined') {
   // ==========================================================
   // MULTI-VIDEO ENGINE (AUTO-RESPONSIVE 16:9 & 9:16 SHORTS/REELS)
   // ==========================================================
+  function isUblDemoVideo(v) {
+    if (!v) return true;
+    const raw = `${v.url || ''} ${v.youtube_url || ''} ${v.youtube_id || ''}`;
+    return /dQw4w9WgXcQ/i.test(raw);
+  }
+
+  let _ublTubeAutoLoaded = false;
   function renderMultiVideos() {
     const section = document.getElementById('sec-book-video');
     const grid = document.getElementById('video-grid-container');
@@ -2331,7 +2338,9 @@ if (typeof window !== 'undefined') {
         videos = Object.values(l.videos).filter(v => v && (v.url || v.youtube_url));
       }
     }
-    if (videos.length === 0 && l.video && l.video.enabled && l.video.youtube_url) {
+    videos = videos.filter(v => !isUblDemoVideo(v) && (v.url || v.youtube_url || v.youtube_id));
+
+    if (videos.length === 0 && l.video && l.video.enabled && l.video.youtube_url && !isUblDemoVideo(l.video)) {
       videos = [{
         url: l.video.youtube_url,
         title: l.video.title || '🎥 पुस्तक वीडियो अवलोकन',
@@ -2342,6 +2351,30 @@ if (typeof window !== 'undefined') {
 
     if (!section || !grid) return;
     if (videos.length === 0) {
+      if (!_ublTubeAutoLoaded) {
+        _ublTubeAutoLoaded = true;
+        fetch(`/data/webinar-recordings.json?v=${Math.floor(Date.now() / 300000)}`)
+          .then(r => r.ok ? r.json() : null)
+          .then(d => {
+            const list = (d && (Array.isArray(d) ? d : d.recordings)) || [];
+            const valid = list.filter(v => v && v.status !== 'archived' && !isUblDemoVideo(v) && (v.youtube_url || v.video_url || v.youtube_id));
+            valid.sort((a, b) => ((b.pinned || b.order_type === 'pinned') ? 1 : 0) - ((a.pinned || a.order_type === 'pinned') ? 1 : 0));
+            const picked = valid.slice(0, 3).map(v => ({
+              url: v.youtube_url || v.video_url || `https://www.youtube.com/watch?v=${v.youtube_id}`,
+              title: v.title || '🎥 AarogyamTube विशेष वीडियो',
+              ratio: (v.format === 'short_reel' || String(v.youtube_url || v.video_url || '').includes('shorts')) ? '9:16' : '16:9',
+              description: v.description || ''
+            }));
+            if (picked.length > 0) {
+              l.videos = picked;
+              renderMultiVideos();
+            } else {
+              section.style.display = 'none';
+            }
+          })
+          .catch(() => { section.style.display = 'none'; });
+        return;
+      }
       section.style.display = 'none';
       return;
     }

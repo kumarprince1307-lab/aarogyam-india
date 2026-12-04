@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v212.0';
+const STATIC_CACHE = 'aarogyam-public-static-v213.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v169.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v170.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -260,6 +260,10 @@ self.addEventListener('fetch', (event) => {
       url.pathname.includes('admin-pages-surveys.js') ||
       url.pathname.includes('admin-pages-smart-etailer.js') ||
       url.pathname.includes('live-page-cms-bridge.js') ||
+      url.pathname.includes('universal-video-loader.js') ||
+      url.pathname.includes('webinar-recordings.json') ||
+      url.pathname.includes('universal-book-landing.js') ||
+      url.pathname.includes('bundle-landing.js') ||
       url.pathname.includes('dual-whatsapp-order.js') ||
       url.pathname.includes('netsurf-products-catalog.js') ||
       url.pathname.includes('universal-promotions') ||

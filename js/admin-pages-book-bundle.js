@@ -2370,9 +2370,7 @@ function resetBundleForm() {
     { icon: "🎯", value: "100% वैज्ञानिक गाइड", label: "सटीक समाधान" },
     { icon: "⚡", value: "तुरंत डिजिटल अनलॉकिंग", label: "लाइफटाइम एक्सेस" }
   ];
-  _currentVideos = [
-    { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", title: "🎥 सम्पूर्ण कॉम्बो बंडल वीडियो झलक", subtitle: "जानिए कैसे यह संग्रह आपकी समस्याओं का समाधान करेगा:" }
-  ];
+  _currentVideos = [];
   _currentReviews = [];
   _currentFaqs = [];
   _currentDemoImages = [];

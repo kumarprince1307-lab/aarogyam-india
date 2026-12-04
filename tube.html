@@ -5543,7 +5543,8 @@
 
         const ifr = document.getElementById('wb_reel_iframe_main');
         const url = reel.video_url || reel.youtube_url || '';
-        const ytId = reel.youtube_id || extractYoutubeVideoId(url) || 'dQw4w9WgXcQ';
+        const ytId = reel.youtube_id || extractYoutubeVideoId(url) || '';
+        if (!ytId) return;
 
         isReelPlaying = true;
         const origin = window.location.origin || (window.location.protocol + '//' + window.location.host);

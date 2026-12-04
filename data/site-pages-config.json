@@ -67,20 +67,7 @@
         }
       ],
       "marketing_cards": [],
-      "videos": [
-        {
-          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-          "title": "📖 खरीफ मास्टर गाइड - अंदर के पेज व डेमो",
-          "desc": "300+ वास्तविक फोटो और स्प्रे साइंस चार्ट का लाइव प्रीव्यू।",
-          "ratio": "16:9"
-        },
-        {
-          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-          "title": "📲 24×7 WhatsApp AI डॉक्टर सहायता कैसे काम करती है?",
-          "desc": "किताब पढ़ते समय सवाल पूछने और तुरंत समाधान पाने का तरीका।",
-          "ratio": "16:9"
-        }
-      ],
+      "videos": [],
       "reviews_heading": "",
       "reviews_badge": "",
       "reviews": [
@@ -1105,14 +1092,7 @@
           "desc": "कृषि विशेषज्ञों का डिजिटल सहयोग"
         }
       ],
-      "videos": [
-        {
-          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-          "title": "🎥 खरीफ फसलों में रोग व कीट प्रबंधन कैसे करें?",
-          "desc": "खेत पर विशेषज्ञों द्वारा तैयार विस्तृत वीडियो गाइड।",
-          "ratio": "16:9"
-        }
-      ],
+      "videos": [],
       "marketing_cards": [
         {
           "book_id": "BK001",
@@ -2220,14 +2200,7 @@
           "desc": "किताब पढ़ते समय त्वरित समाधान"
         }
       ],
-      "videos": [
-        {
-          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-          "title": "🎥 खरीफ फसल मास्टर गाइड - वीडियो ओवरव्यू व डेमो",
-          "desc": "धान, सोयाबीन व मक्का की सम्पूर्ण सुरक्षा तकनीक।",
-          "ratio": "16:9"
-        }
-      ],
+      "videos": [],
       "marketing_cards": [
         {
           "book_id": "BK002",
@@ -2325,14 +2298,7 @@
           "desc": "WhatsApp पर तुरंत समाधान"
         }
       ],
-      "videos": [
-        {
-          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-          "title": "🎥 खेती का डॉक्टर - वीडियो डेमो व गाइड",
-          "desc": "फसलों के मुख्य रोगों की पहचान व वैज्ञानिक स्प्रे विधि।",
-          "ratio": "16:9"
-        }
-      ],
+      "videos": [],
       "marketing_cards": [
         {
           "book_id": "BK001",
@@ -12766,14 +12732,7 @@
           "cta_text": "गाइड तुरंत पढ़ें"
         }
       ],
-      "videos": [
-        {
-          "id": "v_flowers_1",
-          "title": "गेंदे की खेती: 1 एकड़ में 2 लाख का शुद्ध मुनाफा कैसे लें?",
-          "youtube_id": "dQw4w9WgXcQ",
-          "badge": "फूल गाइड"
-        }
-      ],
+      "videos": [],
       "reviews_heading": "🌸 पुष्प व फ्लोरीकल्चर उत्पादकों के वास्तविक अनुभव व सफलता",
       "reviews_badge": "⭐ 100% सत्यापित पुष्प उत्पादक समीक्षाएं",
       "reviews": [
@@ -13712,14 +13671,7 @@
           "cta_text": "गाइड तुरंत पढ़ें"
         }
       ],
-      "videos": [
-        {
-          "id": "v_medicinal_1",
-          "title": "अश्वगंधा की वैज्ञानिक खेती से 1 एकड़ में 2 लाख का शुद्ध मुनाफा",
-          "youtube_id": "dQw4w9WgXcQ",
-          "badge": "औषधीय गाइड"
-        }
-      ],
+      "videos": [],
       "reviews_heading": "🌱 औषधीय खेती उत्पादक किसानों के वास्तविक अनुभव व लाभ",
       "reviews_badge": "⭐ 100% सत्यापित औषधीय किसान समीक्षाएं",
       "reviews": [

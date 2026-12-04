@@ -12556,9 +12556,38 @@ ${link}
       if (modal) {
         try {
           const tut = JSON.parse(localStorage.getItem('AI_ADMIN_TUTORIAL_CONFIG') || '{}');
-          if (tut.video_url) {
-            const iframe = document.getElementById('tutorialVideoIframe');
-            if (iframe) iframe.src = tut.video_url;
+          const iframe = document.getElementById('tutorialVideoIframe');
+          const hasValidCustomUrl = Boolean(tut.video_url && !/dQw4w9WgXcQ/i.test(tut.video_url));
+          if (hasValidCustomUrl && iframe) {
+            iframe.src = tut.video_url;
+          } else {
+            fetch(`/data/webinar-recordings.json?v=${Math.floor(Date.now() / 300000)}`)
+              .then(r => r.ok ? r.json() : null)
+              .then(d => {
+                const list = (d && (Array.isArray(d) ? d : d.recordings)) || [];
+                const valid = list.filter(v => v && v.status !== 'archived' && !/dQw4w9WgXcQ/i.test(`${v.youtube_url || ''} ${v.video_url || ''} ${v.youtube_id || ''}`));
+                valid.sort((a, b) => {
+                  const aNs = /netsurf|e book|business/i.test(`${a.category || ''} ${a.subject || ''}`) ? 1 : 0;
+                  const bNs = /netsurf|e book|business/i.test(`${b.category || ''} ${b.subject || ''}`) ? 1 : 0;
+                  if (aNs !== bNs) return bNs - aNs;
+                  return ((b.pinned || b.order_type === 'pinned') ? 1 : 0) - ((a.pinned || a.order_type === 'pinned') ? 1 : 0);
+                });
+                const picked = valid.slice(0, 3);
+                const tabs = modal.querySelectorAll('.btn-tutorial-video-tab');
+                picked.forEach((vid, idx) => {
+                  const rawUrl = vid.youtube_url || vid.video_url || '';
+                  const m = rawUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/|live\/))([\w-]{10,12})/);
+                  const ytId = vid.youtube_id || (m ? m[1] : '');
+                  if (!ytId) return;
+                  const embedUrl = `https://www.youtube-nocookie.com/embed/${ytId}?enablejsapi=1`;
+                  if (tabs[idx]) {
+                    tabs[idx].dataset.embedUrl = embedUrl;
+                    tabs[idx].textContent = `📹 ${idx + 1}. ${(vid.title || 'AarogyamTube वीडियो').slice(0, 28)}`;
+                  }
+                  if (idx === 0 && iframe) iframe.src = embedUrl;
+                });
+              })
+              .catch(() => {});
           }
           if (tut.steps && Array.isArray(tut.steps) && tut.steps.length) {
             const guideBox = modal.querySelector('#tutorialModalContent ol');

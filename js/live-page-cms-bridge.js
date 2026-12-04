@@ -2047,8 +2047,16 @@
     };
   };
 
+  function isDemoPlaceholderVideo(v) {
+    if (!v) return true;
+    const raw = `${v.url || ''} ${v.youtube_url || ''} ${v.youtube_id || ''}`;
+    return /dQw4w9WgXcQ/i.test(raw);
+  }
+
   function renderDynamicVideos(pageConfig) {
     if (!Array.isArray(pageConfig.videos) || pageConfig.videos.length === 0) return;
+    const validVideos = pageConfig.videos.filter(v => v && !isDemoPlaceholderVideo(v) && (v.url || v.youtube_url || v.youtube_id));
+    if (validVideos.length === 0) return;
     const videoContainer = document.querySelector('.universal-video-showcase') ||
                            document.getElementById('home-video-showcase') ||
                            document.querySelector('#sec-videos .universal-video-showcase') ||
@@ -2061,7 +2069,7 @@
       const existing = document.getElementById('aarogyam-video-ld-json');
       if (existing) existing.remove();
       const origin = window.location.origin || (window.location.protocol + '//' + window.location.host);
-      const schemaList = pageConfig.videos.map(v => {
+      const schemaList = validVideos.map(v => {
         const ytUrl = v.youtube_url || v.url || '';
         const ytMatch = ytUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/|live\/))([\w-]{10,12})/);
         const ytId = ytMatch ? ytMatch[1] : (v.youtube_id || '');
@@ -2089,7 +2097,7 @@
 
     videoContainer.innerHTML = `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; width: 100%;">
-        ${pageConfig.videos.map(v => {
+        ${validVideos.map(v => {
           const ytUrl = v.youtube_url || v.url || '';
           const ytMatch = ytUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/|live\/))([\w-]{10,12})/);
           const ytId = ytMatch ? ytMatch[1] : (v.youtube_id || '');

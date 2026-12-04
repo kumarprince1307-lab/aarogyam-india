@@ -874,22 +874,42 @@
           status: 'active',
           response_count: 0,
           created_at: new Date().toISOString()
-        },
-        {
-          id: 'LP_AGRI_002',
-          profile_id: profileId,
-          share_id: window.UCAS_SESSION?.getShareId() || 'AI000004',
-          title: 'Aarogyam India उन्नत जैविक कृषि मार्गदर्शन',
-          category: 'agriculture',
-          content_type: 'youtube',
-          media_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-          thumbnail_url: 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
-          message: 'नमस्ते! जैविक कृषि अपनाएं, खर्च घटाएं और मुनाफा बढ़ाएं। विस्तृत जानकारी के लिए वीडियो देखें और फॉर्म भरें।',
-          status: 'active',
-          response_count: 0,
-          created_at: new Date().toISOString()
         }
       ];
+
+      // Dynamically attach top AarogyamTube videos from Admin catalog (zero hardcoded video IDs)
+      try {
+        const tubeRes = await fetch('/data/webinar-recordings.json', { cache: 'no-cache' });
+        if (tubeRes.ok) {
+          const rawTube = await tubeRes.json();
+          const list = Array.isArray(rawTube) ? rawTube : (rawTube.videos || rawTube.recordings || []);
+          const activeTube = list
+            .filter(v => v && !v.archived && (v.youtube_id || v.video_url || v.youtube_url))
+            .sort((a, b) => (b.pinned || b.order_type === 'pinned' ? 1 : 0) - (a.pinned || a.order_type === 'pinned' ? 1 : 0))
+            .slice(0, 3);
+          const myShare = window.UCAS_SESSION?.getShareId() || 'AI000004';
+          activeTube.forEach((v, idx) => {
+            const vidUrl = v.youtube_url || v.video_url || (v.youtube_id ? `https://www.youtube.com/watch?v=${v.youtube_id}` : '');
+            const ytMatch = vidUrl.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            const ytId = v.youtube_id || (ytMatch ? ytMatch[1] : '');
+            if (!ytId) return;
+            defaultTemplates.push({
+              id: `LP_TUBE_${idx + 1}`,
+              profile_id: profileId,
+              share_id: myShare,
+              title: v.title || 'AarogyamTube विशेष मार्गदर्शन वीडियो',
+              category: String(v.category || 'agriculture').toLowerCase(),
+              content_type: 'youtube',
+              media_url: `https://www.youtube.com/watch?v=${ytId}`,
+              thumbnail_url: v.thumbnail_url || v.thumbnail || `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+              message: v.description || 'नमस्ते! आरोग्यम इंडिया के इस उपयोगी मार्गदर्शन वीडियो को देखें और जानकारी के लिए फॉर्म भरें।',
+              status: 'active',
+              response_count: 0,
+              created_at: v.date || new Date().toISOString()
+            });
+          });
+        }
+      } catch (e) {}
 
       defaultTemplates.forEach(t => combinedMap.set(t.id, t));
       try {

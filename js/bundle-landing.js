@@ -233,18 +233,7 @@
         { icon: "🎯", value: "100% वैज्ञानिक गाइड", label: "सटीक समाधान" },
         { icon: "⚡", value: "तुरंत डिजिटल अनलॉकिंग", label: "लाइफटाइम एक्सेस" }
       ],
-      videos: [
-        {
-          url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-          title: "🎥 सम्पूर्ण 5-इन-1 कॉम्बो बंडल वीडियो झलक (भाग 1)",
-          subtitle: "जानिए कैसे यह संग्रह आपकी समस्याओं का त्वरित समाधान करेगा:"
-        },
-        {
-          url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-          title: "🌾 फसल सुरक्षा एवं खाद प्रबंधन गाइड (भाग 2)",
-          subtitle: "रोग व कीट पहचान की वैज्ञानिक पद्धति:"
-        }
-      ],
+      videos: [],
       videoAutoPlay: false,
       audioAutoPlay: true,
       audioScript: "नमस्ते किसान भाइयों! आरोग्यम इंडिया के इस विशेष महाबचत 5-इन-1 कॉम्बो बंडल में आपका स्वागत है। इस बंडल में आपको मिलती हैं खेती का डॉक्टर, कृषि दवा सलाहकार, 11 सब्जी खेती मास्टर, गेहूँ की खेती और चना की खेती की संपूर्ण मास्टर गाइड्स। इन 5 पुस्तकों में फसलों के समस्त रोग-कीट, सटीक खाद-स्प्रे शेड्यूल और पैदावार बढ़ाने के वैज्ञानिक तरीके दिए गए हैं। यह कॉम्बो बंडल आज आपको 94% की विशेष छूट पर मात्र ₹199 में मिल रहा है। नीचे दिए बटन पर क्लिक करके इसे अभी अनलॉक करें!",
@@ -578,6 +567,13 @@
   // --- 4. RENDER MULTI-VIDEO HORIZONTAL CAROUSEL ---
   let _activeVideoIdx = 0;
 let _bundleVideos = [];
+let _bundleTubeAutoLoaded = false;
+
+function isBundleDemoVideo(v) {
+  if (!v) return true;
+  const raw = `${v.url || ''} ${v.videoUrl || ''} ${v.youtube_url || ''} ${v.youtube_id || ''}`;
+  return /dQw4w9WgXcQ/i.test(raw);
+}
 
 function renderVideoSection(bundle) {
   const videoSec = document.getElementById('sec-bundle-video');
@@ -595,10 +591,10 @@ function renderVideoSection(bundle) {
     return;
   }
 
-  // Collect videos
+  // Collect videos (excluding any placeholder demo URLs)
   if (Array.isArray(bundle.videos) && bundle.videos.length > 0) {
-    _bundleVideos = bundle.videos.filter(v => v && (v.url || v.videoUrl));
-  } else if (bundle.videoUrl) {
+    _bundleVideos = bundle.videos.filter(v => v && !isBundleDemoVideo(v) && (v.url || v.videoUrl));
+  } else if (bundle.videoUrl && !isBundleDemoVideo({ url: bundle.videoUrl })) {
     _bundleVideos = [{
       url: bundle.videoUrl,
       title: bundle.videoTitle || "सम्पूर्ण कॉम्बो बंडल वीडियो झलक",
@@ -609,6 +605,29 @@ function renderVideoSection(bundle) {
   }
 
   if (_bundleVideos.length === 0) {
+    if (!_bundleTubeAutoLoaded) {
+      _bundleTubeAutoLoaded = true;
+      fetch(`/data/webinar-recordings.json?v=${Math.floor(Date.now() / 300000)}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          const list = (d && (Array.isArray(d) ? d : d.recordings)) || [];
+          const valid = list.filter(v => v && v.status !== 'archived' && !isBundleDemoVideo(v) && (v.youtube_url || v.video_url || v.youtube_id));
+          valid.sort((a, b) => ((b.pinned || b.order_type === 'pinned') ? 1 : 0) - ((a.pinned || a.order_type === 'pinned') ? 1 : 0));
+          const picked = valid.slice(0, 3).map(v => ({
+            url: v.youtube_url || v.video_url || `https://www.youtube.com/watch?v=${v.youtube_id}`,
+            title: v.title || '🎥 AarogyamTube विशेष वीडियो',
+            subtitle: v.description || '',
+            format: v.format || ''
+          }));
+          if (picked.length > 0) {
+            renderVideoSection({ ...bundle, videos: picked });
+          } else {
+            videoSec.style.display = 'none';
+          }
+        })
+        .catch(() => { videoSec.style.display = 'none'; });
+      return;
+    }
     videoSec.style.display = 'none';
     return;
   }
