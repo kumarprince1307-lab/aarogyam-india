@@ -81,5 +81,5 @@
    * सभी मुख्य टेबल्स से हार्डकोड `limit(300/500/1000)` हटाकर `fetchAllSupabaseRows()` से असीमित पगिनेशन लागू किया गया है; साथ ही `share_logs` के लिए `count=exact` (`limit=1`) और 45-सेकंड इन-मेमोरी कैश से Admin Egress में ~85% बचत सुनिश्चित की गई है।
 8. **डायरेक्ट यूज़र प्रोफ़ाइल व सखी ड्रिलडाउन लिंक (`admin/user-details.html`, `js/admin-pages-user-details.js`):**
    * `Active Users` पैनल और Top-20 AI Brain यूज़र सूची में यूज़र नाम/मोबाइल क्लिक करने पर सीधे `/admin/user-details.html` (संपूर्ण प्रोफ़ाइल व इतिहास) खुलता है।
-9. **AarogyamTube (`tube.html`) द्वैभाषी AI ब्रेन वीडियो सीक्वेंसिंग:**
-   * `sortVideosByPriority()` पिन किए गए (`Pinned` / `Priority`) वीडियो को सबसे ऊपर रखते हुए सामान्य वीडियो को `window.__TUBE_CLOUD_BRAIN__` (`getCloudBrain()`), `SAKHI_USER_PERSONA`, `top_topics` और हिंदी/अंग्रेज़ी `domRegexMap` (`agri`, `dairy`, `health`, `netsurf`, `business`/motivation) के स्कोर के आधार पर स्वचालित रूप से क्रमबद्ध करता है।
+9. **AarogyamTube (`tube.html`) द्वैभाषी AI ब्रेन वीडियो सीक्वेंसिंग (Title > Description/Tags > Category):**
+   * `sortVideosByPriority()` केवल स्पष्ट `Pinned` / `Priority` (`order_type==='priority'`) वीडियो को ऊपर रखकर सभी `order_type==='normal'` (भले ही डिफ़ॉल्ट `priority: 50` हो) वीडियो को AI ब्रेन स्कोरिंग में भेजता है; स्कोरिंग में **Title (+15 / टॉपिक +12)** > **Subject/Description/Tags (+8 / +6)** > **Category/Domain (+6 / +4)** क्रम से हिंदी/अंग्रेज़ी कीवर्ड्स पर आधारित रैंकिंग होती है।

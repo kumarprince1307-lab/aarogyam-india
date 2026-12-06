@@ -5416,9 +5416,12 @@
       // -------------------------------------------------------------
       function sortVideosByPriority(list) {
         const pinnedList = list.filter(v => v.pinned || v.order_type === 'pinned');
-        const priorityList = list.filter(v => !v.pinned && v.order_type !== 'pinned' && (Number(v.priority || 0) > 0 || v.order_type === 'priority'));
-        const normalList = list.filter(v => !v.pinned && v.order_type !== 'pinned' && !v.priority && v.order_type !== 'random');
+        // Note: Tube Studio sets default priority=50 even when order_type==='normal'.
+        // Only treat explicitly ordered priority videos (order_type==='priority' or legacy without order_type) as priorityList;
+        // 'normal' videos MUST go through AI Brain personalization scoring!
+        const priorityList = list.filter(v => !v.pinned && v.order_type !== 'pinned' && v.order_type !== 'normal' && v.order_type !== 'random' && (v.order_type === 'priority' || Number(v.priority || 0) > 0));
         const randomList = list.filter(v => !v.pinned && v.order_type === 'random');
+        const normalList = list.filter(v => !v.pinned && v.order_type !== 'pinned' && v.order_type !== 'random' && !priorityList.includes(v));
 
         pinnedList.sort((a, b) => (Number(b.priority || 0) - Number(a.priority || 0)) || (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
         priorityList.sort((a, b) => (Number(b.priority || 0) - Number(a.priority || 0)) || (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
@@ -5437,23 +5440,37 @@
         const topTopics = (cloudB && Array.isArray(cloudB.top_topics) ? cloudB.top_topics : []).map(t => String(t).toLowerCase()).filter(Boolean);
 
         const domRegexMap = {
-          agri: /agri|crop|krishi|kisan|kheti|fasal|gehu|dhan|chana|sarso|tamatar|mirch|npk|drip|कृषि|खेती|फसल|किसान|गेहूं|टमाटर|सब्जी|धान|कीट|खाद/,
-          dairy: /dairy|pashu|milk|fat|cfc|cattle|डेयरी|पशु|दूध|गाय|भैंस|फैट/,
-          health: /health|ayurved|sugar|diabetes|joint|pain|liver|thyroid|weight|pcod|स्वास्थ्य|आयुर्वेद|जोड़ों|दर्द|शुगर|डायबिटीज|मोटापा/,
-          netsurf: /netsurf|biofit|naturamore|jaivik|नेट्सर्फ|बायोफिट|जैविक|नेचुरामोर/,
-          business: /business|biz|team|income|motiv|नेटवर्क|मोटिवेशन|प्रेरणा|सफलता|कमाई|बिज़नेस|लीडर/
+          agri: /agri|crop|organic|farming|irrigation|krishi|kisan|kheti|fasal|gehu|dhan|chana|sarso|tamatar|mirch|baingan|sabji|npk|psb|potash|humic|stimrich|bio99|shet|prostim|biofit|drip|tylcv|mitti|soil|beej|seed|khaad|gobar|jaivik|horticulture|कृषि|खेती|फसल|किसान|गेहूं|टमाटर|सब्जी|सब्जियों|बैंगन|चना|सरसों|धान|कीट|रोग|कुकड़ा|खाद|गोबर|जैविक|मिट्टी|बीज|ह्यूमिक|पोटाश|फॉस्फोरस|जीवाणु/,
+          dairy: /dairy|pashu|cattle|animal|husbandry|milk|fat|cfc|pet.?vet|petvet|gau|cow|buffalo|डेयरी|पशु|दूध|गाय|भैंस|गौ|फैट|बछड़ा/,
+          health: /health|ayurved|sugar|diabetes|joint|pain|liver|thyroid|weight|pcod|wellness|manswellness|menswellness|naturamore|immunity|milk\s*shake|स्वास्थ्य|आयुर्वेद|जोड़ों|जॉइंट|पेन|दर्द|शुगर|डायबिटीज|मोटापा|कमजोरी|ताकत|शक्ति|मिल्क शेक/,
+          netsurf: /netsurf|direct\s*selling|mlm|biofit|naturamore|jaivik|nominee|नेट्सर्फ|डायरेक्ट|बायोफिट|जैविक|नेचुरामोर/,
+          business: /business|biz|team|income|motiv|direct\s*selling|earning|success|fail|nominee|lakhs|network|career|नेटवर्क|मोटिवेशन|प्रेरणा|सफलता|कमाई|बिज़नेस|लीडर|लाख|हाउसवाइफ|आर्थिक|प्यार या पैसा/
         };
 
         const scoreVideo = (v) => {
-          const txt = `${v.category || ''} ${v.domain || ''} ${v.subject || ''} ${v.title || ''} ${v.description || ''}`.toLowerCase();
+          const titleTxt = String(v.title || '').toLowerCase();
+          const descSubTxt = `${v.subject || ''} ${v.description || ''} ${Array.isArray(v.tags) ? v.tags.join(' ') : (v.tags || '')}`.toLowerCase();
+          const catDomTxt = `${v.category || ''} ${v.domain || ''}`.toLowerCase();
           let score = 0;
-          if (dom && domRegexMap[dom] && domRegexMap[dom].test(txt)) score += 10;
-          else if (dom && txt.includes(dom)) score += 10;
-          topTopics.forEach(tp => { if (tp.length >= 2 && txt.includes(tp)) score += 5; });
+
+          if (dom) {
+            const rx = domRegexMap[dom];
+            if ((rx && rx.test(titleTxt)) || titleTxt.includes(dom)) score += 15;
+            if ((rx && rx.test(descSubTxt)) || descSubTxt.includes(dom)) score += 8;
+            if ((rx && rx.test(catDomTxt)) || catDomTxt.includes(dom)) score += 6;
+          }
+
+          topTopics.forEach(tp => {
+            if (tp.length < 2) return;
+            if (titleTxt.includes(tp)) score += 12;
+            else if (descSubTxt.includes(tp)) score += 6;
+            else if (catDomTxt.includes(tp)) score += 4;
+          });
+
           return score;
         };
 
-        normalList.sort((a, b) => (scoreVideo(b) - scoreVideo(a)) || (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
+        normalList.sort((a, b) => (scoreVideo(b) - scoreVideo(a)) || (Number(b.priority || 0) - Number(a.priority || 0)) || (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
 
         for (let i = randomList.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
