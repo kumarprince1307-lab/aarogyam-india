@@ -569,6 +569,39 @@ function renderProfile(detail, ucasData) {
     <!-- 7.5 Aarogyam Sakhi AI Insights Section -->
     ${renderSakhiAiUserSection(detail)}
 
+    <!-- 7.6 Toast, Notification & Book Reader History -->
+    <div class="admin-section" id="user-toast-notif-reader-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title">🔔 टोस्ट, नोटिफिकेशन और बुक रीडर हिस्ट्री</div>
+      </div>
+      <div class="admin-data-grid" style="margin-bottom:12px;">
+        <div class="admin-data-card"><h4>🔔 सोशल टोस्ट क्लिक्स</h4><p><strong>${(detail.behaviorEvents || []).filter(e => e.event_type === 'toast_click').length}</strong></p></div>
+        <div class="admin-data-card"><h4>🎬 वीडियो टोस्ट</h4><p><strong>${(detail.behaviorEvents || []).filter(e => e.event_type === 'video_toast').length}</strong></p></div>
+        <div class="admin-data-card"><h4>📩 नोटिफिकेशन</h4><p><strong>${(detail.behaviorEvents || []).filter(e => e.event_type === 'notification_click' || e.event_type === 'notification_view').length}</strong></p></div>
+        <div class="admin-data-card"><h4>📲 प्रमोशन शेयर</h4><p><strong>${(detail.behaviorEvents || []).filter(e => e.event_type === 'promo_share' || e.event_type === 'outreach_sent').length}</strong></p></div>
+        <div class="admin-data-card"><h4>📖 पढ़ी गई किताबें</h4><p><strong>${(detail.behaviorEvents || []).filter(e => e.event_type === 'book_read').length}</strong></p></div>
+      </div>
+      ${((detail.behaviorEvents || []).filter(e => ['toast_click','video_toast','notification_click','notification_view','promo_share','outreach_sent','book_read'].includes(e.event_type)).length === 0) ? `
+        <div class="admin-empty-sm">अभी तक कोई टोस्ट क्लिक, नोटिफिकेशन या बुक रीडर हिस्ट्री दर्ज नहीं हुई है।</div>
+      ` : `
+        <div class="admin-table-wrapper" style="max-height:220px;overflow-y:auto;">
+          <table class="admin-table">
+            <thead><tr><th>प्रकार</th><th>विवरण / किताब / टोस्ट</th><th>विषय</th><th>तारीख</th></tr></thead>
+            <tbody>
+              ${(detail.behaviorEvents || []).filter(e => ['toast_click','video_toast','notification_click','notification_view','promo_share','outreach_sent','book_read'].includes(e.event_type)).slice(0, 20).map(ev => `
+                <tr>
+                  <td><span class="admin-pill">${ev.event_type}</span></td>
+                  <td>${ev.target_title || ev.target_id || '—'}</td>
+                  <td>${ev.domain || ev.category || '—'}</td>
+                  <td>${ev.created_at ? new Date(ev.created_at).toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '—'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `}
+    </div>
+
     <!-- 7.6 AarogyamTube Videos, Page Time & AI Interest Section -->
     ${renderUserBehaviorSection(detail)}
 
@@ -603,6 +636,10 @@ function renderUserBehaviorSection(detail) {
   return `
     <div class="admin-section">
       <div class="admin-section-header">
+        <div class="admin-section" id="user-ai-brain-card" style="margin-bottom:16px; border:1.5px solid #38bdf8; background:rgba(15,23,42,0.85);">
+          <div class="admin-section-title" style="color:#38bdf8;">🧠 Central AI Brain प्रोफ़ाइल व स्कोर</div>
+          <div id="user-ai-brain-body" style="font-size:0.86rem; color:#94a3b8;">🔄 AI Brain स्कोर लोड हो रहा है...</div>
+        </div>
         <div class="admin-section-title">🎬 AarogyamTube वीडियो, पेज समय व रुचि (User Interest &amp; Behavior)</div>
       </div>
       <div class="admin-data-grid" style="margin-bottom: 12px;">

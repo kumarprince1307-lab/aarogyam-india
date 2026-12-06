@@ -1536,8 +1536,11 @@ if (typeof document !== 'undefined') {
       const cookiePayload = `dom=${encodeURIComponent(persona.primary_domain || 'omni')}&tone=${encodeURIComponent(persona.user_tone || 'standard')}&bk=${encodeURIComponent(persona.recommended_ebook || 'BK002')}`;
       document.cookie = `${SAKHI_COOKIE_HINT_KEY}=${cookiePayload};path=/;max-age=7776000;SameSite=Lax`;
 
-      // Debounced zero-egress sync to Supabase sakhi_user_insights
+      // Debounced zero-egress sync to Supabase sakhi_user_insights & Central AI Brain
       scheduleSakhiTelemetrySync(persona);
+      if (window.AarogyamAiProfileBrain && typeof window.AarogyamAiProfileBrain.recordInteraction === 'function') {
+        window.AarogyamAiProfileBrain.recordInteraction('sakhi_question_ask', persona.last_query_topic || 'sakhi', { domain: persona.primary_domain || 'agri', topic: persona.last_query_topic || '' });
+      }
     } catch (e) {
       console.warn('Persona save error:', e);
     }
@@ -1654,6 +1657,18 @@ if (typeof document !== 'undefined') {
       } else {
         console.log('🔥 [Sakhi Sync] Successfully saved chat insights to Supabase for:', userKey);
       }
+
+      // 1.5 Sync Sakhi query signal to Central AI Brain (user_ai_brain)
+      try {
+        const domMap = { agriculture: 'agri', krishi: 'agri', dairy: 'dairy', pashu: 'dairy', health: 'health', ayurveda: 'health', netsurf: 'netsurf', business: 'business' };
+        const brainDom = domMap[String(persona.primary_domain || '').toLowerCase()] || 'agri';
+        await db.rpc('upsert_user_brain_signal', {
+          p_user_key: phone || userKey,
+          p_domain: brainDom,
+          p_points: 5,
+          p_topic: (persona.last_query_hint || '').slice(0, 80)
+        });
+      } catch (_) {}
 
       // 2. Also cache locally in SAKHI_PERSISTENT_CHAT_USERS for immediate offline Admin rendering
       try {

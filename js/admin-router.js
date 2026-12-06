@@ -40,6 +40,64 @@ const ROUTES = {
   'admin-app': () => import('./admin-pages-admin-app.js').then(m => m.initAdminApp()),
   'smart-etailer': () => import('./admin-pages-smart-etailer.js?v=20261203_v43').then(m => m.initSmartEtailerAdmin()),
   'sakhi-ai-hub': () => import('./admin-pages-sakhi-ai-hub.js?v=20261115_v83_user_credit_live').then(m => m.initSakhiAiHub()),
+  'ai-brain': () => {
+    const content = document.getElementById('page-content');
+    if (!content) return;
+    content.innerHTML = `<style>
+      .brain-wrap { max-width: 1360px; margin: 0 auto; color: #f8fafc; }
+      .chart-card { background: #111827; border: 1px solid #334155; border-radius: 14px; padding: 16px; }
+      .chart-title { font-size: 0.98rem; font-weight: 800; margin-bottom: 12px; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+      .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.84rem; }
+      .bar-label { width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cbd5e1; }
+      .bar-track { flex: 1; height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; }
+      .bar-fill { height: 100%; border-radius: 99px; }
+      .brain-wrap table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+      .brain-wrap th, .brain-wrap td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #334155; }
+      .brain-wrap th { background: #0f172a; color: #cbd5e1; font-weight: 800; }
+      .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 800; display: inline-block; }
+      .btn-sm { padding: 6px 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+      .btn-wa { background: #16a34a; color: #fff; }
+      .btn-call { background: #2563eb; color: #fff; }
+      .btn-reset { background: #475569; color: #fff; }
+      .brain-tab.active { background: #2563eb !important; color: #fff !important; border-color: #3b82f6 !important; }
+      @media (max-width: 768px) {
+        .brain-wrap { padding: 8px !important; }
+        #brain-hero-ga { grid-template-columns: 1fr !important; }
+        #brain-charts { grid-template-columns: 1fr !important; }
+        .brain-wrap .bar-label { width: 95px; font-size: 0.78rem; }
+        .brain-wrap th, .brain-wrap td { padding: 8px 6px; font-size: 0.76rem; }
+        .brain-wrap select, .brain-wrap input { width: 100% !important; }
+      }
+    </style>
+    <div class="brain-wrap" style="padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #334155;border-radius:16px;padding:16px 20px;margin-bottom:16px;">
+        <div><h1 style="margin:0;font-size:1.25rem;font-weight:900;">🧠 Central AI Brain Hub</h1><div style="color:#94a3b8;font-size:0.8rem;">Real-Time CDP — Website, AarogyamTube, Books, Sakhi AI &amp; Auto-Pilot</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" onclick="const cur=localStorage.getItem('AI_BRAIN_LIVE_MODE')==='true';localStorage.setItem('AI_BRAIN_LIVE_MODE',!cur);this.textContent=!cur?'🟢 Live: ON':'⏹️ Live: OFF';if(!cur)window.AIBrainAdmin.refreshData(true);" class="btn-sm" style="padding:6px 12px;border-radius:8px;border:none;background:#16a34a;color:#fff;cursor:pointer;">${localStorage.getItem('AI_BRAIN_LIVE_MODE')==='true'?'🟢 Live: ON':'⏹️ Live: OFF'}</button><button type="button" onclick="window.AIBrainAdmin.refreshData(true)" class="btn-sm btn-reset" style="padding:6px 12px;border-radius:8px;border:none;background:#475569;color:#fff;cursor:pointer;">🔄 Refresh</button><button type="button" onclick="window.AIBrainAdmin.rebuildHistory()" class="btn-sm btn-call" style="padding:6px 12px;border-radius:8px;border:none;background:#2563eb;color:#fff;cursor:pointer;">⚡ Rebuild History</button></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:#111827;padding:12px;border-radius:12px;border:1px solid #334155;">
+        <select id="filter-days" onchange="window.AIBrainAdmin.renderAll()" style="background:#0f172a;color:#fff;border:1px solid #334155;padding:8px 12px;border-radius:8px;"><option value="all">📅 All Time (सभी)</option><option value="today">📅 Today (आज)</option><option value="yesterday">📅 Yesterday (कल)</option><option value="7">📅 Last 7 Days (7 दिन)</option><option value="30">📅 Last 30 Days (30 दिन)</option><option value="90">📅 Last 90 Days (90 दिन)</option></select>
+        <select id="filter-domain" onchange="window.AIBrainAdmin.renderAll()" style="background:#0f172a;color:#fff;border:1px solid #334155;padding:8px 12px;border-radius:8px;"><option value="all">सभी विषय (All Domains)</option><option value="agri">🌾 कृषि (Agri)</option><option value="dairy">🐄 डेयरी (Dairy)</option><option value="health">🩺 स्वास्थ्य (Health)</option><option value="netsurf">🌿 नेटसर्फ (Netsurf)</option><option value="business">💼 बिज़नेस (My Team)</option></select>
+        <select id="filter-temp" onchange="window.AIBrainAdmin.renderAll()" style="background:#0f172a;color:#fff;border:1px solid #334155;padding:8px 12px;border-radius:8px;"><option value="all">सभी तापमान (All Temps)</option><option value="hot">🔥 Hot Buyers</option><option value="warm">🌤️ Warm Leads</option><option value="cold">❄️ Cold</option></select>
+        <input type="text" id="filter-search" placeholder="नाम या मोबाइल खोजें..." oninput="window.AIBrainAdmin.resetPageAndRender()" style="background:#0f172a;color:#fff;border:1px solid #334155;padding:8px 12px;border-radius:8px;">
+        <select id="filter-limit" onchange="window.AIBrainAdmin.resetPageAndRender()" style="background:#0f172a;color:#fff;border:1px solid #334155;padding:8px 12px;border-radius:8px;"><option value="25">25 प्रति पेज</option><option value="50">50 प्रति पेज</option><option value="100">100 प्रति पेज</option></select>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+        <button type="button" class="brain-tab active" onclick="window.AIBrainAdmin.switchTab('overview', this)" style="background:#2563eb;color:#fff;border:1px solid #3b82f6;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">📊 Overview &amp; Graphs</button>
+        <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('alldata', this)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">🌐 All Pages, Tube &amp; Books</button>
+        <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('activity', this)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">🔍 Live Activity</button>
+        <button type="button" class="brain-tab" onclick="if(window.navigateTo){window.navigateTo('reports');}" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">⚡ Daily Action (Call/WA)</button>
+        <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('controls', this)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">🎛️ Master Auto-Pilot &amp; Msg</button>
+        <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('proof', this)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">🧪 Live Proof &amp; Audit</button>
+      </div>
+      <div id="brain-hero-ga" style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px;"></div>
+      <div id="brain-charts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:18px;"></div>
+      <div id="brain-drilldown" style="display:none;margin-bottom:16px;"></div>
+      <div id="brain-main-content" style="overflow-x:auto;background:#111827;border:1px solid #334155;border-radius:14px;"><div style="padding:24px;text-align:center;color:#94a3b8;">🔄 AI Brain डेटा लोड हो रहा है...</div></div>
+      <div id="brain-pagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#94a3b8;font-size:0.85rem;"></div>
+    </div>`;
+    if (window.AIBrainAdmin) { window.AIBrainAdmin.refreshData(); }
+    else { const s = document.createElement('script'); s.src = '/js/admin-pages-ai-brain.js?v=20261206'; document.body.appendChild(s); }
+  },
   'settings': () => import('./admin-pages-settings.js?v=2.0').then(m => m.initSettings()).catch(() => { }),
   'support': () => renderSupportModule(),
   'crop-doctor': () => renderCropDoctorModule(),
@@ -128,6 +186,7 @@ export async function navigateTo(routeName) {
 
   const loader = document.getElementById('page-content');
   if (!loader) {
+    if (name === 'ai-brain' && window.location.pathname.endsWith('ai-brain.html')) return;
     if (!window.location.pathname.endsWith('index.html') && !window.location.pathname.endsWith('/admin/')) {
       window.location.href = `index.html#${targetHash}`;
       return;
@@ -172,6 +231,7 @@ function getDefaultRouteFromUrl() {
     if (h) return h;
   }
   const p = location.pathname.toLowerCase();
+  if (p.endsWith('ai-brain.html')) return;
   const search = location.search || '';
   for (const r of Object.keys(ROUTES)) {
     if (p.includes(r)) return `${r}${search}`;
@@ -180,6 +240,8 @@ function getDefaultRouteFromUrl() {
 }
 
 export function initRouter() {
+  if (window.__adminRouterBound) return;
+  window.__adminRouterBound = true;
   // Load initial route from URL or hash
   const initial = getDefaultRouteFromUrl();
   navigateTo(initial);
@@ -207,6 +269,7 @@ export function initRouter() {
 
       const pageContent = document.getElementById('page-content');
       if (!pageContent && !window.location.pathname.endsWith('index.html') && !window.location.pathname.endsWith('/admin/')) {
+        e.preventDefault();
         window.location.href = `index.html#${route}`;
         return;
       }

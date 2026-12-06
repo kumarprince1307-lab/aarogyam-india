@@ -1,11 +1,12 @@
 /* Aarogyam India Admin - Isolated Service Worker (V78) */
 
-const CACHE_NAME = 'aarogyam-admin-shell-v84';
+const CACHE_NAME = 'aarogyam-admin-shell-v85';
 
 const OFFLINE_FALLBACK = '/admin/offline.html';
 
 const APP_SHELL_ASSETS = [
   '/admin/index.html',
+  '/admin/ai-brain.html',
   '/admin/tube-studio.html',
   '/admin/page-studio.html',
   '/admin/page-editor.html',

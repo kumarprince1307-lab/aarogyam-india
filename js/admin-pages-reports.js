@@ -183,7 +183,7 @@ async function loadMarketingHubData(forceSync = false) {
       'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
     };
 
-    const [profilesRes, purchasesRes, booksRes, downloadsRes, tubeRes, surveysRes, tubeStatsRes, pageStatsRes, readerStatsRes, sakhiRes, shareSummaryRes, tubeShareLogsRes, behaviorEventsRes, interestSummaryRes] = await Promise.all([
+    const [profilesRes, purchasesRes, booksRes, downloadsRes, tubeRes, surveysRes, tubeStatsRes, pageStatsRes, readerStatsRes, sakhiRes, aiBrainRes, shareSummaryRes, tubeShareLogsRes, behaviorEventsRes, interestSummaryRes] = await Promise.all([
       fetch(`${SUPABASE_REST_URL}/profiles?select=id,full_name,mobile,email,registration_source,State,district,created_at,last_login,login_count,interest,occupation,share_id,referral_code,referred_by&order=created_at.desc&limit=1000`, { headers }).catch(() => null),
       fetch(`${SUPABASE_REST_URL}/purchases?select=id,profile_id,book_id,amount,payment_status,purchase_date,created_at,invoice_number,download_count&order=created_at.desc&limit=1000`, { headers }).catch(() => null),
       fetch('/data/books.json').catch(() => null),
@@ -194,6 +194,7 @@ async function loadMarketingHubData(forceSync = false) {
       fetch(`${SUPABASE_REST_URL}/page_visit_stats?select=*&limit=100`, { headers }).catch(() => null),
       fetch(`${SUPABASE_REST_URL}/reader_progress_stats?select=user_key,user_name,book_id,current_page,total_pages,percent,audio_seconds,opens_count,last_read_at&order=last_read_at.desc&limit=400`, { headers }).catch(() => null),
       fetch(`${SUPABASE_REST_URL}/sakhi_user_insights?select=*&limit=500`, { headers }).catch(() => null),
+      fetch(`${SUPABASE_REST_URL}/user_ai_brain?select=mobile,user_key,primary_domain,user_nature,top_topics&limit=600`, { headers }).catch(() => null),
       fetch(`${SUPABASE_REST_URL}/rpc/get_share_stats_summary`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => null),
       fetch(`${SUPABASE_REST_URL}/share_logs?select=share_token,referral_code,event_type,asset_type,asset_id,landing_url&order=created_at.desc&limit=2000`, { headers }).catch(() => null),
       fetch(`${SUPABASE_REST_URL}/user_behavior_events?select=id,visitor_id,user_mobile,user_name,event_type,target_id,target_title,category,duration_seconds,page_path,created_at&order=created_at.desc&limit=200`, { headers }).catch(() => null),
@@ -227,6 +228,14 @@ async function loadMarketingHubData(forceSync = false) {
     if (pageStatsRes && pageStatsRes.ok) pageStats = await pageStatsRes.json();
     if (readerStatsRes && readerStatsRes.ok) readerProgressStats = await readerStatsRes.json();
     if (sakhiRes && sakhiRes.ok) sakhiInsights = await sakhiRes.json();
+    if (aiBrainRes && aiBrainRes.ok) {
+      const abRows = await aiBrainRes.json();
+      window.__aiBrainDomainMap = {};
+      (Array.isArray(abRows) ? abRows : []).forEach(r => {
+        const m = String(r.mobile || r.user_key || '').replace(/\D/g, '').slice(-10);
+        if (m && r.primary_domain) window.__aiBrainDomainMap[m] = r.primary_domain;
+      });
+    }
     if (behaviorEventsRes && behaviorEventsRes.ok) {
       const evJson = await behaviorEventsRes.json();
       if (Array.isArray(evJson)) userBehaviorEvents = evJson;
@@ -298,7 +307,7 @@ async function loadMarketingHubData(forceSync = false) {
       const ins = sakhiMap.get(String(p.id)) || (cleanM ? sakhiMap.get(cleanM) : null);
       p.sakhiInsights = ins || null;
       p.sakhiChatCount = ins ? (ins.interaction_count || 0) : 0;
-      p.sakhiPrimaryDomain = ins ? ins.primary_domain : null;
+      p.sakhiPrimaryDomain = (window.__aiBrainDomainMap && cleanM && window.__aiBrainDomainMap[cleanM]) || (ins ? ins.primary_domain : null);
       p.sakhiLastTopic = ins ? ins.last_query_topic : null;
       p.sakhiRecoEbook = ins ? ins.recommended_ebook : null;
 

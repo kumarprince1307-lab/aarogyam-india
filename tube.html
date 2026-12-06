@@ -4569,6 +4569,16 @@
           }
 
           if (Array.isArray(allRecordings) && allRecordings.length > 0) {
+            try {
+              const brainDom = (window.AarogyamIntentBrain?.getState?.()?.primary_domain || localStorage.getItem('AI_USER_PRIMARY_DOMAIN') || '').toLowerCase();
+              if (brainDom) {
+                allRecordings.sort((a, b) => {
+                  const aMatch = String(a.category || a.domain || a.title || '').toLowerCase().includes(brainDom) ? 1 : 0;
+                  const bMatch = String(b.category || b.domain || b.title || '').toLowerCase().includes(brainDom) ? 1 : 0;
+                  return bMatch - aMatch;
+                });
+              }
+            } catch (_) {}
             const topVideos = allRecordings;
             const videoSchemas = topVideos.map((v, idx) => {
               const ytId = v.youtube_id || extractYoutubeVideoId(v.video_url || '') || '';
@@ -5412,7 +5422,11 @@
 
         pinnedList.sort((a, b) => (Number(b.priority || 0) - Number(a.priority || 0)) || (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
         priorityList.sort((a, b) => (Number(b.priority || 0) - Number(a.priority || 0)) || (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
-        normalList.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+        const dom = (window.AarogyamAiProfileBrain && typeof window.AarogyamAiProfileBrain.getDominantDomain === 'function')
+          ? String(window.AarogyamAiProfileBrain.getDominantDomain() || '').toLowerCase()
+          : '';
+        const matchDom = (v) => dom && (String(v.category || '').toLowerCase().includes(dom) || String(v.title || '').toLowerCase().includes(dom));
+        normalList.sort((a, b) => (matchDom(b) ? 1 : 0) - (matchDom(a) ? 1 : 0) || (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
 
         for (let i = randomList.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));

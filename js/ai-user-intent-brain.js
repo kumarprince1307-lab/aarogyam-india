@@ -260,15 +260,108 @@
   }
 
   // -------------------------------------------------------------
-  // 8. PUBLIC API EXPORTS
+  // 8. PUBLIC API EXPORTS + ZERO-EGRESS CLOUD BRAIN SYNC
   // -------------------------------------------------------------
+  const SB_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
+  const SB_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
+  const CLOUD_CACHE_KEY = 'AI_BRAIN_CLOUD_CACHE_V1';
+  const CLOUD_CACHE_TTL = 15 * 60 * 1000; // 15 minutes
+
+  function getBrainUserIdentity() {
+    try {
+      const u = JSON.parse(localStorage.getItem('AI_USER') || '{}');
+      const mob = String(u.mobile || '').replace(/\D/g, '').slice(-10);
+      const pid = u.id || u.profile_id || '';
+      const key = mob || pid || getOrCreateProfileId();
+      return {
+        user_key: key,
+        mobile: mob || null,
+        profile_id: pid || null,
+        user_name: u.full_name || u.name || null,
+        share_id: u.share_id || null
+      };
+    } catch (_) {
+      return { user_key: getOrCreateProfileId(), mobile: null, profile_id: null, user_name: null, share_id: null };
+    }
+  }
+
+  function pushCloudSignal(opts) {
+    try {
+      const id = getBrainUserIdentity();
+      if (!id.user_key) return;
+      fetch(SB_URL + '/rest/v1/rpc/upsert_user_brain_signal', {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          p_user_key: id.user_key,
+          p_mobile: id.mobile,
+          p_profile_id: id.profile_id,
+          p_user_name: id.user_name,
+          p_share_id: id.share_id,
+          p_domain: opts.domain || currentState.dominant_domain || 'agri',
+          p_points: opts.points || 5,
+          p_topic: opts.topic || null,
+          p_engagement_secs: opts.secs || 0,
+          p_toast_clicked: opts.toastClicked || null,
+          p_promo_shared: opts.promoShared || null,
+          p_outreach_sent: opts.outreachSent || null,
+          p_is_hot_intent: Boolean(opts.isHot)
+        })
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  async function getCloudBrain(forceRefresh) {
+    try {
+      if (!forceRefresh) {
+        const cached = JSON.parse(sessionStorage.getItem(CLOUD_CACHE_KEY) || 'null');
+        if (cached && cached.ts && (Date.now() - cached.ts) < CLOUD_CACHE_TTL && cached.data) {
+          return cached.data;
+        }
+      }
+      const id = getBrainUserIdentity();
+      if (!id.user_key) return null;
+      const r = await fetch(SB_URL + '/rest/v1/user_ai_brain?user_key=eq.' + encodeURIComponent(id.user_key) + '&limit=1', {
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+      });
+      if (!r.ok) return null;
+      const rows = await r.json();
+      const data = Array.isArray(rows) && rows[0] ? rows[0] : null;
+      if (data) {
+        sessionStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+      }
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
   window.AarogyamAiProfileBrain = {
     getProfileId: getOrCreateProfileId,
     getProfile: () => ({ ...currentState }),
     getScores: () => ({ ...currentState.scores, user_score: currentState.user_score }),
     getDominantDomain: () => currentState.dominant_domain,
     getBuyerTier: () => currentState.buyer_tier,
-    recordInteraction,
+    recordInteraction: function (type, target, meta) {
+      recordInteraction(type, target, meta);
+      const t = String(type || '').toLowerCase();
+      const dom = (meta && meta.domain) || (String(target || '').match(/dairy|pashu/i) ? 'dairy' : (String(target || '').match(/health|sugar|joint|thyroid/i) ? 'health' : (String(target || '').match(/netsurf|biofit/i) ? 'netsurf' : (String(target || '').match(/team|business/i) ? 'business' : 'agri'))));
+      pushCloudSignal({
+        domain: dom,
+        points: t.includes('like') ? 12 : (t.includes('checkout') ? 35 : (t.includes('share') ? 10 : 5)),
+        topic: (meta && (meta.title || meta.question || meta.topic)) || target || null,
+        toastClicked: t === 'toast_click' ? String(target || '') : null,
+        promoShared: t === 'promo_share' ? String(target || '') : null,
+        isHot: t.includes('checkout')
+      });
+    },
+    pushCloudSignal,
+    getCloudBrain,
     syncWithPurchases,
     getCachedPills: () => {
       try {

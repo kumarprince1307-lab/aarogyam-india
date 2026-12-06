@@ -496,6 +496,12 @@
                             }
                         }
 
+                        if (bc.target_domain && bc.target_domain !== 'all' && window.AarogyamAiProfileBrain) {
+                            const uDom = String(window.AarogyamAiProfileBrain.getDominantDomain() || '').toLowerCase();
+                            if (uDom && uDom !== String(bc.target_domain).toLowerCase()) {
+                                isEligible = false;
+                            }
+                        }
                         if (isEligible) {
                             const isRead = readStore.includes(bc.id);
                             const catIcons = {

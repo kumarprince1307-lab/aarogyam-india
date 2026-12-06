@@ -2496,6 +2496,16 @@ Instant Download & Lifetime Access
                 <input type="checkbox" id="adm_select_all_wakeup_toggle" onchange="window.toggleSelectAllWakeUpToasts(this.checked)" style="accent-color: #f59e0b; width: 16px; height: 16px;" />
                 <span>वेक-अप: सभी चुनें / हटाएं</span>
               </label>
+
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; color: #fde047; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); padding: 5px 10px; border-radius: 6px;">
+                <span>📊 दिन में अधिकतम:</span>
+                <input type="number" min="1" max="20" value="${localStorage.getItem('AI_BRAIN_MAX_PER_DAY') || 4}" onchange="localStorage.setItem('AI_BRAIN_MAX_PER_DAY', this.value)" style="width: 46px; background: #0f172a; color: #fff; border: 1px solid #f59e0b; border-radius: 4px; padding: 2px 4px; text-align: center; font-weight: 800;" />
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; color: #fde047; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); padding: 5px 10px; border-radius: 6px;">
+                <span>🔁 रिपीट न हो (दिन):</span>
+                <input type="number" min="1" max="90" value="${localStorage.getItem('AI_BRAIN_NO_REPEAT_DAYS') || 7}" onchange="localStorage.setItem('AI_BRAIN_NO_REPEAT_DAYS', this.value)" style="width: 46px; background: #0f172a; color: #fff; border: 1px solid #f59e0b; border-radius: 4px; padding: 2px 4px; text-align: center; font-weight: 800;" />
+              </div>
             </div>
 
             <!-- ACTION BUTTONS: WAKE UP -->
@@ -3895,6 +3905,103 @@ Instant Download & Lifetime Access
     } else {
       window.updateToastLivePreview();
     }
+    // Auto-expand Active Live Toasts with 2/video, 1/book, 1/page, 1/product & Sakhi AI menu
+    (async () => {
+      try {
+        const existingIds = new Set(adminLiveToastsList.map(t => t.id));
+        const addToast = (item) => {
+          if (!item || !item.id || existingIds.has(item.id)) return;
+          existingIds.add(item.id);
+          adminLiveToastsList.push({ enabled: true, inAppSelected: true, wakeUpSelected: false, ...item });
+        };
+        const [vRes, bRes] = await Promise.all([
+          fetch('/data/webinar-recordings.json').catch(() => null),
+          fetch('/data/books.json').catch(() => null)
+        ]);
+        if (vRes && vRes.ok) {
+          const vJson = await vRes.json();
+          const vids = Array.isArray(vJson) ? vJson : (vJson.videos || vJson.recordings || []);
+          vids.forEach((v, idx) => {
+            const id = v.id || v.video_id || ('vid_' + idx);
+            const title = v.title || 'AarogyamTube वीडियो';
+            const dom = /dairy|pashu|cow|milk/i.test(title) ? 'dairy' : /health|swasthya|ayurved/i.test(title) ? 'health' : /netsurf/i.test(title) ? 'netsurf' : 'agri';
+            addToast({ id: `vid1_${id}`, type: 'webpage_toast', domain: dom, title: `🎬 ${title}`, message: `यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+            addToast({ id: `vid2_${id}`, type: 'webpage_toast', domain: dom, title: `🔥 ट्रेंडिंग वीडियो: ${title}`, message: `हज़ारों लोग यह वीडियो देख रहे हैं — अभी देखें व शेयर करें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+          });
+        }
+        if (bRes && bRes.ok) {
+          const bJson = await bRes.json();
+          const bks = Array.isArray(bJson) ? bJson : (bJson.books || []);
+          bks.forEach((b, idx) => {
+            const id = b.id || ('bk_' + idx);
+            const title = b.title || b.name || 'ई-बुक';
+            const dom = /dairy|pashu/i.test(title) ? 'dairy' : /health|rog|ayurved/i.test(title) ? 'health' : 'agri';
+            addToast({ id: `bk_${id}`, type: 'book_sell_toast', domain: dom, title: `📘 ${title}`, message: `विशेष ई-बुक गाइड — अभी पढ़ें और पूरा लाभ उठाएँ!`, url: `/ebooks/book-landing.html?id=${encodeURIComponent(id)}` });
+          });
+        }
+        [
+          { id: 'pg_agri', domain: 'agri', title: '🌾 कृषि व फसल सुरक्षा हब', message: 'फसल रोग, खाद और मौसम की सटीक जानकारी यहाँ देखें।', url: '/agriculture.html' },
+          { id: 'pg_dairy', domain: 'dairy', title: '🐄 पशुपालन व डेयरी हब', message: 'दूध बढ़ाने व पशु स्वास्थ्य के आसान उपाय पढ़ें।', url: '/pashu-palan.html' },
+          { id: 'pg_health', domain: 'health', title: '🩺 स्वास्थ्य व आयुर्वेद हब', message: 'आयुर्वेदिक उपचार और स्वस्थ जीवन की पूरी गाइड।', url: '/categories/health.html' },
+          { id: 'pg_netsurf', domain: 'netsurf', title: '🌿 नेटसर्फ बायोफिट प्रोडक्ट्स', message: 'जैविक खेती और हेल्थ सप्लीमेंट्स की पूरी रेंज।', url: '/categories/netsurf.html' },
+          { id: 'pg_biz', domain: 'business', title: '💼 My Team व Smart eTailer', message: 'अपना डिजिटल बिज़नेस और टीम ग्रोथ शुरू करें।', url: '/pages/smart-etailer.html' },
+          { id: 'sakhi_crop', domain: 'agri', title: '🤖 सखी AI फसल डॉक्टर', message: 'अपनी फसल की समस्या पूछें और तुरंत समाधान पाएँ।', url: '/aarogyam-sakhi.html' },
+          { id: 'sakhi_dairy', domain: 'dairy', title: '🤖 सखी AI पशु सलाह', message: 'गाय-भैंस के रोग व चारे की जानकारी सखी AI से पूछें।', url: '/aarogyam-sakhi.html' },
+          { id: 'sakhi_health', domain: 'health', title: '🤖 सखी AI स्वास्थ्य मित्र', message: 'घरेलू नुस्खे और आयुर्वेदिक सलाह तुरंत पाएँ।', url: '/aarogyam-sakhi.html' }
+        ].forEach(p => addToast({ ...p, type: 'webpage_toast' }));
+        localStorage.setItem('AI_BRAIN_TOAST_POOL', JSON.stringify(adminLiveToastsList));
+        window.renderLiveToastsTable();
+      } catch (_) {}
+    })();
+    // Auto-expand Active Live Toasts with 2/video, 1/book, 1/page, 1/product & Sakhi AI menu
+    (async () => {
+    try {
+      const existingIds = new Set(adminLiveToastsList.map(t => t.id));
+      const addToast = (item) => {
+        if (!item || !item.id || existingIds.has(item.id)) return;
+        existingIds.add(item.id);
+        adminLiveToastsList.push({ enabled: true, inAppSelected: true, wakeUpSelected: false, ...item });
+      };
+      const [vRes, bRes] = await Promise.all([
+        fetch('/data/webinar-recordings.json').catch(() => null),
+        fetch('/data/books.json').catch(() => null)
+      ]);
+      if (vRes && vRes.ok) {
+        const vJson = await vRes.json();
+        const vids = Array.isArray(vJson) ? vJson : (vJson.videos || vJson.recordings || []);
+        vids.forEach((v, idx) => {
+          const id = v.id || v.video_id || ('vid_' + idx);
+          const title = v.title || 'AarogyamTube वीडियो';
+          const dom = /dairy|pashu|cow|milk/i.test(title) ? 'dairy' : /health|swasthya|ayurved/i.test(title) ? 'health' : /netsurf/i.test(title) ? 'netsurf' : 'agri';
+          addToast({ id: `vid1_${id}`, type: 'webpage_toast', domain: dom, title: `🎬 ${title}`, message: `यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+          addToast({ id: `vid2_${id}`, type: 'webpage_toast', domain: dom, title: `🔥 ट्रेंडिंग वीडियो: ${title}`, message: `हज़ारों लोग यह वीडियो देख रहे हैं — अभी देखें व शेयर करें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+        });
+      }
+      if (bRes && bRes.ok) {
+        const bJson = await bRes.json();
+        const bks = Array.isArray(bJson) ? bJson : (bJson.books || []);
+        bks.forEach((b, idx) => {
+          const id = b.id || ('bk_' + idx);
+          const title = b.title || b.name || 'ई-बुक';
+          const dom = /dairy|pashu/i.test(title) ? 'dairy' : /health|rog|ayurved/i.test(title) ? 'health' : 'agri';
+          addToast({ id: `bk_${id}`, type: 'book_sell_toast', domain: dom, title: `📘 ${title}`, message: `विशेष ई-बुक गाइड — अभी पढ़ें और पूरा लाभ उठाएँ!`, url: `/ebooks/book-landing.html?id=${encodeURIComponent(id)}` });
+        });
+      }
+      [
+        { id: 'pg_agri', domain: 'agri', title: '🌾 कृषि व फसल सुरक्षा हब', message: 'फसल रोग, खाद और मौसम की सटीक जानकारी यहाँ देखें।', url: '/agriculture.html' },
+        { id: 'pg_dairy', domain: 'dairy', title: '🐄 पशुपालन व डेयरी हब', message: 'दूध बढ़ाने व पशु स्वास्थ्य के आसान उपाय पढ़ें।', url: '/pashu-palan.html' },
+        { id: 'pg_health', domain: 'health', title: '🩺 स्वास्थ्य व आयुर्वेद हब', message: 'आयुर्वेदिक उपचार और स्वस्थ जीवन की पूरी गाइड।', url: '/categories/health.html' },
+        { id: 'pg_netsurf', domain: 'netsurf', title: '🌿 नेटसर्फ बायोफिट प्रोडक्ट्स', message: 'जैविक खेती और हेल्थ सप्लीमेंट्स की पूरी रेंज।', url: '/categories/netsurf.html' },
+        { id: 'pg_biz', domain: 'business', title: '💼 My Team व Smart eTailer', message: 'अपना डिजिटल बिज़नेस और टीम ग्रोथ शुरू करें।', url: '/pages/smart-etailer.html' },
+        { id: 'sakhi_crop', domain: 'agri', title: '🤖 सखी AI फसल डॉक्टर', message: 'अपनी फसल की समस्या पूछें और तुरंत समाधान पाएँ।', url: '/aarogyam-sakhi.html' },
+        { id: 'sakhi_dairy', domain: 'dairy', title: '🤖 सखी AI पशु सलाह', message: 'गाय-भैंस के रोग व चारे की जानकारी सखी AI से पूछें।', url: '/aarogyam-sakhi.html' },
+        { id: 'sakhi_health', domain: 'health', title: '🤖 सखी AI स्वास्थ्य मित्र', message: 'घरेलू नुस्खे और आयुर्वेदिक सलाह तुरंत पाएँ।', url: '/aarogyam-sakhi.html' }
+      ].forEach(p => addToast({ ...p, type: 'webpage_toast' }));
+      localStorage.setItem('AI_BRAIN_TOAST_POOL', JSON.stringify(adminLiveToastsList));
+      window.renderLiveToastsTable();
+    } catch (_) {}
+    })();
+
     window.renderLiveToastsTable();
   };
 
@@ -4033,6 +4140,55 @@ Instant Download & Lifetime Access
     }
 
     window.saveAllToastsConfig();
+    // Auto-expand Active Live Toasts with 2/video, 1/book, 1/page, 1/product & Sakhi AI menu
+    (async () => {
+    try {
+      const existingIds = new Set(adminLiveToastsList.map(t => t.id));
+      const addToast = (item) => {
+        if (!item || !item.id || existingIds.has(item.id)) return;
+        existingIds.add(item.id);
+        adminLiveToastsList.push({ enabled: true, inAppSelected: true, wakeUpSelected: false, ...item });
+      };
+      const [vRes, bRes] = await Promise.all([
+        fetch('/data/webinar-recordings.json').catch(() => null),
+        fetch('/data/books.json').catch(() => null)
+      ]);
+      if (vRes && vRes.ok) {
+        const vJson = await vRes.json();
+        const vids = Array.isArray(vJson) ? vJson : (vJson.videos || vJson.recordings || []);
+        vids.forEach((v, idx) => {
+          const id = v.id || v.video_id || ('vid_' + idx);
+          const title = v.title || 'AarogyamTube वीडियो';
+          const dom = /dairy|pashu|cow|milk/i.test(title) ? 'dairy' : /health|swasthya|ayurved/i.test(title) ? 'health' : /netsurf/i.test(title) ? 'netsurf' : 'agri';
+          addToast({ id: `vid1_${id}`, type: 'webpage_toast', domain: dom, title: `🎬 ${title}`, message: `यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+          addToast({ id: `vid2_${id}`, type: 'webpage_toast', domain: dom, title: `🔥 ट्रेंडिंग वीडियो: ${title}`, message: `हज़ारों लोग यह वीडियो देख रहे हैं — अभी देखें व शेयर करें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+        });
+      }
+      if (bRes && bRes.ok) {
+        const bJson = await bRes.json();
+        const bks = Array.isArray(bJson) ? bJson : (bJson.books || []);
+        bks.forEach((b, idx) => {
+          const id = b.id || ('bk_' + idx);
+          const title = b.title || b.name || 'ई-बुक';
+          const dom = /dairy|pashu/i.test(title) ? 'dairy' : /health|rog|ayurved/i.test(title) ? 'health' : 'agri';
+          addToast({ id: `bk_${id}`, type: 'book_sell_toast', domain: dom, title: `📘 ${title}`, message: `विशेष ई-बुक गाइड — अभी पढ़ें और पूरा लाभ उठाएँ!`, url: `/ebooks/book-landing.html?id=${encodeURIComponent(id)}` });
+        });
+      }
+      [
+        { id: 'pg_agri', domain: 'agri', title: '🌾 कृषि व फसल सुरक्षा हब', message: 'फसल रोग, खाद और मौसम की सटीक जानकारी यहाँ देखें।', url: '/agriculture.html' },
+        { id: 'pg_dairy', domain: 'dairy', title: '🐄 पशुपालन व डेयरी हब', message: 'दूध बढ़ाने व पशु स्वास्थ्य के आसान उपाय पढ़ें।', url: '/pashu-palan.html' },
+        { id: 'pg_health', domain: 'health', title: '🩺 स्वास्थ्य व आयुर्वेद हब', message: 'आयुर्वेदिक उपचार और स्वस्थ जीवन की पूरी गाइड।', url: '/categories/health.html' },
+        { id: 'pg_netsurf', domain: 'netsurf', title: '🌿 नेटसर्फ बायोफिट प्रोडक्ट्स', message: 'जैविक खेती और हेल्थ सप्लीमेंट्स की पूरी रेंज।', url: '/categories/netsurf.html' },
+        { id: 'pg_biz', domain: 'business', title: '💼 My Team व Smart eTailer', message: 'अपना डिजिटल बिज़नेस और टीम ग्रोथ शुरू करें।', url: '/pages/smart-etailer.html' },
+        { id: 'sakhi_crop', domain: 'agri', title: '🤖 सखी AI फसल डॉक्टर', message: 'अपनी फसल की समस्या पूछें और तुरंत समाधान पाएँ।', url: '/aarogyam-sakhi.html' },
+        { id: 'sakhi_dairy', domain: 'dairy', title: '🤖 सखी AI पशु सलाह', message: 'गाय-भैंस के रोग व चारे की जानकारी सखी AI से पूछें।', url: '/aarogyam-sakhi.html' },
+        { id: 'sakhi_health', domain: 'health', title: '🤖 सखी AI स्वास्थ्य मित्र', message: 'घरेलू नुस्खे और आयुर्वेदिक सलाह तुरंत पाएँ।', url: '/aarogyam-sakhi.html' }
+      ].forEach(p => addToast({ ...p, type: 'webpage_toast' }));
+      localStorage.setItem('AI_BRAIN_TOAST_POOL', JSON.stringify(adminLiveToastsList));
+      window.renderLiveToastsTable();
+    } catch (_) {}
+    })();
+
     window.renderLiveToastsTable();
   };
 
@@ -4056,6 +4212,55 @@ Instant Download & Lifetime Access
 
     adminLiveToastsList = adminLiveToastsList.filter(t => t.id !== toastId);
     window.saveAllToastsConfig();
+    // Auto-expand Active Live Toasts with 2/video, 1/book, 1/page, 1/product & Sakhi AI menu
+    (async () => {
+    try {
+      const existingIds = new Set(adminLiveToastsList.map(t => t.id));
+      const addToast = (item) => {
+        if (!item || !item.id || existingIds.has(item.id)) return;
+        existingIds.add(item.id);
+        adminLiveToastsList.push({ enabled: true, inAppSelected: true, wakeUpSelected: false, ...item });
+      };
+      const [vRes, bRes] = await Promise.all([
+        fetch('/data/webinar-recordings.json').catch(() => null),
+        fetch('/data/books.json').catch(() => null)
+      ]);
+      if (vRes && vRes.ok) {
+        const vJson = await vRes.json();
+        const vids = Array.isArray(vJson) ? vJson : (vJson.videos || vJson.recordings || []);
+        vids.forEach((v, idx) => {
+          const id = v.id || v.video_id || ('vid_' + idx);
+          const title = v.title || 'AarogyamTube वीडियो';
+          const dom = /dairy|pashu|cow|milk/i.test(title) ? 'dairy' : /health|swasthya|ayurved/i.test(title) ? 'health' : /netsurf/i.test(title) ? 'netsurf' : 'agri';
+          addToast({ id: `vid1_${id}`, type: 'webpage_toast', domain: dom, title: `🎬 ${title}`, message: `यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+          addToast({ id: `vid2_${id}`, type: 'webpage_toast', domain: dom, title: `🔥 ट्रेंडिंग वीडियो: ${title}`, message: `हज़ारों लोग यह वीडियो देख रहे हैं — अभी देखें व शेयर करें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+        });
+      }
+      if (bRes && bRes.ok) {
+        const bJson = await bRes.json();
+        const bks = Array.isArray(bJson) ? bJson : (bJson.books || []);
+        bks.forEach((b, idx) => {
+          const id = b.id || ('bk_' + idx);
+          const title = b.title || b.name || 'ई-बुक';
+          const dom = /dairy|pashu/i.test(title) ? 'dairy' : /health|rog|ayurved/i.test(title) ? 'health' : 'agri';
+          addToast({ id: `bk_${id}`, type: 'book_sell_toast', domain: dom, title: `📘 ${title}`, message: `विशेष ई-बुक गाइड — अभी पढ़ें और पूरा लाभ उठाएँ!`, url: `/ebooks/book-landing.html?id=${encodeURIComponent(id)}` });
+        });
+      }
+      [
+        { id: 'pg_agri', domain: 'agri', title: '🌾 कृषि व फसल सुरक्षा हब', message: 'फसल रोग, खाद और मौसम की सटीक जानकारी यहाँ देखें।', url: '/agriculture.html' },
+        { id: 'pg_dairy', domain: 'dairy', title: '🐄 पशुपालन व डेयरी हब', message: 'दूध बढ़ाने व पशु स्वास्थ्य के आसान उपाय पढ़ें।', url: '/pashu-palan.html' },
+        { id: 'pg_health', domain: 'health', title: '🩺 स्वास्थ्य व आयुर्वेद हब', message: 'आयुर्वेदिक उपचार और स्वस्थ जीवन की पूरी गाइड।', url: '/categories/health.html' },
+        { id: 'pg_netsurf', domain: 'netsurf', title: '🌿 नेटसर्फ बायोफिट प्रोडक्ट्स', message: 'जैविक खेती और हेल्थ सप्लीमेंट्स की पूरी रेंज।', url: '/categories/netsurf.html' },
+        { id: 'pg_biz', domain: 'business', title: '💼 My Team व Smart eTailer', message: 'अपना डिजिटल बिज़नेस और टीम ग्रोथ शुरू करें।', url: '/pages/smart-etailer.html' },
+        { id: 'sakhi_crop', domain: 'agri', title: '🤖 सखी AI फसल डॉक्टर', message: 'अपनी फसल की समस्या पूछें और तुरंत समाधान पाएँ।', url: '/aarogyam-sakhi.html' },
+        { id: 'sakhi_dairy', domain: 'dairy', title: '🤖 सखी AI पशु सलाह', message: 'गाय-भैंस के रोग व चारे की जानकारी सखी AI से पूछें।', url: '/aarogyam-sakhi.html' },
+        { id: 'sakhi_health', domain: 'health', title: '🤖 सखी AI स्वास्थ्य मित्र', message: 'घरेलू नुस्खे और आयुर्वेदिक सलाह तुरंत पाएँ।', url: '/aarogyam-sakhi.html' }
+      ].forEach(p => addToast({ ...p, type: 'webpage_toast' }));
+      localStorage.setItem('AI_BRAIN_TOAST_POOL', JSON.stringify(adminLiveToastsList));
+      window.renderLiveToastsTable();
+    } catch (_) {}
+    })();
+
     window.renderLiveToastsTable();
     showToast('🗑️ टोस्ट और उसकी इमेज मेमोरी व डिस्क से पूरी तरह हटा दी गई!', 'info');
   };
@@ -4065,7 +4270,56 @@ Instant Download & Lifetime Access
     if (t) {
       t.enabled = enabled;
       window.saveAllToastsConfig();
+      // Auto-expand Active Live Toasts with 2/video, 1/book, 1/page, 1/product & Sakhi AI menu
+    (async () => {
+    try {
+      const existingIds = new Set(adminLiveToastsList.map(t => t.id));
+      const addToast = (item) => {
+        if (!item || !item.id || existingIds.has(item.id)) return;
+        existingIds.add(item.id);
+        adminLiveToastsList.push({ enabled: true, inAppSelected: true, wakeUpSelected: false, ...item });
+      };
+      const [vRes, bRes] = await Promise.all([
+        fetch('/data/webinar-recordings.json').catch(() => null),
+        fetch('/data/books.json').catch(() => null)
+      ]);
+      if (vRes && vRes.ok) {
+        const vJson = await vRes.json();
+        const vids = Array.isArray(vJson) ? vJson : (vJson.videos || vJson.recordings || []);
+        vids.forEach((v, idx) => {
+          const id = v.id || v.video_id || ('vid_' + idx);
+          const title = v.title || 'AarogyamTube वीडियो';
+          const dom = /dairy|pashu|cow|milk/i.test(title) ? 'dairy' : /health|swasthya|ayurved/i.test(title) ? 'health' : /netsurf/i.test(title) ? 'netsurf' : 'agri';
+          addToast({ id: `vid1_${id}`, type: 'webpage_toast', domain: dom, title: `🎬 ${title}`, message: `यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+          addToast({ id: `vid2_${id}`, type: 'webpage_toast', domain: dom, title: `🔥 ट्रेंडिंग वीडियो: ${title}`, message: `हज़ारों लोग यह वीडियो देख रहे हैं — अभी देखें व शेयर करें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+        });
+      }
+      if (bRes && bRes.ok) {
+        const bJson = await bRes.json();
+        const bks = Array.isArray(bJson) ? bJson : (bJson.books || []);
+        bks.forEach((b, idx) => {
+          const id = b.id || ('bk_' + idx);
+          const title = b.title || b.name || 'ई-बुक';
+          const dom = /dairy|pashu/i.test(title) ? 'dairy' : /health|rog|ayurved/i.test(title) ? 'health' : 'agri';
+          addToast({ id: `bk_${id}`, type: 'book_sell_toast', domain: dom, title: `📘 ${title}`, message: `विशेष ई-बुक गाइड — अभी पढ़ें और पूरा लाभ उठाएँ!`, url: `/ebooks/book-landing.html?id=${encodeURIComponent(id)}` });
+        });
+      }
+      [
+        { id: 'pg_agri', domain: 'agri', title: '🌾 कृषि व फसल सुरक्षा हब', message: 'फसल रोग, खाद और मौसम की सटीक जानकारी यहाँ देखें।', url: '/agriculture.html' },
+        { id: 'pg_dairy', domain: 'dairy', title: '🐄 पशुपालन व डेयरी हब', message: 'दूध बढ़ाने व पशु स्वास्थ्य के आसान उपाय पढ़ें।', url: '/pashu-palan.html' },
+        { id: 'pg_health', domain: 'health', title: '🩺 स्वास्थ्य व आयुर्वेद हब', message: 'आयुर्वेदिक उपचार और स्वस्थ जीवन की पूरी गाइड।', url: '/categories/health.html' },
+        { id: 'pg_netsurf', domain: 'netsurf', title: '🌿 नेटसर्फ बायोफिट प्रोडक्ट्स', message: 'जैविक खेती और हेल्थ सप्लीमेंट्स की पूरी रेंज।', url: '/categories/netsurf.html' },
+        { id: 'pg_biz', domain: 'business', title: '💼 My Team व Smart eTailer', message: 'अपना डिजिटल बिज़नेस और टीम ग्रोथ शुरू करें।', url: '/pages/smart-etailer.html' },
+        { id: 'sakhi_crop', domain: 'agri', title: '🤖 सखी AI फसल डॉक्टर', message: 'अपनी फसल की समस्या पूछें और तुरंत समाधान पाएँ।', url: '/aarogyam-sakhi.html' },
+        { id: 'sakhi_dairy', domain: 'dairy', title: '🤖 सखी AI पशु सलाह', message: 'गाय-भैंस के रोग व चारे की जानकारी सखी AI से पूछें।', url: '/aarogyam-sakhi.html' },
+        { id: 'sakhi_health', domain: 'health', title: '🤖 सखी AI स्वास्थ्य मित्र', message: 'घरेलू नुस्खे और आयुर्वेदिक सलाह तुरंत पाएँ।', url: '/aarogyam-sakhi.html' }
+      ].forEach(p => addToast({ ...p, type: 'webpage_toast' }));
+      localStorage.setItem('AI_BRAIN_TOAST_POOL', JSON.stringify(adminLiveToastsList));
       window.renderLiveToastsTable();
+    } catch (_) {}
+    })();
+
+    window.renderLiveToastsTable();
     }
   };
 
@@ -4272,6 +4526,54 @@ Instant Download & Lifetime Access
       titleEl.value = rand;
       window.updateToastLivePreview();
     }
+    // Auto-expand Active Live Toasts with 2/video, 1/book, 1/page, 1/product & Sakhi AI menu
+    (async () => {
+      try {
+        const existingIds = new Set(adminLiveToastsList.map(t => t.id));
+        const addToast = (item) => {
+          if (!item || !item.id || existingIds.has(item.id)) return;
+          existingIds.add(item.id);
+          adminLiveToastsList.push({ enabled: true, inAppSelected: true, wakeUpSelected: false, ...item });
+        };
+        const [vRes, bRes] = await Promise.all([
+          fetch('/data/webinar-recordings.json').catch(() => null),
+          fetch('/data/books.json').catch(() => null)
+        ]);
+        if (vRes && vRes.ok) {
+          const vJson = await vRes.json();
+          const vids = Array.isArray(vJson) ? vJson : (vJson.videos || vJson.recordings || []);
+          vids.forEach((v, idx) => {
+            const id = v.id || v.video_id || ('vid_' + idx);
+            const title = v.title || 'AarogyamTube वीडियो';
+            const dom = /dairy|pashu|cow|milk/i.test(title) ? 'dairy' : /health|swasthya|ayurved/i.test(title) ? 'health' : /netsurf/i.test(title) ? 'netsurf' : 'agri';
+            addToast({ id: `vid1_${id}`, type: 'webpage_toast', domain: dom, title: `🎬 ${title}`, message: `यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+            addToast({ id: `vid2_${id}`, type: 'webpage_toast', domain: dom, title: `🔥 ट्रेंडिंग वीडियो: ${title}`, message: `हज़ारों लोग यह वीडियो देख रहे हैं — अभी देखें व शेयर करें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+          });
+        }
+        if (bRes && bRes.ok) {
+          const bJson = await bRes.json();
+          const bks = Array.isArray(bJson) ? bJson : (bJson.books || []);
+          bks.forEach((b, idx) => {
+            const id = b.id || ('bk_' + idx);
+            const title = b.title || b.name || 'ई-बुक';
+            const dom = /dairy|pashu/i.test(title) ? 'dairy' : /health|rog|ayurved/i.test(title) ? 'health' : 'agri';
+            addToast({ id: `bk_${id}`, type: 'book_sell_toast', domain: dom, title: `📘 ${title}`, message: `विशेष ई-बुक गाइड — अभी पढ़ें और पूरा लाभ उठाएँ!`, url: `/ebooks/book-landing.html?id=${encodeURIComponent(id)}` });
+          });
+        }
+        [
+          { id: 'pg_agri', domain: 'agri', title: '🌾 कृषि व फसल सुरक्षा हब', message: 'फसल रोग, खाद और मौसम की सटीक जानकारी यहाँ देखें।', url: '/agriculture.html' },
+          { id: 'pg_dairy', domain: 'dairy', title: '🐄 पशुपालन व डेयरी हब', message: 'दूध बढ़ाने व पशु स्वास्थ्य के आसान उपाय पढ़ें।', url: '/pashu-palan.html' },
+          { id: 'pg_health', domain: 'health', title: '🩺 स्वास्थ्य व आयुर्वेद हब', message: 'आयुर्वेदिक उपचार और स्वस्थ जीवन की पूरी गाइड।', url: '/categories/health.html' },
+          { id: 'pg_netsurf', domain: 'netsurf', title: '🌿 नेटसर्फ बायोफिट प्रोडक्ट्स', message: 'जैविक खेती और हेल्थ सप्लीमेंट्स की पूरी रेंज।', url: '/categories/netsurf.html' },
+          { id: 'pg_biz', domain: 'business', title: '💼 My Team व Smart eTailer', message: 'अपना डिजिटल बिज़नेस और टीम ग्रोथ शुरू करें।', url: '/pages/smart-etailer.html' },
+          { id: 'sakhi_crop', domain: 'agri', title: '🤖 सखी AI फसल डॉक्टर', message: 'अपनी फसल की समस्या पूछें और तुरंत समाधान पाएँ।', url: '/aarogyam-sakhi.html' },
+          { id: 'sakhi_dairy', domain: 'dairy', title: '🤖 सखी AI पशु सलाह', message: 'गाय-भैंस के रोग व चारे की जानकारी सखी AI से पूछें।', url: '/aarogyam-sakhi.html' },
+          { id: 'sakhi_health', domain: 'health', title: '🤖 सखी AI स्वास्थ्य मित्र', message: 'घरेलू नुस्खे और आयुर्वेदिक सलाह तुरंत पाएँ।', url: '/aarogyam-sakhi.html' }
+        ].forEach(p => addToast({ ...p, type: 'webpage_toast' }));
+        localStorage.setItem('AI_BRAIN_TOAST_POOL', JSON.stringify(adminLiveToastsList));
+        window.renderLiveToastsTable();
+      } catch (_) {}
+    })();
   };
 
   window.applyToastPreset = function (presetId) {
@@ -4302,6 +4604,54 @@ Instant Download & Lifetime Access
       b.value = val;
       window.updateToastLivePreview();
     }
+    // Auto-expand Active Live Toasts with 2/video, 1/book, 1/page, 1/product & Sakhi AI menu
+    (async () => {
+      try {
+        const existingIds = new Set(adminLiveToastsList.map(t => t.id));
+        const addToast = (item) => {
+          if (!item || !item.id || existingIds.has(item.id)) return;
+          existingIds.add(item.id);
+          adminLiveToastsList.push({ enabled: true, inAppSelected: true, wakeUpSelected: false, ...item });
+        };
+        const [vRes, bRes] = await Promise.all([
+          fetch('/data/webinar-recordings.json').catch(() => null),
+          fetch('/data/books.json').catch(() => null)
+        ]);
+        if (vRes && vRes.ok) {
+          const vJson = await vRes.json();
+          const vids = Array.isArray(vJson) ? vJson : (vJson.videos || vJson.recordings || []);
+          vids.forEach((v, idx) => {
+            const id = v.id || v.video_id || ('vid_' + idx);
+            const title = v.title || 'AarogyamTube वीडियो';
+            const dom = /dairy|pashu|cow|milk/i.test(title) ? 'dairy' : /health|swasthya|ayurved/i.test(title) ? 'health' : /netsurf/i.test(title) ? 'netsurf' : 'agri';
+            addToast({ id: `vid1_${id}`, type: 'webpage_toast', domain: dom, title: `🎬 ${title}`, message: `यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+            addToast({ id: `vid2_${id}`, type: 'webpage_toast', domain: dom, title: `🔥 ट्रेंडिंग वीडियो: ${title}`, message: `हज़ारों लोग यह वीडियो देख रहे हैं — अभी देखें व शेयर करें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+          });
+        }
+        if (bRes && bRes.ok) {
+          const bJson = await bRes.json();
+          const bks = Array.isArray(bJson) ? bJson : (bJson.books || []);
+          bks.forEach((b, idx) => {
+            const id = b.id || ('bk_' + idx);
+            const title = b.title || b.name || 'ई-बुक';
+            const dom = /dairy|pashu/i.test(title) ? 'dairy' : /health|rog|ayurved/i.test(title) ? 'health' : 'agri';
+            addToast({ id: `bk_${id}`, type: 'book_sell_toast', domain: dom, title: `📘 ${title}`, message: `विशेष ई-बुक गाइड — अभी पढ़ें और पूरा लाभ उठाएँ!`, url: `/ebooks/book-landing.html?id=${encodeURIComponent(id)}` });
+          });
+        }
+        [
+          { id: 'pg_agri', domain: 'agri', title: '🌾 कृषि व फसल सुरक्षा हब', message: 'फसल रोग, खाद और मौसम की सटीक जानकारी यहाँ देखें।', url: '/agriculture.html' },
+          { id: 'pg_dairy', domain: 'dairy', title: '🐄 पशुपालन व डेयरी हब', message: 'दूध बढ़ाने व पशु स्वास्थ्य के आसान उपाय पढ़ें।', url: '/pashu-palan.html' },
+          { id: 'pg_health', domain: 'health', title: '🩺 स्वास्थ्य व आयुर्वेद हब', message: 'आयुर्वेदिक उपचार और स्वस्थ जीवन की पूरी गाइड।', url: '/categories/health.html' },
+          { id: 'pg_netsurf', domain: 'netsurf', title: '🌿 नेटसर्फ बायोफिट प्रोडक्ट्स', message: 'जैविक खेती और हेल्थ सप्लीमेंट्स की पूरी रेंज।', url: '/categories/netsurf.html' },
+          { id: 'pg_biz', domain: 'business', title: '💼 My Team व Smart eTailer', message: 'अपना डिजिटल बिज़नेस और टीम ग्रोथ शुरू करें।', url: '/pages/smart-etailer.html' },
+          { id: 'sakhi_crop', domain: 'agri', title: '🤖 सखी AI फसल डॉक्टर', message: 'अपनी फसल की समस्या पूछें और तुरंत समाधान पाएँ।', url: '/aarogyam-sakhi.html' },
+          { id: 'sakhi_dairy', domain: 'dairy', title: '🤖 सखी AI पशु सलाह', message: 'गाय-भैंस के रोग व चारे की जानकारी सखी AI से पूछें।', url: '/aarogyam-sakhi.html' },
+          { id: 'sakhi_health', domain: 'health', title: '🤖 सखी AI स्वास्थ्य मित्र', message: 'घरेलू नुस्खे और आयुर्वेदिक सलाह तुरंत पाएँ।', url: '/aarogyam-sakhi.html' }
+        ].forEach(p => addToast({ ...p, type: 'webpage_toast' }));
+        localStorage.setItem('AI_BRAIN_TOAST_POOL', JSON.stringify(adminLiveToastsList));
+        window.renderLiveToastsTable();
+      } catch (_) {}
+    })();
   };
 
   window.selectToastUrlPreset = function (url, text) {
@@ -4465,6 +4815,55 @@ Instant Download & Lifetime Access
     adminLiveToastsList.forEach(t => {
       t.wakeup_selected = isChecked;
     });
+    // Auto-expand Active Live Toasts with 2/video, 1/book, 1/page, 1/product & Sakhi AI menu
+    (async () => {
+    try {
+      const existingIds = new Set(adminLiveToastsList.map(t => t.id));
+      const addToast = (item) => {
+        if (!item || !item.id || existingIds.has(item.id)) return;
+        existingIds.add(item.id);
+        adminLiveToastsList.push({ enabled: true, inAppSelected: true, wakeUpSelected: false, ...item });
+      };
+      const [vRes, bRes] = await Promise.all([
+        fetch('/data/webinar-recordings.json').catch(() => null),
+        fetch('/data/books.json').catch(() => null)
+      ]);
+      if (vRes && vRes.ok) {
+        const vJson = await vRes.json();
+        const vids = Array.isArray(vJson) ? vJson : (vJson.videos || vJson.recordings || []);
+        vids.forEach((v, idx) => {
+          const id = v.id || v.video_id || ('vid_' + idx);
+          const title = v.title || 'AarogyamTube वीडियो';
+          const dom = /dairy|pashu|cow|milk/i.test(title) ? 'dairy' : /health|swasthya|ayurved/i.test(title) ? 'health' : /netsurf/i.test(title) ? 'netsurf' : 'agri';
+          addToast({ id: `vid1_${id}`, type: 'webpage_toast', domain: dom, title: `🎬 ${title}`, message: `यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+          addToast({ id: `vid2_${id}`, type: 'webpage_toast', domain: dom, title: `🔥 ट्रेंडिंग वीडियो: ${title}`, message: `हज़ारों लोग यह वीडियो देख रहे हैं — अभी देखें व शेयर करें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+        });
+      }
+      if (bRes && bRes.ok) {
+        const bJson = await bRes.json();
+        const bks = Array.isArray(bJson) ? bJson : (bJson.books || []);
+        bks.forEach((b, idx) => {
+          const id = b.id || ('bk_' + idx);
+          const title = b.title || b.name || 'ई-बुक';
+          const dom = /dairy|pashu/i.test(title) ? 'dairy' : /health|rog|ayurved/i.test(title) ? 'health' : 'agri';
+          addToast({ id: `bk_${id}`, type: 'book_sell_toast', domain: dom, title: `📘 ${title}`, message: `विशेष ई-बुक गाइड — अभी पढ़ें और पूरा लाभ उठाएँ!`, url: `/ebooks/book-landing.html?id=${encodeURIComponent(id)}` });
+        });
+      }
+      [
+        { id: 'pg_agri', domain: 'agri', title: '🌾 कृषि व फसल सुरक्षा हब', message: 'फसल रोग, खाद और मौसम की सटीक जानकारी यहाँ देखें।', url: '/agriculture.html' },
+        { id: 'pg_dairy', domain: 'dairy', title: '🐄 पशुपालन व डेयरी हब', message: 'दूध बढ़ाने व पशु स्वास्थ्य के आसान उपाय पढ़ें।', url: '/pashu-palan.html' },
+        { id: 'pg_health', domain: 'health', title: '🩺 स्वास्थ्य व आयुर्वेद हब', message: 'आयुर्वेदिक उपचार और स्वस्थ जीवन की पूरी गाइड।', url: '/categories/health.html' },
+        { id: 'pg_netsurf', domain: 'netsurf', title: '🌿 नेटसर्फ बायोफिट प्रोडक्ट्स', message: 'जैविक खेती और हेल्थ सप्लीमेंट्स की पूरी रेंज।', url: '/categories/netsurf.html' },
+        { id: 'pg_biz', domain: 'business', title: '💼 My Team व Smart eTailer', message: 'अपना डिजिटल बिज़नेस और टीम ग्रोथ शुरू करें।', url: '/pages/smart-etailer.html' },
+        { id: 'sakhi_crop', domain: 'agri', title: '🤖 सखी AI फसल डॉक्टर', message: 'अपनी फसल की समस्या पूछें और तुरंत समाधान पाएँ।', url: '/aarogyam-sakhi.html' },
+        { id: 'sakhi_dairy', domain: 'dairy', title: '🤖 सखी AI पशु सलाह', message: 'गाय-भैंस के रोग व चारे की जानकारी सखी AI से पूछें।', url: '/aarogyam-sakhi.html' },
+        { id: 'sakhi_health', domain: 'health', title: '🤖 सखी AI स्वास्थ्य मित्र', message: 'घरेलू नुस्खे और आयुर्वेदिक सलाह तुरंत पाएँ।', url: '/aarogyam-sakhi.html' }
+      ].forEach(p => addToast({ ...p, type: 'webpage_toast' }));
+      localStorage.setItem('AI_BRAIN_TOAST_POOL', JSON.stringify(adminLiveToastsList));
+      window.renderLiveToastsTable();
+    } catch (_) {}
+    })();
+
     window.renderLiveToastsTable();
   };
 
@@ -4488,6 +4887,55 @@ Instant Download & Lifetime Access
     adminLiveToastsList.forEach(t => {
       t.inapp_selected = isChecked;
     });
+    // Auto-expand Active Live Toasts with 2/video, 1/book, 1/page, 1/product & Sakhi AI menu
+    (async () => {
+    try {
+      const existingIds = new Set(adminLiveToastsList.map(t => t.id));
+      const addToast = (item) => {
+        if (!item || !item.id || existingIds.has(item.id)) return;
+        existingIds.add(item.id);
+        adminLiveToastsList.push({ enabled: true, inAppSelected: true, wakeUpSelected: false, ...item });
+      };
+      const [vRes, bRes] = await Promise.all([
+        fetch('/data/webinar-recordings.json').catch(() => null),
+        fetch('/data/books.json').catch(() => null)
+      ]);
+      if (vRes && vRes.ok) {
+        const vJson = await vRes.json();
+        const vids = Array.isArray(vJson) ? vJson : (vJson.videos || vJson.recordings || []);
+        vids.forEach((v, idx) => {
+          const id = v.id || v.video_id || ('vid_' + idx);
+          const title = v.title || 'AarogyamTube वीडियो';
+          const dom = /dairy|pashu|cow|milk/i.test(title) ? 'dairy' : /health|swasthya|ayurved/i.test(title) ? 'health' : /netsurf/i.test(title) ? 'netsurf' : 'agri';
+          addToast({ id: `vid1_${id}`, type: 'webpage_toast', domain: dom, title: `🎬 ${title}`, message: `यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+          addToast({ id: `vid2_${id}`, type: 'webpage_toast', domain: dom, title: `🔥 ट्रेंडिंग वीडियो: ${title}`, message: `हज़ारों लोग यह वीडियो देख रहे हैं — अभी देखें व शेयर करें!`, url: `/tube.html?vid=${encodeURIComponent(id)}` });
+        });
+      }
+      if (bRes && bRes.ok) {
+        const bJson = await bRes.json();
+        const bks = Array.isArray(bJson) ? bJson : (bJson.books || []);
+        bks.forEach((b, idx) => {
+          const id = b.id || ('bk_' + idx);
+          const title = b.title || b.name || 'ई-बुक';
+          const dom = /dairy|pashu/i.test(title) ? 'dairy' : /health|rog|ayurved/i.test(title) ? 'health' : 'agri';
+          addToast({ id: `bk_${id}`, type: 'book_sell_toast', domain: dom, title: `📘 ${title}`, message: `विशेष ई-बुक गाइड — अभी पढ़ें और पूरा लाभ उठाएँ!`, url: `/ebooks/book-landing.html?id=${encodeURIComponent(id)}` });
+        });
+      }
+      [
+        { id: 'pg_agri', domain: 'agri', title: '🌾 कृषि व फसल सुरक्षा हब', message: 'फसल रोग, खाद और मौसम की सटीक जानकारी यहाँ देखें।', url: '/agriculture.html' },
+        { id: 'pg_dairy', domain: 'dairy', title: '🐄 पशुपालन व डेयरी हब', message: 'दूध बढ़ाने व पशु स्वास्थ्य के आसान उपाय पढ़ें।', url: '/pashu-palan.html' },
+        { id: 'pg_health', domain: 'health', title: '🩺 स्वास्थ्य व आयुर्वेद हब', message: 'आयुर्वेदिक उपचार और स्वस्थ जीवन की पूरी गाइड।', url: '/categories/health.html' },
+        { id: 'pg_netsurf', domain: 'netsurf', title: '🌿 नेटसर्फ बायोफिट प्रोडक्ट्स', message: 'जैविक खेती और हेल्थ सप्लीमेंट्स की पूरी रेंज।', url: '/categories/netsurf.html' },
+        { id: 'pg_biz', domain: 'business', title: '💼 My Team व Smart eTailer', message: 'अपना डिजिटल बिज़नेस और टीम ग्रोथ शुरू करें।', url: '/pages/smart-etailer.html' },
+        { id: 'sakhi_crop', domain: 'agri', title: '🤖 सखी AI फसल डॉक्टर', message: 'अपनी फसल की समस्या पूछें और तुरंत समाधान पाएँ।', url: '/aarogyam-sakhi.html' },
+        { id: 'sakhi_dairy', domain: 'dairy', title: '🤖 सखी AI पशु सलाह', message: 'गाय-भैंस के रोग व चारे की जानकारी सखी AI से पूछें।', url: '/aarogyam-sakhi.html' },
+        { id: 'sakhi_health', domain: 'health', title: '🤖 सखी AI स्वास्थ्य मित्र', message: 'घरेलू नुस्खे और आयुर्वेदिक सलाह तुरंत पाएँ।', url: '/aarogyam-sakhi.html' }
+      ].forEach(p => addToast({ ...p, type: 'webpage_toast' }));
+      localStorage.setItem('AI_BRAIN_TOAST_POOL', JSON.stringify(adminLiveToastsList));
+      window.renderLiveToastsTable();
+    } catch (_) {}
+    })();
+
     window.renderLiveToastsTable();
   };
 

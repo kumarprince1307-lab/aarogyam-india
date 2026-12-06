@@ -373,108 +373,123 @@
               </div>
             </div>
 
-            <!-- Auto Item Image Suggest + Manual Image Selection Option for WhatsApp -->
-            <div id="hubItemSuggestedImageBar"
-              style="display:none; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding:8px 10px; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:8px; flex-wrap:wrap;">
-              <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-                <img id="hubSuggestedItemThumb" src="" alt="Product preview"
-                  style="width:40px; height:40px; object-fit:contain; border-radius:6px; background:#ffffff; border:1px solid #cbd5e1; flex-shrink:0;"
-                  onerror="this.parentElement.parentElement.style.display='none'">
-                <div style="min-width:0;">
-                  <div id="hubSuggestedItemTitle"
-                    style="font-size:0.80rem; font-weight:900; color:#1e3a8a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">उत्पाद फ़ोटो</div>
-                  <div style="font-size:0.72rem; font-weight:700; color:#475569;">मेसेज के साथ इमेज भेजने हेतु दबाएं</div>
+
+            <details
+              style="margin-top:8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px 12px;">
+              <summary
+                style="cursor:pointer; font-weight:800; font-size:0.84rem; color:#0f172a; list-style:none; display:flex; justify-content:space-between; align-items:center;">
+                <span>🖼️ WhatsApp फ़ोटो व संदेश पूर्वावलोकन (Know More)</span>
+                <span style="font-size:0.75rem; color:#2563eb;">क्लिक करें ▼</span>
+              </summary>
+              <div style="margin-top:8px;">
+                <!-- Auto Item Image Suggest + Manual Image Selection Option for WhatsApp -->
+                <div id="hubItemSuggestedImageBar"
+                  style="display:none; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding:8px 10px; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:8px; flex-wrap:wrap;">
+                  <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+                    <img id="hubSuggestedItemThumb" src="" alt="Product preview"
+                      style="width:40px; height:40px; object-fit:contain; border-radius:6px; background:#ffffff; border:1px solid #cbd5e1; flex-shrink:0;"
+                      onerror="this.parentElement.parentElement.style.display='none'">
+                    <div style="min-width:0;">
+                      <div id="hubSuggestedItemTitle"
+                        style="font-size:0.80rem; font-weight:900; color:#1e3a8a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        उत्पाद फ़ोटो</div>
+                      <div style="font-size:0.72rem; font-weight:700; color:#475569;">मेसेज के साथ इमेज भेजने हेतु दबाएं
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" onclick="window.AarogyamETailer.attachSuggestedItemImage()"
+                    style="background:#1d4ed8; color:#ffffff; border:none; border-radius:7px; padding:6px 12px; font-size:0.78rem; font-weight:900; cursor:pointer; white-space:nowrap;">
+                    🖼️ यह फ़ोटो अटैच करें
+                  </button>
+                </div>
+                <div id="hubImageAttachRow"
+                  style="display:flex; align-items:center; gap:10px; margin-top:8px; padding-top:8px; border-top:1.5px dashed #94a3b8; flex-wrap:wrap;">
+                  <span
+                    style="font-size:0.85rem; color:#0f172a !important; font-weight:900 !important; display:inline-flex; align-items:center; gap:4px;">
+                    🖼️ <span>फ़ोटो/इमेज अटैच करें (वैकल्पिक):</span>
+                  </span>
+                  <label
+                    style="display:inline-flex; align-items:center; gap:6px; background:#0f172a !important; color:#ffffff !important; border:1.5px solid #1e293b; border-radius:8px; padding:7px 14px; font-size:0.82rem; font-weight:900 !important; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.18);">
+                    <span style="color:#ffffff !important; font-weight:900 !important;">📁 गैलरी से चुनें</span>
+                    <input type="file" id="hubAttachmentFileInput" accept="image/*" style="display:none;"
+                      onchange="window.AarogyamETailer.handleImageAttach(this)">
+                  </label>
+                  <span id="hubImageAttachedLabel"
+                    style="font-size:0.80rem; color:#15803d !important; font-weight:900 !important;"></span>
                 </div>
               </div>
-              <button type="button" onclick="window.AarogyamETailer.attachSuggestedItemImage()"
-                style="background:#1d4ed8; color:#ffffff; border:none; border-radius:7px; padding:6px 12px; font-size:0.78rem; font-weight:900; cursor:pointer; white-space:nowrap;">
-                🖼️ यह फ़ोटो अटैच करें
-              </button>
-            </div>
-            <div id="hubImageAttachRow"
-              style="display:flex; align-items:center; gap:10px; margin-top:8px; padding-top:8px; border-top:1.5px dashed #94a3b8; flex-wrap:wrap;">
-              <span
-                style="font-size:0.85rem; color:#0f172a !important; font-weight:900 !important; display:inline-flex; align-items:center; gap:4px;">
-                🖼️ <span>फ़ोटो/इमेज अटैच करें (वैकल्पिक):</span>
-              </span>
-              <label
-                style="display:inline-flex; align-items:center; gap:6px; background:#0f172a !important; color:#ffffff !important; border:1.5px solid #1e293b; border-radius:8px; padding:7px 14px; font-size:0.82rem; font-weight:900 !important; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.18);">
-                <span style="color:#ffffff !important; font-weight:900 !important;">📁 गैलरी से चुनें</span>
-                <input type="file" id="hubAttachmentFileInput" accept="image/*" style="display:none;"
-                  onchange="window.AarogyamETailer.handleImageAttach(this)">
-              </label>
-              <span id="hubImageAttachedLabel"
-                style="font-size:0.80rem; color:#15803d !important; font-weight:900 !important;"></span>
-            </div>
-          </div>
 
-          <!-- Queue Progress Counter Strip -->
-          <div
-            style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div style="font-size:0.88rem; font-weight:800; color:#0f172a;">
-              कतार प्रगति: <span id="hubQueueProgressText" style="color:#15803d; font-weight:900;">0 / 0 (0%)</span> •
-              <span style="color:#16a34a;">✅ भेजे गए: <strong id="hubQueueSentCount">0</strong></span> •
-              <span style="color:#d97706;">⏳ बाकी: <strong id="hubQueueRemainingCount">0</strong></span>
-            </div>
-            <button type="button" onclick="window.AarogyamETailer.resetHubQueue(false)"
-              style="background:#ffffff; color:#0f172a; border:1.5px solid #94a3b8; border-radius:6px; padding:4px 10px; font-size:0.78rem; font-weight:800; cursor:pointer;"
-              title="कतार को शुरू से फिर से चलाएं">
-              🔄 शुरू से चलाएं
-            </button>
-          </div>
-
-          <!-- Active Contact Card in Queue -->
-          <div id="hubActiveTargetCard"
-            style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:12px; margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div>
-                <strong id="hubTargetName"
-                  style="font-size:1.1rem; color:#0f172a; font-weight:900; display:block;">संपर्क लोड हो रहा
-                  है...</strong>
-                <span style="font-size:0.82rem; color:#475569; font-weight:700;">🎯 विषय: <span id="hubTargetSubject"
-                    style="color:#15803d; font-weight:900;">सामान्य कृषि</span></span>
+              <!-- Queue Progress Counter Strip -->
+              <div
+                style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div style="font-size:0.88rem; font-weight:800; color:#0f172a;">
+                  कतार प्रगति: <span id="hubQueueProgressText" style="color:#15803d; font-weight:900;">0 / 0 (0%)</span>
+                  •
+                  <span style="color:#16a34a;">✅ भेजे गए: <strong id="hubQueueSentCount">0</strong></span> •
+                  <span style="color:#d97706;">⏳ बाकी: <strong id="hubQueueRemainingCount">0</strong></span>
+                </div>
+                <button type="button" onclick="window.AarogyamETailer.resetHubQueue(false)"
+                  style="background:#ffffff; color:#0f172a; border:1.5px solid #94a3b8; border-radius:6px; padding:4px 10px; font-size:0.78rem; font-weight:800; cursor:pointer;"
+                  title="कतार को शुरू से फिर से चलाएं">
+                  🔄 शुरू से चलाएं
+                </button>
               </div>
-              <div style="font-size:1.0rem; font-weight:900; color:#15803d;" id="hubTargetMobile">
-                📞 +91 ----------
-              </div>
-            </div>
-          </div>
 
-          <!-- Image Attachment Thumbnail Preview Card -->
-          <div id="hubImagePreviewContainer"
-            style="display:none; margin-bottom:12px; background:#eff6ff; border:1.5px dashed #3b82f6; border-radius:10px; padding:10px 12px; align-items:center; justify-content:space-between; gap:10px;">
-            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-              <img id="hubImagePreviewImg" src="" alt="पूर्वावलोकन"
-                style="width:52px; height:52px; object-fit:cover; border-radius:8px; border:1.5px solid #bfdbfe; background:#ffffff; flex-shrink:0;">
-              <div style="min-width:0;">
-                <strong id="hubImagePreviewTitle"
-                  style="font-size:0.86rem; color:#1e3a8a; display:block; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">इमेज
-                  संलग्न है</strong>
-                <span id="hubImagePreviewSize" style="font-size:0.74rem; color:#2563eb; font-weight:700;">WhatsApp पर
-                  संदेश के साथ भेजी जाएगी</span>
+              <!-- Active Contact Card in Queue -->
+              <div id="hubActiveTargetCard"
+                style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:12px; margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <div>
+                    <strong id="hubTargetName"
+                      style="font-size:1.1rem; color:#0f172a; font-weight:900; display:block;">संपर्क लोड हो रहा
+                      है...</strong>
+                    <span style="font-size:0.82rem; color:#475569; font-weight:700;">🎯 विषय: <span
+                        id="hubTargetSubject" style="color:#15803d; font-weight:900;">सामान्य कृषि</span></span>
+                  </div>
+                  <div style="font-size:1.0rem; font-weight:900; color:#15803d;" id="hubTargetMobile">
+                    📞 +91 ----------
+                  </div>
+                </div>
               </div>
-            </div>
-            <button type="button" onclick="window.AarogyamETailer.removeAttachedImage()"
-              style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:6px; padding:5px 10px; font-size:0.75rem; font-weight:800; cursor:pointer; flex-shrink:0;"
-              title="इमेज हटाएं">
-              ✕ हटाएं
-            </button>
-          </div>
 
-          <!-- Compiled Message Preview Textarea -->
-          <div style="margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <label style="font-size:0.84rem; font-weight:900; color:#0f172a; margin:0;">
-                💬 तैयार संदेश पूर्वावलोकन (<span id="hubPreviewModeBadge" style="color:#15803d;">WHATSAPP</span>):
-              </label>
-              <button type="button" onclick="window.AarogyamETailer.copyMessageText()"
-                style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; padding:3px 10px; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">
-                📋 कॉपी
-              </button>
-            </div>
-            <textarea id="hubMessagePreviewText" rows="6"
-              style="width:100%; margin:0; font-size:0.92rem; font-weight:700; color:#0f172a; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px; line-height:1.5; font-family:inherit; outline:none; box-sizing:border-box;"></textarea>
+              <!-- Image Attachment Thumbnail Preview Card -->
+              <div id="hubImagePreviewContainer"
+                style="display:none; margin-bottom:12px; background:#eff6ff; border:1.5px dashed #3b82f6; border-radius:10px; padding:10px 12px; align-items:center; justify-content:space-between; gap:10px;">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                  <img id="hubImagePreviewImg" src="" alt="पूर्वावलोकन"
+                    style="width:52px; height:52px; object-fit:cover; border-radius:8px; border:1.5px solid #bfdbfe; background:#ffffff; flex-shrink:0;">
+                  <div style="min-width:0;">
+                    <strong id="hubImagePreviewTitle"
+                      style="font-size:0.86rem; color:#1e3a8a; display:block; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">इमेज
+                      संलग्न है</strong>
+                    <span id="hubImagePreviewSize" style="font-size:0.74rem; color:#2563eb; font-weight:700;">WhatsApp
+                      पर
+                      संदेश के साथ भेजी जाएगी</span>
+                  </div>
+                </div>
+                <button type="button" onclick="window.AarogyamETailer.removeAttachedImage()"
+                  style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:6px; padding:5px 10px; font-size:0.75rem; font-weight:800; cursor:pointer; flex-shrink:0;"
+                  title="इमेज हटाएं">
+                  ✕ हटाएं
+                </button>
+              </div>
+
+              <!-- Compiled Message Preview Textarea -->
+              <div style="margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <label style="font-size:0.84rem; font-weight:900; color:#0f172a; margin:0;">
+                    💬 तैयार संदेश पूर्वावलोकन (<span id="hubPreviewModeBadge" style="color:#15803d;">WHATSAPP</span>):
+                  </label>
+                  <button type="button" onclick="window.AarogyamETailer.copyMessageText()"
+                    style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; padding:3px 10px; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">
+                    📋 कॉपी
+                  </button>
+                </div>
+                <textarea id="hubMessagePreviewText" rows="6"
+                  style="width:100%; margin:0; font-size:0.92rem; font-weight:700; color:#0f172a; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px; line-height:1.5; font-family:inherit; outline:none; box-sizing:border-box;"></textarea>
+              </div>
           </div>
+          </details>
 
 
           <!-- 1-Tap Action Buttons (Clean Responsive 2x2 Grid, Zero Text Duplication) -->

@@ -2,6 +2,7 @@
 
 const MENU = [
   { label: 'Dashboard', href: 'dashboard.html', icon: '🏠', route: 'dashboard' },
+  { label: '🧠 Central AI Brain Hub', href: 'ai-brain.html', icon: '🧠', route: 'ai-brain' },
   { label: '🔐 My Team PIN व डिवाइस लॉक', href: 'team-security.html', icon: '🔐', route: 'team-security' },
   { label: '🤖 सखी AI नॉलेज हब व एनालिटिक्स', href: 'sakhi-ai-hub.html', icon: '🤖', route: 'sakhi-ai-hub' },
   { label: '🎬 AarogyamTube Studio (YouTube Studio)', href: 'tube-studio.html', icon: '🎬', route: 'tube-studio' },
@@ -62,6 +63,7 @@ const MENU = [
     { label: '👥 Share Links (शेयर कन्वर्जन)', href: 'reports.html#share-report', route: 'reports' }, 
     { label: '📊 Daily Reports (दैनिक रिपोर्ट)', href: 'reports.html#daily-report', route: 'reports' }, 
     { label: '🌐 Lead Source (लीड स्त्रोत)', href: 'reports.html#lead-report', route: 'reports' },
+    { label: '🧠 Central AI Brain Hub (Google Analytics)', href: 'ai-brain.html', route: 'ai-brain' },
     { label: '🎬 AarogyamTube Studio (YouTube Studio)', href: 'tube-studio.html', route: 'tube-studio' },
     { label: '🎥 Webinar Reports (वेबिनार रिपोर्ट)', href: 'webinar-reports.html', route: 'webinar-reports' }
   ] },

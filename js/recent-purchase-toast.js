@@ -70,6 +70,7 @@
       user_sell_toast: true,
       sakhi_user_ask_toast: true,
       sakhi_curiosity_toast: true,
+      tube_video_toast: true,
       webpage_toast: true
     }
   };
@@ -180,6 +181,7 @@
       type === 'book_sell_toast' ? '🛒 सफल खरीद' :
       type === 'user_sell_toast' ? '👑 VIP मेंबर' :
       type === 'sakhi_user_ask_toast' ? '⚡ सखी AI लाइव' :
+      type === 'tube_video_toast' ? '📺 AarogyamTube वीडियो' :
       type === 'sakhi_curiosity_toast' ? '💡 क्या आप जानते हैं?' : '🌿 समाधान'
     );
     const img = toast.image || '/images/logo/logo.png';
@@ -328,7 +330,51 @@
     const validPool = activeToastsList.filter(t => t && t.enabled !== false && (enabledTypes[t.type] !== false));
     if (validPool.length === 0) return;
 
-    const toastData = validPool[toastIndex % validPool.length];
+    const dom = (window.AarogyamAiProfileBrain && typeof window.AarogyamAiProfileBrain.getDominantDomain === 'function')
+      ? String(window.AarogyamAiProfileBrain.getDominantDomain() || '').toLowerCase()
+      : '';
+
+    // Auto-enrich pool once per session from books.json & webinar-recordings.json (Zero-Egress cached)
+    if (!window.__AI_TOAST_ENRICHED__) {
+      window.__AI_TOAST_ENRICHED__ = true;
+      try {
+        const cachedExtra = JSON.parse(sessionStorage.getItem('AI_AUTO_TOAST_POOL_V1') || 'null');
+        if (Array.isArray(cachedExtra) && cachedExtra.length) {
+          activeToastsList.push(...cachedExtra);
+        } else {
+          Promise.all([
+            fetch('/data/books.json').then(r => r.ok ? r.json() : []).catch(() => []),
+            fetch('/data/webinar-recordings.json').then(r => r.ok ? r.json() : []).catch(() => [])
+          ]).then(([bData, wData]) => {
+            const extra = [];
+            const books = Array.isArray(bData) ? bData : (bData.books || []);
+            books.slice(0, 20).forEach(b => {
+              if (!b || !b.title) return;
+              const bDom = /dairy|pashu|डेयरी|पशु/i.test(b.title + (b.category || '')) ? 'dairy' : (/health|sugar|joint|स्वास्थ्य/i.test(b.title + (b.category || '')) ? 'health' : 'agri');
+              extra.push({ type: 'book_promo', domain: bDom, enabled: true, title: b.title, message: `📘 ${b.title} — अभी पढ़ें और 20% छूट पाएं!`, image: b.cover || b.image || '/images/logo/fevicon.png', url: `/ebooks/book-details.html?id=${encodeURIComponent(b.id || '')}` });
+            });
+            const vids = Array.isArray(wData) ? wData : (wData.videos || wData.recordings || []);
+            vids.slice(0, 15).forEach(v => {
+              if (!v || !v.title) return;
+              const vDom = /dairy|pashu|डेयरी|पशु/i.test(v.title + (v.category || '')) ? 'dairy' : (/health|sugar|स्वास्थ्य/i.test(v.title + (v.category || '')) ? 'health' : 'agri');
+              const thumb = v.thumbnail || v.thumb || (v.youtube_id ? `https://i.ytimg.com/vi/${v.youtube_id}/mqdefault.jpg` : '/images/logo/fevicon.png');
+              extra.push({ type: 'video_toast', domain: vDom, enabled: true, title: v.title, message: `🎬 देखें: ${v.title}`, image: thumb, url: `/tube.html?vid=${encodeURIComponent(v.id || v.video_id || '')}` });
+            });
+            extra.push(
+              { type: 'sakhi_tip', domain: 'agri', enabled: true, title: 'क्या आप जानते हैं? 🤖', message: 'फसल की पीली पत्तियों व कीटों का 10 सेकंड में समाधान सखी AI से पूछें!', image: '/images/logo/fevicon.png', url: '/aarogyam-sakhi.html' },
+              { type: 'sakhi_tip', domain: 'dairy', enabled: true, title: 'क्या आप जानते हैं? 🐄', message: 'गाय-भैंस का दूध बढ़ाने और थनैला से बचाव के लिए सखी AI से पूछें!', image: '/images/logo/fevicon.png', url: '/aarogyam-sakhi.html' },
+              { type: 'sakhi_tip', domain: 'health', enabled: true, title: 'क्या आप जानते हैं? 🩺', message: 'शुगर, जोड़ों के दर्द और आयुर्वेदिक समाधान के लिए सखी AI से पूछें!', image: '/images/logo/fevicon.png', url: '/aarogyam-sakhi.html' }
+            );
+            sessionStorage.setItem('AI_AUTO_TOAST_POOL_V1', JSON.stringify(extra));
+            activeToastsList.push(...extra);
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    const domPool = dom ? validPool.filter(t => String(t.domain || t.category || t.title || '').toLowerCase().includes(dom)) : [];
+    const pickPool = domPool.length > 0 ? domPool : validPool;
+    const toastData = pickPool[toastIndex % pickPool.length];
     toastIndex++;
     sessionToastCount++;
 
