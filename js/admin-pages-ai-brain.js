@@ -47,14 +47,27 @@
     return `/admin/user-details.html?id=${encodeURIComponent(idVal)}&mobile=${encodeURIComponent(mob)}`;
   }
 
-  function getUserTimingInfo(r) {
+  let liveTickerHandle = null;
+
+  function getUserTimingInfo(r, win = 'all') {
     const mob = String(r.mobile || r.user_key || '').replace(/\D/g, '').slice(-10);
+    const nowMs = Date.now();
+    const startTodayMs = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();
+    const winStart = win === '30m' ? (nowMs - 1800000) : (win === 'today' ? startTodayMs : (win === '7' ? (nowMs - 7 * 86400000) : 0));
+
     const uEvs = behaviorEvents.filter(e => {
       const em = getEvMobile(e);
-      return (mob && em === mob) || (r.user_key && e.visitor_id === r.user_key);
+      const matchUser = (mob && em === mob) || (r.user_key && e.visitor_id === r.user_key);
+      if (!matchUser) return false;
+      if (winStart > 0) {
+        const t = e.created_at ? new Date(e.created_at).getTime() : 0;
+        if (t < winStart) return false;
+      }
+      return true;
     });
-    let firstMs = r.last_signal_at ? new Date(r.last_signal_at).getTime() : 0;
-    let lastMs = firstMs;
+
+    let firstMs = 0;
+    let lastMs = 0;
     let evDur = 0;
     uEvs.forEach(e => {
       const t = e.created_at ? new Date(e.created_at).getTime() : 0;
@@ -64,10 +77,17 @@
       }
       evDur += Number(e.duration_seconds || 0);
     });
+    const sigMs = r.last_signal_at ? new Date(r.last_signal_at).getTime() : 0;
+    if (sigMs >= winStart) {
+      if (!firstMs || sigMs < firstMs) firstMs = sigMs;
+      if (!lastMs || sigMs > lastMs) lastMs = sigMs;
+    }
     const spanSecs = (firstMs && lastMs && lastMs > firstMs && (lastMs - firstMs) <= 1800000) ? Math.round((lastMs - firstMs) / 1000) : 0;
-    const durSecs = Math.max(Number(r.total_engagement_secs || 0), evDur, spanSecs);
+    const durSecs = win === 'all'
+      ? Math.max(Number(r.total_engagement_secs || 0), evDur, spanSecs)
+      : Math.max(evDur, spanSecs);
     if (durSecs > 0 && lastMs && firstMs === lastMs) {
-      firstMs = lastMs - durSecs * 1000;
+      firstMs = lastMs - Math.min(durSecs, 1800) * 1000;
     }
     return {
       arrivedStr: firstMs ? formatClockTime(firstMs) : '—',
@@ -469,34 +489,71 @@
         const totalAudioSecs = readerStats.reduce((s, r) => s + Number(r.audio_seconds || 0), 0);
         const totalBrainSecs = allRows.reduce((s, r) => s + Number(r.total_engagement_secs || 0), 0);
         const grandWebsiteSecs = totalPageSecs + totalTubeSecs + totalAudioSecs + totalBrainSecs;
+        const startOfToday = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();
+        const todayWatchSecs = behaviorEvents
+          .filter(e => e.created_at && new Date(e.created_at).getTime() >= startOfToday)
+          .reduce((s, e) => s + Number(e.duration_seconds || 0), 0);
+        const nowTickMs = Date.now();
+        const liveNowCount = allRows.filter(r => r.last_signal_at && (nowTickMs - new Date(r.last_signal_at).getTime()) <= 180000).length;
         const totalHrs = grandWebsiteSecs / 3600;
         const pct1000 = Math.min(100, Math.round((totalHrs / 1000) * 1000) / 10);
         const reached = totalHrs >= 1000;
         timeBanner.innerHTML = `
-          <div style="background:linear-gradient(135deg,#0f172a,#1e1b4b);border:1.5px solid ${reached ? '#10b981' : '#3b82f6'};border-radius:16px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;box-shadow:0 8px 25px rgba(0,0,0,0.35);">
-            <div>
-              <div style="font-size:0.78rem;color:#93c5fd;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;">🏆 संपूर्ण वेबसाइट कुल एंगेजमेंट टाइम (100% REAL LIVE TIMER)</div>
-              <div style="font-size:2.35rem;font-weight:900;color:${reached ? '#10b981' : '#fbbf24'};font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:4px 0;letter-spacing:1px;">
-                ${formatHMS(grandWebsiteSecs)} <span style="font-size:0.95rem;color:#cbd5e1;font-family:system-ui;">(${totalHrs.toFixed(1)} घंटे / 1,000+ घंटे लक्ष्य)</span>
+          <div style="background:linear-gradient(135deg,#090d16,#172554);border:1.5px solid ${reached ? '#10b981' : '#3b82f6'};border-radius:16px;padding:16px;box-shadow:0 10px 28px rgba(0,0,0,0.4);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:0.78rem;color:#93c5fd;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;">🏆 संपूर्ण वेबसाइट कुल वॉच ऑवर (REAL WATCH HOURS KPI)</span>
+                  <span style="font-size:0.72rem;font-weight:800;padding:3px 9px;border-radius:99px;background:${liveNowCount > 0 ? 'rgba(16,185,129,0.2)' : 'rgba(100,116,139,0.2)'};color:${liveNowCount > 0 ? '#34d399' : '#94a3b8'};border:1px solid ${liveNowCount > 0 ? '#10b981' : '#475569'};">
+                    ${liveNowCount > 0 ? `🟢 LIVE: ${liveNowCount} सक्रिय (+${liveNowCount}s/sec)` : '⏸️ 0 लाइव यूज़र (विज़िट पर ऑटो-चालू)'}
+                  </span>
+                </div>
+                <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0;">
+                  <span id="live-website-watch-clock" style="font-size:clamp(1.8rem,6vw,2.7rem);font-weight:900;color:${reached ? '#10b981' : '#fbbf24'};font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.5px;background:#020617;padding:4px 12px;border-radius:10px;border:1px solid #334155;">${formatHMS(grandWebsiteSecs)}</span>
+                  <span id="live-website-watch-hrs" style="font-size:0.92rem;color:#cbd5e1;font-weight:700;">(${totalHrs.toFixed(2)} घंटे / 1,000+ घंटे लक्ष्य)</span>
+                </div>
               </div>
-              <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.78rem;color:#cbd5e1;margin-top:4px;">
-                <span>🌐 पेज समय: <strong style="color:#38bdf8;">${formatHMS(totalPageSecs)}</strong></span>
-                <span>📺 Tube वॉच: <strong style="color:#f43f5e;">${formatHMS(totalTubeSecs)}</strong></span>
-                <span>📖 ऑडियो बुक: <strong style="color:#a855f7;">${formatHMS(totalAudioSecs)}</strong></span>
-                <span>🧠 ब्रेन सिग्नल: <strong style="color:#10b981;">${formatHMS(totalBrainSecs)}</strong></span>
+              <div style="min-width:220px;flex:1;max-width:340px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;margin-bottom:6px;">
+                  <span style="color:#fde047;">🎯 1,000+ घंटे प्रमोशन लक्ष्य</span>
+                  <span style="color:${reached ? '#10b981' : '#38bdf8'};">${reached ? '🎉 1,000+ घंटे पूरे! प्रमोशन करें!' : pct1000 + '% (' + Math.max(0, 1000 - totalHrs).toFixed(1) + 'h बाकी)'}</span>
+                </div>
+                <div style="height:12px;background:#020617;border-radius:99px;overflow:hidden;border:1px solid #334155;">
+                  <div style="height:100%;width:${Math.max(2, pct1000)}%;background:linear-gradient(90deg,#3b82f6,#10b981);border-radius:99px;"></div>
+                </div>
               </div>
             </div>
-            <div style="min-width:240px;flex:1;max-width:360px;">
-              <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;margin-bottom:6px;">
-                <span style="color:#fde047;">🎯 1,000+ घंटे प्रमोशन माइलस्टोन</span>
-                <span style="color:${reached ? '#10b981' : '#38bdf8'};">${reached ? '🎉 1000+ घंटे पूरे! प्रमोशन करें!' : pct1000 + '% (' + Math.max(0, 1000 - totalHrs).toFixed(1) + 'h बाकी)'}</span>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;">
+              <div style="background:rgba(15,23,42,0.85);border:1px solid #1e293b;border-radius:10px;padding:8px 10px;">
+                <div style="font-size:0.72rem;color:#94a3b8;">🌐 वेबसाइट पेज समय</div>
+                <div style="font-size:1.05rem;font-weight:800;color:#38bdf8;font-family:monospace;">${formatHMS(totalPageSecs)}</div>
               </div>
-              <div style="height:12px;background:#020617;border-radius:99px;overflow:hidden;border:1px solid #334155;">
-                <div style="height:100%;width:${Math.max(2, pct1000)}%;background:linear-gradient(90deg,#3b82f6,#10b981);border-radius:99px;"></div>
+              <div style="background:rgba(15,23,42,0.85);border:1px solid #1e293b;border-radius:10px;padding:8px 10px;">
+                <div style="font-size:0.72rem;color:#94a3b8;">📺 Tube वीडियो वॉच</div>
+                <div style="font-size:1.05rem;font-weight:800;color:#f43f5e;font-family:monospace;">${formatHMS(totalTubeSecs)}</div>
+              </div>
+              <div style="background:rgba(15,23,42,0.85);border:1px solid #1e293b;border-radius:10px;padding:8px 10px;">
+                <div style="font-size:0.72rem;color:#94a3b8;">📖 ऑडियो बुक समय</div>
+                <div style="font-size:1.05rem;font-weight:800;color:#a855f7;font-family:monospace;">${formatHMS(totalAudioSecs)}</div>
+              </div>
+              <div style="background:rgba(15,23,42,0.85);border:1px solid #1e293b;border-radius:10px;padding:8px 10px;">
+                <div style="font-size:0.72rem;color:#94a3b8;">📅 आज का समय (Today)</div>
+                <div style="font-size:1.05rem;font-weight:800;color:#10b981;font-family:monospace;">${formatHMS(todayWatchSecs)}</div>
               </div>
             </div>
           </div>
         `;
+        if (liveTickerHandle) { clearInterval(liveTickerHandle); liveTickerHandle = null; }
+        if (liveNowCount > 0) {
+          let liveSecs = grandWebsiteSecs;
+          liveTickerHandle = setInterval(() => {
+            liveSecs += liveNowCount;
+            const clkEl = document.getElementById('live-website-watch-clock');
+            const hrsEl = document.getElementById('live-website-watch-hrs');
+            if (clkEl) clkEl.textContent = formatHMS(liveSecs);
+            if (hrsEl) hrsEl.textContent = `(${(liveSecs / 3600).toFixed(2)} घंटे / 1,000+ घंटे लक्ष्य)`;
+          }, 1000);
+        }
       }
     }
     if (!el) return;
@@ -591,39 +648,46 @@
           </div>
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 6px;">
             <div style="font-size:2.2rem;font-weight:900;color:#10b981;">${activeWindowRows.length}</div>
-            <div style="font-size:0.78rem;color:#fbbf24;font-weight:700;">⏱️ कुल: ${formatHMS(activeWindowRows.reduce((acc, r) => acc + getUserTimingInfo(r).durSecs, 0))}</div>
+            <div style="font-size:0.78rem;color:#fbbf24;font-weight:700;">⏱️ कुल (${activeWindow}): ${formatHMS(activeWindowRows.reduce((acc, r) => acc + getUserTimingInfo(r, activeWindow).durSecs, 0))}</div>
           </div>
           ${(() => {
+            const countBucketUsers = (bStart, bEnd) => {
+              const uSet = new Set();
+              allRows.forEach(r => {
+                const t = r.last_signal_at ? new Date(r.last_signal_at).getTime() : 0;
+                if (t >= bStart && t < bEnd) uSet.add(String(r.mobile || r.user_key || r.profile_id || 'u'));
+              });
+              behaviorEvents.forEach(e => {
+                const t = e.created_at ? new Date(e.created_at).getTime() : 0;
+                if (t >= bStart && t < bEnd) uSet.add(String(getEvMobile(e) || e.visitor_id || e.profile_id || e.id));
+              });
+              return uSet.size;
+            };
             const buckets = [];
             if (activeWindow === '30m') {
               for (let i = 29; i >= 0; i--) {
                 const bEnd = nowMs - i * 60000;
                 const bStart = bEnd - 60000;
-                const cnt = allRows.filter(r => { const t = r.last_signal_at ? new Date(r.last_signal_at).getTime() : 0; return t >= bStart && t < bEnd; }).length
-                  + behaviorEvents.filter(e => { const t = e.created_at ? new Date(e.created_at).getTime() : 0; return t >= bStart && t < bEnd; }).length;
-                buckets.push({ label: formatClockTime(bEnd), val: cnt });
+                buckets.push({ label: formatClockTime(bEnd), val: countBucketUsers(bStart, bEnd) });
               }
             } else if (activeWindow === 'today') {
               const curHr = new Date().getHours();
               for (let h = 0; h <= curHr; h++) {
                 const hStart = startTodayMs + h * 3600000;
                 const hEnd = hStart + 3600000;
-                const cnt = activeWindowRows.filter(r => { const t = new Date(r.last_signal_at).getTime(); return t >= hStart && t < hEnd; }).length;
-                buckets.push({ label: `${String(h).padStart(2, '0')}:00`, val: cnt });
+                buckets.push({ label: `${String(h).padStart(2, '0')}:00`, val: countBucketUsers(hStart, hEnd) });
               }
             } else if (activeWindow === '7') {
               for (let d = 6; d >= 0; d--) {
                 const ds = new Date(); ds.setHours(0, 0, 0, 0); ds.setDate(ds.getDate() - d);
                 const de = ds.getTime() + 86400000;
-                const cnt = activeWindowRows.filter(r => { const t = new Date(r.last_signal_at).getTime(); return t >= ds.getTime() && t < de; }).length;
-                buckets.push({ label: `${ds.getDate()}/${ds.getMonth()+1}`, val: cnt });
+                buckets.push({ label: `${ds.getDate()}/${ds.getMonth()+1}`, val: countBucketUsers(ds.getTime(), de) });
               }
             } else {
               for (let m = 11; m >= 0; m--) {
                 const ms = new Date(); ms.setHours(0,0,0,0); ms.setDate(1); ms.setMonth(ms.getMonth() - m);
                 const me = new Date(ms); me.setMonth(me.getMonth() + 1);
-                const cnt = activeWindowRows.filter(r => { const t = new Date(r.last_signal_at).getTime(); return t >= ms.getTime() && t < me.getTime(); }).length;
-                buckets.push({ label: `${ms.getMonth()+1}/${String(ms.getFullYear()).slice(-2)}`, val: cnt });
+                buckets.push({ label: `${ms.getMonth()+1}/${String(ms.getFullYear()).slice(-2)}`, val: countBucketUsers(ms.getTime(), me.getTime()) });
               }
             }
             const maxB = Math.max(1, ...buckets.map(b => b.val));
@@ -646,7 +710,7 @@
         </div>
         <div style="max-height:155px;overflow-y:auto;padding-top:4px;font-size:0.78rem;">
           ${activeWindowRows.map(r => {
-            const tm = getUserTimingInfo(r);
+            const tm = getUserTimingInfo(r, activeWindow);
             return `<div style="padding:5px 0;border-bottom:1px solid rgba(51,65,85,0.45);">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                 <a href="${getUserDetailHref(r)}" target="_blank" style="color:#38bdf8;text-decoration:none;font-weight:700;">${escapeHtml(r.user_name || r.mobile || 'Guest')} ↗</a>

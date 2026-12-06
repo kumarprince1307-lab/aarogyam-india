@@ -267,8 +267,8 @@
     }
   }
 
-  // Update engagement duration when user leaves or hides page (non-duplicating delta flush)
-  function updatePageEngagement() {
+  // Update engagement duration when user leaves, hides page, or on 60s visible heartbeat (0-egress)
+  function updatePageEngagement(isHeartbeat = false) {
     try {
       const now = Date.now();
       const durationSeconds = Math.max(0, Math.min(1800, Math.round((now - lastEngagementFlushTs) / 1000)));
@@ -290,14 +290,31 @@
         dur_secs: durationSeconds
       });
 
-      sendBehaviorEvent(
-        'page_time',
-        cleanPageName,
-        document.title || cleanPageName,
-        catInfo.subCategory || catInfo.categoryLabel || catInfo.category || 'General',
-        durationSeconds,
-        path
-      );
+      const user = getCurrentUserIdentity();
+      const uKey = String(user.mobile || user.id || getOrCreateVisitorId());
+      const brainDom = catInfo.category === 'pashupalan' ? 'dairy' : (catInfo.category === 'netsurf' ? 'netsurf' : (catInfo.category === 'health' ? 'health' : 'agri'));
+      sendRpcIncrement('upsert_user_brain_signal', {
+        p_user_key: uKey,
+        p_mobile: user.mobile || null,
+        p_profile_id: (user.id && user.id !== 'anonymous') ? String(user.id) : null,
+        p_user_name: (user.name && user.name !== 'अज्ञात पाठक') ? user.name : null,
+        p_domain: brainDom,
+        p_points: isHeartbeat ? 1 : 2,
+        p_topic: cleanPageName,
+        p_engagement_secs: durationSeconds
+      });
+
+      // Log compact behavior row on exit/hide or >= 60s so user_behavior_events stays clean
+      if (!isHeartbeat || durationSeconds >= 60) {
+        sendBehaviorEvent(
+          'page_time',
+          cleanPageName,
+          document.title || cleanPageName,
+          catInfo.subCategory || catInfo.categoryLabel || catInfo.category || 'General',
+          durationSeconds,
+          path
+        );
+      }
     } catch (e) {}
   }
 
@@ -688,15 +705,20 @@
     trackPageVisit();
   }
 
-  // Track engagement on unload/pagehide/visibility change without double-counting hidden idle time
-  window.addEventListener('beforeunload', updatePageEngagement);
-  window.addEventListener('pagehide', updatePageEngagement);
+  // Track engagement on unload/pagehide/visibility change + 60s Zero-Egress visible heartbeat
+  window.addEventListener('beforeunload', () => updatePageEngagement(false));
+  window.addEventListener('pagehide', () => updatePageEngagement(false));
   document.addEventListener('visibilitychange', function() {
     if (document.visibilityState === 'hidden') {
-      updatePageEngagement();
+      updatePageEngagement(false);
     } else if (document.visibilityState === 'visible') {
       lastEngagementFlushTs = Date.now();
     }
   });
+  setInterval(function() {
+    if (document.visibilityState === 'visible') {
+      updatePageEngagement(true);
+    }
+  }, 60000);
 
 })(window);
