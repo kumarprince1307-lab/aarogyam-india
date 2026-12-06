@@ -85,18 +85,19 @@ const ROUTES = {
         <button type="button" class="brain-tab active" onclick="window.AIBrainAdmin.switchTab('overview', this)" style="background:#2563eb;color:#fff;border:1px solid #3b82f6;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">📊 Overview &amp; Graphs</button>
         <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('alldata', this)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">🌐 All Pages, Tube &amp; Books</button>
         <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('activity', this)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">🔍 Live Activity</button>
-        <button type="button" class="brain-tab" onclick="if(window.navigateTo){window.navigateTo('reports');}" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">⚡ Daily Action (Call/WA)</button>
+        <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('action', this)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">⚡ Daily Action (Call/WA)</button>
         <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('controls', this)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">🎛️ Master Auto-Pilot &amp; Msg</button>
         <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('proof', this)" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;">🧪 Live Proof &amp; Audit</button>
       </div>
-      <div id="brain-hero-ga" style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px;"></div>
+      <div id="brain-total-time-banner" style="margin-bottom:16px;"></div>
+      <div id="brain-hero-ga" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px;"></div>
       <div id="brain-charts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:18px;"></div>
       <div id="brain-drilldown" style="display:none;margin-bottom:16px;"></div>
       <div id="brain-main-content" style="overflow-x:auto;background:#111827;border:1px solid #334155;border-radius:14px;"><div style="padding:24px;text-align:center;color:#94a3b8;">🔄 AI Brain डेटा लोड हो रहा है...</div></div>
       <div id="brain-pagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#94a3b8;font-size:0.85rem;"></div>
     </div>`;
     if (window.AIBrainAdmin) { window.AIBrainAdmin.refreshData(); }
-    else { const s = document.createElement('script'); s.src = '/js/admin-pages-ai-brain.js?v=20261206'; document.body.appendChild(s); }
+    else { const s = document.createElement('script'); s.src = '/js/admin-pages-ai-brain.js?v=20261207_v10'; document.body.appendChild(s); }
   },
   'settings': () => import('./admin-pages-settings.js?v=2.0').then(m => m.initSettings()).catch(() => { }),
   'support': () => renderSupportModule(),

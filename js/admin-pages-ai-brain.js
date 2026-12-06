@@ -203,14 +203,31 @@
     return out;
   }
 
+  let lastFetchTs = 0;
+  let totalSharesExactCount = 0;
+  let totalShareLogsExactCount = 0;
+
+  async function fetchExactCount(urlWithQuery, hdrs) {
+    try {
+      const res = await fetch(urlWithQuery, { method: 'HEAD', headers: { ...hdrs, 'Prefer': 'count=exact' } });
+      const rng = res.headers.get('content-range') || '';
+      if (rng.includes('/')) return parseInt(rng.split('/')[1], 10) || 0;
+    } catch (_) {}
+    return 0;
+  }
+
   async function fetchAllData(forceFresh = false) {
+    if (!forceFresh && lastFetchTs && (Date.now() - lastFetchTs < 60000) && allRows.length) {
+      renderAll();
+      return;
+    }
     let token = SB_KEY;
     try {
       const sess = await window.supabase?.auth?.getSession?.();
       if (sess?.data?.session?.access_token) token = sess.data.session.access_token;
     } catch (_) {}
     const hdrs = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token };
-    const [bData, pData, vData, wRes, sData, purData, rData, evData, profData, survData, bkRes, shData, baseRes] = await Promise.all([
+    const [bData, pData, vData, wRes, sData, purData, rData, evData, profData, survData, bkRes, shRes, shCnt, shAllCnt, baseRes] = await Promise.all([
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/user_ai_brain?order=last_signal_at.desc`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/page_visit_stats?order=visits.desc`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/tube_video_stats?order=views.desc`, hdrs),
@@ -218,11 +235,13 @@
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/sakhi_user_insights?select=user_key,profile_id,mobile,user_name,primary_domain,last_query_topic,interaction_count,recommended_ebook,last_active_at,created_at&order=last_active_at.desc`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/purchases?select=id,profile_id,book_id,amount,payment_status,purchase_date,created_at&order=purchase_date.desc`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/reader_progress_stats?order=last_read_at.desc`, hdrs),
-      fetchAllSupabaseRows(`${SB_URL}/rest/v1/user_behavior_events?select=id,visitor_id,profile_id,user_mobile,user_name,event_type,target_id,target_title,category,duration_seconds,page_path,created_at&order=created_at.desc`, hdrs),
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/user_behavior_events?select=id,visitor_id,profile_id,user_mobile,user_name,event_type,target_id,target_title,category,duration_seconds,created_at&order=created_at.desc`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/profiles?select=id,full_name,mobile,interest,occupation,registration_source,created_at`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/surveys?select=id,profile_id,name,mobile,selected_categories,category_answers,created_at&order=created_at.desc`, hdrs),
       fetch('/data/books.json').catch(() => null),
-      fetchAllSupabaseRows(`${SB_URL}/rest/v1/share_logs?select=share_token,referral_code,event_type,asset_type,asset_id,asset_title,created_at&order=created_at.desc`, hdrs),
+      fetch(`${SB_URL}/rest/v1/share_logs?event_type=eq.share&select=share_token,referral_code,event_type,asset_type,asset_id,asset_title,created_at&order=created_at.desc&limit=100`, { headers: hdrs }).catch(() => null),
+      fetchExactCount(`${SB_URL}/rest/v1/share_logs?event_type=eq.share&select=id`, hdrs),
+      fetchExactCount(`${SB_URL}/rest/v1/share_logs?select=id`, hdrs),
       fetch('/data/brain-baseline-2026-12-07.json').catch(() => null)
     ]);
     try {
@@ -235,7 +254,11 @@
     topVideos = Array.isArray(vData) ? vData : [];
     readerStats = Array.isArray(rData) ? rData : [];
     behaviorEvents = Array.isArray(evData) ? evData : [];
-    shareLogs = Array.isArray(shData) ? shData : [];
+    shareLogs = (shRes && shRes.ok) ? await shRes.json() : [];
+    if (!Array.isArray(shareLogs)) shareLogs = [];
+    totalSharesExactCount = shCnt || shareLogs.length;
+    totalShareLogsExactCount = shAllCnt || totalSharesExactCount;
+    lastFetchTs = Date.now();
 
     bookTitleMap = {};
     const autoSeedPool = [];
@@ -477,8 +500,14 @@
   }
 
   function renderHeroGA(rows, evs, purs) {
-    const timeBanner = document.getElementById('brain-total-time-banner');
     const el = document.getElementById('brain-hero-ga');
+    let timeBanner = document.getElementById('brain-total-time-banner');
+    if (!timeBanner && el && el.parentElement) {
+      timeBanner = document.createElement('div');
+      timeBanner.id = 'brain-total-time-banner';
+      timeBanner.style.marginBottom = '16px';
+      el.parentElement.insertBefore(timeBanner, el);
+    }
     if (timeBanner) {
       if (currentTab !== 'overview') {
         timeBanner.style.display = 'none';
@@ -797,7 +826,7 @@
       { key: 'promo_share', label: '📲 Promo Share', color: '#22c55e' },
       { key: 'book_read', label: '📖 Book/Demo Read', color: '#8b5cf6' }
     ];
-    const totalShares = shareLogs.filter(s => s.event_type === 'share').length;
+    const totalShares = totalSharesExactCount || shareLogs.filter(s => s.event_type === 'share').length;
     const getEvCnt = (k) => {
       if (k === 'video_toast') {
         return evs.filter(e => e.event_type === 'video_toast' || (e.event_type === 'toast_click' && String(e.target_id || '').includes('video_toast'))).length;
@@ -1168,7 +1197,7 @@
         page_visit_stats_visits: topPages.reduce((s, p) => s + Number(p.visits || 0), 0),
         page_visit_stats_duration_secs: topPages.reduce((s, p) => s + Number(p.total_duration_seconds || p.total_seconds || 0), 0),
         tube_video_stats_views: topVideos.reduce((s, v) => s + Number(v.views || 0), 0),
-        share_logs: shareLogs.length,
+        share_logs: totalShareLogsExactCount || shareLogs.length,
         user_behavior_events: behaviorEvents.length
       },
       behavior_events: {

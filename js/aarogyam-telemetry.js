@@ -304,8 +304,8 @@
         p_engagement_secs: durationSeconds
       });
 
-      // Log compact behavior row on exit/hide or >= 60s so user_behavior_events stays clean
-      if (!isHeartbeat || durationSeconds >= 60) {
+      // Log compact behavior row ONLY on exit/hide so user_behavior_events never bloats on 60s heartbeats
+      if (!isHeartbeat) {
         sendBehaviorEvent(
           'page_time',
           cleanPageName,

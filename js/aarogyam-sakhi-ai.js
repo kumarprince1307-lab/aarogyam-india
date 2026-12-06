@@ -1830,7 +1830,11 @@ if (typeof document !== 'undefined') {
   }
   if (typeof window !== 'undefined') {
     window.AarogyamSakhiBrainSync = { refresh: hydrateSakhiFromCentralBrain, getContext: () => window.__SAKHI_BRAIN_CTX__ || null };
-    setTimeout(() => { hydrateSakhiFromCentralBrain(); }, 800);
+    const isSakhiPage = /sakhi/i.test(window.location.pathname || '');
+    const hasLoggedUser = !!localStorage.getItem('AI_USER');
+    if (isSakhiPage || hasLoggedUser) {
+      setTimeout(() => { hydrateSakhiFromCentralBrain(); }, 800);
+    }
   }
 
   function getPersonaRecommendationChips(currentDomain) {
