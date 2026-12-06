@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="hi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,105 +10,321 @@
   <link rel="stylesheet" href="/css/admin-components.css">
   <script src="/js/admin-auth.js" defer></script>
   <style>
-    :root { --bg:#0b1120; --card:#111827; --card2:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; }
-    * { box-sizing: border-box; }
-    body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 14px; }
-    .brain-wrap { max-width: 1360px; margin: 0 auto; }
-    .brain-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px; margin-bottom: 16px; }
-    .brain-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .brain-tab { background: var(--card2); color: var(--muted); border: 1px solid var(--border); padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
-    .brain-tab.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
-    .gauge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
-    .gauge-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    .gauge-val { font-size: 2rem; font-weight: 900; margin: 6px 0; }
-    .gauge-bar { height: 8px; background: #0f172a; border-radius: 99px; overflow: hidden; margin-top: 8px; }
-    .gauge-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px; }
-    .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    .chart-title { font-size: 0.98rem; font-weight: 800; margin-bottom: 12px; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
-    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.84rem; }
-    .bar-label { width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cbd5e1; }
-    .bar-track { flex: 1; height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 99px; }
-    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; background: var(--card); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
-    .filter-bar select, .filter-bar input { background: #0f172a; color: #fff; border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 0.86rem; }
-    .brain-table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { background: #0f172a; color: #cbd5e1; font-weight: 800; }
-    .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 800; display: inline-block; }
-    .btn-sm { padding: 6px 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
-    .btn-wa { background: #16a34a; color: #fff; }
-    .btn-call { background: #2563eb; color: #fff; }
-    .btn-reset { background: #475569; color: #fff; }
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 14px;
+    }
+
+    .brain-wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .brain-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+
+    .brain-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .brain-tab {
+      background: var(--card2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .brain-tab.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #3b82f6;
+    }
+
+    .gauge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .gauge-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .gauge-val {
+      font-size: 2rem;
+      font-weight: 900;
+      margin: 6px 0;
+    }
+
+    .gauge-bar {
+      height: 8px;
+      background: #0f172a;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .chart-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+
+    .bar-label {
+      width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #cbd5e1;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 10px;
+      background: #0f172a;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      background: var(--card);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .filter-bar select,
+    .filter-bar input {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+
+    .brain-table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-weight: 800;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: inline-block;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.8rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-wa {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .btn-call {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .btn-reset {
+      background: #475569;
+      color: #fff;
+    }
   </style>
 </head>
+
 <body>
   <div id="admin-app" class="admin-app">
     <div id="sidebar-placeholder"></div>
     <main id="main-placeholder" class="admin-main">
       <div id="header-placeholder"></div>
       <div class="brain-wrap">
-    <div class="brain-header" style="padding:12px 18px;">
-      <div>
-        <h1 style="margin:0; font-size:1.25rem; font-weight:900;">🧠 Central AI Brain Hub</h1>
-        <div style="color:#94a3b8; font-size:0.8rem; margin-top:2px;">Real-Time CDP — Website, AarogyamTube, Books, Sakhi AI &amp; Auto-Pilot</div>
-      </div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <button type="button" onclick="window.AIBrainAdmin.refreshData()" class="btn-sm btn-reset">🔄 Refresh</button>
-        <button type="button" onclick="window.AIBrainAdmin.rebuildHistory()" class="btn-sm btn-call">⚡ Rebuild History</button>
-      </div>
-    </div>
+        <div class="brain-header" style="padding:12px 18px;">
+          <div>
+            <h1 style="margin:0; font-size:1.25rem; font-weight:900;">🧠 Central AI Brain Hub</h1>
+            <div style="color:#94a3b8; font-size:0.8rem; margin-top:2px;">Real-Time CDP — Website, AarogyamTube, Books,
+              Sakhi AI &amp; Auto-Pilot</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button type="button" onclick="window.AIBrainAdmin.refreshData()" class="btn-sm btn-reset">🔄
+              Refresh</button>
+            <button type="button" onclick="window.AIBrainAdmin.rebuildHistory()" class="btn-sm btn-call">⚡ Rebuild
+              History</button>
+          </div>
+        </div>
 
-    <div class="filter-bar" style="margin-bottom:14px;">
-      <select id="filter-days" onchange="window.AIBrainAdmin.renderAll()">
-        <option value="all">📅 All Time (सभी)</option>
-        <option value="today">📅 Today (आज)</option>
-        <option value="yesterday">📅 Yesterday (कल)</option>
-        <option value="7">📅 Last 7 Days (7 दिन)</option>
-        <option value="30">📅 Last 30 Days (30 दिन)</option>
-        <option value="90">📅 Last 90 Days (90 दिन)</option>
-      </select>
-      <select id="filter-domain" onchange="window.AIBrainAdmin.renderAll()">
-        <option value="all">सभी विषय (All Domains)</option>
-        <option value="agri">🌾 कृषि (Agri)</option>
-        <option value="dairy">🐄 डेयरी (Dairy)</option>
-        <option value="health">🩺 स्वास्थ्य (Health)</option>
-        <option value="netsurf">🌿 नेटसर्फ (Netsurf)</option>
-        <option value="business">💼 बिज़नेस (My Team)</option>
-      </select>
-      <select id="filter-temp" onchange="window.AIBrainAdmin.renderAll()">
-        <option value="all">सभी तापमान (All Temps)</option>
-        <option value="hot">🔥 Hot Buyers</option>
-        <option value="warm">🌤️ Warm Leads</option>
-        <option value="cold">❄️ Cold</option>
-      </select>
-      <input type="text" id="filter-search" placeholder="नाम या मोबाइल खोजें..." oninput="window.AIBrainAdmin.resetPageAndRender()">
-      <select id="filter-limit" onchange="window.AIBrainAdmin.resetPageAndRender()">
-        <option value="25">25 प्रति पेज</option>
-        <option value="50">50 प्रति पेज</option>
-        <option value="100">100 प्रति पेज</option>
-      </select>
-    </div>
+        <div class="filter-bar" style="margin-bottom:14px;">
+          <select id="filter-days" onchange="window.AIBrainAdmin.renderAll()">
+            <option value="all">📅 All Time (सभी)</option>
+            <option value="today">📅 Today (आज)</option>
+            <option value="yesterday">📅 Yesterday (कल)</option>
+            <option value="7">📅 Last 7 Days (7 दिन)</option>
+            <option value="30">📅 Last 30 Days (30 दिन)</option>
+            <option value="90">📅 Last 90 Days (90 दिन)</option>
+          </select>
+          <select id="filter-domain" onchange="window.AIBrainAdmin.renderAll()">
+            <option value="all">सभी विषय (All Domains)</option>
+            <option value="agri">🌾 कृषि (Agri)</option>
+            <option value="dairy">🐄 डेयरी (Dairy)</option>
+            <option value="health">🩺 स्वास्थ्य (Health)</option>
+            <option value="netsurf">🌿 नेटसर्फ (Netsurf)</option>
+            <option value="business">💼 बिज़नेस (My Team)</option>
+          </select>
+          <select id="filter-temp" onchange="window.AIBrainAdmin.renderAll()">
+            <option value="all">सभी तापमान (All Temps)</option>
+            <option value="hot">🔥 Hot Buyers</option>
+            <option value="warm">🌤️ Warm Leads</option>
+            <option value="cold">❄️ Cold</option>
+          </select>
+          <input type="text" id="filter-search" placeholder="नाम या मोबाइल खोजें..."
+            oninput="window.AIBrainAdmin.resetPageAndRender()">
+          <select id="filter-limit" onchange="window.AIBrainAdmin.resetPageAndRender()">
+            <option value="25">25 प्रति पेज</option>
+            <option value="50">50 प्रति पेज</option>
+            <option value="100">100 प्रति पेज</option>
+          </select>
+        </div>
 
-    <div class="brain-tabs">
-      <button type="button" class="brain-tab active" onclick="window.AIBrainAdmin.switchTab('overview', this)">📊 Overview &amp; Graphs</button>
-      <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('alldata', this)">🌐 All Pages, Tube &amp; Books</button>
-      <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('activity', this)">🔍 Live Activity (9 Filters)</button>
-      <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('action', this)">⚡ Daily Action (Call/WA)</button>
-      <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('controls', this)">🎛️ Master Auto-Pilot &amp; Msg</button>
-      <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('proof', this)">🧪 Live Proof &amp; Audit</button>
-    </div>
+        <div class="brain-tabs">
+          <button type="button" class="brain-tab active" onclick="window.AIBrainAdmin.switchTab('overview', this)">📊
+            Overview &amp; Graphs</button>
+          <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('alldata', this)">🌐 All Pages,
+            Tube &amp; Books</button>
+          <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('activity', this)">🔍 Live
+            Activity (9 Filters)</button>
+          <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('action', this)">⚡ Daily Action
+            (Call/WA)</button>
+          <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('controls', this)">🎛️ Master
+            Auto-Pilot &amp; Msg</button>
+          <button type="button" class="brain-tab" onclick="window.AIBrainAdmin.switchTab('proof', this)">🧪 Live Proof
+            &amp; Audit</button>
+        </div>
 
-    <div id="brain-total-time-banner" style="margin-bottom:16px;"></div>
-    <div id="brain-hero-ga" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:16px; margin-bottom:16px;"></div>
-    <div class="charts-grid" id="brain-charts"></div>
-    <div id="brain-drilldown" style="display:none; margin-bottom:16px;"></div>
+        <div id="brain-total-time-banner" style="margin-bottom:16px;"></div>
+        <div id="brain-hero-ga"
+          style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:16px; margin-bottom:16px;">
+        </div>
+        <div class="charts-grid" id="brain-charts"></div>
+        <div id="brain-drilldown" style="display:none; margin-bottom:16px;"></div>
 
-    <div id="brain-main-content" class="brain-table-wrap">
-      <div style="padding:24px; text-align:center; color:#94a3b8;">🔄 AI Brain डेटा लोड हो रहा है...</div>
-    </div>
-    <div id="brain-pagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#94a3b8;font-size:0.85rem;"></div>
+        <div id="brain-main-content" class="brain-table-wrap">
+          <div style="padding:24px; text-align:center; color:#94a3b8;">🔄 AI Brain डेटा लोड हो रहा है...</div>
+        </div>
+        <div id="brain-pagination"
+          style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#94a3b8;font-size:0.85rem;">
+        </div>
       </div>
     </main>
   </div>
@@ -117,4 +334,5 @@
   </script>
   <script src="/js/admin-pages-ai-brain.js?v=20261207_v11"></script>
 </body>
+
 </html>
