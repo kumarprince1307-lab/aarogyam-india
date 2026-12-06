@@ -1,0 +1,34 @@
+{
+  "captured_at_ist": "2026-12-07T01:58:00+05:30",
+  "captured_ts": 1796588880000,
+  "label": "07-Dec-2026 Baseline (AI Brain + Sakhi 2-Way Sync Launch)",
+  "tables": {
+    "profiles": 579,
+    "user_ai_brain": 184,
+    "sakhi_user_insights": 71,
+    "purchases": 250,
+    "surveys": 128,
+    "reader_progress_stats": 189,
+    "share_logs": 2196,
+    "user_behavior_events": 1144,
+    "page_visit_stats_pages": 38,
+    "page_visit_stats_visits": 25108,
+    "page_visit_stats_duration_secs": 29378,
+    "tube_video_stats_videos": 53,
+    "tube_video_stats_views": 1414,
+    "tube_video_stats_likes": 21,
+    "tube_video_stats_watch_secs": 8248
+  },
+  "behavior_events": {
+    "page_time": 808,
+    "video_view": 217,
+    "video_watch": 112,
+    "video_like": 7,
+    "book_read": 0,
+    "sakhi_ask": 0,
+    "toast_click": 0,
+    "video_toast": 0,
+    "notification_click": 0,
+    "promo_share": 0
+  }
+}

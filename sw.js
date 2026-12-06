@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v217.0';
+const STATIC_CACHE = 'aarogyam-public-static-v218.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v170.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v171.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -435,19 +435,36 @@ self.addEventListener('notificationclick', (event) => {
 
   const targetUrl = event.notification.data?.url || '/';
   event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if ('focus' in client) {
-          if ('navigate' in client) {
-            client.navigate(targetUrl);
+    Promise.all([
+      fetch('https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/rpc/log_user_behavior', {
+        method: 'POST',
+        headers: {
+          'apikey': 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU',
+          'Authorization': 'Bearer sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          p_event_type: 'notification_click',
+          p_target_id: String(event.notification.tag || 'push_notif').slice(0, 120),
+          p_target_title: String(event.notification.title || 'Push Notification').slice(0, 200),
+          p_category: 'Notification',
+          p_page_path: String(targetUrl).slice(0, 240)
+        })
+      }).catch(() => {}),
+      clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+        for (const client of clientList) {
+          if ('focus' in client) {
+            if ('navigate' in client) {
+              client.navigate(targetUrl);
+            }
+            return client.focus();
           }
-          return client.focus();
         }
-      }
-      if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
-      }
-    })
+        if (clients.openWindow) {
+          return clients.openWindow(targetUrl);
+        }
+      })
+    ])
   );
 });
 

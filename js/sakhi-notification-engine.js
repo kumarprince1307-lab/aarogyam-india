@@ -324,12 +324,62 @@
     }
   }
 
-  // 7. AUTO-INIT ON LOAD
+  // 7. AUTO-INIT ON LOAD + AI BRAIN SCHEDULED AUTO-NOTIFICATION
+  async function checkAndDispatchAIBrainAutoNotif() {
+    if (getPermissionState() !== 'granted') return;
+    if (localStorage.getItem('AI_BRAIN_AUTO_NOTIF') === 'false') return;
+    try {
+      const intervalHrs = Math.max(1, Number(localStorage.getItem('AI_BRAIN_PUSH_INTERVAL_HRS') || 4));
+      const lastPushTs = Number(localStorage.getItem('AI_BRAIN_LAST_PUSH_NOTIF_TS') || 0);
+      if (Date.now() - lastPushTs < intervalHrs * 3600000) return;
+
+      const maxPerDay = Number(localStorage.getItem('AI_BRAIN_MAX_PER_DAY') || 4);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const savedDate = localStorage.getItem('AI_BRAIN_DAILY_DATE');
+      const dailyCount = savedDate === todayStr ? Number(localStorage.getItem('AI_BRAIN_DAILY_COUNT') || 0) : 0;
+      if (dailyCount >= maxPerDay) return;
+
+      const noRepeatDays = Number(localStorage.getItem('AI_BRAIN_NO_REPEAT_DAYS') || 7);
+      const cutoff = Date.now() - noRepeatDays * 86400000;
+      const history = JSON.parse(localStorage.getItem('AI_BRAIN_SENT_HISTORY') || '{}');
+      const dom = (window.AarogyamAiProfileBrain?.getDominantDomain?.() || localStorage.getItem('AI_USER_PRIMARY_DOMAIN') || '').toLowerCase();
+      let pool = JSON.parse(localStorage.getItem('AI_BRAIN_TOAST_POOL') || '[]');
+      if (!Array.isArray(pool) || !pool.length) {
+        pool = JSON.parse(sessionStorage.getItem('AI_AUTO_TOAST_POOL_V2') || '[]');
+      }
+      const candidates = pool.filter(t => t && t.enabled !== false && (!dom || dom === 'cold_start' || !t.domain || t.domain === dom) && (!t.id || !history[t.id] || history[t.id] <= cutoff));
+      const pick = candidates[0] || pool.find(t => t && t.enabled !== false);
+      if (!pick) return;
+
+      const uName = getActiveUserName();
+      const ok = await sendInstantSakhiNotification(
+        `🧠 ${pick.title || 'आरोग्यम विशेष सुझाव'}`,
+        `नमस्ते ${uName} जी! ${pick.message || ''}`,
+        pick.image || '/images/sakhi/aarogyam-sakhi.webp',
+        pick.url || '/aarogyam-sakhi.html'
+      );
+      if (ok) {
+        localStorage.setItem('AI_BRAIN_LAST_PUSH_NOTIF_TS', String(Date.now()));
+        if (pick.id) {
+          history[pick.id] = Date.now();
+          localStorage.setItem('AI_BRAIN_SENT_HISTORY', JSON.stringify(history));
+        }
+        const stats = JSON.parse(localStorage.getItem('AI_BRAIN_PUSH_STATS') || '{"manual":0,"auto":0}');
+        stats.auto = (stats.auto || 0) + 1;
+        localStorage.setItem('AI_BRAIN_PUSH_STATS', JSON.stringify(stats));
+        const log = JSON.parse(localStorage.getItem('AI_BRAIN_SENT_LOG') || '[]');
+        log.unshift({ user: uName || 'Subscriber', domain: pick.domain || dom || 'all', mode: 'Auto-Notif', title: pick.title || 'Push Notification', time: new Date().toLocaleTimeString('hi-IN') });
+        localStorage.setItem('AI_BRAIN_SENT_LOG', JSON.stringify(log.slice(0, 50)));
+      }
+    } catch (_) {}
+  }
+
   if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', () => {
       // Check if any scheduled follow-up is due after avatar settles
       setTimeout(() => {
         checkAndDispatchDueFollowups();
+        checkAndDispatchAIBrainAutoNotif();
       }, 5000);
     });
   }

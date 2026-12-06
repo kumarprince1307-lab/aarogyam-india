@@ -338,7 +338,7 @@
     if (!window.__AI_TOAST_ENRICHED__) {
       window.__AI_TOAST_ENRICHED__ = true;
       try {
-        const cachedExtra = JSON.parse(sessionStorage.getItem('AI_AUTO_TOAST_POOL_V1') || 'null');
+        const cachedExtra = JSON.parse(sessionStorage.getItem('AI_AUTO_TOAST_POOL_V2') || 'null');
         if (Array.isArray(cachedExtra) && cachedExtra.length) {
           activeToastsList.push(...cachedExtra);
         } else {
@@ -348,24 +348,35 @@
           ]).then(([bData, wData]) => {
             const extra = [];
             const books = Array.isArray(bData) ? bData : (bData.books || []);
-            books.slice(0, 20).forEach(b => {
-              if (!b || !b.title) return;
-              const bDom = /dairy|pashu|डेयरी|पशु/i.test(b.title + (b.category || '')) ? 'dairy' : (/health|sugar|joint|स्वास्थ्य/i.test(b.title + (b.category || '')) ? 'health' : 'agri');
-              extra.push({ type: 'book_promo', domain: bDom, enabled: true, title: b.title, message: `📘 ${b.title} — अभी पढ़ें और 20% छूट पाएं!`, image: b.cover || b.image || '/images/logo/fevicon.png', url: `/ebooks/book-details.html?id=${encodeURIComponent(b.id || '')}` });
+            books.forEach(b => {
+              const bTitle = b && (b.shortTitle || b.name || b.heading || b.title || (b.seo && b.seo.title));
+              if (!bTitle || b.status === 'inactive' || b.isComingSoon || b.is_coming_soon) return;
+              const bTxt = `${bTitle} ${b.category || ''}`;
+              const bDom = /dairy|pashu|डेयरी|पशु/i.test(bTxt) ? 'dairy'
+                : (/netsurf|biofit|जैविक/i.test(bTxt) ? 'netsurf'
+                : (/business|income|कमाई|team|motiv|सफलता/i.test(bTxt) ? 'business'
+                : (/health|sugar|joint|स्वास्थ्य|आयुर्वेद/i.test(bTxt) ? 'health' : 'agri')));
+              const priceTag = b.offerPrice ? ` (मात्र ₹${b.offerPrice})` : '';
+              extra.push({ type: 'book_promo', domain: bDom, enabled: true, title: bTitle, message: `📘 ${bTitle}${priceTag} — अभी पढ़ें!`, image: b.cover || b.thumbnail || b.image || '/images/logo/fevicon.png', url: b.landingPage || `/ebooks/book-landing.html?id=${encodeURIComponent(b.id || '')}` });
             });
             const vids = Array.isArray(wData) ? wData : (wData.videos || wData.recordings || []);
-            vids.slice(0, 15).forEach(v => {
+            vids.forEach(v => {
               if (!v || !v.title) return;
-              const vDom = /dairy|pashu|डेयरी|पशु/i.test(v.title + (v.category || '')) ? 'dairy' : (/health|sugar|स्वास्थ्य/i.test(v.title + (v.category || '')) ? 'health' : 'agri');
+              const vTxt = `${v.title} ${v.category || ''} ${v.subject || ''} ${v.tags || ''}`;
+              const vDom = /dairy|pashu|डेयरी|पशु/i.test(vTxt) ? 'dairy'
+                : (/netsurf|biofit|जैविक/i.test(vTxt) ? 'netsurf'
+                : (/motiv|प्रेरणा|सफलता|business|income|कमाई|लीडर/i.test(vTxt) ? 'business'
+                : (/health|sugar|joint|स्वास्थ्य|आयुर्वेद/i.test(vTxt) ? 'health' : 'agri')));
               const thumb = v.thumbnail || v.thumb || (v.youtube_id ? `https://i.ytimg.com/vi/${v.youtube_id}/mqdefault.jpg` : '/images/logo/fevicon.png');
               extra.push({ type: 'video_toast', domain: vDom, enabled: true, title: v.title, message: `🎬 देखें: ${v.title}`, image: thumb, url: `/tube.html?vid=${encodeURIComponent(v.id || v.video_id || '')}` });
             });
             extra.push(
               { type: 'sakhi_tip', domain: 'agri', enabled: true, title: 'क्या आप जानते हैं? 🤖', message: 'फसल की पीली पत्तियों व कीटों का 10 सेकंड में समाधान सखी AI से पूछें!', image: '/images/logo/fevicon.png', url: '/aarogyam-sakhi.html' },
               { type: 'sakhi_tip', domain: 'dairy', enabled: true, title: 'क्या आप जानते हैं? 🐄', message: 'गाय-भैंस का दूध बढ़ाने और थनैला से बचाव के लिए सखी AI से पूछें!', image: '/images/logo/fevicon.png', url: '/aarogyam-sakhi.html' },
-              { type: 'sakhi_tip', domain: 'health', enabled: true, title: 'क्या आप जानते हैं? 🩺', message: 'शुगर, जोड़ों के दर्द और आयुर्वेदिक समाधान के लिए सखी AI से पूछें!', image: '/images/logo/fevicon.png', url: '/aarogyam-sakhi.html' }
+              { type: 'sakhi_tip', domain: 'health', enabled: true, title: 'क्या आप जानते हैं? 🩺', message: 'शुगर, जोड़ों के दर्द और आयुर्वेदिक समाधान के लिए सखी AI से पूछें!', image: '/images/logo/fevicon.png', url: '/aarogyam-sakhi.html' },
+              { type: 'sakhi_tip', domain: 'business', enabled: true, title: 'प्रेरणा व आय (Motivation) 🚀', message: 'मोटिवेशन वीडियो और घर बैठे कमाई के तरीकों के लिए सखी AI व AarogyamTube देखें!', image: '/images/logo/fevicon.png', url: '/tube.html' }
             );
-            sessionStorage.setItem('AI_AUTO_TOAST_POOL_V1', JSON.stringify(extra));
+            sessionStorage.setItem('AI_AUTO_TOAST_POOL_V2', JSON.stringify(extra));
             activeToastsList.push(...extra);
           }).catch(() => {});
         }
@@ -441,8 +452,9 @@
         window.openSakhiChatWithQuestion(toastData.message || toastData.title);
         return;
       }
-      if (toastData.action_url && toastData.action_url !== '#') {
-        window.location.href = toastData.action_url;
+      const targetUrl = toastData.action_url || toastData.url;
+      if (targetUrl && targetUrl !== '#') {
+        window.location.href = targetUrl;
       }
     };
 

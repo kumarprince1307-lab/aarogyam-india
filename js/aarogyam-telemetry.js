@@ -565,6 +565,9 @@
           p_audio_secs: 0,
           p_is_open: Boolean(isOpen)
         });
+        if (isOpen) {
+          sendBehaviorEvent('book_read', String(bookId), String(bookId), 'Books', 0);
+        }
       }, 1200);
     } catch (e) {}
   }
@@ -631,6 +634,11 @@
     trackReaderProgress,
     trackAudioNarrationTime,
     trackDownloadEvent,
+    trackEvent: function (eventType, data = {}) {
+      const evMap = { page_share: 'promo_share' };
+      const mapped = evMap[eventType] || eventType;
+      sendBehaviorEvent(mapped, data.url || data.title || mapped, data.title || data.platform || mapped, data.category || 'Share', 0, data.page || '');
+    },
     
     // Read APIs for Marketing Hub
     getPageVisitsData: () => getStorageJson(STORAGE_PAGE_VISITS, { pages: {}, categories: {}, totalVisits: 0 }),

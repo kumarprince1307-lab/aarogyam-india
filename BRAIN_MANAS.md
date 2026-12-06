@@ -58,3 +58,18 @@
 ## 6. गलत डेटा सुधारना व Live Proof
 * **Manual Override:** Admin में हर यूज़र के सामने स्कोर रीसेट/सुधारने का बटन रहेगा।
 * **Live Proof (`🧪 Live Proof & Audit` टैब):** आप खुद 1 पेज/वीडियो देखकर तुरंत **"Check My Live Signal"** दबाकर रियल-टाइम डेटा और स्कोर वेरिफ़ाई कर सकेंगे।
+
+---
+
+## 7. दो-तरफ़ा सखी-ब्रेन सिंक, ऑटो-पायलट नियम व बेसलाइन क्रॉस-चेक (07 दिसंबर 2026 अपडेट)
+1. **सखी AI ↔ AI Brain दो-तरफ़ा सिंक:**
+   * **सखी → ब्रेन:** हर सखी प्रश्न पर `upsert_user_brain_signal` RPC + `user_behavior_events` (`sakhi_ask`) रियल-टाइम लॉग।
+   * **ब्रेन → सखी:** सखी खुलते ही `user_ai_brain` (`primary_domain`, `user_nature`, `buyer_temperature`, `top_topics`) + सक्रिय `/data/books.json` व `/data/webinar-recordings.json` + `page_visit_stats` पढ़ती है।
+2. **रियल इवेंट ट्रैकिंग (`user_behavior_events`):**
+   * अब `toast_click`, `video_toast`, `notification_click` (Service Worker `notificationclick` सहित), `promo_share` (`AarogyamTelemetry.trackEvent`), `book_read` (`trackReaderProgress`), और `sakhi_ask` सभी सही कॉलम (`user_mobile`, `visitor_id`, `profile_id`, `category`) के साथ लॉग होते हैं।
+3. **सही डोमेन व बुक नाम नीति (`admin-pages-ai-brain.js`):**
+   * `sakhi_user_insights` से `interaction_count` (और `Subjects` में केवल यूज़र गिनती, न कि कुल सवाल गिनती), `reader_progress_stats` से `last_read_at`, `surveys`, `share_logs` और `/data/books.json` से `shortTitle`/`name`/`heading` (कॉम्बो सहित) पढ़े जाते हैं। कोई अधूरा 30-मिनट कैश डेटा को खाली नहीं करेगा।
+4. **Auto-Pilot & Push Notification नियम (`live-toast-engine.js`, `sakhi-notification-engine.js`, `recent-purchase-toast.js`):**
+   * `AI_BRAIN_AUTOPILOT_ACTIVE`, `AI_BRAIN_AUTO_TOAST`, `AI_BRAIN_AUTO_NOTIF`, `AI_BRAIN_PUSH_INTERVAL_HRS`, `AI_BRAIN_TOAST_INTERVAL_SEC`, `AI_BRAIN_TOAST_DURATION_SEC`, `AI_BRAIN_TOAST_POS`, `AI_BRAIN_MAX_PER_DAY` व `AI_BRAIN_NO_REPEAT_DAYS` फ्रंटएंड पर सख़्ती से लागू हैं और सभी नई किताबों व 100-200+ वीडियो (Motivation सहित) को स्वतः सपोर्ट करते हैं।
+5. **बेसलाइन स्नैपशॉट व क्रॉस-चेक (`/data/brain-baseline-2026-12-07.json`):**
+   * `🧪 Live Proof & Audit` टैब में **"📸 Save Today Snapshot"** और **"⬇️ Download Report (.json)"** से अगले दिन लाइव बढ़ोतरी का `+/-` क्रॉस-चेक किया जाता है।

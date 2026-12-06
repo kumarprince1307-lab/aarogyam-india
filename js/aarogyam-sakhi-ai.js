@@ -1660,10 +1660,12 @@ if (typeof document !== 'undefined') {
 
       // 1.5 Sync Sakhi query signal to Central AI Brain (user_ai_brain)
       try {
-        const domMap = { agriculture: 'agri', krishi: 'agri', dairy: 'dairy', pashu: 'dairy', health: 'health', ayurveda: 'health', netsurf: 'netsurf', business: 'business' };
+        const domMap = { agriculture: 'agri', krishi: 'agri', agri: 'agri', dairy: 'dairy', pashu: 'dairy', health: 'health', beauty: 'health', nuskhe: 'health', ayurveda: 'health', netsurf: 'netsurf', business: 'business' };
         const brainDom = domMap[String(persona.primary_domain || '').toLowerCase()] || 'agri';
         await db.rpc('upsert_user_brain_signal', {
           p_user_key: phone || userKey,
+          p_mobile: phone || null,
+          p_user_name: userName || null,
           p_domain: brainDom,
           p_points: 5,
           p_topic: (persona.last_query_hint || '').slice(0, 80)
@@ -1779,12 +1781,65 @@ if (typeof document !== 'undefined') {
     return p;
   }
 
+  // -----------------------------------------------------------------
+  // 2-WAY SYNC: Hydrate Sakhi AI from Central AI Brain + Live Catalogs
+  // -----------------------------------------------------------------
+  async function hydrateSakhiFromCentralBrain() {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem('SAKHI_BRAIN_CTX_V1') || 'null');
+      if (cached && cached.ts && (Date.now() - cached.ts) < 900000) {
+        window.__SAKHI_BRAIN_CTX__ = cached.data;
+        return cached.data;
+      }
+      const SB_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
+      const SB_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
+      const hdrs = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY };
+      const [brainData, booksRes, videosRes, pagesRes] = await Promise.all([
+        (window.AarogyamAiProfileBrain && typeof window.AarogyamAiProfileBrain.getCloudBrain === 'function')
+          ? window.AarogyamAiProfileBrain.getCloudBrain().catch(() => null)
+          : Promise.resolve(null),
+        fetch('/data/books.json').then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch('/data/webinar-recordings.json').then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch(`${SB_URL}/rest/v1/page_visit_stats?select=page_key,page_path,category,visits&order=visits.desc&limit=60`, { headers: hdrs }).then(r => r.ok ? r.json() : []).catch(() => [])
+      ]);
+
+      const books = (booksRes && Array.isArray(booksRes.books)) ? booksRes.books.filter(b => b && b.status !== 'inactive' && !b.isComingSoon && !b.is_coming_soon) : [];
+      const videos = videosRes ? (Array.isArray(videosRes) ? videosRes : (videosRes.videos || videosRes.recordings || [])) : [];
+      const pages = Array.isArray(pagesRes) ? pagesRes : [];
+
+      const ctx = { brain: brainData || null, books, videos, pages };
+      window.__SAKHI_BRAIN_CTX__ = ctx;
+      try { sessionStorage.setItem('SAKHI_BRAIN_CTX_V1', JSON.stringify({ ts: Date.now(), data: ctx })); } catch (_) {}
+
+      if (brainData) {
+        const p = loadSakhiUserPersona();
+        const bDom = String(brainData.primary_domain || '').toLowerCase();
+        if (bDom && bDom !== 'cold_start' && (!p.primary_domain || p.primary_domain === 'omni')) {
+          p.primary_domain = bDom === 'dairy' ? 'pashu' : (bDom === 'netsurf' ? 'business' : bDom);
+        }
+        p.brain_nature = brainData.user_nature || '';
+        p.buyer_temperature = brainData.buyer_temperature || 'cold';
+        p.brain_topics = Array.isArray(brainData.top_topics) ? brainData.top_topics : [];
+        if (brainData.recommended_book_id) p.recommended_ebook = brainData.recommended_book_id;
+        localStorage.setItem(SAKHI_PERSONA_STORAGE_KEY, JSON.stringify(p));
+      }
+      return ctx;
+    } catch (_) {
+      return null;
+    }
+  }
+  if (typeof window !== 'undefined') {
+    window.AarogyamSakhiBrainSync = { refresh: hydrateSakhiFromCentralBrain, getContext: () => window.__SAKHI_BRAIN_CTX__ || null };
+    setTimeout(() => { hydrateSakhiFromCentralBrain(); }, 800);
+  }
+
   function getPersonaRecommendationChips(currentDomain) {
     const effectiveDom = currentDomain || sakhiConversationState.lastActiveDomain;
     if (!effectiveDom || effectiveDom === 'casual' || effectiveDom === 'omni' || effectiveDom === 'safety') {
       return [];
     }
     const chips = [];
+    const ctx = (typeof window !== 'undefined' && window.__SAKHI_BRAIN_CTX__) ? window.__SAKHI_BRAIN_CTX__ : null;
     if (effectiveDom === 'agri') {
       chips.push({ text: "📖 'खेती का डॉक्टर' संपूर्ण ई-बुक", url: "/ebooks/book-landing.html?id=BK002", isExternal: true });
       chips.push({ text: "📺 आरोग्यम ट्यूब: फसल डॉक्टर", url: "/tube.html?filter=agri", isExternal: true });
@@ -1796,10 +1851,17 @@ if (typeof document !== 'undefined') {
       chips.push({ text: "📺 आरोग्यम ट्यूब: रूप-निखार व त्वचा", url: "/tube.html?filter=beauty", isExternal: true });
     } else if (effectiveDom === 'business' || effectiveDom === 'netsurf') {
       chips.push({ text: "💼 नेट्सर्फ विशेष उपभोक्ता बचत व ₹8.19L प्लान", url: "/categories/netsurf.html", isExternal: true });
-      chips.push({ text: "📺 आरोग्यम ट्यूब: बिज़नेस गाइड", url: "/tube.html?filter=business", isExternal: true });
+      chips.push({ text: "📺 आरोग्यम ट्यूब: बिज़नेस व मोटिवेशन", url: "/tube.html?filter=business", isExternal: true });
     } else if (effectiveDom === 'pashu') {
       chips.push({ text: "🐄 पशुपालन व डेयरी मार्गदर्शन", url: "/categories/pashu-palan.html", isExternal: true });
       chips.push({ text: "📺 आरोग्यम ट्यूब: दूध व फैट वृद्धि", url: "/tube.html?filter=dairy", isExternal: true });
+    }
+    if (ctx && Array.isArray(ctx.videos) && ctx.videos.length) {
+      const domKey = effectiveDom === 'pashu' ? /dairy|pashu|दूध|पशु/i : (effectiveDom === 'health' ? /health|sugar|joint|स्वास्थ्य/i : (effectiveDom === 'business' || effectiveDom === 'netsurf' ? /motiv|business|netsurf|कमाई|प्रेरणा/i : /agri|crop|फसल|खेती/i));
+      const matchVid = ctx.videos.find(v => v && v.title && domKey.test(`${v.title} ${v.category || ''}`));
+      if (matchVid) {
+        chips.push({ text: `🎬 वीडियो देखें: ${matchVid.title.slice(0, 34)}`, url: `/tube.html?vid=${encodeURIComponent(matchVid.id || matchVid.video_id || '')}`, isExternal: true });
+      }
     }
     return chips;
   }
@@ -5673,6 +5735,26 @@ if (typeof document !== 'undefined') {
 
     if (isCurrentBooksQuery) {
       cleanSakhiUnresolvedLog();
+      const dynBooks = (window.__SAKHI_BRAIN_CTX__ && Array.isArray(window.__SAKHI_BRAIN_CTX__.books) && window.__SAKHI_BRAIN_CTX__.books.length)
+        ? window.__SAKHI_BRAIN_CTX__.books
+        : null;
+      if (dynBooks) {
+        const listLines = dynBooks.map((b, i) => {
+          const title = b.shortTitle || b.name || b.heading || b.id;
+          const price = b.offerPrice ? `मात्र ₹${b.offerPrice}` : 'उपलब्ध';
+          const mrp = b.mrp ? ` | MRP ₹${b.mrp}` : '';
+          return `${i + 1}. **${b.id} — ${title} (${price}${mrp})**`;
+        }).join('\n');
+        const resp = `📚 **आरोग्यम इंडिया की वर्तमान में उपलब्ध सभी ${dynBooks.length} ई-बुक्स (लाइव कैटलॉग):**\n\n${listLines}\n\n🎁 **विशेष:** आप UPI (7974422572) से तुरंत भुगतान कर 2 मिनट में एक्टिवेशन पा सकते हैं।`;
+        const btns = dynBooks.slice(0, 8).map(b => ({
+          text: `📖 ${b.shortTitle || b.name || b.id} (${b.offerPrice ? '₹' + b.offerPrice : 'देखें'})`,
+          url: b.landingPage || `/ebooks/book-landing.html?id=${encodeURIComponent(b.id)}`,
+          isExternal: true
+        }));
+        btns.push({ text: '📚 संपूर्ण ई-बुक लाइब्रेरी खोलें', url: '/ebooks/ebook.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' });
+        renderCrispSpecialBox(`📚 वर्तमान में उपलब्ध सभी ${dynBooks.length} ई-बुक्स`, resp, btns, 'agri', 'current_books_catalog');
+        return true;
+      }
       const resp = `📚 **आरोग्यम इंडिया की वर्तमान में उपलब्ध सभी 5 ई-बुक्स (Current Active E-Books):**\n\nवर्तमान में हमारे डिजिटल पुस्तकालय में 5 सबसे लोकप्रिय और व्यावहारिक ई-बुक्स पूरी तरह लाइव उपलब्ध हैं, जिन्हें आप आजीवन (Lifetime Access) अपने मोबाइल पर पढ़ सकते हैं:\n\n1️⃣ **🌾 BK001 — खरीफ फसल मास्टर गाइड 2026 (मात्र ₹99 | MRP ₹299):**\n• धान, सोयाबीन, मक्का, उड़द, मूंग का सम्पूर्ण 150+ पेज का वैज्ञानिक गाइड।\n• बीज संस्कार, खरपतवार नियंत्रण, कल्ले बढ़ाने का फॉर्मूला और संपूर्ण स्प्रे कैलेंडर।\n\n2️⃣ **🩺 BK002 — 'खेती का डॉक्टर' (Pocket Doctor) (मात्र ₹99 | MRP ₹299):**\n• 300+ असली फोटो सहित फसलों के सभी रोग, फंगस, कीट व पोषण कमियों की पहचान।\n• खेत में खड़े होकर पत्तियां देखकर खुद डॉक्टर बनें और दुकानदारों के गैर-जरूरी खर्चों से बचें।\n\n3️⃣ **🥦 BK015 — सब्जी की उन्नत वैज्ञानिक खेती (मात्र ₹149 | MRP ₹1,999):**\n• 11 प्रमुख सब्जियों (टमाटर, मिर्च, शिमला मिर्च, बैंगन, गोभी, भिंडी, खीरा आदि) की ए टू जेड संपूर्ण मास्टर गाइड।\n\n4️⃣ **🧪 BK016 — कृषि दवा डायरेक्टरी व टेक्निकल फॉर्मूले (मात्र ₹99 | MRP ₹499):**\n• फफूंदनाशी, कीटनाशक व खरपतवारनाशक के असली टेक्निकल नाम, सही डोज, मिलावट पहचान व सुरक्षित कॉम्बिनेशन चार्ट।\n\n5️⃣ **💼 BK018 — घर बैठे पैसे कैसे कमाएँ? Income Guide (मात्र ₹149 | MRP ₹1,001):**\n• 60+ वास्तविक ऑनलाइन व ऑफलाइन कमाई के तरीके, डायरेक्ट सेलिंग टूल्स व बिना रिस्क आत्मनिर्भर बनने की गाइड।\n\n🎁 **विशेष:** आप UPI (7974422572) से तुरंत भुगतान कर 2 मिनट में एक्टिवेशन पा सकते हैं।`;
 
       renderCrispSpecialBox('📚 वर्तमान में उपलब्ध सभी 5 ई-बुक्स', resp, [

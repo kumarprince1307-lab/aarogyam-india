@@ -310,3 +310,8 @@ Vercel की 100 GB फ्री लिमिट और ब्राउज़�
 * **पसंद याद रहेगी:** मौजूदा `sakhi_sound_enabled` localStorage सेटिंग उपयोग होती है, इसलिए चुनी हुई स्थिति अगले सवाल और पेज दोबारा खोलने पर भी बनी रहती है। म्यूट के दौरान पुराने जवाब अपने-आप फिर से नहीं पढ़े जाते।
 * **लागूकरण व PWA:** `js/aarogyam-sakhi-ai.js` header toggle को मौजूद वैश्विक TTS म्यूट स्थिति से जोड़ता है। HTML script cache token `v808_sakhi_tts_toggle` और `sw.js` static cache `aarogyam-public-static-v217.0` पर अपडेट किए गए हैं।
 
+### 11.8 सखी AI ↔ सेंट्रल AI ब्रेन दो-तरफ़ा सिंक व लाइव कैटलॉग ज्ञान (2-Way Brain Sync & Dynamic Catalog)
+* **दो-तरफ़ा संज्ञान (2-Way Cognitive Link):** `js/aarogyam-sakhi-ai.js` में `hydrateSakhiFromCentralBrain()` सखी के प्रारंभ होते ही `user_ai_brain` से यूज़र का `primary_domain`, `user_nature`, `buyer_temperature`, `top_topics` और `recommended_book_id` पढ़कर `SAKHI_USER_PERSONA` में मर्ज करता है (15-मिनट `sessionStorage` कैश, Zero-Egress)। साथ ही सखी के हर सवाल पर `upsert_user_brain_signal` व `log_user_behavior` (`sakhi_ask`) से ब्रेन अपडेट होता है।
+* **नई किताबें, नए पेज व 100-200+ वीडियो (Motivation सहित) लाइव ज्ञान:** सखी अब पुरानी हार्डकोड 5 किताबों तक सीमित नहीं रहेगी; ई-बुक सूची पूछे जाने पर `/data/books.json` से सभी सक्रिय नई किताबें, `/data/webinar-recordings.json` से विषय-आधारित वीडियो (Motivation, Business, Dairy, Health, Agri) और `page_visit_stats` से पेज जानकारी डायनामिक रूप से लाती है।
+* **मोबाइल/PWA अपडेट:** Sakhi स्क्रिप्ट वर्ज़न `v809_sakhi_brain_sync` और `sw.js` कैश `aarogyam-public-static-v218.0` पर अपडेट किए गए हैं।
+

@@ -717,3 +717,27 @@
   - `api/sakhi-chat.js` पर `systemInstruction` लॉक, मॉडल allowlist, और `sakhi_device_quotas` / `is_blocked` व rate-limit की सर्वर-साइड जाँच जोड़ना (ताकि कोई सीधे API कॉल करके `SakhiQuotaEngine` की लिमिट बाईपास न कर सके)।
   - `vercel.json` में मानक ब्राउज़र सुरक्षा headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, CSP) जोड़ना।
 
+---
+
+## XXXVII. 07 दिसंबर 2026 लाइव डेटा बेसलाइन, AI Brain ↔ सखी AI दो-तरफ़ा एकीकरण व PWA v218.0 रिलीज़
+> **सत्यापन समय:** `2026-12-07 01:58 IST` | **बेसलाइन फ़ाइल:** `/data/brain-baseline-2026-12-07.json` | **स्थिति:** लाइव पुश व क्रॉस-चेक के लिए तैयार
+
+### 1. आज की वास्तविक Supabase बेसलाइन संख्याएँ (`07-Dec-2026`):
+| टेबुल / इवेंट | आज की लाइव संख्या (`07-Dec-2026`) | कल क्रॉस-चेक का लक्ष्य |
+| :--- | :--- | :--- |
+| **`profiles` (कुल रजिस्टर्ड यूज़र)** | **579** | नए रजिस्ट्रेशन जुड़ना |
+| **`user_ai_brain` (सक्रिय ब्रेन प्रोफ़ाइल)** | **184** | हर सक्रिय यूज़र का डोमेन व स्कोर अपडेट होना |
+| **`sakhi_user_insights` (सखी AI यूज़र)** | **71** | सखी चैट व दो-तरफ़ा ब्रेन सिंक से बढ़ना |
+| **`purchases` (कुल सफल खरीद)** | **250** | नए ऑर्डर व हिंदी बुक नाम दिखना |
+| **`surveys` (लीड्स/सर्वे)** | **128** | सर्वे आधारित डोमेन मिलान |
+| **`reader_progress_stats` (बुक/ऑडियो पाठक)** | **189** | ई-बुक रीडर खोलने पर बढ़ना |
+| **`share_logs` (कुल शेयर व रेफरल)** | **2,196** | शेयर/क्लिक/रजिस्ट्रेशन बढ़ना |
+| **`page_visit_stats` (कुल पेज / विज़िट / समय)** | **38 पेज** • **25,108 विज़िट** • **29,378s** | नए पेजों सहित समय बढ़ना |
+| **`tube_video_stats` (वीडियो / व्यू / लाइक / वॉच)** | **53 वीडियो** • **1,414 व्यू** • **21 लाइक** • **8,248s** | नए 100-200 वीडियो व मोटिवेशन वीडियो जुड़ना |
+| **`user_behavior_events` (कुल इवेंट्स)** | **1,144** (`page_time`: 808, `video_view`: 217, `video_watch`: 112, `video_like`: 7) | नए इवेंट्स (`toast_click`, `video_toast`, `notification_click`, `promo_share`, `book_read`, `sakhi_ask`) का 0 से बढ़ना |
+
+### 2. लागू किए गए प्रमुख सुधार:
+1. **Admin Brain Hub (`js/admin-pages-ai-brain.js`):** गलत कॉलम (`total_queries` → `interaction_count`, `updated_at` → `last_read_at`, `user_key` → `user_mobile/visitor_id`), 30-मिनट अधूरा कैश हटाना, हिंदी बुक नाम (`shortTitle`/`name`/`heading` व कॉम्बो नाम), सखी सवाल ड्रिलडाउन (किसने पूछा), `Top 10 / All` फ़िल्टर, Guest ट्रैकिंग और `🧪 Live Proof & Audit` में बेसलाइन क्रॉस-चेक रिपोर्ट जोड़ी गई।
+2. **दो-तरफ़ा सखी-ब्रेन सिंक व लाइव कैटलॉग (`js/aarogyam-sakhi-ai.js`, `js/recent-purchase-toast.js`):** सखी अब `user_ai_brain` से यूज़र रुचि पढ़कर बात करती है और सभी सक्रिय नई किताबों व वीडियो (Motivation सहित) से टोस्ट व जवाब अपडेट करती है।
+3. **Auto-Pilot, Push Notification व मोबाइल PWA (`js/live-toast-engine.js`, `js/sakhi-notification-engine.js`, `sw.js`):** `AI_BRAIN_AUTOPILOT_ACTIVE`, `AI_BRAIN_AUTO_NOTIF`, इंटरवल/पोज़िशन/ड्यूरेशन पूरी तरह सक्रिय किए गए और `sw.js` कैश `v218.0` पर अपडेट किया गया।
+

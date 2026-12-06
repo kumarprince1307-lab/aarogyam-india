@@ -359,6 +359,29 @@
         promoShared: t === 'promo_share' ? String(target || '') : null,
         isHot: t.includes('checkout')
       });
+      // Also log compact behavior event for Admin Live Activity & Toast/Notification/Sakhi charts
+      const behaviorTypes = ['toast_click', 'video_toast', 'notification_click', 'promo_share', 'book_read', 'sakhi_question_ask', 'sakhi_ask'];
+      if (behaviorTypes.includes(t)) {
+        const id = getBrainUserIdentity();
+        const evType = t === 'sakhi_question_ask' ? 'sakhi_ask' : (t === 'toast_click' && String(target || '').includes('video_toast') ? 'video_toast' : t);
+        fetch(SB_URL + '/rest/v1/rpc/log_user_behavior', {
+          method: 'POST', keepalive: true,
+          headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            p_visitor_id: localStorage.getItem('AI_VISITOR_ID') || id.user_key,
+            p_profile_id: id.profile_id || '',
+            p_user_mobile: id.mobile || '',
+            p_user_name: id.user_name || '',
+            p_share_id: id.share_id || '',
+            p_event_type: evType,
+            p_target_id: String(target || evType).slice(0, 120),
+            p_target_title: String((meta && (meta.title || meta.question || meta.topic)) || target || evType).slice(0, 200),
+            p_category: dom,
+            p_duration_seconds: 0,
+            p_page_path: window.location.pathname || '/'
+          })
+        }).catch(() => {});
+      }
     },
     pushCloudSignal,
     getCloudBrain,
