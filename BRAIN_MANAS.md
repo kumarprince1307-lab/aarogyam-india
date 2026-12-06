@@ -73,3 +73,13 @@
    * `AI_BRAIN_AUTOPILOT_ACTIVE`, `AI_BRAIN_AUTO_TOAST`, `AI_BRAIN_AUTO_NOTIF`, `AI_BRAIN_PUSH_INTERVAL_HRS`, `AI_BRAIN_TOAST_INTERVAL_SEC`, `AI_BRAIN_TOAST_DURATION_SEC`, `AI_BRAIN_TOAST_POS`, `AI_BRAIN_MAX_PER_DAY` व `AI_BRAIN_NO_REPEAT_DAYS` फ्रंटएंड पर सख़्ती से लागू हैं और सभी नई किताबों व 100-200+ वीडियो (Motivation सहित) को स्वतः सपोर्ट करते हैं।
 5. **बेसलाइन स्नैपशॉट व क्रॉस-चेक (`/data/brain-baseline-2026-12-07.json`):**
    * `🧪 Live Proof & Audit` टैब में **"📸 Save Today Snapshot"** और **"⬇️ Download Report (.json)"** से अगले दिन लाइव बढ़ोतरी का `+/-` क्रॉस-चेक किया जाता है।
+6. **Digital Watch Hours KPI व 60-सेकंड Zero-Egress हार्टबीट (`js/aarogyam-telemetry.js`, `admin/ai-brain.html`, `js/admin-router.js`):**
+   * कोई भी यूज़र वेबसाइट पर सक्रिय (Active & Visible tab) हो—चाहे Admin खुला हो या न हो—तो हर **60 सेकंड** में `upsert_page_visit_ping` RPC के ज़रिये `page_visit_stats` में रीयल टाइम जुड़ता है (कोई भारी READ नहीं, Zero-Egress)।
+   * वेबसाइट का कुल Watch Hours (`1000+` घंटे का प्रमोशन लक्ष्य) और फ़िल्टर के अनुसार घंटे बिना किसी डबल-काउंटिंग (`Math.max(totalPageSecs, totalBrainSecs) + totalTubeSecs + totalAudioSecs`) के **Live Digital Clock KPI** बैनर पर दिखाए जाते हैं।
+7. **GA4-स्टाइल Multi-Visit टाइमलाइन ग्राफ़, असीमित डेटा व 85% Egress कट (`js/admin-pages-ai-brain.js`):**
+   * यदि कोई यूज़र सुबह (जैसे 12 बजे) और फिर दोपहर (जैसे 2 बजे) आता है, तो `last_read_at`, `created_at` और `updated_at` सभी स्लॉट टाइम बकेट (30 Min में 1-मिनट बार, Today में घंटेवार बार, 7 Days में दिनवार बार, All Time में माहवार बार) में जुड़ते हैं—भले ही यूनीक यूज़र `1` हो।
+   * सभी मुख्य टेबल्स से हार्डकोड `limit(300/500/1000)` हटाकर `fetchAllSupabaseRows()` से असीमित पगिनेशन लागू किया गया है; साथ ही `share_logs` के लिए `count=exact` (`limit=1`) और 45-सेकंड इन-मेमोरी कैश से Admin Egress में ~85% बचत सुनिश्चित की गई है।
+8. **डायरेक्ट यूज़र प्रोफ़ाइल व सखी ड्रिलडाउन लिंक (`admin/user-details.html`, `js/admin-pages-user-details.js`):**
+   * `Active Users` पैनल और Top-20 AI Brain यूज़र सूची में यूज़र नाम/मोबाइल क्लिक करने पर सीधे `/admin/user-details.html` (संपूर्ण प्रोफ़ाइल व इतिहास) खुलता है।
+9. **AarogyamTube (`tube.html`) द्वैभाषी AI ब्रेन वीडियो सीक्वेंसिंग:**
+   * `sortVideosByPriority()` पिन किए गए (`Pinned` / `Priority`) वीडियो को सबसे ऊपर रखते हुए सामान्य वीडियो को `window.__TUBE_CLOUD_BRAIN__` (`getCloudBrain()`), `SAKHI_USER_PERSONA`, `top_topics` और हिंदी/अंग्रेज़ी `domRegexMap` (`agri`, `dairy`, `health`, `netsurf`, `business`/motivation) के स्कोर के आधार पर स्वचालित रूप से क्रमबद्ध करता है।

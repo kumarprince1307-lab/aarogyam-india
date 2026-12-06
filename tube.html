@@ -5422,11 +5422,38 @@
 
         pinnedList.sort((a, b) => (Number(b.priority || 0) - Number(a.priority || 0)) || (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
         priorityList.sort((a, b) => (Number(b.priority || 0) - Number(a.priority || 0)) || (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
-        const dom = (window.AarogyamAiProfileBrain && typeof window.AarogyamAiProfileBrain.getDominantDomain === 'function')
-          ? String(window.AarogyamAiProfileBrain.getDominantDomain() || '').toLowerCase()
-          : '';
-        const matchDom = (v) => dom && (String(v.category || '').toLowerCase().includes(dom) || String(v.title || '').toLowerCase().includes(dom));
-        normalList.sort((a, b) => (matchDom(b) ? 1 : 0) - (matchDom(a) ? 1 : 0) || (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
+
+        const cloudB = window.__TUBE_CLOUD_BRAIN__ || null;
+        let sakhiDom = '';
+        try { sakhiDom = (JSON.parse(localStorage.getItem('SAKHI_USER_PERSONA') || '{}').primary_domain || '').toLowerCase(); } catch (_) {}
+        const rawDom = String(
+          (cloudB && cloudB.primary_domain) ||
+          sakhiDom ||
+          (window.AarogyamAiProfileBrain && typeof window.AarogyamAiProfileBrain.getDominantDomain === 'function' ? window.AarogyamAiProfileBrain.getDominantDomain() : '') ||
+          localStorage.getItem('AI_USER_PRIMARY_DOMAIN') ||
+          ''
+        ).toLowerCase();
+        const dom = rawDom === 'pashu' ? 'dairy' : (rawDom === 'cold_start' || rawDom === 'omni' ? '' : rawDom);
+        const topTopics = (cloudB && Array.isArray(cloudB.top_topics) ? cloudB.top_topics : []).map(t => String(t).toLowerCase()).filter(Boolean);
+
+        const domRegexMap = {
+          agri: /agri|crop|krishi|kisan|kheti|fasal|gehu|dhan|chana|sarso|tamatar|mirch|npk|drip|कृषि|खेती|फसल|किसान|गेहूं|टमाटर|सब्जी|धान|कीट|खाद/,
+          dairy: /dairy|pashu|milk|fat|cfc|cattle|डेयरी|पशु|दूध|गाय|भैंस|फैट/,
+          health: /health|ayurved|sugar|diabetes|joint|pain|liver|thyroid|weight|pcod|स्वास्थ्य|आयुर्वेद|जोड़ों|दर्द|शुगर|डायबिटीज|मोटापा/,
+          netsurf: /netsurf|biofit|naturamore|jaivik|नेट्सर्फ|बायोफिट|जैविक|नेचुरामोर/,
+          business: /business|biz|team|income|motiv|नेटवर्क|मोटिवेशन|प्रेरणा|सफलता|कमाई|बिज़नेस|लीडर/
+        };
+
+        const scoreVideo = (v) => {
+          const txt = `${v.category || ''} ${v.domain || ''} ${v.subject || ''} ${v.title || ''} ${v.description || ''}`.toLowerCase();
+          let score = 0;
+          if (dom && domRegexMap[dom] && domRegexMap[dom].test(txt)) score += 10;
+          else if (dom && txt.includes(dom)) score += 10;
+          topTopics.forEach(tp => { if (tp.length >= 2 && txt.includes(tp)) score += 5; });
+          return score;
+        };
+
+        normalList.sort((a, b) => (scoreVideo(b) - scoreVideo(a)) || (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
 
         for (let i = randomList.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -6502,8 +6529,21 @@
         }
       } catch (e) { }
 
-      // Initialize Tube Platform
+      // Initialize Tube Platform & Hydrate 15-min cached Cloud Brain for Personalized Video Sequence
       initTubePlatform();
+      setTimeout(() => {
+        try {
+          if (window.AarogyamAiProfileBrain && typeof window.AarogyamAiProfileBrain.getCloudBrain === 'function') {
+            window.AarogyamAiProfileBrain.getCloudBrain().then(cb => {
+              if (cb && cb.primary_domain && cb.primary_domain !== 'cold_start') {
+                window.__TUBE_CLOUD_BRAIN__ = cb;
+                if (typeof renderShortsAndReels === 'function') renderShortsAndReels();
+                if (typeof renderMasterclassVideos === 'function') renderMasterclassVideos();
+              }
+            }).catch(() => {});
+          }
+        } catch (_) {}
+      }, 400);
 
     })();
   </script>
