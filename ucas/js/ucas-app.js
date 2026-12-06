@@ -853,10 +853,10 @@
       animateCounter('kpi_user_total_clicks', shareAnalytics.totalClicks || 0);
       animateCounter('kpi_user_total_leads', totalLeads || 0);
 
-      // 6th KPI: AarogyamTube Video Shares & Views (100% REAL dynamic data, no hardcoded baseline)
-      const tubePage = (shareAnalytics.pages || []).find(p => p.pageUrl && p.pageUrl.includes('tube'));
-      const tubeShares = tubePage ? (Number(tubePage.shares) || 0) : 0;
-      const tubeViews = tubePage ? (Number(tubePage.clicks) || 0) : 0;
+      // 6th KPI: AarogyamTube Video Shares & Views (Sum across ALL tube/video pages & Universal Share)
+      const tubePages = (shareAnalytics.pages || []).filter(p => (p.pageUrl && p.pageUrl.includes('tube')) || p.assetType === 'video');
+      const tubeShares = tubePages.reduce((sum, p) => sum + (Number(p.shares) || 0), 0);
+      const tubeViews = tubePages.reduce((sum, p) => sum + (Number(p.clicks) || 0), 0);
       const tubeKpiEl = document.getElementById('kpi_tube_shares_views');
       if (tubeKpiEl) {
         tubeKpiEl.innerHTML = `${tubeShares} <span style="font-size:0.8rem;font-weight:700;color:#fca5a5;">शेयर</span> | ${tubeViews} <span style="font-size:0.8rem;font-weight:700;color:#fca5a5;">व्यूज</span>`;

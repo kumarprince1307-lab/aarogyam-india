@@ -688,30 +688,38 @@
       </div>
 
       <!-- =========================================
-           GRANULAR LINK & PAGE SHARE ANALYTICS
+           GRANULAR LINK & PAGE SHARE ANALYTICS (COLLAPSIBLE KNOW MORE)
       ========================================== -->
-      <div class="ucas-page-analytics-card" id="ucas-page-share-analytics-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;">
+      <details class="ucas-page-analytics-card" id="ucas-page-share-analytics-card" style="padding:12px 16px;">
+        <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <div>
-            <div style="font-weight:900;font-size:1.08rem;color:#0f172a;display:flex;align-items:center;gap:8px;">
+            <div style="font-weight:900;font-size:1.02rem;color:#0f172a;display:flex;align-items:center;gap:8px;">
               <span>🚀</span> <span>पेज-वाइज़ शेयर व क्लिक ट्रैकिंग (Link & Page Analytics)</span>
             </div>
-            <div style="font-size:0.78rem;color:#64748b;margin-top:2px;">
-              देखें आपने किस पेज को शेयर किया, उस पर कितने क्लिक्स आए, कितने लोग जुड़े और कौन सी किताब बिकी
+            <div style="font-size:0.76rem;color:#64748b;margin-top:2px;">
+              किस पेज को शेयर किया, कितने क्लिक्स आए, कितने लोग जुड़े — देखने के लिए क्लिक करें
             </div>
           </div>
-          <button type="button" class="ucas-btn ucas-btn-sm ucas-btn-outline" onclick="UCAS_APP.refreshDashboardKPIs()" style="font-size:0.78rem;padding:5px 12px;">
-            <i class="fa-solid fa-rotate"></i> अपडेट करें
-          </button>
-        </div>
+          <span class="ucas-btn ucas-btn-sm ucas-btn-outline" style="font-size:0.78rem;padding:5px 12px;pointer-events:none;">
+            Know More ▼
+          </span>
+        </summary>
 
-        <!-- Dynamic List of Shared Pages -->
-        <div id="ucas-page-share-list">
-          <div style="text-align:center;padding:1.5rem;color:#64748b;font-size:0.85rem;">
-            🔄 पेज एनालिटिक्स लोड हो रहा है...
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+            <button type="button" class="ucas-btn ucas-btn-sm ucas-btn-outline" onclick="UCAS_APP.refreshDashboardKPIs()" style="font-size:0.78rem;padding:5px 12px;">
+              <i class="fa-solid fa-rotate"></i> अपडेट करें
+            </button>
+          </div>
+
+          <!-- Dynamic List of Shared Pages -->
+          <div id="ucas-page-share-list">
+            <div style="text-align:center;padding:1.5rem;color:#64748b;font-size:0.85rem;">
+              🔄 पेज एनालिटिक्स लोड हो रहा है...
+            </div>
           </div>
         </div>
-      </div>
+      </details>
 
       <!-- Direct Referrals & Purchase Earnings with Multi-Filter -->
       <div class="ucas-card" style="margin-bottom:1.25rem;">
@@ -920,7 +928,7 @@
         }
       </style>
 
-      <div class="ucas-card" style="margin-bottom:1.25rem;">
+      <div class="ucas-card" id="ucas-quick-dashboard-card" style="display:none; margin-bottom:1.25rem;">
         <div class="ucas-card-header">
           <div class="ucas-card-title">
             <i class="fa-solid fa-bolt" style="color:#2563EB;"></i> 🚀 त्वरित डैशबोर्ड लिंक्स (Quick Dashboard Links)

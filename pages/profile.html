@@ -336,24 +336,55 @@
           <div class="profile-card">
             <h3 style="font-size: 1.1rem; font-weight: 900; color: #0f172a; margin-bottom: 16px;">📊 मेरी गतिविधि
               (Activity)</h3>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px;">
               <div class="profile-stat-box">
-                <div style="font-size: 1.5rem; font-weight: 900; color: #15803d;" id="profile-stat-books">2</div>
-                <div style="font-size: 0.78rem; color: #475569; font-weight: 700;">ई-बुक्स उपलब्ध</div>
+                <div style="font-size: 1.4rem; font-weight: 900; color: #15803d;" id="profile-stat-shares">0</div>
+                <div style="font-size: 0.76rem; color: #475569; font-weight: 700;">📤 कुल शेयर</div>
               </div>
               <div class="profile-stat-box" style="background: #eff6ff; border-color: #bfdbfe;">
-                <div style="font-size: 1.5rem; font-weight: 900; color: #1d4ed8;" id="profile-stat-wishlist">0</div>
-                <div style="font-size: 0.78rem; color: #475569; font-weight: 700;">विशलिस्ट बुक्स</div>
+                <div style="font-size: 1.4rem; font-weight: 900; color: #1d4ed8;" id="profile-stat-clicks">0</div>
+                <div style="font-size: 0.76rem; color: #475569; font-weight: 700;">🖱️ लिंक क्लिक</div>
               </div>
               <div class="profile-stat-box" style="background: #fefce8; border-color: #fef08a;">
-                <div style="font-size: 1.5rem; font-weight: 900; color: #a16207;">24×7</div>
-                <div style="font-size: 0.78rem; color: #475569; font-weight: 700;">AI एक्सपर्ट सपोर्ट</div>
+                <div style="font-size: 1.4rem; font-weight: 900; color: #a16207;" id="profile-stat-leads">0</div>
+                <div style="font-size: 0.76rem; color: #475569; font-weight: 700;">🤝 लीड्स / रेफरल</div>
               </div>
               <div class="profile-stat-box" style="background: #faf5ff; border-color: #e9d5ff;">
-                <div style="font-size: 1.5rem; font-weight: 900; color: #7e22ce;">लाइफटाइम</div>
-                <div style="font-size: 0.78rem; color: #475569; font-weight: 700;">एक्सेस वैधता</div>
+                <div style="font-size: 1.4rem; font-weight: 900; color: #7e22ce;" id="profile-stat-purchases">₹0</div>
+                <div style="font-size: 0.76rem; color: #475569; font-weight: 700;">🛒 कुल खरीदारी</div>
+              </div>
+              <div class="profile-stat-box" style="background: #fff1f2; border-color: #fecdd3;">
+                <div style="font-size: 1.35rem; font-weight: 900; color: #be123c;" id="profile-stat-video">0 / 0</div>
+                <div style="font-size: 0.76rem; color: #475569; font-weight: 700;">🎥 वीडियो शेयर / व्यू</div>
+              </div>
+              <div class="profile-stat-box" style="background: #f0fdf4; border-color: #bbf7d0;">
+                <div style="font-size: 1.4rem; font-weight: 900; color: #15803d;" id="profile-stat-books">2</div>
+                <div style="font-size: 0.76rem; color: #475569; font-weight: 700;">📚 ई-बुक्स</div>
               </div>
             </div>
+            <div style="display:none;" id="profile-stat-wishlist">0</div>
+
+            <!-- Collapsible Page-Wise Share Links (Know More) -->
+            <details style="margin-top: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 14px;">
+              <summary style="cursor: pointer; font-weight: 800; font-size: 0.85rem; color: #0f172a; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                <span>🔗 पेज-वाइज शेयर लिंक (Know More)</span>
+                <span style="font-size: 0.75rem; color: #0284c7;">क्लिक करें ▼</span>
+              </summary>
+              <div id="profile-pagewise-share-list" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0;">
+                  <span>🏠 मुख्य पृष्ठ</span>
+                  <button type="button" onclick="window.openUniversalShareModal && window.openUniversalShareModal({title:'आरोग्यम इंडिया', url:'https://aarogyamindia.online/'})" style="background:#10b981; color:#fff; border:none; border-radius:6px; padding:4px 10px; font-weight:700; cursor:pointer;">शेयर</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0;">
+                  <span>📚 ई-बुक स्टोर</span>
+                  <button type="button" onclick="window.openUniversalShareModal && window.openUniversalShareModal({title:'आरोग्यम ई-बुक स्टोर', url:'https://aarogyamindia.online/ebooks/ebook.html'})" style="background:#10b981; color:#fff; border:none; border-radius:6px; padding:4px 10px; font-weight:700; cursor:pointer;">शेयर</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0;">
+                  <span>🎥 AarogyamTube</span>
+                  <button type="button" onclick="window.openUniversalShareModal && window.openUniversalShareModal({title:'AarogyamTube वीडियो', url:'https://aarogyamindia.online/tube.html'})" style="background:#10b981; color:#fff; border:none; border-radius:6px; padding:4px 10px; font-weight:700; cursor:pointer;">शेयर</button>
+                </div>
+              </div>
+            </details>
           </div>
 
           <!-- Membership Pass Card -->
@@ -621,6 +652,54 @@
       const msg = `🌾 *नमस्ते किसान भाई!* 🙏\n\nआरोग्यम इंडिया पर खेती की सभी टॉप ई-बुक्स, फसल डॉक्टर AI और खाद-दवा गाइड उपलब्ध हैं।\n\n👉 *नीचे दिए गए विशेष लिंक से जुड़ें और 20% तक की छूट पाएं:*\n${shareUrl}\n\nधन्यवाद!\n_आरोग्यम इंडिया_`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
+
+    // Live Universal Profile Activity KPI Loader (Zero Hardcoding)
+    (async function loadLiveProfileKpis() {
+      try {
+        const u = JSON.parse(localStorage.getItem('AI_USER') || '{}');
+        const sid = String(u.share_id || u.referral_code || '').trim().toUpperCase();
+        const uid = String(u.id || u.profile_id || '').trim();
+        const mob = String(u.mobile || '').replace(/\D/g, '').slice(-10);
+        if (!sid && !uid && !mob) return;
+
+        const SB_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
+        const SB_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
+        const hdrs = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Prefer': 'count=exact', 'Range': '0-0' };
+
+        const getCount = async (path) => {
+          const r = await fetch(SB_URL + '/rest/v1/' + path, { headers: hdrs });
+          const cr = r.headers.get('content-range');
+          return cr ? (parseInt(cr.split('/')[1], 10) || 0) : 0;
+        };
+
+        const [shares, clicks, vidShares, leads, vidViews] = await Promise.all([
+          sid ? getCount(`share_logs?or=(share_token.eq.${encodeURIComponent(sid)},referral_code.eq.${encodeURIComponent(sid)})&event_type=eq.share&select=id`) : 0,
+          sid ? getCount(`share_logs?or=(share_token.eq.${encodeURIComponent(sid)},referral_code.eq.${encodeURIComponent(sid)})&event_type=eq.click&select=id`) : 0,
+          sid ? getCount(`share_logs?or=(share_token.eq.${encodeURIComponent(sid)},referral_code.eq.${encodeURIComponent(sid)})&event_type=eq.share&asset_type=eq.video&select=id`) : 0,
+          uid ? getCount(`profiles?referred_by=eq.${encodeURIComponent(uid)}&select=id`) : 0,
+          mob ? getCount(`user_behavior_events?user_mobile=eq.${encodeURIComponent(mob)}&event_type=eq.video_view&select=id`) : 0
+        ]);
+
+        let totalPurchase = 0;
+        if (uid || mob) {
+          const pPath = uid
+            ? `purchases?user_id=eq.${encodeURIComponent(uid)}&select=amount`
+            : `purchases?mobile=eq.${encodeURIComponent(mob)}&select=amount`;
+          const pr = await fetch(SB_URL + '/rest/v1/' + pPath, { headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY } });
+          if (pr.ok) {
+            const rows = await pr.json();
+            if (Array.isArray(rows)) totalPurchase = rows.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          }
+        }
+
+        const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setEl('profile-stat-shares', shares);
+        setEl('profile-stat-clicks', clicks);
+        setEl('profile-stat-leads', leads);
+        setEl('profile-stat-purchases', '₹' + totalPurchase.toLocaleString('en-IN'));
+        setEl('profile-stat-video', `${vidShares} / ${vidViews}`);
+      } catch (_) {}
+    })();
   </script>
 </body>
 
