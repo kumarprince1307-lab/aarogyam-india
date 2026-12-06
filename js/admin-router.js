@@ -97,7 +97,7 @@ const ROUTES = {
       <div id="brain-pagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#94a3b8;font-size:0.85rem;"></div>
     </div>`;
     if (window.AIBrainAdmin) { window.AIBrainAdmin.refreshData(); }
-    else { const s = document.createElement('script'); s.src = '/js/admin-pages-ai-brain.js?v=20261207_v10'; document.body.appendChild(s); }
+    else { const s = document.createElement('script'); s.src = '/js/admin-pages-ai-brain.js?v=20261207_v11'; document.body.appendChild(s); }
   },
   'settings': () => import('./admin-pages-settings.js?v=2.0').then(m => m.initSettings()).catch(() => { }),
   'support': () => renderSupportModule(),

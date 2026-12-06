@@ -517,7 +517,8 @@
         const totalTubeSecs = topVideos.reduce((s, v) => s + Number(v.total_watch_seconds || 0), 0);
         const totalAudioSecs = readerStats.reduce((s, r) => s + Number(r.audio_seconds || 0), 0);
         const totalBrainSecs = allRows.reduce((s, r) => s + Number(r.total_engagement_secs || 0), 0);
-        const grandWebsiteSecs = totalPageSecs + totalTubeSecs + totalAudioSecs + totalBrainSecs;
+        // Use Math.max(totalPageSecs, totalBrainSecs) so 60s heartbeat never double-counts page & brain time
+        const grandWebsiteSecs = Math.max(totalPageSecs, totalBrainSecs) + totalTubeSecs + totalAudioSecs;
         const startOfToday = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();
         const todayWatchSecs = behaviorEvents
           .filter(e => e.created_at && new Date(e.created_at).getTime() >= startOfToday)
