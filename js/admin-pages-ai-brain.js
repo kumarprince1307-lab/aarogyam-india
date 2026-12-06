@@ -24,6 +24,59 @@
   let sakhiShowAll = false;
   let baselineSnapshot = null;
 
+  function formatHMS(secs) {
+    const s = Math.max(0, Math.round(Number(secs || 0)));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  }
+
+  function formatClockTime(ts) {
+    if (!ts) return '—';
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  }
+
+  function getUserDetailHref(objOrMob) {
+    if (!objOrMob) return '/admin/user-details.html';
+    const pid = typeof objOrMob === 'object' ? (objOrMob.profile_id || '') : '';
+    const mob = typeof objOrMob === 'object' ? (objOrMob.mobile || objOrMob.user_key || '') : String(objOrMob);
+    const idVal = pid || mob;
+    return `/admin/user-details.html?id=${encodeURIComponent(idVal)}&mobile=${encodeURIComponent(mob)}`;
+  }
+
+  function getUserTimingInfo(r) {
+    const mob = String(r.mobile || r.user_key || '').replace(/\D/g, '').slice(-10);
+    const uEvs = behaviorEvents.filter(e => {
+      const em = getEvMobile(e);
+      return (mob && em === mob) || (r.user_key && e.visitor_id === r.user_key);
+    });
+    let firstMs = r.last_signal_at ? new Date(r.last_signal_at).getTime() : 0;
+    let lastMs = firstMs;
+    let evDur = 0;
+    uEvs.forEach(e => {
+      const t = e.created_at ? new Date(e.created_at).getTime() : 0;
+      if (t) {
+        if (!firstMs || t < firstMs) firstMs = t;
+        if (!lastMs || t > lastMs) lastMs = t;
+      }
+      evDur += Number(e.duration_seconds || 0);
+    });
+    const spanSecs = (firstMs && lastMs && lastMs > firstMs) ? Math.round((lastMs - firstMs) / 1000) : 0;
+    const durSecs = Math.max(Number(r.total_engagement_secs || 0), evDur, spanSecs);
+    if (durSecs > 0 && lastMs && firstMs === lastMs) {
+      firstMs = lastMs - durSecs * 1000;
+    }
+    return {
+      arrivedStr: firstMs ? formatClockTime(firstMs) : '—',
+      stayedUntilStr: lastMs ? formatClockTime(lastMs) : '—',
+      durHMS: formatHMS(durSecs),
+      durSecs
+    };
+  }
+
   function formatBookNames(rawId) {
     if (!rawId) return 'अन्य ई-बुक';
     const str = String(rawId).trim();
@@ -289,6 +342,7 @@
         const uSurv = surveyMap.get(String(pr.id)) || surveyMap.get(m);
         const existing = byMob.get(m);
         if (existing) {
+          if (pr.id && !existing.profile_id) existing.profile_id = pr.id;
           const infDom = resolveDom(pr, sRow, purs, uSurv, existing);
           if (!existing.primary_domain || existing.primary_domain === 'agri' || existing.primary_domain === 'cold_start' || existing.primary_domain === 'omni') {
             existing.primary_domain = infDom;
@@ -303,6 +357,7 @@
           const infDom = resolveDom(pr, sRow, purs, uSurv, null);
           const row = {
             user_key: m,
+            profile_id: pr.id || null,
             mobile: m,
             user_name: pr.full_name || 'User ' + m,
             primary_domain: infDom,
@@ -495,10 +550,24 @@
               <option value="all" ${activeWindow==='all'?'selected':''}>🌐 All Time</option>
             </select>
           </div>
-          <div style="font-size:2.4rem;font-weight:900;color:#10b981;margin:6px 0;">${activeWindowRows.length}</div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin:6px 0;">
+            <div style="font-size:2.4rem;font-weight:900;color:#10b981;">${activeWindowRows.length}</div>
+            <div style="font-size:0.78rem;color:#fbbf24;font-weight:700;">⏱️ कुल: ${formatHMS(activeWindowRows.reduce((acc, r) => acc + getUserTimingInfo(r).durSecs, 0))}</div>
+          </div>
         </div>
-        <div style="max-height:130px;overflow-y:auto;border-top:1px solid #334155;padding-top:8px;font-size:0.8rem;">
-          ${activeWindowRows.slice(0, 5).map(r => `<div style="display:flex;justify-content:space-between;padding:4px 0;"><a href="/admin/user-details.html?mobile=${encodeURIComponent(r.mobile||r.user_key||'')}" target="_blank" style="color:#38bdf8;text-decoration:none;">${escapeHtml(r.user_name || r.mobile || 'Guest')}</a><span style="color:#94a3b8;">${escapeHtml(r.primary_domain || '—')}</span></div>`).join('') || '<div style="color:#64748b;">इस समय कोई लाइव यूज़र नहीं</div>'}
+        <div style="max-height:170px;overflow-y:auto;border-top:1px solid #334155;padding-top:8px;font-size:0.78rem;">
+          ${activeWindowRows.slice(0, 40).map(r => {
+            const tm = getUserTimingInfo(r);
+            return `<div style="padding:5px 0;border-bottom:1px solid rgba(51,65,85,0.45);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <a href="${getUserDetailHref(r)}" target="_blank" style="color:#38bdf8;text-decoration:none;font-weight:700;">${escapeHtml(r.user_name || r.mobile || 'Guest')} ↗</a>
+                <span style="color:#94a3b8;">${escapeHtml(r.primary_domain || '—')}</span>
+              </div>
+              <div style="color:#cbd5e1;font-size:0.72rem;margin-top:2px;">
+                🕒 आया: <strong>${tm.arrivedStr}</strong> • रहा: <strong>${tm.stayedUntilStr}</strong> • <span style="color:#10b981;font-weight:800;">⏱️ ${tm.durHMS}</span>
+              </div>
+            </div>`;
+          }).join('') || '<div style="color:#64748b;">इस समय कोई लाइव यूज़र नहीं</div>'}
         </div>
       </div>
     `;
@@ -627,8 +696,8 @@
         <div>
           <h3 style="margin:0 0 10px;color:#38bdf8;">🌐 सभी पेज विज़िट्स (${topPages.length})</h3>
           <div style="max-height:280px;overflow:auto;border:1px solid #334155;border-radius:10px;">
-            <table><thead><tr><th>पेज</th><th>विज़िट्स</th><th>कुल समय (s)</th></tr></thead>
-            <tbody>${topPages.map(p => `<tr><td>${escapeHtml(cleanPageName(p.page_key))}</td><td><strong>${p.visits || 0}</strong></td><td>${p.total_duration_seconds || p.total_seconds || 0}s</td></tr>`).join('') || '<tr><td colspan="3">कोई डेटा नहीं</td></tr>'}</tbody></table>
+            <table><thead><tr><th>पेज</th><th>विज़िट्स</th><th>कुल समय (HH:MM:SS)</th></tr></thead>
+            <tbody>${topPages.map(p => `<tr><td>${escapeHtml(cleanPageName(p.page_key))}</td><td><strong>${p.visits || 0}</strong></td><td>${formatHMS(p.total_duration_seconds || p.total_seconds || 0)}</td></tr>`).join('') || '<tr><td colspan="3">कोई डेटा नहीं</td></tr>'}</tbody></table>
           </div>
         </div>
         <div>
@@ -642,7 +711,7 @@
           <h3 style="margin:0 0 10px;color:#fbbf24;">📚 हाल की बुक खरीदारी (${allPurchases.length})</h3>
           <div style="max-height:280px;overflow:auto;border:1px solid #334155;border-radius:10px;">
             <table><thead><tr><th>यूज़र / मोबाइल</th><th>किताब</th><th>राशि</th><th>तारीख</th></tr></thead>
-            <tbody>${allPurchases.slice(0, 150).map(p => `<tr><td><a href="/admin/user-details.html?mobile=${encodeURIComponent(p.mobile || '')}" target="_blank" style="color:#38bdf8;text-decoration:none;">${escapeHtml(p.user_name || p.mobile || 'User')} ↗</a></td><td>${escapeHtml(p.book_title || '—')}</td><td style="color:#10b981;font-weight:700;">₹${Number(p.amount || 0)}</td><td>${p.created_at ? new Date(p.created_at).toLocaleDateString('hi-IN') : '—'}</td></tr>`).join('') || '<tr><td colspan="4">कोई खरीदारी नहीं</td></tr>'}</tbody></table>
+            <tbody>${allPurchases.slice(0, 150).map(p => `<tr><td><a href="${getUserDetailHref({ profile_id: p.profile_id, mobile: p.mobile })}" target="_blank" style="color:#38bdf8;text-decoration:none;">${escapeHtml(p.user_name || p.mobile || 'User')} ↗</a></td><td>${escapeHtml(p.book_title || '—')}</td><td style="color:#10b981;font-weight:700;">₹${Number(p.amount || 0)}</td><td>${p.created_at ? new Date(p.created_at).toLocaleDateString('hi-IN') : '—'}</td></tr>`).join('') || '<tr><td colspan="4">कोई खरीदारी नहीं</td></tr>'}</tbody></table>
           </div>
         </div>
       </div>`;
@@ -675,7 +744,7 @@
             const isG = !mob;
             const uLabel = ev.user_name || mob || ev.visitor_id || 'Guest';
             return `<tr>
-            <td>${isG ? `<span class="badge" style="background:#334155;color:#cbd5e1;">👤 ${escapeHtml(uLabel)}</span>` : `<a href="/admin/user-details.html?mobile=${encodeURIComponent(mob)}" target="_blank" style="color:#38bdf8;text-decoration:none;">${escapeHtml(uLabel)} ↗</a>`}</td>
+            <td>${isG ? `<span class="badge" style="background:#334155;color:#cbd5e1;">👤 ${escapeHtml(uLabel)}</span>` : `<a href="${getUserDetailHref({ profile_id: ev.profile_id, mobile: mob })}" target="_blank" style="color:#38bdf8;text-decoration:none;">${escapeHtml(uLabel)} ↗</a>`}</td>
             <td><span class="badge" style="background:#1e293b;color:#fbbf24;">${escapeHtml(ev.event_type || 'event')}</span></td>
             <td>${escapeHtml(ev.category || getEvDomain(ev) || '—')}</td>
             <td>${escapeHtml(ev.target_title || ev.target_id || '—')}</td>
@@ -839,7 +908,7 @@
         ['📚 सफल बुक खरीदारी (purchases)', bt.purchases || 0, curMetrics.tables.purchases],
         ['📖 रीडर प्रोग्रेस (reader_progress_stats)', bt.reader_progress_stats || 0, curMetrics.tables.reader_progress_stats],
         ['🌐 कुल पेज विज़िट्स', bt.page_visit_stats_visits || 0, curMetrics.tables.page_visit_stats_visits],
-        ['⏱️ कुल पेज समय (सेकंड)', bt.page_visit_stats_duration_secs || 0, curMetrics.tables.page_visit_stats_duration_secs],
+        ['⏱️ कुल पेज समय (HH:MM:SS)', bt.page_visit_stats_duration_secs || 0, curMetrics.tables.page_visit_stats_duration_secs, true],
         ['📺 AarogyamTube वीडियो व्यूज़', bt.tube_video_stats_views || 0, curMetrics.tables.tube_video_stats_views],
         ['📲 कुल शेयर लॉग्स (share_logs)', bt.share_logs || 0, curMetrics.tables.share_logs],
         ['⚡ कुल Behavior Events', bt.user_behavior_events || 0, curMetrics.tables.user_behavior_events],
@@ -859,7 +928,7 @@
             <button type="button" onclick="window.AIBrainAdmin.downloadCrossCheckReport()" class="btn-sm btn-reset">⬇️ Download Report (.json)</button>
           </div>
         </div>
-        ${mine ? `<div class="gauge-grid" style="margin-bottom:16px;"><div class="gauge-card"><div>स्वभाव</div><strong>${escapeHtml(mine.user_nature)}</strong></div><div class="gauge-card"><div>मुख्य विषय</div><strong style="color:#38bdf8;">${escapeHtml(mine.primary_domain)}</strong></div><div class="gauge-card"><div>सिग्नल / समय</div><strong style="color:#10b981;">${mine.signal_count} (${mine.total_engagement_secs}s)</strong></div><div class="gauge-card"><div>ताज़ा विषय</div><strong style="color:#fbbf24;">${escapeHtml((mine.top_topics || []).join(', ') || '—')}</strong></div></div>` : ''}
+        ${mine ? `<div class="gauge-grid" style="margin-bottom:16px;"><div class="gauge-card"><div>स्वभाव</div><strong>${escapeHtml(mine.user_nature)}</strong></div><div class="gauge-card"><div>मुख्य विषय</div><strong style="color:#38bdf8;">${escapeHtml(mine.primary_domain)}</strong></div><div class="gauge-card"><div>सिग्नल / समय</div><strong style="color:#10b981;">${mine.signal_count} (${formatHMS(mine.total_engagement_secs)})</strong></div><div class="gauge-card"><div>ताज़ा विषय</div><strong style="color:#fbbf24;">${escapeHtml((mine.top_topics || []).join(', ') || '—')}</strong></div></div>` : ''}
         <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <strong style="color:#fbbf24;">📊 Cross-Check Report: बेसलाइन (${escapeHtml(base.label || base.captured_at_ist || '07-Dec-2026')}) बनाम अभी का लाइव डेटा</strong>
@@ -868,10 +937,13 @@
           <div style="overflow-x:auto;">
             <table style="width:100%;font-size:0.84rem;border-collapse:collapse;">
               <thead><tr style="color:#94a3b8;border-bottom:1px solid #334155;"><th style="padding:8px;">मेट्रिक</th><th style="padding:8px;">सेव बेसलाइन</th><th style="padding:8px;">अभी का लाइव</th><th style="padding:8px;">अंतर (कल की बढ़ोतरी)</th></tr></thead>
-              <tbody>${cmpRows.map(([lbl, bVal, cVal]) => {
+              <tbody>${cmpRows.map(([lbl, bVal, cVal, isTime]) => {
                 const diff = Number(cVal || 0) - Number(bVal || 0);
                 const diffCol = diff > 0 ? '#10b981' : (diff < 0 ? '#f43f5e' : '#94a3b8');
-                return `<tr style="border-bottom:1px solid #1e293b;"><td style="padding:8px;">${lbl}</td><td style="padding:8px;color:#cbd5e1;">${bVal}</td><td style="padding:8px;font-weight:800;color:#38bdf8;">${cVal}</td><td style="padding:8px;font-weight:800;color:${diffCol};">${diff > 0 ? '+' + diff : diff}</td></tr>`;
+                const bTxt = isTime ? formatHMS(bVal) : bVal;
+                const cTxt = isTime ? formatHMS(cVal) : cVal;
+                const dTxt = isTime ? ((diff >= 0 ? '+' : '-') + formatHMS(Math.abs(diff))) : (diff > 0 ? '+' + diff : diff);
+                return `<tr style="border-bottom:1px solid #1e293b;"><td style="padding:8px;">${lbl}</td><td style="padding:8px;color:#cbd5e1;">${bTxt}</td><td style="padding:8px;font-weight:800;color:#38bdf8;">${cTxt}</td><td style="padding:8px;font-weight:800;color:${diffCol};">${dTxt}</td></tr>`;
               }).join('')}</tbody>
             </table>
           </div>
@@ -907,9 +979,10 @@
         const sakhi = sakhiMap[m];
         const purs = purchaseMap[m] || [];
         const rawMsg = (tpls[r.primary_domain] || tpls.agri).replace(/\{name\}/g, r.user_name || 'किसान भाई');
+        const tm = getUserTimingInfo(r);
         return `<tr>
           <td><input type="checkbox" class="main-usr-chk" value="${escapeHtml(m)}"></td>
-          <td><a href="/admin/user-details.html?mobile=${encodeURIComponent(r.mobile || '')}" target="_blank" style="color:#38bdf8;text-decoration:none;font-weight:800;">${escapeHtml(r.user_name || 'Guest')} ↗</a><br><span style="color:#94a3b8;font-size:0.78rem;">${escapeHtml(r.mobile || r.user_key)}</span></td>
+          <td><a href="${getUserDetailHref(r)}" target="_blank" style="color:#38bdf8;text-decoration:none;font-weight:800;">${escapeHtml(r.user_name || 'Guest')} ↗</a><br><span style="color:#94a3b8;font-size:0.78rem;">${escapeHtml(r.mobile || r.user_key)}</span><br><span style="color:#64748b;font-size:0.72rem;">🕒 ${tm.arrivedStr} → ${tm.stayedUntilStr} (⏱️ ${tm.durHMS})</span></td>
           <td><span class="badge" style="background:#1e3a8a;color:#93c5fd;">${escapeHtml(r.user_nature)}</span><br><span style="font-size:0.75rem;color:#94a3b8;">🌾${r.score_agri} 🐄${r.score_dairy} 🩺${r.score_health} 💼${r.score_business}</span></td>
           <td style="font-size:0.78rem;color:#cbd5e1;">${sakhi ? `${sakhi.interaction_count || 1} सवाल: "${escapeHtml(sakhi.last_query_topic || '')}"` : '—'}</td>
           <td style="font-size:0.78rem;color:#10b981;">${purs.length ? escapeHtml(purs.slice(0,2).join(', ')) : 'कोई नहीं'}</td>
@@ -1060,7 +1133,7 @@
           <table><thead><tr><th><input type="checkbox" checked onchange="document.querySelectorAll('.dd-chk').forEach(c=>c.checked=this.checked)"></th><th>नाम</th><th>मोबाइल / ID</th><th>विषय / स्रोत</th><th>एक्शन</th></tr></thead>
           <tbody>${matchedUsers.slice(0, 100).map(u => `<tr>
             <td><input type="checkbox" class="dd-chk" value="${escapeHtml(u.mobile)}" checked></td>
-            <td><a href="/admin/user-details.html?mobile=${encodeURIComponent(u.mobile || '')}" target="_blank" style="color:#38bdf8;text-decoration:none;font-weight:700;">${escapeHtml(u.user_name || 'User')} ↗</a></td>
+            <td><a href="${getUserDetailHref(u)}" target="_blank" style="color:#38bdf8;text-decoration:none;font-weight:700;">${escapeHtml(u.user_name || 'User')} ↗</a></td>
             <td>${escapeHtml(u.mobile)}</td>
             <td>${escapeHtml(u.primary_domain || u.book_title || '—')}</td>
             <td><a href="tel:${escapeHtml(u.mobile)}" class="btn-sm btn-call">📞 Call</a></td>

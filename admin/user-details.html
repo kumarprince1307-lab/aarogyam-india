@@ -17,10 +17,20 @@
         <h2>User Details</h2>
         <p>Inspect a single customer journey and profile history.</p>
       </section>
-      <div id="user-details-content" class="admin-card"></div>
+      <div id="page-content" class="admin-card">
+        <div id="user-details-content" class="admin-loading">Loading user details…</div>
+      </div>
     </main>
   </div>
-  <script type="module" src="../js/admin-main.js?v=20261124_v35_solid"></script>
-  <script type="module" src="../js/admin-pages-user-details.js"></script>
+  <script type="module" src="../js/admin-main.js?v=20261207_v48"></script>
+  <script type="module">
+    import { initUserDetails } from '../js/admin-pages-user-details.js?v=20261207_v48';
+    const start = () => {
+      if (window.dbClient) { initUserDetails(); return; }
+      setTimeout(start, 120);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+  </script>
 </body>
 </html>

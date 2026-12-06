@@ -935,19 +935,19 @@ function renderEditProfileModalHtml() {
 export async function initUserDetails() {
   initAdminLayout('User Details', 'Inspect an individual customer profile with full UCAS integration.');
 
-  const content = document.getElementById('page-content');
+  const content = document.getElementById('page-content') || document.getElementById('user-details-content');
   if (!content) return;
 
-  // Multi-source extraction of user ID (Hash, URL Search, or SessionStorage)
+  // Multi-source extraction of user ID or mobile (Hash, URL Search, or SessionStorage)
   let userId = null;
   const hash = window.location.hash || '';
   if (hash.includes('?')) {
     const hashParams = new URLSearchParams(hash.substring(hash.indexOf('?')));
-    userId = hashParams.get('id') || hashParams.get('userId') || hashParams.get('user_id');
+    userId = hashParams.get('id') || hashParams.get('userId') || hashParams.get('user_id') || hashParams.get('mobile');
   }
   if (!userId) {
     const searchParams = new URLSearchParams(window.location.search || '');
-    userId = searchParams.get('id') || searchParams.get('userId') || searchParams.get('user_id');
+    userId = searchParams.get('id') || searchParams.get('userId') || searchParams.get('user_id') || searchParams.get('mobile');
   }
   if (userId) {
     sessionStorage.setItem('admin_last_viewed_user_id', userId);
