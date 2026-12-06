@@ -542,7 +542,7 @@
       <div class="chart-card" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div style="font-size:0.75rem;color:#94a3b8;font-weight:800;letter-spacing:0.5px;">ACTIVE USERS</div>
+            <div style="font-size:0.74rem;color:#94a3b8;font-weight:800;letter-spacing:0.5px;">${activeWindow==='30m'?'ACTIVE USERS IN LAST 30 MINUTES':(activeWindow==='today'?'ACTIVE USERS TODAY':(activeWindow==='7'?'ACTIVE USERS (7 DAYS)':'ACTIVE USERS (ALL TIME)'))}</div>
             <select onchange="window.AIBrainAdmin.setActiveWindow(this.value)" style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px 8px;font-size:0.75rem;">
               <option value="today" ${activeWindow==='today'?'selected':''}>📅 Today (आज)</option>
               <option value="30m" ${activeWindow==='30m'?'selected':''}>⏱️ Last 30 Min</option>
@@ -550,12 +550,62 @@
               <option value="all" ${activeWindow==='all'?'selected':''}>🌐 All Time</option>
             </select>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin:6px 0;">
-            <div style="font-size:2.4rem;font-weight:900;color:#10b981;">${activeWindowRows.length}</div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 6px;">
+            <div style="font-size:2.2rem;font-weight:900;color:#10b981;">${activeWindowRows.length}</div>
             <div style="font-size:0.78rem;color:#fbbf24;font-weight:700;">⏱️ कुल: ${formatHMS(activeWindowRows.reduce((acc, r) => acc + getUserTimingInfo(r).durSecs, 0))}</div>
           </div>
+          ${(() => {
+            const buckets = [];
+            if (activeWindow === '30m') {
+              for (let i = 29; i >= 0; i--) {
+                const bEnd = nowMs - i * 60000;
+                const bStart = bEnd - 60000;
+                const cnt = allRows.filter(r => { const t = r.last_signal_at ? new Date(r.last_signal_at).getTime() : 0; return t >= bStart && t < bEnd; }).length
+                  + behaviorEvents.filter(e => { const t = e.created_at ? new Date(e.created_at).getTime() : 0; return t >= bStart && t < bEnd; }).length;
+                buckets.push({ label: formatClockTime(bEnd), val: cnt });
+              }
+            } else if (activeWindow === 'today') {
+              const curHr = new Date().getHours();
+              for (let h = 0; h <= curHr; h++) {
+                const hStart = startTodayMs + h * 3600000;
+                const hEnd = hStart + 3600000;
+                const cnt = activeWindowRows.filter(r => { const t = new Date(r.last_signal_at).getTime(); return t >= hStart && t < hEnd; }).length;
+                buckets.push({ label: `${String(h).padStart(2, '0')}:00`, val: cnt });
+              }
+            } else if (activeWindow === '7') {
+              for (let d = 6; d >= 0; d--) {
+                const ds = new Date(); ds.setHours(0, 0, 0, 0); ds.setDate(ds.getDate() - d);
+                const de = ds.getTime() + 86400000;
+                const cnt = activeWindowRows.filter(r => { const t = new Date(r.last_signal_at).getTime(); return t >= ds.getTime() && t < de; }).length;
+                buckets.push({ label: `${ds.getDate()}/${ds.getMonth()+1}`, val: cnt });
+              }
+            } else {
+              for (let m = 11; m >= 0; m--) {
+                const ms = new Date(); ms.setHours(0,0,0,0); ms.setDate(1); ms.setMonth(ms.getMonth() - m);
+                const me = new Date(ms); me.setMonth(me.getMonth() + 1);
+                const cnt = activeWindowRows.filter(r => { const t = new Date(r.last_signal_at).getTime(); return t >= ms.getTime() && t < me.getTime(); }).length;
+                buckets.push({ label: `${ms.getMonth()+1}/${String(ms.getFullYear()).slice(-2)}`, val: cnt });
+              }
+            }
+            const maxB = Math.max(1, ...buckets.map(b => b.val));
+            const subLbl = activeWindow === '30m' ? 'ACTIVE USERS PER MINUTE' : (activeWindow === 'today' ? 'ACTIVE USERS PER HOUR (आज)' : (activeWindow === '7' ? 'ACTIVE USERS PER DAY' : 'ACTIVE USERS TIMELINE'));
+            return `<div style="margin-bottom:8px;">
+              <div style="font-size:0.68rem;color:#94a3b8;font-weight:700;margin-bottom:4px;letter-spacing:0.4px;">${subLbl}</div>
+              <div style="display:flex;align-items:flex-end;gap:2px;height:46px;padding-bottom:2px;border-bottom:1px solid #334155;">
+                ${buckets.map(b => {
+                  const pct = b.val > 0 ? Math.max(18, Math.round((b.val / maxB) * 100)) : 8;
+                  const bg = b.val > 0 ? '#2563eb' : '#1e293b';
+                  return `<div title="${escapeHtml(b.label)} — ${b.val} active" style="flex:1;height:${pct}%;background:${bg};border-radius:2px 2px 0 0;min-width:3px;transition:height 0.25s;"></div>`;
+                }).join('')}
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.65rem;color:#64748b;margin-top:2px;">
+                <span>${buckets[0]?.label || ''}</span>
+                <span>${buckets[buckets.length - 1]?.label || ''}</span>
+              </div>
+            </div>`;
+          })()}
         </div>
-        <div style="max-height:170px;overflow-y:auto;border-top:1px solid #334155;padding-top:8px;font-size:0.78rem;">
+        <div style="max-height:155px;overflow-y:auto;padding-top:4px;font-size:0.78rem;">
           ${activeWindowRows.slice(0, 40).map(r => {
             const tm = getUserTimingInfo(r);
             return `<div style="padding:5px 0;border-bottom:1px solid rgba(51,65,85,0.45);">
