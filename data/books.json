@@ -807,14 +807,7 @@
       "thumbnail": "/images/books/bk017-cover.webp",
       "banner": "/images/banners/bk017-hero-banner.webp",
       "status": "active",
-      "publish_targets": [
-        "ebook_store",
-        "category_page",
-        "my_library",
-        "home_page",
-        "home_hero",
-        "download_funnel"
-      ],
+      "publish_targets": [],
       "store_badge": "best_seller",
       "badge": "best_seller",
       "isComingSoon": false,
@@ -834,6 +827,7 @@
       "og_image_landscape": "/images/books/bk017-og.webp",
       "audio_layer": {
         "enabled": true,
+        "autoplay": true,
         "badge_tag": "🌾 देश की पहली क्रांतिकारी कृषि ऑडियो बुक EBOOK + AUDIO",
         "main_heading": "अब यह सिर्फ ई-बुक नहीं, खेती की समस्याओं की सम्पूर्ण ऑडियो बुक है!",
         "main_subtitle": "⚡ “गेहूँ की खेती की पूरी जानकारी — बुवाई से कटाई तक, फुटाव बढ़ाने, रोग-कीट की पहचान और उनके प्रबंधन, सिंचाई, खाद-पोषण, खरपतवार, मौसम, कटाई-भंडारण और बेहतर उत्पादन से जुड़ी जरूरी जानकारी एक ही किताब में।",
@@ -886,7 +880,7 @@
       "landingPage": "/ebooks/book-landing.html?id=BK017",
       "checkoutPage": "/ebooks/checkout.html",
       "readerPage": "/ebooks/reader.html",
-      "updated_at": "2026-10-22T16:22:02.512Z",
+      "updated_at": "2026-12-06T04:41:08.996Z",
       "admin_edited": true,
       "hasWebpPages": true,
       "pageImagesPath": "images/books/BK017"
