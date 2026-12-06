@@ -64,7 +64,7 @@
       }
       evDur += Number(e.duration_seconds || 0);
     });
-    const spanSecs = (firstMs && lastMs && lastMs > firstMs) ? Math.round((lastMs - firstMs) / 1000) : 0;
+    const spanSecs = (firstMs && lastMs && lastMs > firstMs && (lastMs - firstMs) <= 1800000) ? Math.round((lastMs - firstMs) / 1000) : 0;
     const durSecs = Math.max(Number(r.total_engagement_secs || 0), evDur, spanSecs);
     if (durSecs > 0 && lastMs && firstMs === lastMs) {
       firstMs = lastMs - durSecs * 1000;
@@ -168,6 +168,21 @@
     } catch (_) { return DEFAULT_TEMPLATES; }
   }
 
+  async function fetchAllSupabaseRows(urlWithQuery, hdrs) {
+    const out = [];
+    const pageSize = 1000;
+    for (let offset = 0; offset < 50000; offset += pageSize) {
+      const sep = urlWithQuery.includes('?') ? '&' : '?';
+      const res = await fetch(`${urlWithQuery}${sep}limit=${pageSize}&offset=${offset}`, { headers: hdrs }).catch(() => null);
+      if (!res || !res.ok) break;
+      const chunk = await res.json();
+      if (!Array.isArray(chunk) || chunk.length === 0) break;
+      out.push(...chunk);
+      if (chunk.length < pageSize) break;
+    }
+    return out;
+  }
+
   async function fetchAllData(forceFresh = false) {
     let token = SB_KEY;
     try {
@@ -175,19 +190,19 @@
       if (sess?.data?.session?.access_token) token = sess.data.session.access_token;
     } catch (_) {}
     const hdrs = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token };
-    const [bRes, pRes, vRes, wRes, sRes, purRes, rRes, evRes, profRes, survRes, bkRes, shRes, baseRes] = await Promise.all([
-      fetch(`${SB_URL}/rest/v1/user_ai_brain?order=last_signal_at.desc&limit=1000`, { headers: hdrs }),
-      fetch(`${SB_URL}/rest/v1/page_visit_stats?order=visits.desc&limit=200`, { headers: hdrs }),
-      fetch(`${SB_URL}/rest/v1/tube_video_stats?order=views.desc&limit=200`, { headers: hdrs }),
+    const [bData, pData, vData, wRes, sData, purData, rData, evData, profData, survData, bkRes, shData, baseRes] = await Promise.all([
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/user_ai_brain?order=last_signal_at.desc`, hdrs),
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/page_visit_stats?order=visits.desc`, hdrs),
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/tube_video_stats?order=views.desc`, hdrs),
       fetch('/data/webinar-recordings.json').catch(() => null),
-      fetch(`${SB_URL}/rest/v1/sakhi_user_insights?select=user_key,profile_id,mobile,user_name,primary_domain,last_query_topic,interaction_count,recommended_ebook,last_active_at,created_at&order=last_active_at.desc&limit=1000`, { headers: hdrs }).catch(() => null),
-      fetch(`${SB_URL}/rest/v1/purchases?select=id,profile_id,book_id,amount,payment_status,purchase_date,created_at&order=purchase_date.desc&limit=1000`, { headers: hdrs }).catch(() => null),
-      fetch(`${SB_URL}/rest/v1/reader_progress_stats?order=last_read_at.desc&limit=400`, { headers: hdrs }).catch(() => null),
-      fetch(`${SB_URL}/rest/v1/user_behavior_events?select=id,visitor_id,profile_id,user_mobile,user_name,event_type,target_id,target_title,category,duration_seconds,page_path,created_at&order=created_at.desc&limit=1000`, { headers: hdrs }).catch(() => null),
-      fetch(`${SB_URL}/rest/v1/profiles?select=id,full_name,mobile,interest,occupation,registration_source,created_at&limit=1000`, { headers: hdrs }).catch(() => null),
-      fetch(`${SB_URL}/rest/v1/surveys?select=id,profile_id,name,mobile,selected_categories,category_answers,created_at&order=created_at.desc&limit=500`, { headers: hdrs }).catch(() => null),
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/sakhi_user_insights?select=user_key,profile_id,mobile,user_name,primary_domain,last_query_topic,interaction_count,recommended_ebook,last_active_at,created_at&order=last_active_at.desc`, hdrs),
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/purchases?select=id,profile_id,book_id,amount,payment_status,purchase_date,created_at&order=purchase_date.desc`, hdrs),
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/reader_progress_stats?order=last_read_at.desc`, hdrs),
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/user_behavior_events?select=id,visitor_id,profile_id,user_mobile,user_name,event_type,target_id,target_title,category,duration_seconds,page_path,created_at&order=created_at.desc`, hdrs),
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/profiles?select=id,full_name,mobile,interest,occupation,registration_source,created_at`, hdrs),
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/surveys?select=id,profile_id,name,mobile,selected_categories,category_answers,created_at&order=created_at.desc`, hdrs),
       fetch('/data/books.json').catch(() => null),
-      fetch(`${SB_URL}/rest/v1/share_logs?select=share_token,referral_code,event_type,asset_type,asset_id,asset_title,created_at&order=created_at.desc&limit=1000`, { headers: hdrs }).catch(() => null),
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/share_logs?select=share_token,referral_code,event_type,asset_type,asset_id,asset_title,created_at&order=created_at.desc`, hdrs),
       fetch('/data/brain-baseline-2026-12-07.json').catch(() => null)
     ]);
     try {
@@ -195,18 +210,12 @@
       if (localSnap && localSnap.tables) baselineSnapshot = localSnap;
       else if (baseRes && baseRes.ok) baselineSnapshot = await baseRes.json();
     } catch (_) {}
-    allRows = bRes.ok ? await bRes.json() : [];
-    topPages = pRes.ok ? await pRes.json() : [];
-    topVideos = vRes.ok ? await vRes.json() : [];
-    readerStats = (rRes && rRes.ok) ? await rRes.json() : [];
-    behaviorEvents = (evRes && evRes.ok) ? await evRes.json() : [];
-    shareLogs = (shRes && shRes.ok) ? await shRes.json() : [];
-    if (!Array.isArray(allRows)) allRows = [];
-    if (!Array.isArray(topPages)) topPages = [];
-    if (!Array.isArray(topVideos)) topVideos = [];
-    if (!Array.isArray(readerStats)) readerStats = [];
-    if (!Array.isArray(behaviorEvents)) behaviorEvents = [];
-    if (!Array.isArray(shareLogs)) shareLogs = [];
+    allRows = Array.isArray(bData) ? bData : [];
+    topPages = Array.isArray(pData) ? pData : [];
+    topVideos = Array.isArray(vData) ? vData : [];
+    readerStats = Array.isArray(rData) ? rData : [];
+    behaviorEvents = Array.isArray(evData) ? evData : [];
+    shareLogs = Array.isArray(shData) ? shData : [];
 
     bookTitleMap = {};
     const autoSeedPool = [];
@@ -272,39 +281,29 @@
     } catch (_) {}
 
     sakhiMap = {};
-    sakhiList = [];
-    if (sRes && sRes.ok) {
-      const sData = await sRes.json();
-      sakhiList = (Array.isArray(sData) ? sData : []).filter(s => s.user_key !== '__SAKHI_GLOBAL_CONFIG__');
-      sakhiList.forEach(s => {
-        const m = String(s.mobile || '').replace(/\D/g, '').slice(-10);
-        if (m.length === 10) sakhiMap[m] = s;
-        if (s.profile_id) sakhiMap[String(s.profile_id)] = s;
-        if (s.user_key && !sakhiMap[s.user_key]) sakhiMap[s.user_key] = s;
-      });
-    }
+    sakhiList = (Array.isArray(sData) ? sData : []).filter(s => s.user_key !== '__SAKHI_GLOBAL_CONFIG__');
+    sakhiList.forEach(s => {
+      const m = String(s.mobile || '').replace(/\D/g, '').slice(-10);
+      if (m.length === 10) sakhiMap[m] = s;
+      if (s.profile_id) sakhiMap[String(s.profile_id)] = s;
+      if (s.user_key && !sakhiMap[s.user_key]) sakhiMap[s.user_key] = s;
+    });
 
     const surveyMap = new Map();
-    if (survRes && survRes.ok) {
-      const sRows = await survRes.json();
-      (Array.isArray(sRows) ? sRows : []).forEach(sv => {
-        if (sv.profile_id) surveyMap.set(String(sv.profile_id), sv);
-        const m = String(sv.mobile || '').replace(/\D/g, '').slice(-10);
-        if (m.length === 10) surveyMap.set(m, sv);
-      });
-    }
+    (Array.isArray(survData) ? survData : []).forEach(sv => {
+      if (sv.profile_id) surveyMap.set(String(sv.profile_id), sv);
+      const m = String(sv.mobile || '').replace(/\D/g, '').slice(-10);
+      if (m.length === 10) surveyMap.set(m, sv);
+    });
 
-    if (purRes && purRes.ok) {
-      const pData = await purRes.json();
-      allPurchases = (Array.isArray(pData) ? pData : []).filter(p => !p.payment_status || p.payment_status === 'success');
-      purchaseMap = {};
-      allPurchases.forEach(p => {
-        const m = String(p.profile_id || p.mobile || '');
-        if (!m) return;
-        if (!purchaseMap[m]) purchaseMap[m] = [];
-        purchaseMap[m].push(p.book_id || p.book_title || `₹${p.amount || 0}`);
-      });
-    }
+    allPurchases = (Array.isArray(purData) ? purData : []).filter(p => !p.payment_status || p.payment_status === 'success');
+    purchaseMap = {};
+    allPurchases.forEach(p => {
+      const m = String(p.profile_id || p.mobile || '');
+      if (!m) return;
+      if (!purchaseMap[m]) purchaseMap[m] = [];
+      purchaseMap[m].push(p.book_id || p.book_title || `₹${p.amount || 0}`);
+    });
 
     const resolveDom = (pr, sRow, purs, uSurv, bRow) => {
       const purStr = (purs || []).join(',').toLowerCase();
@@ -329,10 +328,9 @@
       }
     });
 
-    // Merge all 550+ profiles into allRows so historical users & purchases are included
-    if (profRes && profRes.ok) {
-      const profs = await profRes.json();
-      (Array.isArray(profs) ? profs : []).forEach(pr => {
+    // Merge ALL profiles into allRows so historical users & purchases are included
+    if (Array.isArray(profData)) {
+      profData.forEach(pr => {
         if (pr.id) profileMapById[pr.id] = pr;
         const m = String(pr.mobile || '').replace(/\D/g, '').slice(-10);
         if (!m || m.length < 10) return;
@@ -459,7 +457,48 @@
   }
 
   function renderHeroGA(rows, evs, purs) {
+    const timeBanner = document.getElementById('brain-total-time-banner');
     const el = document.getElementById('brain-hero-ga');
+    if (timeBanner) {
+      if (currentTab !== 'overview') {
+        timeBanner.style.display = 'none';
+      } else {
+        timeBanner.style.display = 'block';
+        const totalPageSecs = topPages.reduce((s, p) => s + Number(p.total_duration_seconds || p.total_seconds || 0), 0);
+        const totalTubeSecs = topVideos.reduce((s, v) => s + Number(v.total_watch_seconds || 0), 0);
+        const totalAudioSecs = readerStats.reduce((s, r) => s + Number(r.audio_seconds || 0), 0);
+        const totalBrainSecs = allRows.reduce((s, r) => s + Number(r.total_engagement_secs || 0), 0);
+        const grandWebsiteSecs = totalPageSecs + totalTubeSecs + totalAudioSecs + totalBrainSecs;
+        const totalHrs = grandWebsiteSecs / 3600;
+        const pct1000 = Math.min(100, Math.round((totalHrs / 1000) * 1000) / 10);
+        const reached = totalHrs >= 1000;
+        timeBanner.innerHTML = `
+          <div style="background:linear-gradient(135deg,#0f172a,#1e1b4b);border:1.5px solid ${reached ? '#10b981' : '#3b82f6'};border-radius:16px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;box-shadow:0 8px 25px rgba(0,0,0,0.35);">
+            <div>
+              <div style="font-size:0.78rem;color:#93c5fd;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;">🏆 संपूर्ण वेबसाइट कुल एंगेजमेंट टाइम (100% REAL LIVE TIMER)</div>
+              <div style="font-size:2.35rem;font-weight:900;color:${reached ? '#10b981' : '#fbbf24'};font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:4px 0;letter-spacing:1px;">
+                ${formatHMS(grandWebsiteSecs)} <span style="font-size:0.95rem;color:#cbd5e1;font-family:system-ui;">(${totalHrs.toFixed(1)} घंटे / 1,000+ घंटे लक्ष्य)</span>
+              </div>
+              <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.78rem;color:#cbd5e1;margin-top:4px;">
+                <span>🌐 पेज समय: <strong style="color:#38bdf8;">${formatHMS(totalPageSecs)}</strong></span>
+                <span>📺 Tube वॉच: <strong style="color:#f43f5e;">${formatHMS(totalTubeSecs)}</strong></span>
+                <span>📖 ऑडियो बुक: <strong style="color:#a855f7;">${formatHMS(totalAudioSecs)}</strong></span>
+                <span>🧠 ब्रेन सिग्नल: <strong style="color:#10b981;">${formatHMS(totalBrainSecs)}</strong></span>
+              </div>
+            </div>
+            <div style="min-width:240px;flex:1;max-width:360px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;margin-bottom:6px;">
+                <span style="color:#fde047;">🎯 1,000+ घंटे प्रमोशन माइलस्टोन</span>
+                <span style="color:${reached ? '#10b981' : '#38bdf8'};">${reached ? '🎉 1000+ घंटे पूरे! प्रमोशन करें!' : pct1000 + '% (' + Math.max(0, 1000 - totalHrs).toFixed(1) + 'h बाकी)'}</span>
+              </div>
+              <div style="height:12px;background:#020617;border-radius:99px;overflow:hidden;border:1px solid #334155;">
+                <div style="height:100%;width:${Math.max(2, pct1000)}%;background:linear-gradient(90deg,#3b82f6,#10b981);border-radius:99px;"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
     if (!el) return;
     if (currentTab !== 'overview') { el.style.display = 'none'; return; }
     el.style.display = 'grid';
@@ -606,7 +645,7 @@
           })()}
         </div>
         <div style="max-height:155px;overflow-y:auto;padding-top:4px;font-size:0.78rem;">
-          ${activeWindowRows.slice(0, 40).map(r => {
+          ${activeWindowRows.map(r => {
             const tm = getUserTimingInfo(r);
             return `<div style="padding:5px 0;border-bottom:1px solid rgba(51,65,85,0.45);">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -761,7 +800,7 @@
           <h3 style="margin:0 0 10px;color:#fbbf24;">📚 हाल की बुक खरीदारी (${allPurchases.length})</h3>
           <div style="max-height:280px;overflow:auto;border:1px solid #334155;border-radius:10px;">
             <table><thead><tr><th>यूज़र / मोबाइल</th><th>किताब</th><th>राशि</th><th>तारीख</th></tr></thead>
-            <tbody>${allPurchases.slice(0, 150).map(p => `<tr><td><a href="${getUserDetailHref({ profile_id: p.profile_id, mobile: p.mobile })}" target="_blank" style="color:#38bdf8;text-decoration:none;">${escapeHtml(p.user_name || p.mobile || 'User')} ↗</a></td><td>${escapeHtml(p.book_title || '—')}</td><td style="color:#10b981;font-weight:700;">₹${Number(p.amount || 0)}</td><td>${p.created_at ? new Date(p.created_at).toLocaleDateString('hi-IN') : '—'}</td></tr>`).join('') || '<tr><td colspan="4">कोई खरीदारी नहीं</td></tr>'}</tbody></table>
+            <tbody>${allPurchases.map(p => `<tr><td><a href="${getUserDetailHref({ profile_id: p.profile_id, mobile: p.mobile })}" target="_blank" style="color:#38bdf8;text-decoration:none;">${escapeHtml(p.user_name || p.mobile || 'User')} ↗</a></td><td>${escapeHtml(p.book_title || '—')}</td><td style="color:#10b981;font-weight:700;">₹${Number(p.amount || 0)}</td><td>${p.created_at ? new Date(p.created_at).toLocaleDateString('hi-IN') : '—'}</td></tr>`).join('') || '<tr><td colspan="4">कोई खरीदारी नहीं</td></tr>'}</tbody></table>
           </div>
         </div>
       </div>`;
@@ -789,7 +828,7 @@
         </div>
         <div style="max-height:420px;overflow:auto;border:1px solid #334155;border-radius:10px;">
           <table><thead><tr><th>यूज़र / मोबाइल</th><th>गतिविधि</th><th>विषय</th><th>लक्ष्य</th><th>समय</th></tr></thead>
-          <tbody>${filteredEv.slice(0, 150).map(ev => {
+          <tbody>${filteredEv.map(ev => {
             const mob = getEvMobile(ev);
             const isG = !mob;
             const uLabel = ev.user_name || mob || ev.visitor_id || 'Guest';
@@ -1125,7 +1164,7 @@
         allRows.filter(r => !r.mobile || String(r.mobile).length < 10).forEach(r => {
           guestItems.push({ label: r.user_key || 'Guest', domain: r.primary_domain || '—', detail: `${r.signal_count || 1} सिग्नल • ${(r.top_topics || []).join(', ') || '—'}` });
         });
-        behaviorEvents.filter(e => isGuestEv(e)).slice(0, 60).forEach(e => {
+        behaviorEvents.filter(e => isGuestEv(e)).forEach(e => {
           guestItems.push({ label: e.visitor_id || 'Guest', domain: e.category || getEvDomain(e), detail: `${e.event_type}: ${e.target_title || e.target_id || e.page_path || '—'}` });
         });
       } else {
@@ -1162,7 +1201,7 @@
           });
         }
         if (type === 'event' && key === 'promo_share') {
-          shareLogs.filter(s => s.event_type === 'share').slice(0, 50).forEach(s => {
+          shareLogs.filter(s => s.event_type === 'share').forEach(s => {
             guestItems.push({ label: s.share_token || s.referral_code || 'Share', domain: s.asset_type || 'share', detail: s.asset_title || s.asset_id || 'Shared Link' });
           });
         }
@@ -1181,13 +1220,13 @@
         </div>
         <div style="max-height:260px;overflow:auto;">
           <table><thead><tr><th><input type="checkbox" checked onchange="document.querySelectorAll('.dd-chk').forEach(c=>c.checked=this.checked)"></th><th>नाम</th><th>मोबाइल / ID</th><th>विषय / स्रोत</th><th>एक्शन</th></tr></thead>
-          <tbody>${matchedUsers.slice(0, 100).map(u => `<tr>
+          <tbody>${matchedUsers.map(u => `<tr>
             <td><input type="checkbox" class="dd-chk" value="${escapeHtml(u.mobile)}" checked></td>
             <td><a href="${getUserDetailHref(u)}" target="_blank" style="color:#38bdf8;text-decoration:none;font-weight:700;">${escapeHtml(u.user_name || 'User')} ↗</a></td>
             <td>${escapeHtml(u.mobile)}</td>
             <td>${escapeHtml(u.primary_domain || u.book_title || '—')}</td>
             <td><a href="tel:${escapeHtml(u.mobile)}" class="btn-sm btn-call">📞 Call</a></td>
-          </tr>`).join('') + guestItems.slice(0, 50).map(g => `<tr>
+          </tr>`).join('') + guestItems.map(g => `<tr>
             <td>—</td>
             <td><span class="badge" style="background:#334155;color:#cbd5e1;">👤 Guest</span></td>
             <td style="font-size:0.78rem;color:#94a3b8;">${escapeHtml(g.label)}</td>
