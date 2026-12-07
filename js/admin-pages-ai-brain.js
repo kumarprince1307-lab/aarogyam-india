@@ -49,7 +49,9 @@
 
   let liveTickerHandle = null;
   let liveAutoRefreshHandle = null;
+  let liveConfigPollHandle = null;
   let serverClockOffsetMs = 0;
+  let lastCloudCfgSyncTs = 0;
 
   function isLiveModeEnabled() {
     return localStorage.getItem('AI_BRAIN_LIVE_MODE') === 'true';
@@ -70,7 +72,61 @@
     if (liveAutoRefreshHandle) { clearInterval(liveAutoRefreshHandle); liveAutoRefreshHandle = null; }
   }
 
+  async function syncCloudLiveConfig(writeNextVal) {
+    try {
+      let token = SB_KEY;
+      try {
+        const sess = await window.supabase?.auth?.getSession?.();
+        if (sess?.data?.session?.access_token) token = sess.data.session.access_token;
+      } catch (_) {}
+      const hdrs = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token };
+      if (typeof writeNextVal === 'boolean') {
+        await fetch(`${SB_URL}/rest/v1/site_configs?on_conflict=key`, {
+          method: 'POST',
+          keepalive: true,
+          headers: { ...hdrs, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ key: 'ai_brain_live_config', value: { live_mode: writeNextVal }, updated_at: new Date().toISOString() })
+        });
+        lastCloudCfgSyncTs = Date.now();
+        return;
+      }
+      const res = await fetch(`${SB_URL}/rest/v1/site_configs?key=eq.ai_brain_live_config&select=value&limit=1`, { cache: 'no-store', headers: hdrs }).catch(() => null);
+      if (res && res.ok) {
+        const rows = await res.json();
+        lastCloudCfgSyncTs = Date.now();
+        if (Array.isArray(rows) && rows[0] && rows[0].value && typeof rows[0].value.live_mode === 'boolean') {
+          const prev = isLiveModeEnabled();
+          const next = rows[0].value.live_mode;
+          localStorage.setItem('AI_BRAIN_LIVE_MODE', next ? 'true' : 'false');
+          syncLiveModeButtons();
+          if (prev !== next) {
+            if (!next) { stopLiveTimers(); renderAll(); }
+            else { ensureLiveAutoRefresh(); fetchAllData(true); }
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  function ensureLiveConfigSyncLoop() {
+    if (liveConfigPollHandle) return;
+    const poll = () => {
+      if (!document.getElementById('live-website-watch-clock')) {
+        clearInterval(liveConfigPollHandle);
+        liveConfigPollHandle = null;
+        return;
+      }
+      if (document.visibilityState === 'visible' && (Date.now() - lastCloudCfgSyncTs >= 8000)) {
+        syncCloudLiveConfig();
+      }
+    };
+    liveConfigPollHandle = setInterval(poll, 10000);
+    window.addEventListener('focus', poll);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') poll(); });
+  }
+
   function ensureLiveAutoRefresh() {
+    ensureLiveConfigSyncLoop();
     if (!isLiveModeEnabled()) {
       if (liveAutoRefreshHandle) { clearInterval(liveAutoRefreshHandle); liveAutoRefreshHandle = null; }
       return;
@@ -269,7 +325,7 @@
       if (sess?.data?.session?.access_token) token = sess.data.session.access_token;
     } catch (_) {}
     const hdrs = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token };
-    const [bData, pData, vData, wRes, sData, purData, rData, evData, profData, survData, bkRes, shRes, shCnt, shAllCnt, baseRes] = await Promise.all([
+    const [bData, pData, vData, wRes, sData, purData, rData, evData, profData, survData, bkRes, shRes, shCnt, shAllCnt, baseRes, liveCfgRes] = await Promise.all([
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/user_ai_brain?order=last_signal_at.desc`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/page_visit_stats?order=visits.desc`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/tube_video_stats?order=views.desc`, hdrs),
@@ -284,8 +340,19 @@
       fetch(`${SB_URL}/rest/v1/share_logs?event_type=eq.share&select=share_token,referral_code,event_type,asset_type,asset_id,asset_title,created_at&order=created_at.desc&limit=100`, { headers: hdrs }).catch(() => null),
       fetchExactCount(`${SB_URL}/rest/v1/share_logs?event_type=eq.share&select=id`, hdrs),
       fetchExactCount(`${SB_URL}/rest/v1/share_logs?select=id`, hdrs),
-      fetch('/data/brain-baseline-2026-12-07.json').catch(() => null)
+      fetch('/data/brain-baseline-2026-12-07.json').catch(() => null),
+      fetch(`${SB_URL}/rest/v1/site_configs?key=eq.ai_brain_live_config&select=value&limit=1`, { cache: 'no-store', headers: hdrs }).catch(() => null)
     ]);
+    try {
+      if (liveCfgRes && liveCfgRes.ok) {
+        const cfgRows = await liveCfgRes.json();
+        lastCloudCfgSyncTs = Date.now();
+        if (Array.isArray(cfgRows) && cfgRows[0] && cfgRows[0].value && typeof cfgRows[0].value.live_mode === 'boolean') {
+          localStorage.setItem('AI_BRAIN_LIVE_MODE', cfgRows[0].value.live_mode ? 'true' : 'false');
+          syncLiveModeButtons();
+        }
+      }
+    } catch (_) {}
     try {
       const localSnap = JSON.parse(localStorage.getItem('AI_BRAIN_BASELINE_SNAPSHOT') || 'null');
       if (localSnap && localSnap.tables) baselineSnapshot = localSnap;
@@ -1418,6 +1485,7 @@
       const nextOn = !isLiveModeEnabled();
       localStorage.setItem('AI_BRAIN_LIVE_MODE', nextOn ? 'true' : 'false');
       syncLiveModeButtons();
+      syncCloudLiveConfig(nextOn);
       if (!nextOn) {
         stopLiveTimers();
         renderAll();
