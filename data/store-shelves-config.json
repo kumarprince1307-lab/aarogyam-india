@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T05:15:24.698Z",
+  "updated_at": "2026-12-07T05:15:37.008Z",
   "version": "1.0",
   "shelves": [
     {
@@ -7468,11 +7468,11 @@
   ],
   "mobile_push_config": {
     "enabled": true,
-    "batch_id": "wakeup_1796620524698",
-    "interval_mode": "3",
-    "interval_hours": 3,
+    "batch_id": "wakeup_1796620537008",
+    "interval_mode": "now",
+    "interval_hours": 0,
     "validity_hours": 168,
-    "dispatched_at": "2026-12-07T05:15:24.698Z",
+    "dispatched_at": "2026-12-07T05:15:37.008Z",
     "active_count": 257
   },
   "wake_up_push_queue": [
@@ -11097,11 +11097,11 @@
   ],
   "wake_up_push_config": {
     "enabled": true,
-    "batch_id": "wakeup_1796620524698",
-    "interval_mode": "3",
-    "interval_hours": 3,
+    "batch_id": "wakeup_1796620537008",
+    "interval_mode": "now",
+    "interval_hours": 0,
     "validity_hours": 168,
-    "dispatched_at": "2026-12-07T05:15:24.698Z",
+    "dispatched_at": "2026-12-07T05:15:37.008Z",
     "active_count": 257
   },
   "active_in_app_queue": [
