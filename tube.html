@@ -2679,6 +2679,30 @@
       color: #93C5FD;
     }
 
+    /* Transparent clickable text banner on Next Reel for unregistered guests */
+    .wb-reel-guest-banner {
+      position: absolute;
+      left: 12px;
+      right: 72px;
+      bottom: 72px;
+      z-index: 33;
+      background: transparent;
+      color: #fef08a;
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.35;
+      padding: 6px 4px;
+      cursor: pointer;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.9);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      pointer-events: auto;
+    }
+
+    .wb-reel-guest-banner:hover {
+      color: #ffffff;
+    }
+
     /* =========================================
        ULTRA-SLIM FLOATING REGISTRATION MODAL
        ========================================== */
@@ -4055,6 +4079,11 @@
         </button>
       </div>
 
+      <div id="wb_reel_guest_banner" class="wb-reel-guest-banner" style="display:none;"
+        onclick="window.openReelGuestBannerAuth()">
+        आगे की सभी ट्रेनिंग और प्लेलिस्ट मुफ्त देखने के लिए मोबाइल नंबर दर्ज करें
+      </div>
+
       <div class="wb-reels-caption">
         <div id="wb_reel_caption_title" class="wb-reels-caption-title">रील शीर्षक</div>
         <div id="wb_reel_caption_speaker" class="wb-reels-caption-speaker">आरोग्यम कृषि विशेषज्ञ</div>
@@ -4259,8 +4288,8 @@
 
 
   <!-- Scripts -->
-  <script src="/session.js"></script>
-  <script src="/js/global-guest-modal.js?v=1.2"></script>
+  <script src="/session.js?v=1.1"></script>
+  <script src="/js/global-guest-modal.js?v=1.3"></script>
   <script src="/js/user-notifications.js?v=20260926_v16"></script>
   <script src="/js/wallet-reward-engine.js?v=20261107_v3_passbook" defer></script>
   <script src="/js/aarogyam-promotion-gateway.js?v=20261204_v231" defer></script>
@@ -4284,7 +4313,21 @@
       } catch (e) { }
 
       const urlParams = new URLSearchParams(window.location.search);
-      const refShareId = urlParams.get('ref') || urlParams.get('share_id') || 'AI000004';
+      const rawUrlRef = (urlParams.get('ref') || urlParams.get('share_id') || urlParams.get('share_token') || urlParams.get('sponsor') || '').trim();
+      if (rawUrlRef && /^AI[A-Z0-9]{4,10}$/i.test(rawUrlRef)) {
+        const cleanIncomingRef = rawUrlRef.toUpperCase();
+        try {
+          sessionStorage.setItem('temp_share_id', cleanIncomingRef);
+          localStorage.setItem('AI_PENDING_REFERRAL', cleanIncomingRef);
+          localStorage.setItem('aim_last_sponsor_id', cleanIncomingRef);
+          const sessObj = JSON.parse(localStorage.getItem('AI_SESSION') || '{}');
+          if (!sessObj.referral_share_id) {
+            sessObj.referral_share_id = cleanIncomingRef;
+            localStorage.setItem('AI_SESSION', JSON.stringify(sessObj));
+          }
+        } catch (_) { }
+      }
+      const refShareId = rawUrlRef || 'AI000004';
       const specificVid = urlParams.get('vid') || urlParams.get('video') || urlParams.get('video_id') || urlParams.get('reel') || urlParams.get('short') || urlParams.get('yt');
       const specificPlaylist = urlParams.get('playlist') || urlParams.get('pl');
 
@@ -4628,10 +4671,14 @@
 
       function getActiveUplineShareId() {
         // 1. Priority to URL ref param if provided by an external sharer
-        const urlRef = urlParams.get('ref') || urlParams.get('share_id') || urlParams.get('sponsor');
-        if (urlRef && /^AI\d{4,8}$/i.test(urlRef)) {
-          try { localStorage.setItem('aim_last_sponsor_id', urlRef); } catch (e) { }
-          return urlRef;
+        const urlRef = urlParams.get('ref') || urlParams.get('share_id') || urlParams.get('share_token') || urlParams.get('sponsor');
+        if (urlRef && /^AI[A-Z0-9]{4,10}$/i.test(urlRef.trim())) {
+          const cleanRef = urlRef.trim().toUpperCase();
+          try {
+            localStorage.setItem('aim_last_sponsor_id', cleanRef);
+            sessionStorage.setItem('temp_share_id', cleanRef);
+          } catch (e) { }
+          return cleanRef;
         }
 
         // 2. If logged in and browsing without external ref, use logged in user's own share ID
@@ -4640,7 +4687,7 @@
           const mob = localStorage.getItem('aim_user_mobile') || aiUser.mobile || aiUser.phone;
           const cleanMob = mob ? String(mob).replace(/\D/g, '').slice(-10) : '';
           if (cleanMob.length === 10) {
-            if (aiUser.share_id && /^AI\d{4,8}$/i.test(aiUser.share_id)) {
+            if (aiUser.share_id && /^AI[A-Z0-9]{4,10}$/i.test(aiUser.share_id)) {
               return aiUser.share_id;
             }
             if (typeof window.getUserShareId === 'function') {
@@ -4650,17 +4697,19 @@
             return 'AI' + cleanMob.slice(-6);
           }
 
-          // 3. Persistent upline stored for referred users
-          if (aiUser.referral_code && /^AI\d{4,8}$/i.test(aiUser.referral_code)) {
+          // 3. Persistent upline stored for referred users (First-click session rule)
+          const tempShare = sessionStorage.getItem('temp_share_id');
+          if (tempShare && /^AI[A-Z0-9]{4,10}$/i.test(tempShare)) return tempShare;
+          if (aiUser.referral_code && /^AI[A-Z0-9]{4,10}$/i.test(aiUser.referral_code)) {
             return aiUser.referral_code;
           }
-          const savedUpline = localStorage.getItem('aim_upline_share_id') || localStorage.getItem('aim_last_sponsor_id');
-          if (savedUpline && /^AI\d{4,8}$/i.test(savedUpline)) {
-            return savedUpline;
-          }
           const sessionObj = JSON.parse(localStorage.getItem('AI_SESSION') || '{}');
-          if (sessionObj.referral_share_id && /^AI\d{4,8}$/i.test(sessionObj.referral_share_id)) {
+          if (sessionObj.referral_share_id && /^AI[A-Z0-9]{4,10}$/i.test(sessionObj.referral_share_id)) {
             return sessionObj.referral_share_id;
+          }
+          const savedUpline = localStorage.getItem('AI_PENDING_REFERRAL') || localStorage.getItem('aim_upline_share_id') || localStorage.getItem('aim_last_sponsor_id');
+          if (savedUpline && /^AI[A-Z0-9]{4,10}$/i.test(savedUpline)) {
+            return savedUpline;
           }
         } catch (e) { }
 
@@ -5071,11 +5120,6 @@
         const pl = allPlaylists.find(p => p.id === plId);
         if (!pl || !pl.video_ids || pl.video_ids.length === 0) return;
 
-        if (!isTubeUserLoggedIn()) {
-          window.openTubeGateModal(() => window.playPlaylist(plId, startIdx));
-          return;
-        }
-
         currentPlaylist = pl;
         currentPlaylistVideoIndex = Math.max(0, Math.min(startIdx, pl.video_ids.length - 1));
 
@@ -5312,6 +5356,7 @@
 
       window.handleInlineCommentSubmit = function (e) {
         if (e && e.preventDefault) e.preventDefault();
+        if (!checkTubeAuth(() => window.handleInlineCommentSubmit(), { subtitle: 'टिप्पणी (Comment) पोस्ट करने के लिए मोबाइल नंबर दर्ज करें' })) return;
         const input = document.getElementById('at_yt_comment_input');
         const vid = currentMasterclassVideo;
         if (!input || !input.value.trim() || !vid) return;
@@ -5366,6 +5411,7 @@
       }
 
       window.openReelComments = function () {
+        if (!checkTubeAuth(() => window.openReelComments(), { subtitle: 'टिप्पणी (Comment) करने के लिए मोबाइल नंबर दर्ज करें' })) return;
         const tray = document.getElementById('wb_reels_comments_tray');
         const reel = activeReelsList[currentReelIndex] || activeReelsList[0];
         if (!tray || !reel) return;
@@ -5383,6 +5429,7 @@
 
       window.handleReelCommentSubmit = function (e) {
         if (e && e.preventDefault) e.preventDefault();
+        if (!checkTubeAuth(() => window.handleReelCommentSubmit(), { subtitle: 'टिप्पणी (Comment) पोस्ट करने के लिए मोबाइल नंबर दर्ज करें' })) return;
         const input = document.getElementById('wb_reels_comment_input');
         const reel = activeReelsList[currentReelIndex] || activeReelsList[0];
         if (!input || !input.value.trim() || !reel) return;
@@ -5535,10 +5582,94 @@
         }).join('');
       }
 
+      const GUEST_FREE_REELS_LIMIT = 5;
+
+      function getGuestReelsSeen() {
+        try {
+          const arr = JSON.parse(sessionStorage.getItem('at_guest_reels_seen') || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function recordGuestReelSeen(reelId) {
+        if (!reelId || isTubeUserLoggedIn()) return getGuestReelsSeen();
+        const seen = getGuestReelsSeen();
+        if (!seen.includes(reelId)) {
+          seen.push(reelId);
+          try { sessionStorage.setItem('at_guest_reels_seen', JSON.stringify(seen)); } catch (e) { }
+        }
+        return seen;
+      }
+
+      function pauseCurrentReelForAuth() {
+        try {
+          if (reelYTPlayer && typeof reelYTPlayer.pauseVideo === 'function') {
+            reelYTPlayer.pauseVideo();
+            isReelPlaying = false;
+            return;
+          }
+          const ifr = document.getElementById('wb_reel_iframe_main');
+          if (ifr && ifr.contentWindow) {
+            ifr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+          }
+        } catch (e) { }
+      }
+
+      function updateReelGuestBannerVisibility() {
+        const banner = document.getElementById('wb_reel_guest_banner');
+        if (!banner) return;
+        if (isTubeUserLoggedIn()) {
+          banner.style.display = 'none';
+          return;
+        }
+        const seen = getGuestReelsSeen();
+        banner.style.display = seen.length >= 2 ? 'block' : 'none';
+      }
+
+      window.openReelGuestBannerAuth = function () {
+        if (typeof window.openGuestLoginModal === 'function') {
+          window.openGuestLoginModal(() => {
+            updateReelGuestBannerVisibility();
+          }, { force: true, source: 'आरोग्यमट्यूब रील्स बैनर' });
+        } else {
+          window.openTubeGateModal(() => updateReelGuestBannerVisibility());
+        }
+      };
+
+      function canGuestAccessReel(targetReelId) {
+        if (isTubeUserLoggedIn() || !targetReelId) return true;
+        const seen = getGuestReelsSeen();
+        if (seen.includes(targetReelId)) return true;
+        return seen.length < GUEST_FREE_REELS_LIMIT;
+      }
+
+      function requireReelLimitRegistration(onUnlocked) {
+        pauseCurrentReelForAuth();
+        if (typeof window.openGuestLoginModal === 'function') {
+          window.openGuestLoginModal(() => {
+            updateReelGuestBannerVisibility();
+            if (typeof onUnlocked === 'function') onUnlocked();
+          }, {
+            force: true,
+            compulsory: true,
+            source: 'आरोग्यमट्यूब रील्स (5+ रील्स लॉक)',
+            subtitle: '5 रील्स के बाद आगे की ट्रेनिंग देखने के लिए मोबाइल नंबर दर्ज करें'
+          });
+        } else {
+          window.openTubeGateModal(() => {
+            updateReelGuestBannerVisibility();
+            if (typeof onUnlocked === 'function') onUnlocked();
+          });
+        }
+      }
+
       window.openReelPlayer = function (idx) {
         if (!activeReelsList || activeReelsList.length === 0) return;
-        if (!isTubeUserLoggedIn()) {
-          window.openTubeGateModal(() => window.openReelPlayer(idx));
+        const targetReel = activeReelsList[idx];
+        if (targetReel && !canGuestAccessReel(targetReel.id)) {
+          requireReelLimitRegistration(() => window.openReelPlayer(idx));
           return;
         }
         currentReelIndex = idx;
@@ -5567,9 +5698,18 @@
 
       window.navReel = function (delta) {
         if (!activeReelsList || activeReelsList.length === 0) return;
-        currentReelIndex += delta;
-        if (currentReelIndex >= activeReelsList.length) currentReelIndex = 0;
-        if (currentReelIndex < 0) currentReelIndex = activeReelsList.length - 1;
+        let nextIdx = currentReelIndex + delta;
+        if (nextIdx >= activeReelsList.length) nextIdx = 0;
+        if (nextIdx < 0) nextIdx = activeReelsList.length - 1;
+        const targetReel = activeReelsList[nextIdx];
+        if (targetReel && !canGuestAccessReel(targetReel.id)) {
+          requireReelLimitRegistration(() => {
+            currentReelIndex = nextIdx;
+            loadReelAtIndex(currentReelIndex);
+          });
+          return;
+        }
+        currentReelIndex = nextIdx;
         loadReelAtIndex(currentReelIndex);
       };
 
@@ -5581,6 +5721,8 @@
         const reel = activeReelsList[idx];
         if (!reel) return;
 
+        recordGuestReelSeen(reel.id);
+        updateReelGuestBannerVisibility();
         window.closeReelCommentsTray();
 
         document.getElementById('wb_reel_counter_badge').textContent = `${idx + 1} / ${activeReelsList.length}`;
@@ -5659,6 +5801,7 @@
       }
 
       window.likeCurrentReel = function () {
+        if (!checkTubeAuth(() => window.likeCurrentReel(), { subtitle: 'रील लाइक करने के लिए मोबाइल नंबर दर्ज करें' })) return;
         const reel = activeReelsList[currentReelIndex] || activeReelsList[0];
         if (!reel) return;
         const isLiked = localStorage.getItem(`at_liked_${reel.id}`) === 'true';
@@ -5740,21 +5883,34 @@
         }, 650);
       }
 
-      function checkTubeAuth(callback) {
-        const isLogged = (window.isUserLoggedIn && typeof window.isUserLoggedIn === 'function')
-          ? window.isUserLoggedIn()
-          : ((window.V1_SESSION && typeof window.V1_SESSION.isLoggedIn === 'function') ? window.V1_SESSION.isLoggedIn() : false);
+      function checkTubeAuth(callback, options = {}) {
+        const isLogged = isTubeUserLoggedIn();
 
         if (!isLogged) {
           if (typeof window.openGuestLoginModal === 'function') {
-            window.openGuestLoginModal(() => {
-              if (typeof callback === 'function') callback();
-            }, { force: false, source: 'AarogyamTube' });
+            window.openGuestLoginModal((userObj) => {
+              updateReelGuestBannerVisibility();
+              if (typeof callback === 'function') callback(userObj);
+            }, {
+              force: true,
+              compulsory: true,
+              source: options.source || 'आरोग्यमट्यूब (AarogyamTube)',
+              subtitle: options.subtitle || 'यह सुविधा अनलॉक करने के लिए अपना मोबाइल नंबर दर्ज करें'
+            });
             return false;
           }
+          window.openTubeGateModal(() => {
+            updateReelGuestBannerVisibility();
+            if (typeof callback === 'function') callback();
+          });
+          return false;
         }
         return true;
       }
+
+      window.addEventListener('ai:user-logged-in', () => {
+        updateReelGuestBannerVisibility();
+      });
 
       function buildVideoSharePromoText(vidObj, shareUrl, titleOverride) {
         const title = String(titleOverride || (vidObj && vidObj.title) || 'AarogyamTube Video').trim();
@@ -5943,11 +6099,6 @@
         const match = allRecordings.find(x => x.id === vId) || allRecordings.find(x => extractYoutubeVideoId(x.video_url) === vId);
         if (!match) return;
 
-        if (!isTubeUserLoggedIn()) {
-          window.openTubeGateModal(() => window.openVideoModal(vId));
-          return;
-        }
-
         currentPlaylist = null;
         const queueWrap = document.getElementById('at_playlist_queue_wrap');
         if (queueWrap) queueWrap.style.display = 'none';
@@ -5963,7 +6114,7 @@
 
         try {
           const uObj = JSON.parse(localStorage.getItem('AI_USER') || '{}');
-          const userShare = uObj.share_id || refShareId || 'AI000004';
+          const userShare = isTubeUserLoggedIn() ? (uObj.share_id || getActiveUplineShareId()) : getActiveUplineShareId();
           const newUrl = new URL(window.location.href);
           newUrl.searchParams.set('vid', match.id);
           newUrl.searchParams.set('ref', userShare);
@@ -6226,14 +6377,10 @@
       window.playSuggestedMasterclass = function (vId) {
         const match = allRecordings.find(x => x.id === vId);
         if (!match) return;
-        if (!isTubeUserLoggedIn()) {
-          window.openTubeGateModal(() => window.playSuggestedMasterclass(vId));
-          return;
-        }
         loadMasterclassInPlayer(match);
         try {
           const uObj = JSON.parse(localStorage.getItem('AI_USER') || '{}');
-          const userShare = uObj.share_id || refShareId || 'AI000004';
+          const userShare = isTubeUserLoggedIn() ? (uObj.share_id || getActiveUplineShareId()) : getActiveUplineShareId();
           const newUrl = new URL(window.location.href);
           newUrl.searchParams.set('vid', match.id);
           newUrl.searchParams.set('ref', userShare);
@@ -6267,6 +6414,7 @@
       };
 
       window.likeMasterclassVideo = function (e) {
+        if (!checkTubeAuth(() => window.likeMasterclassVideo(), { subtitle: 'वीडियो लाइक करने के लिए मोबाइल नंबर दर्ज करें' })) return;
         const vid = currentMasterclassVideo || (allRecordings && allRecordings.find(v => v.format !== 'short_reel' && !v.id.startsWith('VID_S'))) || allRecordings[0];
         if (!vid) return;
 
@@ -6310,6 +6458,7 @@
       };
 
       window.commentMasterclassVideo = function () {
+        if (!checkTubeAuth(() => window.commentMasterclassVideo(), { subtitle: 'टिप्पणी (Comment) करने के लिए मोबाइल नंबर दर्ज करें' })) return;
         const commentSection = document.getElementById('at_master_comments_sec');
         const input = document.getElementById('at_yt_comment_input');
         if (commentSection) {

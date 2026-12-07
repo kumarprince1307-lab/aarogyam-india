@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/auto-brain-push?cron=1",
+      "schedule": "0 4 * * *"
+    }
+  ],
   "functions": {
     "api/*.js": {
       "includeFiles": "data/*.json"

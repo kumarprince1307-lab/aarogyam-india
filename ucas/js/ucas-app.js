@@ -830,7 +830,10 @@
         window.UCAS_DB.getPhonebook(profileId),
         window.UCAS_DB.getDirectReferralsWithPurchases(profileId, shareId, startDate, endDate, forceRefresh),
         window.UCAS_DB.getUserShareAnalytics(shareId, profileId, forceRefresh),
-        window.UCAS_DB.resolveUplineSponsor(user.referred_by, shareId)
+        window.UCAS_DB.resolveUplineSponsor(user.referred_by, shareId),
+        typeof window.UCAS_DB.getUserGuestCounts === 'function'
+          ? window.UCAS_DB.getUserGuestCounts(shareId, forceRefresh)
+          : Promise.resolve({ success: false, data: { guest_page_views: 0, guest_video_views: 0, total_guest_views: 0 } })
       ]);
 
       const surveysRes = results[0].status === 'fulfilled' ? results[0].value : { success: false, data: [] };
@@ -838,6 +841,8 @@
       const refRes = results[2].status === 'fulfilled' ? results[2].value : { success: false, data: { referrals: [], totalReferrals: 0, totalPurchaseAmount: 0, totalPurchasesCount: 0 } };
       const shareRes = results[3].status === 'fulfilled' ? results[3].value : { success: false, data: { totalShares: 0, totalClicks: 0, pages: [] } };
       const uplineSponsor = results[4].status === 'fulfilled' ? results[4].value : { name: 'श्री अवनीश कुमार मिश्रा', phone: '7974422572', shareId: 'AI000004' };
+      const guestRes = results[5] && results[5].status === 'fulfilled' ? results[5].value : { success: false, data: { guest_page_views: 0, guest_video_views: 0, total_guest_views: 0 } };
+      const guestStats = (guestRes && guestRes.data) || { guest_page_views: 0, guest_video_views: 0, total_guest_views: 0 };
 
       const surveys = surveysRes?.data || [];
       const contacts = phonebookRes?.data || [];
@@ -860,6 +865,16 @@
       const tubeKpiEl = document.getElementById('kpi_tube_shares_views');
       if (tubeKpiEl) {
         tubeKpiEl.innerHTML = `${tubeShares} <span style="font-size:0.8rem;font-weight:700;color:#fca5a5;">शेयर</span> | ${tubeViews} <span style="font-size:0.8rem;font-weight:700;color:#fca5a5;">व्यूज</span>`;
+      }
+
+      // 7th KPI: Unregistered / Guest Total Views (Page + Video Count Only, visible to all)
+      const guestTotalEl = document.getElementById('kpi_guest_total_views');
+      const guestBreakEl = document.getElementById('kpi_guest_breakdown');
+      if (guestTotalEl) {
+        animateCounter('kpi_guest_total_views', Number(guestStats.total_guest_views || 0));
+      }
+      if (guestBreakEl) {
+        guestBreakEl.textContent = `📄 Page: ${Number(guestStats.guest_page_views || 0)} • 🎬 Video: ${Number(guestStats.guest_video_views || 0)}`;
       }
 
       const isCurrentUserActive = checkIsUserActive(user);

@@ -43,9 +43,9 @@
     function captureReferral() {
         try {
             const urlParams = new URLSearchParams(window.location.search);
-            const shareId = urlParams.get('share_id') || urlParams.get('share') || urlParams.get('ref');
+            const shareId = urlParams.get('share_id') || urlParams.get('share') || urlParams.get('ref') || urlParams.get('share_token') || urlParams.get('sponsor');
             let source = urlParams.get('utm_source') || urlParams.get('source');
-            const isValidShareId = (id) => id && /^AI\d{4,8}$/.test(id);
+            const isValidShareId = (id) => id && /^AI[A-Z0-9]{4,10}$/i.test(String(id).trim());
 
             let session = getSession();
 
@@ -77,19 +77,24 @@
 
             // 2. अगर URL में share_id है, तो उसे वैलिडेट करके प्रोसेस करें
             if (isValidShareId(shareId)) {
+                const cleanShare = String(shareId).trim().toUpperCase();
                 if (!session.referral_share_id) {
-                    session.referral_share_id = shareId;
-                    console.log(`Referral session started. share_id "${shareId}" captured in AI_SESSION.`);
+                    session.referral_share_id = cleanShare;
+                    console.log(`Referral session started. share_id "${cleanShare}" captured in AI_SESSION.`);
                 } else {
                     console.log(`Referral session already exists in AI_SESSION: ${session.referral_share_id}. First click rule applied.`);
                 }
-                sessionStorage.setItem('temp_share_id', shareId);
+                sessionStorage.setItem('temp_share_id', cleanShare);
+                try {
+                    localStorage.setItem('AI_PENDING_REFERRAL', cleanShare);
+                    localStorage.setItem('aim_last_sponsor_id', cleanShare);
+                } catch(_) {}
             } 
             else if (!session.referral_share_id) {
-                const backupShareId = sessionStorage.getItem('temp_share_id');
+                const backupShareId = sessionStorage.getItem('temp_share_id') || localStorage.getItem('AI_PENDING_REFERRAL') || localStorage.getItem('aim_last_sponsor_id');
                 if (isValidShareId(backupShareId)) {
-                    session.referral_share_id = backupShareId;
-                    console.log(`Recovered referral share_id "${backupShareId}" from sessionStorage backup.`);
+                    session.referral_share_id = String(backupShareId).trim().toUpperCase();
+                    console.log(`Recovered referral share_id "${session.referral_share_id}" from storage backup.`);
                 }
             }
 

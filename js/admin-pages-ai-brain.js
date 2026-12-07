@@ -12,8 +12,12 @@
   let readerStats = [];
   let behaviorEvents = [];
   let shareLogs = [];
+  let shareClickLogs = [];
+  let rpcGuestSummaryRows = [];
   let bookTitleMap = {};
   let profileMapById = {};
+  let profileMapByShareId = {};
+  let referralsByShareId = {};
   let currentTab = 'overview';
   let currentPage = 1;
   let heroMetric = 'events';
@@ -22,6 +26,7 @@
   let videosShowAll = false;
   let booksShowAll = false;
   let sakhiShowAll = false;
+  let shareGuestsShowAll = false;
   let baselineSnapshot = null;
 
   function formatHMS(secs) {
@@ -275,6 +280,56 @@
     festival: 'नमस्ते {name} जी! आरोग्यम इंडिया की तरफ से शुभकामनाएँ! आज का विशेष ऑफर व ई-बुक देखें: https://aarogyamindia.online/ebooks/book-landing.html'
   };
 
+  async function syncAutopilotConfigToCloud(extraPatch = {}) {
+    try {
+      let token = SB_KEY;
+      try {
+        const sess = await window.supabase?.auth?.getSession?.();
+        if (sess?.data?.session?.access_token) token = sess.data.session.access_token;
+      } catch (_) {}
+      const hdrs = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' };
+      const payload = {
+        auto_notif: localStorage.getItem('AI_BRAIN_AUTO_NOTIF') !== 'false',
+        auto_toast: localStorage.getItem('AI_BRAIN_AUTO_TOAST') !== 'false',
+        autopilot_active: localStorage.getItem('AI_BRAIN_AUTOPILOT_ACTIVE') !== 'false',
+        interval_hrs: Number(localStorage.getItem('AI_BRAIN_PUSH_INTERVAL_HRS') || 4),
+        max_per_day: Number(localStorage.getItem('AI_BRAIN_MAX_PER_DAY') || 4),
+        no_repeat_days: Number(localStorage.getItem('AI_BRAIN_NO_REPEAT_DAYS') || 7),
+        toast_interval_sec: Number(localStorage.getItem('AI_BRAIN_TOAST_INTERVAL_SEC') || 30),
+        toast_duration_sec: Number(localStorage.getItem('AI_BRAIN_TOAST_DURATION_SEC') || 8),
+        toast_pos: localStorage.getItem('AI_BRAIN_TOAST_POS') || 'bottom-left',
+        templates: getTemplates(),
+        push_stats: JSON.parse(localStorage.getItem('AI_BRAIN_PUSH_STATS') || '{"manual":0,"auto":0}'),
+        sent_log: JSON.parse(localStorage.getItem('AI_BRAIN_SENT_LOG') || '[]').slice(0, 50),
+        ...extraPatch
+      };
+      await fetch(`${SB_URL}/rest/v1/site_configs?on_conflict=key`, {
+        method: 'POST',
+        keepalive: true,
+        headers: hdrs,
+        body: JSON.stringify({ key: 'ai_brain_autopilot_config', value: payload, updated_at: new Date().toISOString() })
+      });
+    } catch (_) {}
+  }
+
+  function hydrateAutopilotFromCloud(val) {
+    if (!val || typeof val !== 'object') return;
+    try {
+      if (typeof val.auto_notif === 'boolean') localStorage.setItem('AI_BRAIN_AUTO_NOTIF', val.auto_notif ? 'true' : 'false');
+      if (typeof val.auto_toast === 'boolean') localStorage.setItem('AI_BRAIN_AUTO_TOAST', val.auto_toast ? 'true' : 'false');
+      if (typeof val.autopilot_active === 'boolean') localStorage.setItem('AI_BRAIN_AUTOPILOT_ACTIVE', val.autopilot_active ? 'true' : 'false');
+      if (val.interval_hrs) localStorage.setItem('AI_BRAIN_PUSH_INTERVAL_HRS', String(val.interval_hrs));
+      if (val.max_per_day) localStorage.setItem('AI_BRAIN_MAX_PER_DAY', String(val.max_per_day));
+      if (val.no_repeat_days) localStorage.setItem('AI_BRAIN_NO_REPEAT_DAYS', String(val.no_repeat_days));
+      if (val.toast_interval_sec) localStorage.setItem('AI_BRAIN_TOAST_INTERVAL_SEC', String(val.toast_interval_sec));
+      if (val.toast_duration_sec) localStorage.setItem('AI_BRAIN_TOAST_DURATION_SEC', String(val.toast_duration_sec));
+      if (val.toast_pos) localStorage.setItem('AI_BRAIN_TOAST_POS', String(val.toast_pos));
+      if (val.templates && typeof val.templates === 'object') localStorage.setItem('AI_BRAIN_TEMPLATES', JSON.stringify(val.templates));
+      if (val.push_stats && typeof val.push_stats === 'object') localStorage.setItem('AI_BRAIN_PUSH_STATS', JSON.stringify(val.push_stats));
+      if (Array.isArray(val.sent_log)) localStorage.setItem('AI_BRAIN_SENT_LOG', JSON.stringify(val.sent_log));
+    } catch (_) {}
+  }
+
   function getTemplates() {
     try {
       return Object.assign({}, DEFAULT_TEMPLATES, JSON.parse(localStorage.getItem('AI_BRAIN_TEMPLATES') || '{}'));
@@ -325,7 +380,7 @@
       if (sess?.data?.session?.access_token) token = sess.data.session.access_token;
     } catch (_) {}
     const hdrs = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token };
-    const [bData, pData, vData, wRes, sData, purData, rData, evData, profData, survData, bkRes, shRes, shCnt, shAllCnt, baseRes, liveCfgRes] = await Promise.all([
+    const [bData, pData, vData, wRes, sData, purData, rData, evData, profData, survData, bkRes, shRes, shCnt, shAllCnt, baseRes, liveCfgRes, rpcGuestRes, autoPilotCfgRes] = await Promise.all([
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/user_ai_brain?order=last_signal_at.desc`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/page_visit_stats?order=visits.desc`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/tube_video_stats?order=views.desc`, hdrs),
@@ -333,15 +388,17 @@
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/sakhi_user_insights?select=user_key,profile_id,mobile,user_name,primary_domain,last_query_topic,interaction_count,recommended_ebook,last_active_at,created_at&order=last_active_at.desc`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/purchases?select=id,profile_id,book_id,amount,payment_status,purchase_date,created_at&order=purchase_date.desc`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/reader_progress_stats?order=last_read_at.desc`, hdrs),
-      fetchAllSupabaseRows(`${SB_URL}/rest/v1/user_behavior_events?select=id,visitor_id,profile_id,user_mobile,user_name,event_type,target_id,target_title,category,duration_seconds,created_at&order=created_at.desc`, hdrs),
-      fetchAllSupabaseRows(`${SB_URL}/rest/v1/profiles?select=id,full_name,mobile,interest,occupation,registration_source,created_at`, hdrs),
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/user_behavior_events?select=id,visitor_id,profile_id,user_mobile,user_name,event_type,target_id,target_title,category,duration_seconds,referrer_code,created_at&order=created_at.desc`, hdrs),
+      fetchAllSupabaseRows(`${SB_URL}/rest/v1/profiles?select=id,full_name,mobile,share_id,referral_code,interest,occupation,registration_source,created_at`, hdrs),
       fetchAllSupabaseRows(`${SB_URL}/rest/v1/surveys?select=id,profile_id,name,mobile,selected_categories,category_answers,created_at&order=created_at.desc`, hdrs),
       fetch('/data/books.json').catch(() => null),
-      fetch(`${SB_URL}/rest/v1/share_logs?event_type=eq.share&select=share_token,referral_code,event_type,asset_type,asset_id,asset_title,created_at&order=created_at.desc&limit=100`, { headers: hdrs }).catch(() => null),
+      fetch(`${SB_URL}/rest/v1/share_logs?select=share_token,referral_code,event_type,asset_type,asset_id,asset_title,created_at&order=created_at.desc&limit=1000`, { headers: hdrs }).catch(() => null),
       fetchExactCount(`${SB_URL}/rest/v1/share_logs?event_type=eq.share&select=id`, hdrs),
       fetchExactCount(`${SB_URL}/rest/v1/share_logs?select=id`, hdrs),
       fetch('/data/brain-baseline-2026-12-07.json').catch(() => null),
-      fetch(`${SB_URL}/rest/v1/site_configs?key=eq.ai_brain_live_config&select=value&limit=1`, { cache: 'no-store', headers: hdrs }).catch(() => null)
+      fetch(`${SB_URL}/rest/v1/site_configs?key=eq.ai_brain_live_config&select=value&limit=1`, { cache: 'no-store', headers: hdrs }).catch(() => null),
+      fetch(`${SB_URL}/rest/v1/rpc/get_admin_guest_summary_by_share_id`, { method: 'POST', headers: { ...hdrs, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => null),
+      fetch(`${SB_URL}/rest/v1/site_configs?key=eq.ai_brain_autopilot_config&select=value&limit=1`, { cache: 'no-store', headers: hdrs }).catch(() => null)
     ]);
     try {
       if (liveCfgRes && liveCfgRes.ok) {
@@ -350,6 +407,12 @@
         if (Array.isArray(cfgRows) && cfgRows[0] && cfgRows[0].value && typeof cfgRows[0].value.live_mode === 'boolean') {
           localStorage.setItem('AI_BRAIN_LIVE_MODE', cfgRows[0].value.live_mode ? 'true' : 'false');
           syncLiveModeButtons();
+        }
+      }
+      if (autoPilotCfgRes && autoPilotCfgRes.ok) {
+        const apRows = await autoPilotCfgRes.json();
+        if (Array.isArray(apRows) && apRows[0] && apRows[0].value) {
+          hydrateAutopilotFromCloud(apRows[0].value);
         }
       }
     } catch (_) {}
@@ -363,8 +426,16 @@
     topVideos = Array.isArray(vData) ? vData : [];
     readerStats = Array.isArray(rData) ? rData : [];
     behaviorEvents = Array.isArray(evData) ? evData : [];
-    shareLogs = (shRes && shRes.ok) ? await shRes.json() : [];
-    if (!Array.isArray(shareLogs)) shareLogs = [];
+    const rawShareLogs = (shRes && shRes.ok) ? await shRes.json() : [];
+    const validShareRows = Array.isArray(rawShareLogs) ? rawShareLogs : [];
+    shareLogs = validShareRows.filter(s => s.event_type === 'share');
+    shareClickLogs = validShareRows.filter(s => s.event_type === 'click');
+    try {
+      const rpcRows = (rpcGuestRes && rpcGuestRes.ok) ? await rpcGuestRes.json() : [];
+      rpcGuestSummaryRows = Array.isArray(rpcRows) ? rpcRows : [];
+    } catch (_) {
+      rpcGuestSummaryRows = [];
+    }
     totalSharesExactCount = shCnt || shareLogs.length;
     totalShareLogsExactCount = shAllCnt || totalSharesExactCount;
     lastFetchTs = Date.now();
@@ -471,6 +542,8 @@
     };
 
     profileMapById = {};
+    profileMapByShareId = {};
+    referralsByShareId = {};
     const byMob = new Map();
     allRows.forEach(r => {
       const m = String(r.mobile || r.user_key || '').replace(/\D/g, '').slice(-10);
@@ -484,6 +557,14 @@
     if (Array.isArray(profData)) {
       profData.forEach(pr => {
         if (pr.id) profileMapById[pr.id] = pr;
+        if (pr.share_id) profileMapByShareId[String(pr.share_id).trim().toUpperCase()] = pr;
+        if (pr.referral_code) {
+          const refKey = String(pr.referral_code).trim().toUpperCase();
+          if (/^AI[A-Z0-9]{4,10}$/i.test(refKey)) {
+            if (!referralsByShareId[refKey]) referralsByShareId[refKey] = [];
+            referralsByShareId[refKey].push(pr);
+          }
+        }
         const m = String(pr.mobile || '').replace(/\D/g, '').slice(-10);
         if (!m || m.length < 10) return;
         const purs = purchaseMap[pr.id] || purchaseMap[m] || [];
@@ -980,6 +1061,18 @@
       return `<div class="bar-row"><span class="bar-label">${t.label}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(cnt*100/maxEvC)}%;background:${t.color};"></div></div><button type="button" onclick="window.AIBrainAdmin.openDrilldown('event','${t.key}','${t.label}')" class="btn-sm btn-reset">${cnt}</button></div>`;
     }).join('');
 
+    // 7. Guests & Conversions by Share ID
+    const shareGuestList = computeGuestsByShareId(evs);
+    const shareGuestSlice = shareGuestsShowAll ? shareGuestList : shareGuestList.slice(0, 10);
+    const maxShareG = Math.max(1, ...shareGuestList.map(x => x.guestCount + x.clicks));
+    const shareGuestHtml = `<div style="${shareGuestsShowAll ? 'max-height:320px;overflow-y:auto;padding-right:4px;' : ''}">` +
+      (shareGuestSlice.map(s => {
+        const label = s.partnerName ? `${s.partnerName} (${s.shareId})` : s.shareId;
+        const totalG = Math.max(s.guestCount, s.clicks);
+        return `<div class="bar-row"><span class="bar-label" title="${escapeHtml(label)}">${escapeHtml(label)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round((s.guestCount + s.clicks)*100/maxShareG)}%;background:#14b8a6;"></div></div><button type="button" onclick="window.AIBrainAdmin.openDrilldown('share_guest','${escapeHtml(s.shareId)}','${escapeHtml('🤝 Share ID: ' + label)}')" class="btn-sm btn-reset" title="Unique Guest / Link Clicks / Registered">${totalG}g • ${s.convertedCount}✅</button></div>`;
+      }).join('') || '<div style="color:#64748b;font-size:0.82rem;">अभी कोई रेफरल गेस्ट डेटा नहीं</div>') +
+      `</div>`;
+
     el.innerHTML = `
       <div class="chart-card"><div class="chart-title"><span>🎯 विषय अनुसार यूज़र (Subjects)</span><button type="button" class="btn-sm btn-reset" onclick="window.AIBrainAdmin.switchTab('action', document.querySelectorAll('.brain-tab')[3])">View More →</button></div>${domHtml}</div>
       <div class="chart-card"><div class="chart-title"><span>🌐 पेज विज़िट्स <button type="button" onclick="window.AIBrainAdmin.openDrilldown('guest','all','👤 Guest Visitors')" class="btn-sm btn-reset" style="font-size:0.72rem;padding:2px 8px;margin-left:4px;">👤 Guest: ${guestEvents}</button></span><span style="display:flex;gap:6px;"><select onchange="window.AIBrainAdmin.setPagesMode(this.value)" style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:0.75rem;"><option value="top10" ${!pagesShowAll?'selected':''}>Top 10</option><option value="all" ${pagesShowAll?'selected':''}>All (${topPages.length})</option></select><button type="button" class="btn-sm btn-reset" onclick="window.AIBrainAdmin.switchTab('alldata', document.querySelectorAll('.brain-tab')[1])">View More →</button></span></div>${pageHtml}</div>
@@ -987,7 +1080,80 @@
       <div class="chart-card"><div class="chart-title"><span>📚 बुक बिक्री (${purs.length})</span><span style="display:flex;gap:6px;"><select onchange="window.AIBrainAdmin.setBooksMode(this.value)" style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:0.75rem;"><option value="top10" ${!booksShowAll?'selected':''}>Top 10</option><option value="all" ${booksShowAll?'selected':''}>All (${allBooksList.length})</option></select><a href="/admin/purchases.html" class="btn-sm btn-reset">View More →</a></span></div>${bookHtml}</div>
       <div class="chart-card"><div class="chart-title"><span>💬 सखी AI विषय (${sakhiList.length})</span><span style="display:flex;gap:6px;"><select onchange="window.AIBrainAdmin.setSakhiMode(this.value)" style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:0.75rem;"><option value="top10" ${!sakhiShowAll?'selected':''}>Top 10</option><option value="all" ${sakhiShowAll?'selected':''}>All (${allSakhiList.length})</option></select><a href="/admin/sakhi-ai-hub.html" class="btn-sm btn-reset">View More →</a></span></div>${sakhiHtml}</div>
       <div class="chart-card"><div class="chart-title"><span>🔔 Toast, Notification &amp; Read</span><button type="button" class="btn-sm btn-reset" onclick="window.AIBrainAdmin.switchTab('activity', document.querySelectorAll('.brain-tab')[2])">View More →</button></div>${toastHtml}</div>
+      <div class="chart-card"><div class="chart-title"><span>🤝 Guests by Share ID (${shareGuestList.length})</span><span style="display:flex;gap:6px;"><select onchange="window.AIBrainAdmin.setShareGuestsMode(this.value)" style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px 6px;font-size:0.75rem;"><option value="top10" ${!shareGuestsShowAll?'selected':''}>Top 10</option><option value="all" ${shareGuestsShowAll?'selected':''}>All (${shareGuestList.length})</option></select><button type="button" class="btn-sm btn-reset" onclick="window.AIBrainAdmin.switchTab('alldata', document.querySelectorAll('.brain-tab')[1])">View More →</button></span></div>${shareGuestHtml}</div>
     `;
+  }
+
+  function computeGuestsByShareId(evs) {
+    const daysVal = document.getElementById('filter-days')?.value || 'all';
+    if (daysVal === 'all' && Array.isArray(rpcGuestSummaryRows) && rpcGuestSummaryRows.length > 0) {
+      return rpcGuestSummaryRows.map(r => ({
+        shareId: String(r.share_id || '').toUpperCase(),
+        partnerName: r.partner_name || '',
+        partnerMobile: r.partner_mobile || '',
+        guestCount: Number(r.unique_guests || 0),
+        guestPageViews: Number(r.guest_page_views || 0),
+        tubeViews: Number(r.guest_video_views || 0),
+        clicks: Number(r.link_clicks || 0),
+        convertedCount: Number(r.registered_count || 0)
+      }));
+    }
+
+    const map = {};
+    const ensure = (sid) => {
+      const k = String(sid || '').trim().toUpperCase();
+      if (!k || !/^AI[A-Z0-9]{4,10}$/i.test(k)) return null;
+      if (!map[k]) {
+        const prof = profileMapByShareId[k];
+        map[k] = {
+          shareId: k,
+          partnerName: prof ? (prof.full_name || '') : '',
+          partnerMobile: prof ? (prof.mobile || '') : '',
+          visitors: new Set(),
+          guestEvents: 0,
+          tubeViews: 0,
+          clicks: 0,
+          convertedCount: (referralsByShareId[k] || []).length
+        };
+      }
+      return map[k];
+    };
+
+    (evs || []).forEach(e => {
+      if (!e.referrer_code) return;
+      const entry = ensure(e.referrer_code);
+      if (!entry) return;
+      if (isGuestEv(e)) {
+        entry.guestEvents += 1;
+        entry.visitors.add(String(e.visitor_id || e.id));
+      }
+      if (e.event_type === 'video_view') {
+        entry.tubeViews += 1;
+      }
+    });
+
+    const now = Date.now();
+    const startTodayMs = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();
+    (shareClickLogs || []).forEach(s => {
+      if (daysVal !== 'all' && s.created_at) {
+        const t = new Date(s.created_at).getTime();
+        if (daysVal === 'today' && t < startTodayMs) return;
+        if (daysVal === 'yesterday' && (t < startTodayMs - 86400000 || t >= startTodayMs)) return;
+        const dNum = Number(daysVal);
+        if (!isNaN(dNum) && t < now - dNum * 86400000) return;
+      }
+      const entry = ensure(s.share_token || s.referral_code);
+      if (entry) entry.clicks += 1;
+    });
+
+    Object.keys(referralsByShareId).forEach(k => {
+      if (k !== 'AI000004' && (referralsByShareId[k] || []).length > 0) ensure(k);
+    });
+
+    return Object.values(map)
+      .map(x => ({ ...x, guestCount: x.visitors.size }))
+      .filter(x => x.guestCount > 0 || x.clicks > 0 || x.convertedCount > 0)
+      .sort((a, b) => (b.guestCount + b.clicks + b.convertedCount * 2) - (a.guestCount + a.clicks + a.convertedCount * 2));
   }
 
   function renderTable(rows) {
@@ -1001,7 +1167,23 @@
     }
 
     if (currentTab === 'alldata') {
+      const sgList = computeGuestsByShareId(getFilteredEvents());
       wrap.innerHTML = `<div style="padding:18px;display:grid;gap:20px;">
+        <div>
+          <h3 style="margin:0 0 10px;color:#14b8a6;">🤝 Share ID अनुसार Guest व कन्वर्ज़न ट्रैकिंग (${sgList.length})</h3>
+          <div style="max-height:300px;overflow:auto;border:1px solid #334155;border-radius:10px;">
+            <table><thead><tr><th>Share ID</th><th>पार्टनर नाम / मोबाइल</th><th>Unique Guests</th><th>लिंक क्लिक</th><th>Tube व्यूज़</th><th>रजिस्टर्ड यूज़र</th><th>एक्शन</th></tr></thead>
+            <tbody>${sgList.map(s => `<tr>
+              <td><strong style="color:#14b8a6;">${escapeHtml(s.shareId)}</strong></td>
+              <td>${escapeHtml(s.partnerName || '—')}${s.partnerMobile ? `<br><span style="color:#94a3b8;font-size:0.75rem;">${escapeHtml(s.partnerMobile)}</span>` : ''}</td>
+              <td><strong>${s.guestCount}</strong></td>
+              <td>${s.clicks}</td>
+              <td>${s.tubeViews}</td>
+              <td><span class="badge" style="background:#065f46;color:#6ee7b7;">${s.convertedCount} ✅</span></td>
+              <td><button type="button" class="btn-sm btn-reset" onclick="window.AIBrainAdmin.openDrilldown('share_guest','${escapeHtml(s.shareId)}','${escapeHtml('🤝 Share ID: ' + s.shareId)}')">विवरण देखें</button></td>
+            </tr>`).join('') || '<tr><td colspan="7">कोई डेटा नहीं</td></tr>'}</tbody></table>
+          </div>
+        </div>
         <div>
           <h3 style="margin:0 0 10px;color:#38bdf8;">🌐 सभी पेज विज़िट्स (${topPages.length})</h3>
           <div style="max-height:280px;overflow:auto;border:1px solid #334155;border-radius:10px;">
@@ -1081,40 +1263,43 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;background:#0f172a;padding:14px;border-radius:10px;border:1px solid #334155;margin-bottom:16px;">
           <div>
             <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;">
-              <input type="checkbox" ${autoNotif ? 'checked' : ''} onchange="localStorage.setItem('AI_BRAIN_AUTO_NOTIF', this.checked)">
+              <input type="checkbox" ${autoNotif ? 'checked' : ''} onchange="localStorage.setItem('AI_BRAIN_AUTO_NOTIF', this.checked);window.AIBrainAdmin.syncControlsToCloud();">
               📩 Auto Notification (पुश शेड्यूल)
             </label>
             <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;font-size:0.75rem;">
-              <select onchange="localStorage.setItem('AI_BRAIN_PUSH_INTERVAL_HRS', this.value)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px 6px;">
+              <select onchange="localStorage.setItem('AI_BRAIN_PUSH_INTERVAL_HRS', this.value);window.AIBrainAdmin.syncControlsToCloud();" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px 6px;">
                 <option value="4" ${(localStorage.getItem('AI_BRAIN_PUSH_INTERVAL_HRS')||'4')==='4'?'selected':''}>हर 4 घंटे</option>
                 <option value="6" ${localStorage.getItem('AI_BRAIN_PUSH_INTERVAL_HRS')==='6'?'selected':''}>हर 6 घंटे</option>
                 <option value="12" ${localStorage.getItem('AI_BRAIN_PUSH_INTERVAL_HRS')==='12'?'selected':''}>हर 12 घंटे</option>
               </select>
-              <input type="number" min="1" max="10" value="${localStorage.getItem('AI_BRAIN_MAX_PER_DAY')||4}" onchange="localStorage.setItem('AI_BRAIN_MAX_PER_DAY', this.value);window.AIBrainAdmin.renderAll();" title="दिन में कितने" style="width:52px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px;text-align:center;"> /दिन
-              <input type="number" min="1" max="90" value="${localStorage.getItem('AI_BRAIN_NO_REPEAT_DAYS')||7}" onchange="localStorage.setItem('AI_BRAIN_NO_REPEAT_DAYS', this.value)" title="कितने दिन रिपीट न हो" style="width:52px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px;text-align:center;"> दिन नो-रिपीट
+              <input type="number" min="1" max="10" value="${localStorage.getItem('AI_BRAIN_MAX_PER_DAY')||4}" onchange="localStorage.setItem('AI_BRAIN_MAX_PER_DAY', this.value);window.AIBrainAdmin.syncControlsToCloud();window.AIBrainAdmin.renderAll();" title="दिन में कितने" style="width:52px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px;text-align:center;"> /दिन
+              <input type="number" min="1" max="90" value="${localStorage.getItem('AI_BRAIN_NO_REPEAT_DAYS')||7}" onchange="localStorage.setItem('AI_BRAIN_NO_REPEAT_DAYS', this.value);window.AIBrainAdmin.syncControlsToCloud();" title="कितने दिन रिपीट न हो" style="width:52px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px;text-align:center;"> दिन नो-रिपीट
             </div>
-            <div style="margin-top:8px;">
-              <button type="button" onclick="const cur=localStorage.getItem('AI_BRAIN_AUTO_NOTIF')!=='false';localStorage.setItem('AI_BRAIN_AUTO_NOTIF',!cur);window.AIBrainAdmin.renderAll();" class="btn-sm" style="background:${autoNotif?'#dc2626':'#16a34a'};color:#fff;">
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" onclick="const cur=localStorage.getItem('AI_BRAIN_AUTO_NOTIF')!=='false';localStorage.setItem('AI_BRAIN_AUTO_NOTIF',!cur);window.AIBrainAdmin.syncControlsToCloud();window.AIBrainAdmin.renderAll();" class="btn-sm" style="background:${autoNotif?'#dc2626':'#16a34a'};color:#fff;">
                 ${autoNotif?'⏹️ Push रोकें':'▶️ Push शुरू करें'}
+              </button>
+              <button type="button" id="btn-brain-start-now-push" onclick="window.AIBrainAdmin.startAutoPushNow(this)" class="btn-sm" style="background:#2563eb;color:#fff;">
+                ⚡ Start Now (पहला ग्रुप पुश भेजें)
               </button>
             </div>
           </div>
           <div>
             <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;">
-              <input type="checkbox" ${autoToast ? 'checked' : ''} onchange="localStorage.setItem('AI_BRAIN_AUTO_TOAST', this.checked)">
+              <input type="checkbox" ${autoToast ? 'checked' : ''} onchange="localStorage.setItem('AI_BRAIN_AUTO_TOAST', this.checked);window.AIBrainAdmin.syncControlsToCloud();">
               🔔 Auto Book/Video Toast (वेबसाइट पॉप-अप)
             </label>
             <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;font-size:0.75rem;color:#94a3b8;">
-              <span>⏱️ 15-15 मिनट अंतराल • दिन में ${localStorage.getItem('AI_BRAIN_MAX_PER_DAY')||4} बार</span>
+              <span>⏱️ ${localStorage.getItem('AI_BRAIN_TOAST_INTERVAL_SEC')||30}s अंतराल • दिन में ${localStorage.getItem('AI_BRAIN_MAX_PER_DAY')||4} बार (Cloud Synced)</span>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;">
-              <button type="button" onclick="const cur=localStorage.getItem('AI_BRAIN_AUTOPILOT_ACTIVE')!=='false';localStorage.setItem('AI_BRAIN_AUTOPILOT_ACTIVE',!cur);window.AIBrainAdmin.renderAll();" class="btn-sm" style="background:${localStorage.getItem('AI_BRAIN_AUTOPILOT_ACTIVE')!=='false'?'#dc2626':'#16a34a'};color:#fff;">
+              <button type="button" onclick="const cur=localStorage.getItem('AI_BRAIN_AUTOPILOT_ACTIVE')!=='false';localStorage.setItem('AI_BRAIN_AUTOPILOT_ACTIVE',!cur);window.AIBrainAdmin.syncControlsToCloud();window.AIBrainAdmin.renderAll();" class="btn-sm" style="background:${localStorage.getItem('AI_BRAIN_AUTOPILOT_ACTIVE')!=='false'?'#dc2626':'#16a34a'};color:#fff;">
                 ${localStorage.getItem('AI_BRAIN_AUTOPILOT_ACTIVE')!=='false'?'⏹️ Auto-Pilot रोकें':'▶️ Auto-Pilot शुरू करें'}
               </button>
               <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:0.75rem;align-items:center;">
-                <input type="number" min="5" max="300" value="${localStorage.getItem('AI_BRAIN_TOAST_INTERVAL_SEC')||30}" onchange="localStorage.setItem('AI_BRAIN_TOAST_INTERVAL_SEC', this.value)" title="Interval Seconds" style="width:48px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px;text-align:center;">s Int
-                <input type="number" min="3" max="30" value="${localStorage.getItem('AI_BRAIN_TOAST_DURATION_SEC')||8}" onchange="localStorage.setItem('AI_BRAIN_TOAST_DURATION_SEC', this.value)" title="Duration Seconds" style="width:44px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px;text-align:center;">s Dur
-                <select onchange="localStorage.setItem('AI_BRAIN_TOAST_POS', this.value)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px 6px;">
+                <input type="number" min="5" max="300" value="${localStorage.getItem('AI_BRAIN_TOAST_INTERVAL_SEC')||30}" onchange="localStorage.setItem('AI_BRAIN_TOAST_INTERVAL_SEC', this.value);window.AIBrainAdmin.syncControlsToCloud();" title="Interval Seconds" style="width:48px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px;text-align:center;">s Int
+                <input type="number" min="3" max="30" value="${localStorage.getItem('AI_BRAIN_TOAST_DURATION_SEC')||8}" onchange="localStorage.setItem('AI_BRAIN_TOAST_DURATION_SEC', this.value);window.AIBrainAdmin.syncControlsToCloud();" title="Duration Seconds" style="width:44px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px;text-align:center;">s Dur
+                <select onchange="localStorage.setItem('AI_BRAIN_TOAST_POS', this.value);window.AIBrainAdmin.syncControlsToCloud();" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px 6px;">
                   <option value="bottom-left" ${(localStorage.getItem('AI_BRAIN_TOAST_POS')||'bottom-left')==='bottom-left'?'selected':''}>↙️ Bottom Left</option>
                   <option value="bottom-right" ${localStorage.getItem('AI_BRAIN_TOAST_POS')==='bottom-right'?'selected':''}>↘️ Bottom Right</option>
                   <option value="top-right" ${localStorage.getItem('AI_BRAIN_TOAST_POS')==='top-right'?'selected':''}>↗️ Top Right</option>
@@ -1380,6 +1565,23 @@
             });
           }
         });
+      } else if (type === 'share_guest') {
+        const sid = String(key || '').trim().toUpperCase();
+        (referralsByShareId[sid] || []).forEach(pr => {
+          const m = String(pr.mobile || '').replace(/\D/g, '').slice(-10);
+          matchedUsers.push({
+            profile_id: pr.id,
+            mobile: m || pr.mobile || '—',
+            user_name: pr.full_name || ('User ' + m),
+            primary_domain: `✅ Registered via ${sid} (${pr.registration_source || 'Aarogyam'})`
+          });
+        });
+        behaviorEvents.filter(e => isGuestEv(e) && String(e.referrer_code || '').trim().toUpperCase() === sid).forEach(e => {
+          guestItems.push({ label: e.visitor_id || 'Guest', domain: e.category || getEvDomain(e), detail: `${e.event_type}: ${e.target_title || e.target_id || e.page_path || '—'}` });
+        });
+        shareClickLogs.filter(s => String(s.share_token || s.referral_code || '').trim().toUpperCase() === sid).forEach(s => {
+          guestItems.push({ label: sid + ' Link Click', domain: s.asset_type || 'share', detail: `${s.asset_title || s.asset_id || 'Shared Link'} (${s.created_at ? new Date(s.created_at).toLocaleString('hi-IN') : ''})` });
+        });
       } else if (type === 'guest') {
         allRows.filter(r => !r.mobile || String(r.mobile).length < 10).forEach(r => {
           guestItems.push({ label: r.user_key || 'Guest', domain: r.primary_domain || '—', detail: `${r.signal_count || 1} सिग्नल • ${(r.top_topics || []).join(', ') || '—'}` });
@@ -1494,14 +1696,46 @@
         fetchAllData(true);
       }
     },
-    saveTemplates: function () {
+    saveTemplates: async function () {
       const out = {};
       Object.keys(DEFAULT_TEMPLATES).forEach(k => {
         const el = document.getElementById('tpl-' + k);
         if (el) out[k] = el.value;
       });
       localStorage.setItem('AI_BRAIN_TEMPLATES', JSON.stringify(out));
-      alert('✅ Master Templates Saved!');
+      await syncAutopilotConfigToCloud({ templates: out });
+      alert('✅ Master Templates Cloud me Save ho gaye!');
+    },
+    syncControlsToCloud: function () {
+      return syncAutopilotConfigToCloud();
+    },
+    startAutoPushNow: async function (btnEl) {
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ FCM Push bhej rahe hain...'; }
+      try {
+        localStorage.setItem('AI_BRAIN_AUTO_NOTIF', 'true');
+        localStorage.setItem('AI_BRAIN_AUTOPILOT_ACTIVE', 'true');
+        await syncAutopilotConfigToCloud({ auto_notif: true, autopilot_active: true });
+        const apiUrl = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
+          ? 'https://aarogyamindia.online/api/auto-brain-push'
+          : '/api/auto-brain-push';
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'start_now' })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          if (data.config) hydrateAutopilotFromCloud(data.config);
+          renderAll();
+          alert(`⚡ पहला ग्रुप पुश (${String(data.domain || 'AGRI').toUpperCase()}) सफलतापूर्वक भेजा गया!\n\n📱 भेजे गए डिवाइस: ${data.sent || 0} / ${data.total_subscribers || 0}`);
+        } else {
+          alert('⚠️ पुश भेजने में त्रुटि: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('⚠️ नेटवर्क त्रुटि: ' + (err.message || err));
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = '⚡ Start Now (पहला ग्रुप पुश भेजें)'; }
+      }
     },
     markSent: function (userKey, dom) {
       fetch(`${SB_URL}/rest/v1/rpc/upsert_user_brain_signal`, {
@@ -1542,6 +1776,7 @@
     setVideosMode: function (mode) { videosShowAll = (mode === 'all'); renderAll(); },
     setBooksMode: function (mode) { booksShowAll = (mode === 'all'); renderAll(); },
     setSakhiMode: function (mode) { sakhiShowAll = (mode === 'all'); renderAll(); },
+    setShareGuestsMode: function (mode) { shareGuestsShowAll = (mode === 'all'); renderAll(); },
     saveBaselineSnapshot: function () {
       const snap = getLiveSnapshotMetrics();
       baselineSnapshot = snap;

@@ -76,11 +76,39 @@
   };
 
   let activeToastsList = [];
+  let brainAutoConfig = null;
   let toastIndex = 0;
   let toastTimer = null;
   let isStreamRunning = false;
   let sessionToastCount = 0;
   const MAX_SESSION_TOASTS = 30;
+
+  async function loadBrainAutopilotCloudConfig() {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem('AI_BRAIN_AUTOPILOT_CLOUD_V1') || 'null');
+      if (cached && cached.ts && (Date.now() - cached.ts < 300000) && cached.val) {
+        brainAutoConfig = cached.val;
+        return brainAutoConfig;
+      }
+    } catch (_) {}
+    try {
+      const SB_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
+      const SB_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
+      const res = await fetch(`${SB_URL}/rest/v1/site_configs?key=eq.ai_brain_autopilot_config&select=value&limit=1`, {
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+      });
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows[0] && rows[0].value) {
+          brainAutoConfig = rows[0].value;
+          try {
+            sessionStorage.setItem('AI_BRAIN_AUTOPILOT_CLOUD_V1', JSON.stringify({ ts: Date.now(), val: brainAutoConfig }));
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    return brainAutoConfig;
+  }
 
   // -------------------------------------------------------------
   // 1. DATA LOADER (CENTRAL SERVER JSON SINGLE SOURCE OF TRUTH)
@@ -133,6 +161,18 @@
         }
       } catch (e) { }
     }
+
+    // Load AI Brain Auto-Toast cloud overrides safely (5-min cached, fallback preserves manual toasts)
+    try {
+      const ap = await loadBrainAutopilotCloudConfig();
+      if (ap && ap.auto_toast !== false && ap.autopilot_active !== false) {
+        if (Number(ap.toast_interval_sec) >= 5) toastsConfig.interval_seconds = Number(ap.toast_interval_sec);
+        if (Number(ap.toast_duration_sec) >= 3) toastsConfig.display_duration_seconds = Number(ap.toast_duration_sec);
+        if (ap.toast_pos) {
+          toastsConfig.position = String(ap.toast_pos).replace(/-/g, '_');
+        }
+      }
+    } catch (_) {}
 
     // Fallback if list is empty
     if (activeToastsList.length === 0) {
@@ -305,10 +345,12 @@
     }
 
     const pos = toastsConfig.position || 'bottom_left';
+    const posCss = pos === 'top_right'
+      ? 'top: 74px; right: 18px;'
+      : (pos === 'bottom_right' ? 'bottom: 74px; right: 18px;' : 'bottom: 74px; left: 18px;');
     container.style.cssText = `
       position: fixed;
-      ${pos === 'bottom_right' ? 'right: 18px;' : 'left: 18px;'}
-      bottom: 74px;
+      ${posCss}
       z-index: 99999;
       pointer-events: auto;
       transition: all 0.3s ease;
@@ -384,8 +426,38 @@
     }
 
     const domPool = dom ? validPool.filter(t => String(t.domain || t.category || t.title || '').toLowerCase().includes(dom)) : [];
-    const pickPool = domPool.length > 0 ? domPool : validPool;
-    const toastData = pickPool[toastIndex % pickPool.length];
+    const autoModeOn = !brainAutoConfig || (brainAutoConfig.auto_toast !== false && brainAutoConfig.autopilot_active !== false);
+    let pickPool = domPool.length > 0 ? domPool : validPool;
+
+    // Safe AI Brain Auto-Toast no-repeat & personalization layer (only narrows if fresh items remain)
+    let toastData = null;
+    if (autoModeOn) {
+      try {
+        const noRepeatDays = Number((brainAutoConfig && brainAutoConfig.no_repeat_days) || 7);
+        const cutoff = Date.now() - noRepeatDays * 86400000;
+        const history = JSON.parse(localStorage.getItem('AI_BRAIN_SENT_HISTORY') || '{}');
+        const freshPool = pickPool.filter(t => {
+          const k = t.id || t.title;
+          return !k || !history[k] || history[k] <= cutoff;
+        });
+        if (freshPool.length > 0) pickPool = freshPool;
+        toastData = Object.assign({}, pickPool[toastIndex % pickPool.length]);
+        const key = toastData.id || toastData.title;
+        if (key) {
+          history[key] = Date.now();
+          localStorage.setItem('AI_BRAIN_SENT_HISTORY', JSON.stringify(history));
+        }
+        const uObj = JSON.parse(localStorage.getItem('AI_USER') || '{}');
+        const uName = String(uObj.full_name || uObj.name || '').trim().split(' ')[0];
+        if (uName && toastData.message && !toastData.message.includes(uName) && (toastData.type === 'book_promo' || toastData.type === 'video_toast' || toastData.type === 'sakhi_tip')) {
+          toastData.message = `नमस्ते ${uName} जी! ${toastData.message}`;
+        }
+      } catch (_) {
+        toastData = pickPool[toastIndex % pickPool.length];
+      }
+    } else {
+      toastData = pickPool[toastIndex % pickPool.length];
+    }
     toastIndex++;
     sessionToastCount++;
 

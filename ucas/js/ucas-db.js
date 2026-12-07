@@ -1339,6 +1339,73 @@
   }
 
 
+  const _guestCountCache = new Map();
+
+  async function getUserGuestCounts(shareId, forceRefresh = false) {
+    const cleanSid = String(shareId || '').trim().toUpperCase();
+    const empty = { unique_guests: 0, guest_page_views: 0, guest_video_views: 0, total_guest_views: 0, link_clicks: 0 };
+    if (!cleanSid) return { success: true, data: empty };
+
+    const cached = _guestCountCache.get(cleanSid);
+    if (!forceRefresh && cached && (Date.now() - cached.ts < 300000)) {
+      return { success: true, data: cached.data };
+    }
+
+    const client = getDb();
+    if (!client) return { success: false, data: empty };
+
+    try {
+      // 1. Primary: Ultra-low-egress SQL RPC (~120 bytes JSON)
+      const { data: rpcData, error: rpcErr } = await client.rpc('get_user_guest_counts', { p_share_id: cleanSid });
+      if (!rpcErr && rpcData && typeof rpcData === 'object') {
+        const out = {
+          unique_guests: Number(rpcData.unique_guests || 0),
+          guest_page_views: Number(rpcData.guest_page_views || 0),
+          guest_video_views: Number(rpcData.guest_video_views || 0),
+          total_guest_views: Number(rpcData.total_guest_views || 0),
+          link_clicks: Number(rpcData.link_clicks || 0)
+        };
+        _guestCountCache.set(cleanSid, { data: out, ts: Date.now() });
+        return { success: true, data: out };
+      }
+    } catch (_) {}
+
+    // 2. Fallback: 0-byte HEAD exact counts on user_behavior_events
+    try {
+      const [pageRes, videoRes, clickRes] = await Promise.all([
+        client.from('user_behavior_events')
+          .select('id', { count: 'exact', head: true })
+          .ilike('referrer_code', cleanSid)
+          .neq('event_type', 'video_view')
+          .or('user_mobile.is.null,user_mobile.eq.'),
+        client.from('user_behavior_events')
+          .select('id', { count: 'exact', head: true })
+          .ilike('referrer_code', cleanSid)
+          .eq('event_type', 'video_view')
+          .or('user_mobile.is.null,user_mobile.eq.'),
+        client.from('share_logs')
+          .select('id', { count: 'exact', head: true })
+          .eq('event_type', 'click')
+          .or(`share_token.ilike.${cleanSid},referral_code.ilike.${cleanSid}`)
+      ]);
+      const pViews = Number(pageRes.count || 0);
+      const vViews = Number(videoRes.count || 0);
+      const lClicks = Number(clickRes.count || 0);
+      const out = {
+        unique_guests: 0,
+        guest_page_views: pViews,
+        guest_video_views: vViews,
+        total_guest_views: pViews + vViews,
+        link_clicks: lClicks
+      };
+      _guestCountCache.set(cleanSid, { data: out, ts: Date.now() });
+      return { success: true, data: out };
+    } catch (err) {
+      console.warn('getUserGuestCounts fallback warning:', err);
+      return { success: false, data: empty };
+    }
+  }
+
   window.UCAS_DB = {
     getDb,
     getSurveys,
@@ -1359,6 +1426,7 @@
     updateLandingPage,
     deleteLandingPage,
     getUserSubscription,
+    getUserGuestCounts,
     setUserStatus,
     getUserMediaPermissions,
     setUserMediaPermissions,

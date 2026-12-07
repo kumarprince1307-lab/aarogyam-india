@@ -6,7 +6,7 @@
 */
 
 const ROUTES = {
-  'dashboard': () => import('./admin-pages-dashboard.js?v=20261115_v85_correct_links').then(m => m.initDashboard()),
+  'dashboard': () => import('./admin-pages-dashboard.js?v=20261207_v86_guest_share').then(m => m.initDashboard()),
   'team-security': () => import('./admin-pages-team-security.js?v=20261130_v30_both_admin_pins').then(m => m.initTeamSecurity()),
   'users': () => import('./admin-pages-users.js?v=20261116_v87_live_credit_box').then(m => m.initUsers()),
   'user-details': () => import('./admin-pages-user-details.js?v=27.5').then(m => m.initUserDetails()),
@@ -232,7 +232,7 @@ function getDefaultRouteFromUrl() {
     if (h) return h;
   }
   const p = location.pathname.toLowerCase();
-  if (p.endsWith('ai-brain.html')) return;
+  if (p.endsWith('ai-brain.html') || p.endsWith('user-details.html')) return;
   const search = location.search || '';
   for (const r of Object.keys(ROUTES)) {
     if (p.includes(r)) return `${r}${search}`;
@@ -245,7 +245,7 @@ export function initRouter() {
   window.__adminRouterBound = true;
   // Load initial route from URL or hash
   const initial = getDefaultRouteFromUrl();
-  navigateTo(initial);
+  if (initial) navigateTo(initial);
 
   // Handle browser back/forward
   window.addEventListener('popstate', () => {

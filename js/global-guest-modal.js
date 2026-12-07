@@ -117,16 +117,39 @@
     }
   }
 
+  function isValidShareCode(id) {
+    return !!(id && /^AI[A-Z0-9]{4,10}$/i.test(String(id).trim()));
+  }
+
   function getActiveSponsorShareId() {
     try {
       const urlParams = new URLSearchParams(window.location.search);
       const urlRef = urlParams.get('ref') || urlParams.get('share_id') || urlParams.get('share_token') || urlParams.get('sponsor');
-      if (urlRef && /^AI\d{4,8}$/i.test(urlRef)) return urlRef;
+      if (isValidShareCode(urlRef)) {
+        const cleanRef = String(urlRef).trim().toUpperCase();
+        try {
+          sessionStorage.setItem('temp_share_id', cleanRef);
+          localStorage.setItem('AI_PENDING_REFERRAL', cleanRef);
+          localStorage.setItem('aim_last_sponsor_id', cleanRef);
+          const sess = JSON.parse(localStorage.getItem('AI_SESSION') || '{}');
+          if (!sess.referral_share_id) {
+            sess.referral_share_id = cleanRef;
+            localStorage.setItem('AI_SESSION', JSON.stringify(sess));
+          }
+        } catch (_) {}
+        return cleanRef;
+      }
+
+      const tempShare = sessionStorage.getItem('temp_share_id');
+      if (isValidShareCode(tempShare)) return String(tempShare).trim().toUpperCase();
 
       const sessionObj = JSON.parse(localStorage.getItem('AI_SESSION') || '{}');
-      if (sessionObj.referral_share_id && /^AI\d{4,8}$/i.test(sessionObj.referral_share_id)) {
-        return sessionObj.referral_share_id;
+      if (isValidShareCode(sessionObj.referral_share_id)) {
+        return String(sessionObj.referral_share_id).trim().toUpperCase();
       }
+
+      const pendingRef = localStorage.getItem('AI_PENDING_REFERRAL') || localStorage.getItem('aim_last_sponsor_id') || localStorage.getItem('aim_upline_share_id');
+      if (isValidShareCode(pendingRef)) return String(pendingRef).trim().toUpperCase();
     } catch (e) {}
     return 'AI000004';
   }
@@ -389,16 +412,23 @@
     });
 
     function dismissModal() {
-      try {
-        sessionStorage.setItem('ai_guest_dismissed', 'true');
-      } catch (e) {}
+      const isCompulsory = !!(currentAuthOptions && currentAuthOptions.compulsory);
+      if (isCompulsory) {
+        pendingAuthCallback = null;
+      } else {
+        try {
+          sessionStorage.setItem('ai_guest_dismissed', 'true');
+        } catch (e) {}
+      }
       window.closeGuestLoginModal();
     }
 
     closeBtn?.addEventListener('click', dismissModal);
     guestBtn?.addEventListener('click', dismissModal);
     overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) dismissModal();
+      if (e.target === overlay && !(currentAuthOptions && currentAuthOptions.compulsory)) {
+        dismissModal();
+      }
     });
 
     // Form Submission Handler
@@ -448,8 +478,8 @@
           if (btnLabel) btnLabel.innerHTML = 'सत्यापित हो रहा है... ⏳';
         }
 
-        const sponsorShareId = getActiveSponsorShareId();
-        const userUniqueShareId = (mobile === '7974422572' || mobile.endsWith('7974422572')) ? 'AI000004' : ('AI' + mobile.slice(-6));
+        let sponsorShareId = getActiveSponsorShareId();
+        let userUniqueShareId = (mobile === '7974422572' || mobile.endsWith('7974422572')) ? 'AI000004' : ('AI' + mobile.slice(-6));
         const resolvedPageSource = currentAuthOptions?.source || getGranularPageSource();
 
         const db = getDb();
@@ -648,6 +678,12 @@
             sessionStorage.setItem('AAROGYAM_SUPERADMIN_HARDWARE', 'true');
           }
           localStorage.setItem('aarogyam_user_registered', 'true');
+          localStorage.setItem('aarogyam_user_share_id', officialShareId);
+          localStorage.setItem('user_share_id', officialShareId);
+          if (sponsorShareId && sponsorShareId !== 'AI000004') {
+            localStorage.setItem('aim_upline_share_id', sponsorShareId);
+            localStorage.setItem('aim_last_sponsor_id', sponsorShareId);
+          }
           localStorage.setItem('AI_USER', JSON.stringify(userObj));
           localStorage.setItem('AI_PROFILE', JSON.stringify(userObj));
           localStorage.setItem('UCAS_USER', JSON.stringify(userObj));
@@ -748,6 +784,23 @@
 
     const card = document.getElementById('ai-universal-auth-card');
     const mobInp = document.getElementById('ai-auth-input-mobile');
+    const titleEl = document.getElementById('ai-auth-modal-title');
+    const subtitleEl = document.getElementById('ai-auth-modal-subtitle');
+    const guestBtn = document.getElementById('ai-btn-continue-guest-text');
+    const sponsorBadge = document.getElementById('ai-auth-sponsor-badge');
+
+    if (titleEl) {
+      titleEl.textContent = currentAuthOptions.title || 'आरोग्यम इंडिया में स्वागत है';
+    }
+    if (subtitleEl) {
+      subtitleEl.textContent = currentAuthOptions.subtitle || '1-क्लिक सुरक्षित एक्सेस व किसान सहायता';
+    }
+    if (guestBtn) {
+      guestBtn.style.display = currentAuthOptions.compulsory ? 'none' : 'inline-block';
+    }
+    if (sponsorBadge) {
+      sponsorBadge.textContent = getActiveSponsorShareId();
+    }
 
     if (modal && card) {
       modal.style.visibility = 'visible';

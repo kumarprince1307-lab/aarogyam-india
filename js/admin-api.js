@@ -370,6 +370,147 @@ export async function fetchTodaysBirthdays() {
 // 2. किसने खरीदा (Today's successful purchases with buyer details)
 // 3. किसने ड्रॉप किया (Today's abandoned/failed checkouts for quick follow-up)
 // =========================================================================
+export async function fetchGuestSummaryByShareId(forceFresh = false) {
+  const cacheKey = 'admin_guest_summary_by_share_id';
+  const cached = _adminMemoryCache.get(cacheKey);
+  if (!forceFresh && cached && (Date.now() - cached.ts < ADMIN_CACHE_TTL)) {
+    return cached.data;
+  }
+  const empty = {
+    totalUniqueGuests: 0,
+    totalGuestPageViews: 0,
+    totalGuestVideoViews: 0,
+    totalGuestViews: 0,
+    byShareId: []
+  };
+  try {
+    const db = getAdminDb();
+    if (!db) return empty;
+
+    // 1. Primary: Ultra-low-egress SQL RPC
+    try {
+      const { data: rpcRows, error: rpcErr } = await db.rpc('get_admin_guest_summary_by_share_id');
+      if (!rpcErr && Array.isArray(rpcRows)) {
+        const rows = rpcRows.map(r => ({
+          share_id: String(r.share_id || '').toUpperCase(),
+          partner_name: r.partner_name || 'आरोग्यम पार्टनर',
+          partner_mobile: r.partner_mobile || '',
+          partner_active: Boolean(r.partner_active),
+          unique_guests: Number(r.unique_guests || 0),
+          guest_page_views: Number(r.guest_page_views || 0),
+          guest_video_views: Number(r.guest_video_views || 0),
+          total_guest_views: Number(r.total_guest_views || (Number(r.guest_page_views || 0) + Number(r.guest_video_views || 0))),
+          link_clicks: Number(r.link_clicks || 0),
+          registered_count: Number(r.registered_count || 0)
+        }));
+        const out = {
+          totalUniqueGuests: rows.reduce((s, r) => s + r.unique_guests, 0),
+          totalGuestPageViews: rows.reduce((s, r) => s + r.guest_page_views, 0),
+          totalGuestVideoViews: rows.reduce((s, r) => s + r.guest_video_views, 0),
+          totalGuestViews: rows.reduce((s, r) => s + r.total_guest_views, 0),
+          byShareId: rows
+        };
+        _adminMemoryCache.set(cacheKey, { data: out, ts: Date.now() });
+        return out;
+      }
+    } catch (_) {}
+
+    // 2. Graceful fallback if SQL RPC is not yet applied
+    const [evRes, clickRes] = await Promise.all([
+      db.from('user_behavior_events')
+        .select('id, visitor_id, user_mobile, event_type, referrer_code')
+        .not('referrer_code', 'is', null)
+        .neq('referrer_code', '')
+        .order('created_at', { ascending: false })
+        .limit(1000),
+      db.from('share_logs')
+        .select('share_token, referral_code')
+        .eq('event_type', 'click')
+        .order('created_at', { ascending: false })
+        .limit(1000)
+    ]);
+
+    const map = {};
+    const ensure = (sid) => {
+      const k = String(sid || '').trim().toUpperCase();
+      if (!k) return null;
+      if (!map[k]) {
+        map[k] = {
+          share_id: k,
+          partner_name: 'आरोग्यम पार्टनर',
+          partner_mobile: '',
+          partner_active: false,
+          visitors: new Set(),
+          guest_page_views: 0,
+          guest_video_views: 0,
+          link_clicks: 0,
+          registered_count: 0
+        };
+      }
+      return map[k];
+    };
+
+    (evRes.data || []).forEach(e => {
+      const mob = String(e.user_mobile || '').replace(/\D/g, '');
+      if (mob.length >= 10) return;
+      const entry = ensure(e.referrer_code);
+      if (!entry) return;
+      entry.visitors.add(String(e.visitor_id || e.id));
+      if (e.event_type === 'video_view') entry.guest_video_views += 1;
+      else entry.guest_page_views += 1;
+    });
+
+    (clickRes.data || []).forEach(c => {
+      const entry = ensure(c.share_token || c.referral_code);
+      if (entry) entry.link_clicks += 1;
+    });
+
+    const sids = Object.keys(map);
+    if (sids.length > 0) {
+      const { data: profs } = await db
+        .from('profiles')
+        .select('full_name, mobile, share_id, is_active')
+        .in('share_id', sids);
+      (profs || []).forEach(p => {
+        const k = String(p.share_id || '').trim().toUpperCase();
+        if (map[k]) {
+          map[k].partner_name = p.full_name || map[k].partner_name;
+          map[k].partner_mobile = p.mobile || '';
+          map[k].partner_active = Boolean(p.is_active);
+        }
+      });
+    }
+
+    const rows = Object.values(map)
+      .map(x => ({
+        share_id: x.share_id,
+        partner_name: x.partner_name,
+        partner_mobile: x.partner_mobile,
+        partner_active: x.partner_active,
+        unique_guests: x.visitors.size,
+        guest_page_views: x.guest_page_views,
+        guest_video_views: x.guest_video_views,
+        total_guest_views: x.guest_page_views + x.guest_video_views,
+        link_clicks: x.link_clicks,
+        registered_count: x.registered_count
+      }))
+      .sort((a, b) => (b.total_guest_views + b.link_clicks) - (a.total_guest_views + a.link_clicks));
+
+    const out = {
+      totalUniqueGuests: rows.reduce((s, r) => s + r.unique_guests, 0),
+      totalGuestPageViews: rows.reduce((s, r) => s + r.guest_page_views, 0),
+      totalGuestVideoViews: rows.reduce((s, r) => s + r.guest_video_views, 0),
+      totalGuestViews: rows.reduce((s, r) => s + r.total_guest_views, 0),
+      byShareId: rows
+    };
+    _adminMemoryCache.set(cacheKey, { data: out, ts: Date.now() });
+    return out;
+  } catch (err) {
+    console.warn('fetchGuestSummaryByShareId warning:', err);
+    return empty;
+  }
+}
+
 export async function fetchTodayPriorityDashboardData() {
   try {
     const db = window.dbClient;
@@ -380,8 +521,8 @@ export async function fetchTodayPriorityDashboardData() {
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
     const todayIso = todayStart.toISOString();
 
-    // 3 lightning-fast indexed queries restricted to today + compact Tube stats
-    const [profilesRes, purchasesRes, checkoutRes, tubeStatsRes, tubeSharesRes] = await Promise.all([
+    // 3 lightning-fast indexed queries restricted to today + compact Tube stats + 0-egress user/guest counts
+    const [profilesRes, purchasesRes, checkoutRes, tubeStatsRes, tubeSharesRes, totalProfCountRes, activeProfCountRes, guestSummary] = await Promise.all([
       db.from('profiles')
         .select('id, full_name, mobile, created_at, registration_source')
         .gte('created_at', todayIso)
@@ -412,7 +553,10 @@ export async function fetchTodayPriorityDashboardData() {
         } catch (_) {
           return { count: 0 };
         }
-      })()
+      })(),
+      db.from('profiles').select('id', { count: 'exact', head: true }),
+      db.from('profiles').select('id', { count: 'exact', head: true }).eq('is_active', true),
+      fetchGuestSummaryByShareId()
     ]);
 
     const todayProfiles = profilesRes.data || [];
@@ -497,6 +641,10 @@ export async function fetchTodayPriorityDashboardData() {
       leastWatched: [...sortedTubeToday].reverse().slice(0, 3)
     };
 
+    const totalUsersAll = Number(totalProfCountRes && totalProfCountRes.count) || 0;
+    const activeUsersAll = Number(activeProfCountRes && activeProfCountRes.count) || 0;
+    const inactiveUsersAll = Math.max(0, totalUsersAll - activeUsersAll);
+
     return {
       success: true,
       data: {
@@ -509,7 +657,13 @@ export async function fetchTodayPriorityDashboardData() {
         todayProfiles,
         todayPurchases: enrichedPurchases,
         todayDropped,
-        tubeSummary
+        tubeSummary,
+        userStatusSummary: {
+          totalUsers: totalUsersAll,
+          activeUsers: activeUsersAll,
+          inactiveUsers: inactiveUsersAll
+        },
+        guestSummary: guestSummary || { totalUniqueGuests: 0, totalGuestPageViews: 0, totalGuestVideoViews: 0, totalGuestViews: 0, byShareId: [] }
       }
     };
   } catch (error) {
@@ -598,7 +752,10 @@ export async function fetchDashboardData(params = {}) {
         } catch (_) {
           return { count: 0 };
         }
-      })()
+      })(),
+      db.from('profiles').select('id', { count: 'exact', head: true }),
+      db.from('profiles').select('id', { count: 'exact', head: true }).eq('is_active', true),
+      fetchGuestSummaryByShareId()
     ]);
 
     // --- Process Data ---
@@ -1761,7 +1918,7 @@ export async function fetchUserDetails(userId) {
         .from('profiles')
         .select('*')
         .eq('mobile', cleanM)
-        .neq('registration_source', 'DELETED_BY_ADMIN')
+        .or('registration_source.is.null,registration_source.neq.DELETED_BY_ADMIN')
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -1772,29 +1929,31 @@ export async function fetchUserDetails(userId) {
       }
     }
 
-    // 3. Fallback for Sakhi Chat users who haven't completed formal registration yet
+    // 3. Fallback for Sakhi Chat / Visitor users who haven't completed formal registration yet
     if (!profile) {
       let sInsight = null;
-      if (cleanM) {
+      if (cleanM && cleanM.length === 10) {
         try {
           const { data: sData } = await db
             .from('sakhi_user_insights')
             .select('*')
             .eq('mobile', cleanM)
+            .limit(1)
             .maybeSingle();
           sInsight = sData;
         } catch (_) {}
       }
+      const isMob = cleanM && cleanM.length === 10;
       profile = {
-        id: actualUuid || ('sakhi_' + cleanM),
-        full_name: sInsight?.user_name || 'सखी किसान साथी',
-        mobile: cleanM || userId,
+        id: actualUuid || (isMob ? ('sakhi_' + cleanM) : String(userId || 'guest')),
+        full_name: sInsight?.user_name || (isMob ? 'सखी किसान साथी' : `अज्ञात गेस्ट (${userId})`),
+        mobile: isMob ? cleanM : String(userId || ''),
         email: '',
-        registration_source: 'Sakhi AI Chat Lead',
+        registration_source: isMob ? 'Sakhi AI Chat Lead' : 'Guest Visitor',
         is_active: false,
         created_at: sInsight?.created_at || sInsight?.updated_at || new Date().toISOString(),
-        share_id: cleanM ? ('AI' + cleanM.slice(-6)) : 'AI000004',
-        referral_code: cleanM ? ('AI' + cleanM.slice(-6)) : 'AI000004'
+        share_id: isMob ? ('AI' + cleanM.slice(-6)) : 'AI000004',
+        referral_code: isMob ? ('AI' + cleanM.slice(-6)) : 'AI000004'
       };
     }
 
@@ -1899,15 +2058,22 @@ export async function fetchUserDetails(userId) {
     // Fetch Sakhi AI User Insights from public.sakhi_user_insights
     let sakhiInsights = null;
     try {
+      const cleanMobInsight = String(profile.mobile || '').replace(/\D/g, '').slice(-10);
       let insightQuery = db.from('sakhi_user_insights').select('*');
-      if (profile.mobile) {
-        insightQuery = insightQuery.or(`profile_id.eq.${userId},mobile.eq.${profile.mobile}`);
+      if (actualUuid && cleanMobInsight.length === 10) {
+        insightQuery = insightQuery.or(`profile_id.eq.${actualUuid},mobile.eq.${cleanMobInsight}`);
+      } else if (actualUuid) {
+        insightQuery = insightQuery.eq('profile_id', actualUuid);
+      } else if (cleanMobInsight.length === 10) {
+        insightQuery = insightQuery.eq('mobile', cleanMobInsight);
       } else {
-        insightQuery = insightQuery.eq('profile_id', userId);
+        insightQuery = null;
       }
-      const { data: insightsData } = await insightQuery.order('last_active_at', { ascending: false }).limit(1);
-      if (insightsData && insightsData.length > 0) {
-        sakhiInsights = insightsData[0];
+      if (insightQuery) {
+        const { data: insightsData } = await insightQuery.order('last_active_at', { ascending: false }).limit(1);
+        if (insightsData && insightsData.length > 0) {
+          sakhiInsights = insightsData[0];
+        }
       }
     } catch (e) {
       console.warn('Error fetching sakhi user insights:', e);
@@ -2992,13 +3158,14 @@ export async function fetchUcasDashboardSummary() {
     const db = getAdminDb();
     if (!db) throw new Error("Supabase client not available.");
 
-    const [profilesRes, purchasesRes, surveysRes, phonebookRes, lpsRes, sharesRes] = await Promise.all([
+    const [profilesRes, purchasesRes, surveysRes, phonebookRes, lpsRes, sharesRes, guestSummary] = await Promise.all([
       db.from('profiles').select('id, is_active, created_at').order('created_at', { ascending: false }).limit(1000),
       db.from('purchases').select('profile_id, purchase_date, amount, payment_status, book_id').order('purchase_date', { ascending: false }).limit(1000),
       db.from('surveys').select('id, profile_id, selected_categories, created_at').order('created_at', { ascending: false }).limit(500),
       db.from('phonebook').select('id', { count: 'exact', head: true }),
       db.from('landing_pages').select('id', { count: 'exact', head: true }),
-      db.from('share_logs').select('id', { count: 'exact', head: true }).eq('event_type', 'share')
+      db.from('share_logs').select('id', { count: 'exact', head: true }).eq('event_type', 'share'),
+      fetchGuestSummaryByShareId()
     ]);
 
     const profiles = profilesRes.data || [];
@@ -3070,7 +3237,8 @@ export async function fetchUcasDashboardSummary() {
         totalLandingPages,
         totalWebinarAttendees,
         totalShares,
-        surveyResponses
+        surveyResponses,
+        guestSummary
       }
     };
     _adminMemoryCache.set(cacheKey, { data: response, ts: Date.now() });
@@ -3107,13 +3275,26 @@ export async function fetchUserUcasDetail(userId) {
     const db = getAdminDb();
     if (!db) throw new Error("Supabase client not available.");
 
+    const isValidUUID = (str) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(str || ''));
+    let resolvedUuid = isValidUUID(userId) ? userId : null;
+    if (!resolvedUuid) {
+      const cleanM = String(userId || '').replace(/\D/g, '').slice(-10);
+      if (cleanM.length === 10) {
+        const { data: profMob } = await db.from('profiles').select('id').eq('mobile', cleanM).order('created_at', { ascending: false }).limit(1).maybeSingle();
+        if (profMob && profMob.id) resolvedUuid = profMob.id;
+      }
+    }
+    if (!resolvedUuid) {
+      return { success: false, data: null, error: 'Non-registered visitor' };
+    }
+
     const [profileRes, purchasesRes, phonebookRes, surveysRes, lpsRes, permsRes] = await Promise.all([
-      db.from('profiles').select('id, full_name, mobile, share_id, email, city, state, occupation, created_at, is_active').eq('id', userId).maybeSingle(),
-      db.from('purchases').select('id, book_id, amount, payment_status, payment_id, order_id, purchase_date, created_at').eq('profile_id', userId).order('purchase_date', { ascending: false }),
-      db.from('phonebook').select('id, profile_id, name, mobile, place, source, created_at').eq('profile_id', userId).order('created_at', { ascending: false }),
-      db.from('surveys').select('id, profile_id, name, mobile, category_answers, created_at').eq('profile_id', userId).order('created_at', { ascending: false }),
-      db.from('landing_pages').select('id, profile_id, share_id, title, category, status, webinar_data, created_at').eq('profile_id', userId).order('created_at', { ascending: false }),
-      db.from('permissions').select('id, profile_id, role, permissions, status').eq('profile_id', userId)
+      db.from('profiles').select('id, full_name, mobile, share_id, email, city, state, occupation, created_at, is_active').eq('id', resolvedUuid).maybeSingle(),
+      db.from('purchases').select('id, book_id, amount, payment_status, payment_id, order_id, purchase_date, created_at').eq('profile_id', resolvedUuid).order('purchase_date', { ascending: false }),
+      db.from('phonebook').select('id, profile_id, name, mobile, place, source, created_at').eq('profile_id', resolvedUuid).order('created_at', { ascending: false }),
+      db.from('surveys').select('id, profile_id, name, mobile, category_answers, created_at').eq('profile_id', resolvedUuid).order('created_at', { ascending: false }),
+      db.from('landing_pages').select('id, profile_id, share_id, title, category, status, webinar_data, created_at').eq('profile_id', resolvedUuid).order('created_at', { ascending: false }),
+      db.from('permissions').select('id, profile_id, role, permissions, status').eq('profile_id', resolvedUuid)
     ]);
 
     const profile = profileRes.data || {};

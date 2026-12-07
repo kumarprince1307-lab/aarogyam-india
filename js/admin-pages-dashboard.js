@@ -7,7 +7,7 @@ import {
   fetchDashboardData,
   fetchCheckoutSummary,
   fetchUcasDashboardSummary
-} from './admin-api.js';
+} from './admin-api.js?v=20261207_v86_guest_share';
 
 // Top-Level Render Helpers for Full Historical Dashboard
 function renderUcasDetailWidget(summary) {
@@ -32,6 +32,10 @@ function renderUcasDetailWidget(summary) {
         <div class="kpi-card clickable" data-route="users" data-status="inactive" title="निष्क्रिय यूज़र्स देखें" style="cursor:pointer;">
           <div class="kpi-label">🔴 Inactive Users</div>
           <div class="kpi-value" style="color:#ef4444;">${summary.inactiveUsers || 0}</div>
+        </div>
+        <div class="kpi-card clickable" id="ucas-guest-kpi-card" data-action="open-guest-share-drawer" title="Share ID अनुसार Unregistered Guest व्यूज़ देखें" style="cursor:pointer;border-left:3px solid #14b8a6;">
+          <div class="kpi-label">👤 Unregistered Guests</div>
+          <div class="kpi-value" style="color:#14b8a6;">${(summary.guestSummary && summary.guestSummary.totalGuestViews) || 0}</div>
         </div>
         <div class="kpi-card clickable" data-route="users" data-status="active" title="सब्सक्राइबर्स देखें" style="cursor:pointer;">
           <div class="kpi-label">⭐ Subscribers</div>
@@ -454,6 +458,9 @@ function resolveBookInfo(rawBook) {
 
 function renderTodayPriorityHub(data) {
   const { todayCount, todayProfiles, todayPurchases, todayDropped } = data;
+  const userStatus = data.userStatusSummary || { totalUsers: 0, activeUsers: 0, inactiveUsers: 0 };
+  const guestSummary = data.guestSummary || { totalUniqueGuests: 0, totalGuestPageViews: 0, totalGuestVideoViews: 0, totalGuestViews: 0, byShareId: [] };
+  const guestRows = Array.isArray(guestSummary.byShareId) ? guestSummary.byShareId : [];
   const todayFormatted = new Date().toLocaleDateString('hi-IN', {
     weekday: 'long',
     day: 'numeric',
@@ -538,6 +545,89 @@ function renderTodayPriorityHub(data) {
           </div>
         </div>
 
+      </div>
+
+      <!-- 4-Pill Live User Status & Unregistered Guest Bar (0-Egress Counts) -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px;">
+        <div onclick="window.location.hash='users'" style="cursor:pointer; background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.3); border-radius:12px; padding:12px 14px;">
+          <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">👥 Total Users</div>
+          <div style="font-size:1.55rem; font-weight:900; color:#f8fafc; margin-top:2px;">${(userStatus.totalUsers || 0).toLocaleString('en-IN')}</div>
+        </div>
+        <div onclick="window.location.hash='users?status=active'" style="cursor:pointer; background:rgba(15,23,42,0.75); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding:12px 14px;">
+          <div style="font-size:0.75rem; color:#6ee7b7; font-weight:700;">🟢 Active Users</div>
+          <div style="font-size:1.55rem; font-weight:900; color:#10b981; margin-top:2px;">${(userStatus.activeUsers || 0).toLocaleString('en-IN')}</div>
+        </div>
+        <div onclick="window.location.hash='users?status=inactive'" style="cursor:pointer; background:rgba(15,23,42,0.75); border:1px solid rgba(239,68,68,0.35); border-radius:12px; padding:12px 14px;">
+          <div style="font-size:0.75rem; color:#fca5a5; font-weight:700;">🔴 Inactive Users</div>
+          <div style="font-size:1.55rem; font-weight:900; color:#ef4444; margin-top:2px;">${(userStatus.inactiveUsers || 0).toLocaleString('en-IN')}</div>
+        </div>
+        <div class="today-expand-btn" data-target="detail-guest-by-share-id" style="cursor:pointer; background:linear-gradient(135deg, rgba(13,148,136,0.22), rgba(15,23,42,0.88)); border:1.5px solid #14b8a6; border-radius:12px; padding:12px 14px;" title="Share ID अनुसार Unregistered Guest व्यूज़ देखने के लिए क्लिक करें">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.75rem; color:#5eead4; font-weight:800;">👤 Unregistered Guests</span>
+            <span style="font-size:0.68rem; background:#0d9488; color:#fff; padding:1px 7px; border-radius:10px; font-weight:800;">📋 देखें</span>
+          </div>
+          <div style="font-size:1.55rem; font-weight:900; color:#2dd4bf; margin-top:2px;">
+            ${(guestSummary.totalGuestViews || 0).toLocaleString('en-IN')}
+            <span style="font-size:0.75rem; font-weight:700; color:#99f6e4;">(${guestSummary.totalUniqueGuests || 0} यूज़र)</span>
+          </div>
+          <div style="font-size:0.7rem; color:#94a3b8; margin-top:2px;">
+            📄 Page: ${guestSummary.totalGuestPageViews || 0} • 🎬 Video: ${guestSummary.totalGuestVideoViews || 0}
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail 4: Share ID अनुसार Unregistered Guest Page & Video Views -->
+      <div id="detail-guest-by-share-id" class="today-detail-drawer" style="display: none; background: rgba(15,23,42,0.95); border: 1.5px solid rgba(20,184,166,0.45); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+          <strong style="color: #2dd4bf; font-size: 0.94rem;">🤝 Share ID अनुसार अनरजिस्टर्ड गेस्ट रिपोर्ट (${guestRows.length} पार्टनर्स):</strong>
+          <input type="text" id="guest-share-search-input" placeholder="🔍 नाम, मोबाइल या Share ID खोजें..." style="background:#0f172a; color:#fff; border:1px solid #334155; border-radius:8px; padding:5px 10px; font-size:0.8rem; min-width:220px;">
+        </div>
+        ${guestRows.length === 0 ? '<div style="color:#64748b;font-size:0.85rem;padding:8px 0;">अभी तक किसी Share ID से अनरजिस्टर्ड गेस्ट डेटा रिकॉर्ड नहीं हुआ है।</div>' : `
+          <div style="overflow-x: auto; max-height: 360px;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.83rem; text-align: left;">
+              <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.12); color: #94a3b8;">
+                  <th style="padding: 8px;">Share ID</th>
+                  <th style="padding: 8px;">पार्टनर नाम व मोबाइल</th>
+                  <th style="padding: 8px;">स्टेटस</th>
+                  <th style="padding: 8px;">Unique Guests</th>
+                  <th style="padding: 8px;">📄 Page Views</th>
+                  <th style="padding: 8px;">🎬 Video Views</th>
+                  <th style="padding: 8px;">कुल (Page+Video)</th>
+                  <th style="padding: 8px;">रजिस्टर्ड</th>
+                  <th style="padding: 8px; text-align:right;">संपर्क</th>
+                </tr>
+              </thead>
+              <tbody id="guest-share-summary-tbody">
+                ${guestRows.map(g => {
+    const waNum = cleanPhoneForWa(g.partner_mobile);
+    const waText = encodeURIComponent(`नमस्ते ${g.partner_name || 'पार्टनर'} जी! आपकी Share ID (${g.share_id}) से ${g.total_guest_views || 0} अनरजिस्टर्ड गेस्ट ने पेज व वीडियो देखे हैं। इन्हें जल्दी फॉलो-अप करें!`);
+    return `
+                    <tr class="guest-share-row" data-search="${String(`${g.share_id} ${g.partner_name} ${g.partner_mobile}`).toLowerCase()}" style="border-bottom: 1px solid rgba(255,255,255,0.05); color: #e2e8f0;">
+                      <td style="padding: 8px;"><strong style="color:#2dd4bf;">${g.share_id}</strong></td>
+                      <td style="padding: 8px;">
+                        <strong>${g.partner_name || 'आरोग्यम पार्टनर'}</strong><br>
+                        <span style="color:#94a3b8;font-size:0.75rem;">${g.partner_mobile || '—'}</span>
+                      </td>
+                      <td style="padding: 8px;">
+                        <span style="padding:2px 7px;border-radius:10px;font-size:0.7rem;font-weight:800;background:${g.partner_active ? 'rgba(16,185,129,0.18)' : 'rgba(239,68,68,0.18)'};color:${g.partner_active ? '#4ade80' : '#fca5a5'};">${g.partner_active ? '🟢 Active' : '🔴 Inactive'}</span>
+                      </td>
+                      <td style="padding: 8px; font-weight:800;">${g.unique_guests || 0}</td>
+                      <td style="padding: 8px; color:#38bdf8; font-weight:700;">${g.guest_page_views || 0}</td>
+                      <td style="padding: 8px; color:#fb7185; font-weight:700;">${g.guest_video_views || 0}</td>
+                      <td style="padding: 8px;"><strong style="color:#fef08a;">${g.total_guest_views || 0}</strong></td>
+                      <td style="padding: 8px; color:#4ade80; font-weight:800;">${g.registered_count || 0}</td>
+                      <td style="padding: 8px; text-align:right; white-space:nowrap;">
+                        ${g.partner_mobile ? `<a href="tel:${g.partner_mobile}" class="admin-button small-button" style="background:#334155;color:#fff;font-size:0.72rem;padding:3px 7px;border-radius:4px;text-decoration:none;margin-right:4px;">📞</a>` : ''}
+                        ${waNum ? `<a href="https://wa.me/${waNum}?text=${waText}" target="_blank" class="admin-button small-button" style="background:#16a34a;color:#fff;font-weight:700;font-size:0.72rem;padding:3px 8px;border-radius:4px;text-decoration:none;">💬 WA</a>` : '—'}
+                      </td>
+                    </tr>
+                  `;
+  }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `}
       </div>
 
       <!-- Expandable Detail Panes (Zero Clutter, Opens On Tap) -->
@@ -804,6 +894,18 @@ function setupTodayHubListeners(todayData) {
     });
   });
 
+  // Search filter for Share ID Guest Drawer
+  const guestSearchInp = document.getElementById('guest-share-search-input');
+  if (guestSearchInp) {
+    guestSearchInp.addEventListener('input', () => {
+      const q = guestSearchInp.value.trim().toLowerCase();
+      document.querySelectorAll('#guest-share-summary-tbody .guest-share-row').forEach(tr => {
+        const hay = tr.dataset.search || '';
+        tr.style.display = (!q || hay.includes(q)) ? '' : 'none';
+      });
+    });
+  }
+
   // Quick Refresh Hub Button
   const refreshBtn = document.getElementById('btn-refresh-today-hub');
   if (refreshBtn) {
@@ -932,6 +1034,15 @@ async function loadFullDashboard(container) {
     // UCAS Detail KPI Click Handlers
     container.querySelectorAll('#ucas-kpi-row .kpi-card.clickable').forEach(card => {
       card.addEventListener('click', () => {
+        const action = card.dataset.action;
+        if (action === 'open-guest-share-drawer') {
+          const drawer = document.getElementById('detail-guest-by-share-id');
+          if (drawer) {
+            drawer.style.display = 'block';
+            drawer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          return;
+        }
         const route = card.dataset.route;
         const status = card.dataset.status;
         const param = card.dataset.param;
