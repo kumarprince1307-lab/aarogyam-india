@@ -48,6 +48,43 @@
   }
 
   let liveTickerHandle = null;
+  let liveAutoRefreshHandle = null;
+  let serverClockOffsetMs = 0;
+
+  function isLiveModeEnabled() {
+    return localStorage.getItem('AI_BRAIN_LIVE_MODE') === 'true';
+  }
+
+  function syncLiveModeButtons() {
+    const on = isLiveModeEnabled();
+    document.querySelectorAll('#brain-live-toggle-btn, .brain-live-toggle-btn').forEach(btn => {
+      btn.textContent = on ? '🟢 Live: ON' : '⏹️ Live: OFF';
+      btn.style.background = on ? '#16a34a' : '#dc2626';
+      btn.style.color = '#ffffff';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function stopLiveTimers() {
+    if (liveTickerHandle) { clearInterval(liveTickerHandle); liveTickerHandle = null; }
+    if (liveAutoRefreshHandle) { clearInterval(liveAutoRefreshHandle); liveAutoRefreshHandle = null; }
+  }
+
+  function ensureLiveAutoRefresh() {
+    if (!isLiveModeEnabled()) {
+      if (liveAutoRefreshHandle) { clearInterval(liveAutoRefreshHandle); liveAutoRefreshHandle = null; }
+      return;
+    }
+    if (!liveAutoRefreshHandle) {
+      liveAutoRefreshHandle = setInterval(() => {
+        if (!isLiveModeEnabled() || !document.getElementById('live-website-watch-clock')) {
+          stopLiveTimers();
+          return;
+        }
+        if (document.visibilityState === 'visible') fetchAllData(true);
+      }, 30000);
+    }
+  }
 
   function getUserTimingInfo(r, win = 'all') {
     const mob = String(r.mobile || r.user_key || '').replace(/\D/g, '').slice(-10);
@@ -195,6 +232,11 @@
       const sep = urlWithQuery.includes('?') ? '&' : '?';
       const res = await fetch(`${urlWithQuery}${sep}limit=${pageSize}&offset=${offset}`, { headers: hdrs }).catch(() => null);
       if (!res || !res.ok) break;
+      const dateHdr = res.headers && res.headers.get('date');
+      if (dateHdr) {
+        const srvMs = new Date(dateHdr).getTime();
+        if (!isNaN(srvMs)) serverClockOffsetMs = srvMs - Date.now();
+      }
       const chunk = await res.json();
       if (!Array.isArray(chunk) || chunk.length === 0) break;
       out.push(...chunk);
@@ -523,19 +565,27 @@
         const todayWatchSecs = behaviorEvents
           .filter(e => e.created_at && new Date(e.created_at).getTime() >= startOfToday)
           .reduce((s, e) => s + Number(e.duration_seconds || 0), 0);
-        const nowTickMs = Date.now();
+        const nowTickMs = Date.now() + serverClockOffsetMs;
         const liveNowCount = allRows.filter(r => r.last_signal_at && (nowTickMs - new Date(r.last_signal_at).getTime()) <= 180000).length;
+        const liveEnabled = isLiveModeEnabled();
+        syncLiveModeButtons();
         const totalHrs = grandWebsiteSecs / 3600;
         const pct1000 = Math.min(100, Math.round((totalHrs / 1000) * 1000) / 10);
         const reached = totalHrs >= 1000;
+        const statusBadgeBg = !liveEnabled ? 'rgba(220,38,38,0.2)' : (liveNowCount > 0 ? 'rgba(16,185,129,0.2)' : 'rgba(234,179,8,0.18)');
+        const statusBadgeColor = !liveEnabled ? '#f87171' : (liveNowCount > 0 ? '#34d399' : '#facc15');
+        const statusBadgeBorder = !liveEnabled ? '#dc2626' : (liveNowCount > 0 ? '#10b981' : '#eab308');
+        const statusBadgeText = !liveEnabled
+          ? '⏹️ Live: OFF (घड़ी पॉज़ — 🟢 Live ON करने पर चलेगी)'
+          : (liveNowCount > 0 ? `🟢 LIVE: ${liveNowCount} सक्रिय (+${liveNowCount}s/sec)` : '🟡 Live: ON • 0 सक्रिय (विज़िट पर ऑटो-टिक)');
         timeBanner.innerHTML = `
-          <div style="background:linear-gradient(135deg,#090d16,#172554);border:1.5px solid ${reached ? '#10b981' : '#3b82f6'};border-radius:16px;padding:16px;box-shadow:0 10px 28px rgba(0,0,0,0.4);">
+          <div style="background:linear-gradient(135deg,#090d16,#172554);border:1.5px solid ${reached ? '#10b981' : (liveEnabled ? '#3b82f6' : '#dc2626')};border-radius:16px;padding:16px;box-shadow:0 10px 28px rgba(0,0,0,0.4);">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
               <div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <span style="font-size:0.78rem;color:#93c5fd;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;">🏆 संपूर्ण वेबसाइट कुल वॉच ऑवर (REAL WATCH HOURS KPI)</span>
-                  <span style="font-size:0.72rem;font-weight:800;padding:3px 9px;border-radius:99px;background:${liveNowCount > 0 ? 'rgba(16,185,129,0.2)' : 'rgba(100,116,139,0.2)'};color:${liveNowCount > 0 ? '#34d399' : '#94a3b8'};border:1px solid ${liveNowCount > 0 ? '#10b981' : '#475569'};">
-                    ${liveNowCount > 0 ? `🟢 LIVE: ${liveNowCount} सक्रिय (+${liveNowCount}s/sec)` : '⏸️ 0 लाइव यूज़र (विज़िट पर ऑटो-चालू)'}
+                  <span style="font-size:0.72rem;font-weight:800;padding:3px 9px;border-radius:99px;background:${statusBadgeBg};color:${statusBadgeColor};border:1px solid ${statusBadgeBorder};">
+                    ${statusBadgeText}
                   </span>
                 </div>
                 <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0;">
@@ -574,16 +624,25 @@
           </div>
         `;
         if (liveTickerHandle) { clearInterval(liveTickerHandle); liveTickerHandle = null; }
-        if (liveNowCount > 0) {
+        if (liveEnabled && liveNowCount > 0) {
           let liveSecs = grandWebsiteSecs;
           liveTickerHandle = setInterval(() => {
-            liveSecs += liveNowCount;
+            if (!isLiveModeEnabled()) {
+              clearInterval(liveTickerHandle); liveTickerHandle = null;
+              return;
+            }
             const clkEl = document.getElementById('live-website-watch-clock');
             const hrsEl = document.getElementById('live-website-watch-hrs');
-            if (clkEl) clkEl.textContent = formatHMS(liveSecs);
+            if (!clkEl) {
+              clearInterval(liveTickerHandle); liveTickerHandle = null;
+              return;
+            }
+            liveSecs += liveNowCount;
+            clkEl.textContent = formatHMS(liveSecs);
             if (hrsEl) hrsEl.textContent = `(${(liveSecs / 3600).toFixed(2)} घंटे / 1,000+ घंटे लक्ष्य)`;
           }, 1000);
         }
+        ensureLiveAutoRefresh();
       }
     }
     if (!el) return;
@@ -1355,6 +1414,18 @@
     prevPage: function () { if (currentPage > 1) { currentPage--; renderAll(); } },
     nextPage: function () { currentPage++; renderAll(); },
     refreshData: fetchAllData,
+    toggleLiveMode: function () {
+      const nextOn = !isLiveModeEnabled();
+      localStorage.setItem('AI_BRAIN_LIVE_MODE', nextOn ? 'true' : 'false');
+      syncLiveModeButtons();
+      if (!nextOn) {
+        stopLiveTimers();
+        renderAll();
+      } else {
+        ensureLiveAutoRefresh();
+        fetchAllData(true);
+      }
+    },
     saveTemplates: function () {
       const out = {};
       Object.keys(DEFAULT_TEMPLATES).forEach(k => {

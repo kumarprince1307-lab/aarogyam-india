@@ -258,7 +258,10 @@
               Sakhi AI &amp; Auto-Pilot</div>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <button type="button" onclick="window.AIBrainAdmin.refreshData()" class="btn-sm btn-reset">🔄
+            <button type="button" id="brain-live-toggle-btn" class="btn-sm brain-live-toggle-btn"
+              onclick="window.AIBrainAdmin && window.AIBrainAdmin.toggleLiveMode()"
+              style="background:#dc2626; color:#fff;">⏹️ Live: OFF</button>
+            <button type="button" onclick="window.AIBrainAdmin.refreshData(true)" class="btn-sm btn-reset">🔄
               Refresh</button>
             <button type="button" onclick="window.AIBrainAdmin.rebuildHistory()" class="btn-sm btn-call">⚡ Rebuild
               History</button>
@@ -329,10 +332,10 @@
     </main>
   </div>
   <script type="module">
-    import { initAdminLayout } from '/js/admin-main.js?v=20261206_v47';
+    import { initAdminLayout } from '/js/admin-main.js?v=20261207_v50';
     initAdminLayout('🧠 Central AI Brain Hub', '100% Real-Time CDP — User, Page, AarogyamTube, Books, Sakhi & Notifications');
   </script>
-  <script src="/js/admin-pages-ai-brain.js?v=20261207_v11"></script>
+  <script src="/js/admin-pages-ai-brain.js?v=20261207_v12"></script>
 </body>
 
 </html>
