@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T05:42:30.747Z",
+  "updated_at": "2026-12-07T05:43:52.841Z",
   "version": "1.0",
   "shelves": [
     {
@@ -240,7 +240,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_buy_002",
@@ -255,7 +255,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_buy_003",
@@ -270,7 +270,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_buy_004",
@@ -285,7 +285,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_buy_005",
@@ -300,7 +300,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_001",
@@ -314,7 +314,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_002",
@@ -328,7 +328,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_003",
@@ -342,7 +342,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_004",
@@ -356,7 +356,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_005",
@@ -370,7 +370,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_001",
@@ -385,7 +385,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_002",
@@ -400,7 +400,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_003",
@@ -415,7 +415,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_004",
@@ -430,7 +430,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_005",
@@ -445,7 +445,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_001",
@@ -460,7 +460,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_002",
@@ -475,7 +475,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_003",
@@ -490,7 +490,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_004",
@@ -505,7 +505,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_005",
@@ -520,7 +520,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_001",
@@ -535,7 +535,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_002",
@@ -550,7 +550,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_003",
@@ -565,7 +565,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_004",
@@ -580,7 +580,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_005",
@@ -595,7 +595,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "enabled": true,
@@ -3860,7 +3860,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_buy_002",
@@ -3875,7 +3875,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_buy_003",
@@ -3890,7 +3890,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_buy_004",
@@ -3905,7 +3905,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_buy_005",
@@ -3920,7 +3920,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_001",
@@ -3934,7 +3934,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_002",
@@ -3948,7 +3948,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_003",
@@ -3962,7 +3962,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_004",
@@ -3976,7 +3976,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_005",
@@ -3990,7 +3990,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_001",
@@ -4005,7 +4005,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_002",
@@ -4020,7 +4020,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_003",
@@ -4035,7 +4035,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_004",
@@ -4050,7 +4050,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_005",
@@ -4065,7 +4065,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_001",
@@ -4080,7 +4080,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_002",
@@ -4095,7 +4095,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_003",
@@ -4110,7 +4110,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_004",
@@ -4125,7 +4125,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_005",
@@ -4140,7 +4140,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_001",
@@ -4155,7 +4155,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_002",
@@ -4170,7 +4170,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_003",
@@ -4185,7 +4185,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_004",
@@ -4200,7 +4200,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_005",
@@ -4215,7 +4215,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "enabled": true,
@@ -7467,12 +7467,12 @@
     }
   ],
   "mobile_push_config": {
-    "enabled": false,
-    "batch_id": "wakeup_1796620549118",
-    "interval_mode": "6",
-    "interval_hours": 6,
+    "enabled": true,
+    "batch_id": "wakeup_1796622232841",
+    "interval_mode": "now",
+    "interval_hours": 0,
     "validity_hours": 168,
-    "dispatched_at": "2026-12-07T05:15:49.118Z",
+    "dispatched_at": "2026-12-07T05:43:52.841Z",
     "active_count": 257
   },
   "wake_up_push_queue": [
@@ -7489,7 +7489,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_buy_002",
@@ -7504,7 +7504,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_buy_003",
@@ -7519,7 +7519,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_buy_004",
@@ -7534,7 +7534,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_buy_005",
@@ -7549,7 +7549,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_001",
@@ -7563,7 +7563,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_002",
@@ -7577,7 +7577,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_003",
@@ -7591,7 +7591,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_004",
@@ -7605,7 +7605,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_ask_005",
@@ -7619,7 +7619,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_001",
@@ -7634,7 +7634,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_002",
@@ -7649,7 +7649,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_003",
@@ -7664,7 +7664,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_004",
@@ -7679,7 +7679,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_cur_005",
@@ -7694,7 +7694,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_001",
@@ -7709,7 +7709,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_002",
@@ -7724,7 +7724,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_003",
@@ -7739,7 +7739,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_004",
@@ -7754,7 +7754,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_vip_005",
@@ -7769,7 +7769,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_001",
@@ -7784,7 +7784,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_002",
@@ -7799,7 +7799,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_003",
@@ -7814,7 +7814,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_004",
@@ -7829,7 +7829,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "id": "tst_bun_005",
@@ -7844,7 +7844,7 @@
       "enabled": true,
       "push_selected": true,
       "wakeup_selected": true,
-      "inapp_selected": false
+      "inapp_selected": true
     },
     {
       "enabled": true,
@@ -11096,12 +11096,12 @@
     }
   ],
   "wake_up_push_config": {
-    "enabled": false,
-    "batch_id": "wakeup_1796620549118",
-    "interval_mode": "6",
-    "interval_hours": 6,
+    "enabled": true,
+    "batch_id": "wakeup_1796622232841",
+    "interval_mode": "now",
+    "interval_hours": 0,
     "validity_hours": 168,
-    "dispatched_at": "2026-12-07T05:15:49.118Z",
+    "dispatched_at": "2026-12-07T05:43:52.841Z",
     "active_count": 257
   },
   "active_in_app_queue": [
