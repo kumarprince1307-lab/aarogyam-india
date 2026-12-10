@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T20:22:31.491Z",
+  "updated_at": "2026-12-10T20:24:59.677Z",
   "version": "1.0",
   "shelves": [
     {
@@ -214,7 +214,7 @@
   },
   "toasts_config": {
     "enabled": true,
-    "interval_seconds": 180,
+    "interval_seconds": 30,
     "display_duration_seconds": 8,
     "position": "bottom_left",
     "animation": "slide_up",
@@ -579,7 +579,7 @@
       "badge": "⏳ सीमित ऑफर",
       "enabled": true,
       "push_selected": true,
-      "wakeup_selected": true,
+      "wakeup_selected": false,
       "inapp_selected": true
     },
     {
@@ -915,7 +915,7 @@
       "title": "🎬 🤖 आपकी अपनी FREE AI सखी 😍 खेती, मौसम, स्वास्थ्य सबका जवाब | Aarogyam India #Shorts",
       "message": "यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!",
       "url": "/tube.html?vid=VID_S238828",
-      "wakeup_selected": false,
+      "wakeup_selected": true,
       "inapp_selected": false,
       "push_selected": true
     },
@@ -3844,58 +3844,104 @@
       "wakeup_selected": false,
       "inapp_selected": false,
       "push_selected": true
+    },
+    {
+      "enabled": true,
+      "inAppSelected": true,
+      "wakeUpSelected": false,
+      "id": "vid1_VID_S715044",
+      "type": "webpage_toast",
+      "domain": "agri",
+      "title": "🎬 🔥 Direct Selling में बड़ा मौका! Best Income Plan, Product & Support |",
+      "message": "यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!",
+      "url": "/tube.html?vid=VID_S715044",
+      "wakeup_selected": false
+    },
+    {
+      "enabled": true,
+      "inAppSelected": true,
+      "wakeUpSelected": false,
+      "id": "vid2_VID_S715044",
+      "type": "webpage_toast",
+      "domain": "agri",
+      "title": "🔥 ट्रेंडिंग वीडियो: 🔥 Direct Selling में बड़ा मौका! Best Income Plan, Product & Support |",
+      "message": "हज़ारों लोग यह वीडियो देख रहे हैं — अभी देखें व शेयर करें!",
+      "url": "/tube.html?vid=VID_S715044",
+      "wakeup_selected": false
+    },
+    {
+      "enabled": true,
+      "inAppSelected": true,
+      "wakeUpSelected": false,
+      "id": "vid1_VID_S715044",
+      "type": "webpage_toast",
+      "domain": "agri",
+      "title": "🎬 🔥 Direct Selling में बड़ा मौका! Best Income Plan, Product & Support |",
+      "message": "यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!",
+      "url": "/tube.html?vid=VID_S715044",
+      "wakeup_selected": false
+    },
+    {
+      "enabled": true,
+      "inAppSelected": true,
+      "wakeUpSelected": false,
+      "id": "vid2_VID_S715044",
+      "type": "webpage_toast",
+      "domain": "agri",
+      "title": "🔥 ट्रेंडिंग वीडियो: 🔥 Direct Selling में बड़ा मौका! Best Income Plan, Product & Support |",
+      "message": "हज़ारों लोग यह वीडियो देख रहे हैं — अभी देखें व शेयर करें!",
+      "url": "/tube.html?vid=VID_S715044",
+      "wakeup_selected": false
     }
   ],
   "active_mobile_push_queue": [
     {
-      "id": "tst_bun_004",
-      "type": "webpage_toast",
-      "title": "⏳ सीमित स्टॉक: केवल 14 प्रतियां शेष!",
-      "message": "'खरीफ फसल मास्टर गाइड 2026' स्पेशल डिस्काउंट केवल आज रात 12 बजे तक मान्य।",
-      "price": "₹99",
-      "image": "/images/books/kharif-master-guide-2026-cover.webp",
-      "action_text": "📖 अभी बुक करें",
-      "action_url": "/ebooks/book-landing.html?id=BK001",
-      "badge": "⏳ सीमित ऑफर",
       "enabled": true,
-      "push_selected": true,
+      "inAppSelected": true,
+      "wakeUpSelected": false,
+      "id": "vid1_VID_S238828",
+      "type": "webpage_toast",
+      "domain": "agri",
+      "title": "🎬 🤖 आपकी अपनी FREE AI सखी 😍 खेती, मौसम, स्वास्थ्य सबका जवाब | Aarogyam India #Shorts",
+      "message": "यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!",
+      "url": "/tube.html?vid=VID_S238828",
       "wakeup_selected": true,
-      "inapp_selected": true
+      "inapp_selected": false,
+      "push_selected": true
     }
   ],
   "mobile_push_config": {
     "enabled": true,
-    "batch_id": "wakeup_1796934151491",
+    "batch_id": "wakeup_1796934299677",
     "interval_mode": "now",
     "interval_hours": 0,
     "validity_hours": 168,
-    "dispatched_at": "2026-12-10T20:22:31.491Z",
+    "dispatched_at": "2026-12-10T20:24:59.677Z",
     "active_count": 1
   },
   "wake_up_push_queue": [
     {
-      "id": "tst_bun_004",
-      "type": "webpage_toast",
-      "title": "⏳ सीमित स्टॉक: केवल 14 प्रतियां शेष!",
-      "message": "'खरीफ फसल मास्टर गाइड 2026' स्पेशल डिस्काउंट केवल आज रात 12 बजे तक मान्य।",
-      "price": "₹99",
-      "image": "/images/books/kharif-master-guide-2026-cover.webp",
-      "action_text": "📖 अभी बुक करें",
-      "action_url": "/ebooks/book-landing.html?id=BK001",
-      "badge": "⏳ सीमित ऑफर",
       "enabled": true,
-      "push_selected": true,
+      "inAppSelected": true,
+      "wakeUpSelected": false,
+      "id": "vid1_VID_S238828",
+      "type": "webpage_toast",
+      "domain": "agri",
+      "title": "🎬 🤖 आपकी अपनी FREE AI सखी 😍 खेती, मौसम, स्वास्थ्य सबका जवाब | Aarogyam India #Shorts",
+      "message": "यह उपयोगी वीडियो अभी देखें और अपनी खेती/स्वास्थ्य सुधारें!",
+      "url": "/tube.html?vid=VID_S238828",
       "wakeup_selected": true,
-      "inapp_selected": true
+      "inapp_selected": false,
+      "push_selected": true
     }
   ],
   "wake_up_push_config": {
     "enabled": true,
-    "batch_id": "wakeup_1796934151491",
+    "batch_id": "wakeup_1796934299677",
     "interval_mode": "now",
     "interval_hours": 0,
     "validity_hours": 168,
-    "dispatched_at": "2026-12-10T20:22:31.491Z",
+    "dispatched_at": "2026-12-10T20:24:59.677Z",
     "active_count": 1
   },
   "active_in_app_queue": [
