@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T20:24:59.677Z",
+  "updated_at": "2026-12-10T20:28:05.064Z",
   "version": "1.0",
   "shelves": [
     {
@@ -327,7 +327,7 @@
       "badge": "⚡ सखी AI लाइव सवाल",
       "enabled": true,
       "push_selected": true,
-      "wakeup_selected": false,
+      "wakeup_selected": true,
       "inapp_selected": true
     },
     {
@@ -341,7 +341,7 @@
       "badge": "⚡ सखी AI लाइव सवाल",
       "enabled": true,
       "push_selected": true,
-      "wakeup_selected": false,
+      "wakeup_selected": true,
       "inapp_selected": true
     },
     {
@@ -3896,6 +3896,34 @@
   ],
   "active_mobile_push_queue": [
     {
+      "id": "tst_ask_002",
+      "type": "sakhi_user_ask_toast",
+      "title": "दिलीप देशमुख (अमरावती, महाराष्ट्र)",
+      "message": "ने सखी AI से पूछा: 'सोयाबीन व चने में इल्ली नियंत्रण के लिए सबसे असरदार दवा कौन सी है?'",
+      "image": "/images/sakhi/aarogyam-sakhi.webp",
+      "action_text": "🤖 सखी से पूछें",
+      "action_url": "/aarogyam-sakhi.html?q=चना+सोयाबीन+इल्ली+नियंत्रण",
+      "badge": "⚡ सखी AI लाइव सवाल",
+      "enabled": true,
+      "push_selected": true,
+      "wakeup_selected": true,
+      "inapp_selected": true
+    },
+    {
+      "id": "tst_ask_003",
+      "type": "sakhi_user_ask_toast",
+      "title": "अशोक कुशवाहा (समस्तीपुर, बिहार)",
+      "message": "ने सखी AI से पूछा: 'धान की फसल में 35-40 कल्ले और भारी बालियां कैसे पाएं?'",
+      "image": "/images/sakhi/aarogyam-sakhi.webp",
+      "action_text": "🌾 कल्ले बढ़ाने का फॉर्मूला",
+      "action_url": "/aarogyam-sakhi.html?q=धान+कल्ले+वृद्धि+फॉर्मूला",
+      "badge": "⚡ सखी AI लाइव सवाल",
+      "enabled": true,
+      "push_selected": true,
+      "wakeup_selected": true,
+      "inapp_selected": true
+    },
+    {
       "enabled": true,
       "inAppSelected": true,
       "wakeUpSelected": false,
@@ -3912,14 +3940,42 @@
   ],
   "mobile_push_config": {
     "enabled": true,
-    "batch_id": "wakeup_1796934299677",
+    "batch_id": "wakeup_1796934485064",
     "interval_mode": "now",
     "interval_hours": 0,
     "validity_hours": 168,
-    "dispatched_at": "2026-12-10T20:24:59.677Z",
-    "active_count": 1
+    "dispatched_at": "2026-12-10T20:28:05.064Z",
+    "active_count": 3
   },
   "wake_up_push_queue": [
+    {
+      "id": "tst_ask_002",
+      "type": "sakhi_user_ask_toast",
+      "title": "दिलीप देशमुख (अमरावती, महाराष्ट्र)",
+      "message": "ने सखी AI से पूछा: 'सोयाबीन व चने में इल्ली नियंत्रण के लिए सबसे असरदार दवा कौन सी है?'",
+      "image": "/images/sakhi/aarogyam-sakhi.webp",
+      "action_text": "🤖 सखी से पूछें",
+      "action_url": "/aarogyam-sakhi.html?q=चना+सोयाबीन+इल्ली+नियंत्रण",
+      "badge": "⚡ सखी AI लाइव सवाल",
+      "enabled": true,
+      "push_selected": true,
+      "wakeup_selected": true,
+      "inapp_selected": true
+    },
+    {
+      "id": "tst_ask_003",
+      "type": "sakhi_user_ask_toast",
+      "title": "अशोक कुशवाहा (समस्तीपुर, बिहार)",
+      "message": "ने सखी AI से पूछा: 'धान की फसल में 35-40 कल्ले और भारी बालियां कैसे पाएं?'",
+      "image": "/images/sakhi/aarogyam-sakhi.webp",
+      "action_text": "🌾 कल्ले बढ़ाने का फॉर्मूला",
+      "action_url": "/aarogyam-sakhi.html?q=धान+कल्ले+वृद्धि+फॉर्मूला",
+      "badge": "⚡ सखी AI लाइव सवाल",
+      "enabled": true,
+      "push_selected": true,
+      "wakeup_selected": true,
+      "inapp_selected": true
+    },
     {
       "enabled": true,
       "inAppSelected": true,
@@ -3937,12 +3993,12 @@
   ],
   "wake_up_push_config": {
     "enabled": true,
-    "batch_id": "wakeup_1796934299677",
+    "batch_id": "wakeup_1796934485064",
     "interval_mode": "now",
     "interval_hours": 0,
     "validity_hours": 168,
-    "dispatched_at": "2026-12-10T20:24:59.677Z",
-    "active_count": 1
+    "dispatched_at": "2026-12-10T20:28:05.064Z",
+    "active_count": 3
   },
   "active_in_app_queue": [
     {
