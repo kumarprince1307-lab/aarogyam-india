@@ -40,7 +40,12 @@
     const client = getDb();
     if (!client) return { success: false, data: [] };
 
-    const cacheKey = profileId || 'ALL';
+    const isUuid = (val) => Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val).trim()));
+    if (!profileId || !isUuid(profileId)) {
+      return { success: true, data: [] };
+    }
+
+    const cacheKey = profileId;
     if (!forceRefresh && _ucasSurveysCache.has(cacheKey)) {
       const cached = _ucasSurveysCache.get(cacheKey);
       if (Date.now() - cached.timestamp < UCAS_SURVEYS_CACHE_TTL) {
@@ -118,7 +123,12 @@
     const client = getDb();
     if (!client) return { success: false, data: [] };
 
-    const cacheKey = profileId || 'ALL';
+    const isUuid = (val) => Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val).trim()));
+    if (!profileId || !isUuid(profileId)) {
+      return { success: true, data: [] };
+    }
+
+    const cacheKey = profileId;
     if (!forceRefresh && _ucasPhonebookCache.has(cacheKey)) {
       const cached = _ucasPhonebookCache.get(cacheKey);
       if (Date.now() - cached.timestamp < UCAS_PHONEBOOK_CACHE_TTL) {
@@ -339,26 +349,29 @@
       let targetProfileId = referrerId && isUuid(referrerId) ? referrerId : null;
 
       // 1. Resolve promoter profile UUID if not already UUID
-      if (!targetProfileId) {
-        const lookupCode = referralCode || referrerId || 'AI000004';
+      if (!targetProfileId && referralCode) {
+        const lookupCode = String(referralCode).trim().toUpperCase();
         try {
           const { data: p } = await client
             .from('profiles')
             .select('id')
-            .eq('share_id', lookupCode)
+            .ilike('share_id', lookupCode)
+            .limit(1)
             .maybeSingle();
           if (p && p.id) targetProfileId = p.id;
         } catch (e) {}
       }
 
-      if (!targetProfileId) {
-        // Fallback for Master Account (AI000004)
-        targetProfileId = '52ef705c-bb45-4137-bee4-a3f8df73b676';
+      if (!targetProfileId && !referralCode) {
+        return {
+          success: true,
+          data: { referrals: [], totalReferrals: 0, totalPurchaseAmount: 0, totalPurchasesCount: 0 }
+        };
       }
 
       // 2. Fetch all registered referred members from profiles table
       let userList = [];
-      const lookupCode = referralCode || referrerId || 'AI000004';
+      const lookupCode = referralCode || '';
       try {
         let query = client
           .from('profiles')
@@ -752,9 +765,9 @@
       const isUuid = (val) => Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val).trim()));
 
       if (referredBy && isUuid(referredBy)) {
-        query = client.from('profiles').select('full_name, mobile, share_id, referral_code').eq('id', referredBy).maybeSingle();
+        query = client.from('profiles').select('full_name, mobile, share_id').eq('id', referredBy).maybeSingle();
       } else if (referredBy) {
-        query = client.from('profiles').select('full_name, mobile, share_id, referral_code').or(`share_id.eq.${referredBy},referral_code.eq.${referredBy}`).maybeSingle();
+        query = client.from('profiles').select('full_name, mobile, share_id').ilike('share_id', String(referredBy).trim()).order('is_active', { ascending: false }).order('created_at', { ascending: true }).limit(1).maybeSingle();
       }
 
       if (query) {
@@ -764,7 +777,7 @@
           if (clean.length === 10) {
             sponsor.phone = clean;
             sponsor.name = prof.full_name || DEFAULT_NAME;
-            sponsor.shareId = prof.share_id || prof.referral_code || DEFAULT_ID;
+            sponsor.shareId = prof.share_id || DEFAULT_ID;
           }
         }
       }
@@ -792,9 +805,13 @@
   async function getLandingPages(profileId, forceRefresh = false) {
 
     const isUuid = (val) => Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val).trim()));
-    const validId = profileId && isUuid(profileId) ? profileId : '52ef705c-bb45-4137-bee4-a3f8df73b676';
+    const curUser = window.UCAS_SESSION?.getCurrentUser?.() || {};
+    const curMob = String(curUser.mobile || '').replace(/\D/g, '').slice(-10);
+    const validId = (profileId && isUuid(profileId) && (curMob === '7974422572' || String(profileId).toLowerCase() !== '52ef705c-bb45-4137-bee4-a3f8df73b676'))
+      ? profileId
+      : (curMob === '7974422572' ? '52ef705c-bb45-4137-bee4-a3f8df73b676' : '');
     const shareId = window.UCAS_SESSION?.getShareId() || 'AI000004';
-    const cacheKey = `${validId}_${shareId}`;
+    const cacheKey = `${validId || 'GUEST'}_${shareId}`;
 
     if (!forceRefresh) {
       const cached = _ucasLandingPagesCache.get(cacheKey);
@@ -809,10 +826,13 @@
     // 1. Try Supabase
     if (client) {
       try {
+        const orFilter = validId
+          ? `profile_id.eq.${validId},share_id.eq.${shareId},share_id.eq.ADMIN,share_id.eq.ALL_USERS`
+          : `share_id.eq.${shareId},share_id.eq.ADMIN,share_id.eq.ALL_USERS`;
         const { data, error } = await client
           .from('landing_pages')
           .select('*')
-          .or(`profile_id.eq.${validId},share_id.eq.${shareId},share_id.eq.ADMIN,share_id.eq.ALL_USERS`)
+          .or(orFilter)
           .order('created_at', { ascending: false });
 
         if (!error && Array.isArray(data)) {

@@ -1030,17 +1030,30 @@
             // Egress Zero Policy: No periodic background queries. Data loaded on explicit page load/refresh.
         },
 
-        // 13. High-Converting Center Technical Modal (Anywhere Clickable Permission Requester)
+        // 13. High-Converting Center Technical Modal (Singleton Guarded + 24-Hour Snooze)
         initWebPushPrompt: function () {
             try {
                 if (typeof window === 'undefined' || !('Notification' in window)) return;
-                if (Notification.permission === 'granted') return;
+                if (Notification.permission === 'granted' || Notification.permission === 'denied') return;
+                if (/FBAN|FBAV|Instagram/i.test(navigator.userAgent || '')) return;
 
                 // Do not display in admin panel
                 if (window.location.pathname.includes('/admin/')) return;
 
+                // Shared 24-hour snooze & singleton guard (prevents duplicate modal from recent-purchase-toast.js)
+                const SNOOZE_KEY = 'AI_PUSH_MODAL_SNOOZE_UNTIL';
+                const snoozeUntil = parseInt(localStorage.getItem(SNOOZE_KEY) || '0', 10);
+                if (snoozeUntil > Date.now()) return;
+                if (window.__AI_PUSH_PROMPT_SCHEDULED) return;
+                window.__AI_PUSH_PROMPT_SCHEDULED = true;
+
                 const showCenterModal = () => {
-                    if (Notification.permission === 'granted') return;
+                    if (Notification.permission !== 'default') {
+                        if (typeof window.syncAllNotificationUIs === 'function') window.syncAllNotificationUIs();
+                        return;
+                    }
+                    const currentSnooze = parseInt(localStorage.getItem(SNOOZE_KEY) || '0', 10);
+                    if (currentSnooze > Date.now()) return;
                     if (document.getElementById('ai-push-permission-modal-wrap')) return;
 
                     const backdrop = document.createElement('div');
@@ -1104,24 +1117,31 @@
                             </div>
 
                             <button type="button" id="btnAiPushDeny" style="background: transparent; border: none; color: #64748b; font-size: 0.8rem; font-weight: 700; cursor: pointer; padding: 6px;">
-                                बाद में याद दिलाएं (Remind Later)
+                                आज नहीं, बाद में याद दिलाएं
                             </button>
                         </div>
                     `;
 
                     document.body.appendChild(backdrop);
 
-                    const closeAndSnooze = (e) => {
+                    const closeAndSnooze24h = (e) => {
                         if (e) e.stopPropagation();
                         backdrop.remove();
-                        // Retry after 60 seconds (1 minute) until permission granted
-                        setTimeout(showCenterModal, 60000);
+                        try {
+                            localStorage.setItem(SNOOZE_KEY, String(Date.now() + 24 * 60 * 60 * 1000));
+                        } catch (_) {}
                     };
 
                     const requestAndAllow = async () => {
                         backdrop.remove();
                         try {
                             const res = await Notification.requestPermission();
+                            if (typeof window.syncAllNotificationUIs === 'function') {
+                                window.syncAllNotificationUIs();
+                            } else {
+                                if (typeof window.updateDrawerNotificationStatus === 'function') window.updateDrawerNotificationStatus();
+                                if (typeof window.syncUserPushAndPwaStatus === 'function') window.syncUserPushAndPwaStatus(res);
+                            }
                             if (res === 'granted') {
                                 if ('serviceWorker' in navigator) {
                                     navigator.serviceWorker.ready.then(reg => {
@@ -1133,15 +1153,21 @@
                                     });
                                 }
                             } else {
-                                setTimeout(showCenterModal, 60000);
+                                try {
+                                    localStorage.setItem(SNOOZE_KEY, String(Date.now() + 24 * 60 * 60 * 1000));
+                                } catch (_) {}
                             }
-                        } catch (e) { }
+                        } catch (e) {
+                            try {
+                                localStorage.setItem(SNOOZE_KEY, String(Date.now() + 24 * 60 * 60 * 1000));
+                            } catch (_) {}
+                        }
                     };
 
-                    document.getElementById('btnAiPushCloseX')?.addEventListener('click', closeAndSnooze);
-                    document.getElementById('btnAiPushDeny')?.addEventListener('click', closeAndSnooze);
+                    document.getElementById('btnAiPushCloseX')?.addEventListener('click', closeAndSnooze24h);
+                    document.getElementById('btnAiPushDeny')?.addEventListener('click', closeAndSnooze24h);
 
-                    // 🎯 USER REQUEST: Clicking ANYWHERE on the card allows notifications!
+                    // 🎯 Clicking ANYWHERE on the card allows notifications!
                     document.getElementById('aiPushModalCard')?.addEventListener('click', (e) => {
                         if (e.target.closest('#btnAiPushCloseX') || e.target.closest('#btnAiPushDeny')) {
                             return;
@@ -1150,7 +1176,7 @@
                     });
                 };
 
-                // Initial prompt after 4 seconds of page load
+                // Initial prompt after 4 seconds of page load (only if recent-purchase-toast hasn't already scheduled it)
                 setTimeout(showCenterModal, 4000);
 
             } catch (err) { }
@@ -1347,30 +1373,30 @@
     // SUPABASE USER NOTIFICATION & PWA STATUS SYNCHRONIZER
     // Automatically persists notifications_enabled, pwa_installed & push_subscription in profiles
     // -------------------------------------------------------------
-    window.syncUserPushAndPwaStatus = async function (forceStatus) {
+    window.syncUserPushAndPwaStatus = async function (forceStatus, forceResync = false) {
       try {
         if (typeof window === 'undefined') return;
-        const db = window.supabase || (typeof supabase !== 'undefined' ? supabase : null);
+        const db = window.USER_NOTIFICATIONS?.getDb?.() || window.dbClient || window.supabaseClient || window.supabase;
         if (!db || typeof db.from !== 'function') return;
 
-        let user = null;
-        if (window.AarogyamSession && typeof window.AarogyamSession.getCurrentUser === 'function') {
+        let user = window.USER_NOTIFICATIONS?.getUser?.() || null;
+        if ((!user || (!user.id && !user.mobile)) && window.AarogyamSession && typeof window.AarogyamSession.getCurrentUser === 'function') {
           user = window.AarogyamSession.getCurrentUser();
         }
-        if (!user) {
+        if (!user || (!user.id && !user.mobile)) {
           try {
-            user = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || '{}');
+            user = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('UCAS_USER') || localStorage.getItem('AI_PROFILE') || '{}');
           } catch (e) { }
         }
 
-        const currentMobile = (user && user.mobile) || localStorage.getItem('aim_user_mobile') || localStorage.getItem('aarogyam_user_phone');
-        const currentId = user && user.id;
+        const currentMobile = (user && user.mobile) || localStorage.getItem('aim_user_mobile') || localStorage.getItem('aarogyam_user_phone') || localStorage.getItem('user_mobile');
+        const currentId = (user && user.id) || localStorage.getItem('user_id') || localStorage.getItem('profile_id');
 
         if (!currentId && !currentMobile) return;
 
         const notifPermission = forceStatus !== undefined ? forceStatus : (('Notification' in window) ? Notification.permission : 'default');
         const isGranted = (notifPermission === 'granted');
-        const isPwa = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        const isPwa = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || (document.referrer && document.referrer.startsWith('android-app://'));
 
         const payload = {
           notifications_enabled: isGranted,
@@ -1378,9 +1404,13 @@
         };
 
         // 🛡️ TRUE WEB PUSH VAPID SUBSCRIPTION (For wake-up when screen & app are closed)
+        let subEndpoint = '';
         if (isGranted && 'serviceWorker' in navigator && 'PushManager' in window) {
           try {
-            const reg = await navigator.serviceWorker.ready;
+            let reg = await navigator.serviceWorker.getRegistration('/').catch(() => null);
+            if (!reg || !reg.pushManager) {
+              reg = await navigator.serviceWorker.ready;
+            }
             if (reg && reg.pushManager) {
               let sub = await reg.pushManager.getSubscription();
               if (!sub) {
@@ -1398,8 +1428,12 @@
                 });
               }
               if (sub) {
-                payload.push_subscription = sub.toJSON();
-                localStorage.setItem('AAROGYAM_PUSH_SUBSCRIPTION', JSON.stringify(sub));
+                const subJson = sub.toJSON();
+                if (subJson && subJson.endpoint && subJson.keys && subJson.keys.p256dh && subJson.keys.auth) {
+                  payload.push_subscription = subJson;
+                  subEndpoint = subJson.endpoint;
+                  localStorage.setItem('AAROGYAM_PUSH_SUBSCRIPTION', JSON.stringify(subJson));
+                }
               }
             }
           } catch (subErr) {
@@ -1407,8 +1441,12 @@
           }
         }
 
-        const syncKey = `AI_NOTIF_SYNC_${isGranted ? '1' : '0'}_${isPwa ? '1' : '0'}_${payload.push_subscription ? 'sub' : 'nosub'}`;
-        if (sessionStorage.getItem(syncKey) === 'true') return;
+        const identityKey = String(currentId || currentMobile || '');
+        const lastEp = localStorage.getItem('AAROGYAM_PUSH_SYNCED_EP_' + identityKey) || '';
+        const lastSyncAt = Number(localStorage.getItem('AAROGYAM_PUSH_SYNCED_AT_' + identityKey) || 0);
+        const needsFreshSync = forceResync || (subEndpoint && subEndpoint !== lastEp) || (Date.now() - lastSyncAt > 6 * 3600 * 1000);
+        const syncKey = `AI_NOTIF_SYNC_V2_${identityKey}_${isGranted ? '1' : '0'}_${isPwa ? '1' : '0'}_${subEndpoint ? subEndpoint.slice(-12) : 'nosub'}`;
+        if (!needsFreshSync && sessionStorage.getItem(syncKey) === 'true') return;
 
         let query = null;
         if (currentId) {
@@ -1421,8 +1459,12 @@
         }
 
         if (query) {
-          await query;
-          sessionStorage.setItem(syncKey, 'true');
+          const { error } = await query;
+          if (!error) {
+            sessionStorage.setItem(syncKey, 'true');
+            if (subEndpoint) localStorage.setItem('AAROGYAM_PUSH_SYNCED_EP_' + identityKey, subEndpoint);
+            localStorage.setItem('AAROGYAM_PUSH_SYNCED_AT_' + identityKey, String(Date.now()));
+          }
         }
       } catch (err) { }
     };

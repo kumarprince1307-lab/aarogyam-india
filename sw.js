@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v224.0';
+const STATIC_CACHE = 'aarogyam-public-static-v238.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v177.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v186.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -277,7 +277,14 @@ self.addEventListener('fetch', (event) => {
       url.pathname.includes('aarogyam-sakhi-ai.js') ||
       url.pathname.includes('sakhi-desi-nlp.js') ||
       url.pathname.includes('sakhi-knowledge-vault-v2.js') ||
-      url.pathname.includes('sakhi-vision-engine.js')
+      url.pathname.includes('sakhi-vision-engine.js') ||
+      url.pathname.includes('user-notifications.js') ||
+      url.pathname.includes('public-pwa.js') ||
+      url.pathname.includes('live-toast-engine.js') ||
+      url.pathname.includes('recent-purchase-toast.js') ||
+      url.pathname.includes('aarogyam-telemetry.js') ||
+      url.pathname.includes('ai-user-intent-brain.js') ||
+      url.pathname.includes('store-shelves-config.json')
     ) {
       event.respondWith(
         fetch(request, { cache: 'no-cache' })
@@ -397,7 +404,7 @@ self.addEventListener('push', (event) => {
     body: data.body || '',
     icon: iconUrl,
     badge: badgeUrl,
-    tag: 'aarogyam_wakeup_' + (data.id || Date.now()),
+    tag: data.tag || ('aarogyam_wakeup_' + (data.id || 'push') + '_' + Date.now()),
     renotify: true,
     requireInteraction: true, // Wakes up Android screen & stays until dismissed
     silent: false,
@@ -420,6 +427,10 @@ self.addEventListener('push', (event) => {
       return self.registration.showNotification(data.title || 'आरोग्यम इंडिया 🌾', {
         body: data.body || '',
         icon: iconUrl,
+        badge: badgeUrl,
+        tag: options.tag,
+        renotify: true,
+        requireInteraction: true,
         vibrate: [300, 100, 300],
         data: { url: data.url || '/' }
       });

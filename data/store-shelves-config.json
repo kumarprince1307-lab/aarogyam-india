@@ -214,7 +214,7 @@
   },
   "toasts_config": {
     "enabled": true,
-    "interval_seconds": 30,
+    "interval_seconds": 180,
     "display_duration_seconds": 8,
     "position": "bottom_left",
     "animation": "slide_up",

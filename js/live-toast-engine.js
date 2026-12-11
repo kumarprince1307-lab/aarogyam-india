@@ -17,14 +17,17 @@ if (!window.renderLiveToastCardHtml) {
   if (localStorage.getItem('AI_BRAIN_AUTO_TOAST') === 'false' || localStorage.getItem('AI_BRAIN_AUTOPILOT_ACTIVE') === 'false') return;
   const maxPerDay = Number(localStorage.getItem('AI_BRAIN_MAX_PER_DAY') || 4);
   const noRepeatDays = Number(localStorage.getItem('AI_BRAIN_NO_REPEAT_DAYS') || 7);
-  const intervalMs = Math.max(15000, Number(localStorage.getItem('AI_BRAIN_TOAST_INTERVAL_SEC') || 900) * 1000);
+  const intervalMs = Math.max(15000, Number(localStorage.getItem('AI_BRAIN_TOAST_INTERVAL_SEC') || 180) * 1000);
   const durationMs = Math.max(3000, Number(localStorage.getItem('AI_BRAIN_TOAST_DURATION_SEC') || 8) * 1000);
   const posKey = localStorage.getItem('AI_BRAIN_TOAST_POS') || 'bottom-left';
   const todayStr = new Date().toISOString().slice(0, 10);
   const savedDate = localStorage.getItem('AI_BRAIN_DAILY_DATE');
   let dailyCount = savedDate === todayStr ? Number(localStorage.getItem('AI_BRAIN_DAILY_COUNT') || 0) : 0;
   if (dailyCount >= maxPerDay) return; // Strict daily cap (default 4/day)
-  const lastTs = Number(localStorage.getItem('AI_BRAIN_LAST_TOAST_TS') || 0);
+  const lastTs = Math.max(
+    Number(localStorage.getItem('AI_BRAIN_LAST_TOAST_TS') || 0),
+    Number(localStorage.getItem('AI_LAST_TOAST_SHOWN_AT') || 0)
+  );
   if (Date.now() - lastTs < intervalMs) return;
   setTimeout(async () => {
     try {

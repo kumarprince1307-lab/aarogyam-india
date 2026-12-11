@@ -1162,8 +1162,11 @@
 
   async function loadMyLandingPages() {
     let profileId = window.UCAS_SESSION.getUserId();
+    const uMob = String(window.UCAS_SESSION.getMobile?.() || '').replace(/\D/g, '').slice(-10);
     if (!profileId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(profileId).trim())) {
-      profileId = '52ef705c-bb45-4137-bee4-a3f8df73b676';
+      profileId = (uMob === '7974422572') ? '52ef705c-bb45-4137-bee4-a3f8df73b676' : null;
+    } else if (uMob !== '7974422572' && String(profileId).toLowerCase() === '52ef705c-bb45-4137-bee4-a3f8df73b676') {
+      profileId = null;
     }
 
     try {

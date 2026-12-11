@@ -36,14 +36,17 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'No toasts provided to dispatch' });
     }
 
-    // Pick target toast (first in queue or specified)
-    const targetToast = toasts[0];
+    // Rotate cleanly through selected toasts using requested cursor index so every push isn't stuck on toasts[0]
+    const requestedIdx = Number.isFinite(Number(body.cursorIndex)) ? Math.max(0, parseInt(body.cursorIndex, 10)) : 0;
+    const targetToast = toasts[requestedIdx % toasts.length];
+    const nextCursorIndex = (requestedIdx + 1) % toasts.length;
     const baseUrl = 'https://aarogyamindia.online';
     const toAbs = (u) => {
       if (!u || typeof u !== 'string') return undefined;
       return u.startsWith('http') ? u : (baseUrl + (u.startsWith('/') ? '' : '/') + u);
     };
 
+    const uniqueDispatchId = `${targetToast.id || 'wakeup'}_${Date.now()}`;
     const payload = JSON.stringify({
       title: targetToast.title || 'आरोग्यम इंडिया 🌾',
       body: targetToast.message || 'फसल सुरक्षा, मौसम व नई सलाह देखें!',
@@ -51,11 +54,13 @@ module.exports = async function handler(req, res) {
       badge: baseUrl + '/images/icons/badge-silhouette-96x96.png',
       image: toAbs(targetToast.image),
       url: targetToast.action_url || '/',
-      id: targetToast.id || ('notif_' + Date.now())
+      id: uniqueDispatchId,
+      tag: 'aarogyam_wakeup_' + uniqueDispatchId,
+      toast_id: targetToast.id || null
     });
 
     // Query subscriber profiles from Supabase
-    let queryUrl = `${SUPABASE_URL}/rest/v1/profiles?select=id,mobile,push_subscription&notifications_enabled=eq.true&push_subscription=not.is.null`;
+    let queryUrl = `${SUPABASE_URL}/rest/v1/profiles?select=id,mobile,push_subscription&notifications_enabled=eq.true&push_subscription=not.is.null&limit=2000`;
     if (targetMobile) {
       queryUrl += `&mobile=eq.${targetMobile}`;
     }
@@ -76,21 +81,34 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({
         success: true,
         sent: 0,
+        failed: 0,
+        total_subscribers: 0,
+        next_cursor_index: nextCursorIndex,
         message: 'No subscribers with active push_subscription found yet'
       });
     }
 
     let successCount = 0;
     let failedCount = 0;
+    let expiredCleaned = 0;
+    const errorReasons = [];
 
-    // Send push to all active subscriptions in parallel
-    await Promise.all(profiles.map(async (p) => {
+    // Deduplicate identical endpoints so shared-device profiles aren't double-counted/double-pinged
+    const seenEndpoints = new Set();
+    const validTargets = [];
+    for (const p of profiles) {
       let sub = p.push_subscription;
       if (typeof sub === 'string') {
-        try { sub = JSON.parse(sub); } catch(e) { sub = null; }
+        try { sub = JSON.parse(sub); } catch (e) { sub = null; }
       }
-      if (!sub || !sub.endpoint) return;
+      if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) continue;
+      if (seenEndpoints.has(sub.endpoint)) continue;
+      seenEndpoints.add(sub.endpoint);
+      validTargets.push({ profile: p, sub });
+    }
 
+    // Send push to all active unique device subscriptions in parallel
+    await Promise.all(validTargets.map(async ({ profile: p, sub }) => {
       try {
         await webpush.sendNotification(sub, payload, {
           TTL: 86400, // Keep in Google queue for 24 hours if phone is currently offline
@@ -99,10 +117,14 @@ module.exports = async function handler(req, res) {
         successCount++;
       } catch (err) {
         failedCount++;
+        const code = err?.statusCode || 'ERR';
+        if (errorReasons.length < 5) {
+          errorReasons.push(`${code}:${String(err?.message || 'push_failed').slice(0, 80)}`);
+        }
         // If 410 or 404, subscription has expired / user blocked
         if (err.statusCode === 410 || err.statusCode === 404) {
           try {
-            await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${p.id}`, {
+            const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${p.id}`, {
               method: 'PATCH',
               headers: {
                 'apikey': SUPABASE_SERVICE_KEY,
@@ -112,7 +134,8 @@ module.exports = async function handler(req, res) {
               },
               body: JSON.stringify({ push_subscription: null, notifications_enabled: false })
             });
-          } catch(e) {}
+            if (patchRes.ok) expiredCleaned++;
+          } catch (e) {}
         }
       }
     }));
@@ -121,7 +144,11 @@ module.exports = async function handler(req, res) {
       success: true,
       sent: successCount,
       failed: failedCount,
-      total_subscribers: profiles.length
+      expired_cleaned: expiredCleaned,
+      total_subscribers: validTargets.length,
+      dispatched_toast_title: targetToast.title || '',
+      next_cursor_index: nextCursorIndex,
+      errors_sample: errorReasons
     });
   } catch (error) {
     console.error('Wake-up push error:', error);

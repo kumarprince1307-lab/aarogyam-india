@@ -3125,7 +3125,7 @@ if (typeof document !== 'undefined') {
     const userPhone = (typeof getUserPhone === 'function' ? getUserPhone() : '') || '';
     const shareId = (typeof getAuthoritativeShareId === 'function') ? getAuthoritativeShareId() : 'AI000004';
     let domainUrl = 'https://aarogyamindia.online/aarogyam-sakhi.html';
-    domainUrl += `?share_id=${encodeURIComponent(shareId)}&ref=${encodeURIComponent(shareId)}`;
+    domainUrl += `?share_id=${encodeURIComponent(shareId)}`;
 
     const shareBody = `🌿 *आरोग्यम सखी AI — प्रमाणित किसान समाधान* 🌿\n\n📋 *सलाह व समाधान:*\n${cleanText}\n\n------------------------------\n👤 *सलाहकार:* ${userName}\n${userPhone ? ('📱 *मोबाइल:* ' + userPhone + '\n') : ''}🌐 *सखी AI लिंक:* ${domainUrl}\n\n🌱 *24×7 नि:शुल्क सलाह व असली उत्पाद ऑर्डर करने के लिए ऊपर दिए लिंक पर क्लिक करें।*`;
 
@@ -3158,7 +3158,7 @@ if (typeof document !== 'undefined') {
     const userPhone = getUserPhone() || '';
     const shareId = getAuthoritativeShareId();
     let domainUrl = 'https://aarogyamindia.online/aarogyam-sakhi.html';
-    domainUrl += `?share_id=${encodeURIComponent(shareId)}&ref=${encodeURIComponent(shareId)}`;
+    domainUrl += `?share_id=${encodeURIComponent(shareId)}`;
 
     const shareBody = `🌿 *आरोग्यम सखी — प्रमाणित समाधान* 🌿\n━━━━━━━━━━━━━━━━━━━━\n${snippet}\n\n👉 *व्यक्तिगत परामर्श व असली उत्पाद ऑर्डर हेतु संपर्क करें:*\n👤 *सलाहकार:* ${userName}\n📱 *मोबाइल:* ${userPhone ? userPhone : 'सीधे संपर्क करें'}\n🌐 *आरोग्यम सखी AI लिंक:* ${domainUrl}\n\n🌱 _भारत की पहली कृषि व स्वास्थ्य AI सखी से 24×7 नि:शुल्क सलाह पाने हेतु ऊपर दिए लिंक पर क्लिक करें।_\n━━━━━━━━━━━━━━━━━━━━\n_सत्यापित स्रोत: आरोग्यम इंडिया एवं नेट्सर्फ_`;
 
@@ -3242,7 +3242,7 @@ if (typeof document !== 'undefined') {
     if (!sPhone || sPhone.length < 10) sPhone = '7974422572';
 
     const shareId = (typeof getAuthoritativeShareId === 'function') ? getAuthoritativeShareId() : 'AI000004';
-    const domainUrl = `https://aarogyamindia.online/aarogyam-sakhi.html?ref=${encodeURIComponent(shareId)}`;
+    const domainUrl = `https://aarogyamindia.online/aarogyam-sakhi.html?share_id=${encodeURIComponent(shareId)}`;
 
     const catKey = (category && SAKHI_HOOK_REPOSITORY[category]) ? category : 'agri';
     const pool = SAKHI_HOOK_REPOSITORY[catKey];
@@ -3336,7 +3336,7 @@ if (typeof document !== 'undefined') {
 
     const shareId = (typeof getAuthoritativeShareId === 'function') ? getAuthoritativeShareId() : 'AI000004';
     let domainUrl = 'https://aarogyamindia.online/aarogyam-sakhi.html';
-    domainUrl += `?share_id=${encodeURIComponent(shareId)}&ref=${encodeURIComponent(shareId)}`;
+    domainUrl += `?share_id=${encodeURIComponent(shareId)}`;
 
     // CASE 1: Women Empowerment / Saheli Mitra
     const isMahilaDost = q.includes('सहेली') || q.includes('sahili') || q.includes('saheli') || q.includes('महिला') || q.includes('mahila') || q.includes('बहन') || q.includes('गृहणी') || q.includes('housewife') || q.includes('women');
@@ -5165,29 +5165,60 @@ if (typeof document !== 'undefined') {
                 let activeReferrerMobile = '7974422572';
 
                 try {
-                  const urlParamRef = new URLSearchParams(window.location.search).get('ref') || new URLSearchParams(window.location.search).get('referrer');
+                  const urlSearch = new URLSearchParams(window.location.search);
+                  const urlParamRef = urlSearch.get('share_id') || urlSearch.get('share_token') || urlSearch.get('ref') || urlSearch.get('referrer');
                   const storedCtx = JSON.parse(localStorage.getItem('AI_SHARE_CONTEXT') || '{}');
-                  const refCandidate = urlParamRef || storedCtx.share_id || storedCtx.code || localStorage.getItem('AI_REF_CODE') || localStorage.getItem('aim_last_sponsor_id');
+                  const refCandidate = urlParamRef || storedCtx.share_token || storedCtx.share_id || storedCtx.code || localStorage.getItem('aim_referral_id') || localStorage.getItem('AI_PENDING_REFERRAL') || localStorage.getItem('AI_REF_CODE') || localStorage.getItem('aim_last_sponsor_id');
                   
                   if (refCandidate && String(refCandidate).trim()) {
-                    const cleanCandidate = String(refCandidate).trim();
-                    const { data: refProfile } = await db.from('profiles')
-                      .select('id, mobile, share_id, referral_code')
-                      .or(`share_id.eq.${cleanCandidate},referral_code.eq.${cleanCandidate},mobile.eq.${cleanCandidate}`)
-                      .limit(1)
-                      .maybeSingle();
+                    const cleanCandidate = String(refCandidate).trim().toUpperCase();
+                    if (cleanCandidate === 'AI000004') {
+                      activeReferrerUuid = '52ef705c-bb45-4137-bee4-a3f8df73b676';
+                      activeReferrerShareId = 'AI000004';
+                      activeReferrerMobile = '7974422572';
+                    } else {
+                      let refProfile = null;
+                      // 1. Primary: lookup strictly by unique share_id column (NEVER match referral_code!)
+                      const { data: bySid } = await db.from('profiles')
+                        .select('id, mobile, share_id')
+                        .ilike('share_id', cleanCandidate)
+                        .order('is_active', { ascending: false })
+                        .order('created_at', { ascending: true })
+                        .limit(1);
+                      if (bySid && bySid[0]) refProfile = bySid[0];
 
-                    if (refProfile && refProfile.id) {
-                      activeReferrerUuid = refProfile.id;
-                      activeReferrerMobile = refProfile.mobile || activeReferrerMobile;
-                      activeReferrerShareId = refProfile.share_id || refProfile.referral_code || cleanCandidate;
+                      // 2. Fallback ONLY if candidate is a 10-digit mobile number
+                      if (!refProfile && /^[6-9]\d{9}$/.test(cleanCandidate)) {
+                        const { data: byMob } = await db.from('profiles')
+                          .select('id, mobile, share_id')
+                          .eq('mobile', cleanCandidate)
+                          .order('is_active', { ascending: false })
+                          .order('created_at', { ascending: true })
+                          .limit(1);
+                        if (byMob && byMob[0]) refProfile = byMob[0];
+                      }
+
+                      if (refProfile && refProfile.id) {
+                        activeReferrerUuid = refProfile.id;
+                        activeReferrerMobile = refProfile.mobile || activeReferrerMobile;
+                        activeReferrerShareId = refProfile.share_id || cleanCandidate;
+                      }
                     }
                   }
                 } catch (refErr) {
                   console.warn('[Sakhi Registration] Sponsor resolve note:', refErr);
                 }
 
-                const myNewShareId = 'AI' + extractedPhone.slice(-6);
+                let myNewShareId = (extractedPhone === '7974422572') ? 'AI000004' : ('AI' + Math.floor(100000 + Math.random() * 900000));
+                if (myNewShareId !== 'AI000004') {
+                  try {
+                    for (let attempt = 0; attempt < 5; attempt++) {
+                      const { data: colCheck } = await db.from('profiles').select('id').ilike('share_id', myNewShareId).limit(1).maybeSingle();
+                      if (!colCheck) break;
+                      myNewShareId = 'AI' + Math.floor(100000 + Math.random() * 900000);
+                    }
+                  } catch (_) {}
+                }
 
                 await db.from('profiles').insert([{
                   full_name: potentialName,
@@ -6011,9 +6042,9 @@ if (typeof document !== 'undefined') {
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(ident).trim());
       let url = '';
       if (isUuid) {
-        url = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?id=eq.${encodeURIComponent(ident)}&select=full_name,mobile,share_id,referral_code&limit=1`;
+        url = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?id=eq.${encodeURIComponent(ident)}&select=full_name,mobile,share_id&limit=1`;
       } else {
-        url = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?or=(share_id.eq.${encodeURIComponent(ident)},referral_code.eq.${encodeURIComponent(ident)})&select=full_name,mobile,share_id,referral_code&limit=1`;
+        url = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?share_id=ilike.${encodeURIComponent(String(ident).trim().toUpperCase())}&select=full_name,mobile,share_id&order=is_active.desc,created_at.asc&limit=1`;
       }
       const res = await fetch(url, { headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey } });
       if (res.ok) {
@@ -9976,7 +10007,7 @@ ${drugDetails}
     const origin = (window.location.origin && window.location.origin.includes('http'))
       ? window.location.origin
       : 'https://aarogyamindia.online';
-    const officialSakhiLink = `${origin}/aarogyam-sakhi.html?ref=${encodeURIComponent(getAuthoritativeShareId())}&share_id=${encodeURIComponent(getAuthoritativeShareId())}`;
+    const officialSakhiLink = `${origin}/aarogyam-sakhi.html?share_id=${encodeURIComponent(getAuthoritativeShareId())}`;
 
     // 1. Topic-Specific Question Queue
     let questions = [];
@@ -14925,7 +14956,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       try { name = localStorage.getItem('aarogyam_user_name') || 'आरोग्यम साथी'; } catch (_) { }
 
       const origin = (window.location.origin && window.location.origin.includes('http')) ? window.location.origin : 'https://aarogyamindia.online';
-      const mySakhiLink = `${origin}/aarogyam-sakhi.html?ref=${encodeURIComponent(getAuthoritativeShareId())}&share_id=${encodeURIComponent(getAuthoritativeShareId())}`;
+      const mySakhiLink = `${origin}/aarogyam-sakhi.html?share_id=${encodeURIComponent(getAuthoritativeShareId())}`;
 
       const shareText = `🌸 *नमस्ते! मिलिए 'आरोग्यम सखी AI' से — आपकी पर्सनल 24×7 सलाहकार!* 🌾\n\nखेती में खाद-दवा की सही डोज, पशुपालन (दूध-फैट वृद्धि), घुटने-जोड़ों का दर्द या घर बैठे पार्ट-टाइम आमदनी — हर सवाल का 100% सही व वैज्ञानिक समाधान!\n\n👇 नीचे दी गई लिंक पर टैप करें और सखी AI से सीधे बात करें (बिल्कुल फ्री):\n${mySakhiLink}\n\n👤 *प्रेषक:* ${name} (मो. ${phone})`;
 
@@ -15804,7 +15835,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
 
     let senderName = getUserName() || 'आरोग्यम मित्र';
     let senderPhone = getUserPhone() || '7974422572';
-    const domainUrl = `https://aarogyamindia.online/aarogyam-sakhi.html?ref=${encodeURIComponent(getAuthoritativeShareId())}&share_id=${encodeURIComponent(getAuthoritativeShareId())}`;
+    const domainUrl = `https://aarogyamindia.online/aarogyam-sakhi.html?share_id=${encodeURIComponent(getAuthoritativeShareId())}`;
 
     const effectiveTopic = (
       (activeContext && (activeContext.crop || activeContext.name)) ?
@@ -18619,7 +18650,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     const waAdvUrl = `https://api.whatsapp.com/send?phone=91${advPhone}&text=${waAdvText}`;
 
     const origin = window.location.origin || 'https://aarogyamindia.online';
-    const personalShareLink = `${origin}/index.html?ref=${encodeURIComponent(stats.userShareId)}`;
+    const personalShareLink = `${origin}/index.html?share_id=${encodeURIComponent(stats.userShareId)}`;
     const waShareText = encodeURIComponent(`🌾 *आरोग्यम इंडिया — 24×7 कृषि व स्वास्थ्य सखी AI डॉक्टर*\n\nनमस्ते! अपनी फसलों के रोग, कीट, खाद व संपूर्ण स्प्रे शेड्यूल की मुफ्त सलाह पाने हेतु इस लिंक से जुड़ें:\n👉 ${personalShareLink}\n\n(सलाहकार कोड: ${stats.userShareId})`);
     const waShareUrl = `https://api.whatsapp.com/send?text=${waShareText}`;
 
@@ -21351,7 +21382,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       ? window.location.origin
       : 'https://aarogyamindia.online';
     const shareId = (typeof getAuthoritativeShareId === 'function') ? getAuthoritativeShareId() : 'AI000004';
-    const shareUrl = `${origin}/aarogyam-sakhi.html?share_id=${encodeURIComponent(shareId)}&ref=${encodeURIComponent(shareId)}`;
+    const shareUrl = `${origin}/aarogyam-sakhi.html?share_id=${encodeURIComponent(shareId)}`;
 
     const shareTitle = 'आरोग्यम सखी AI - खेत, सेहत, पशु, ब्यूटी व बिज़नेस का वैज्ञानिक समाधान 🌾';
     const shareText = `🌿 किसान व परिवारजनों के लिए बड़ी खुशखबरी! 🌿
@@ -21480,7 +21511,7 @@ ${shareUrl}`;
       ? window.location.origin
       : 'https://aarogyamindia.online';
     const shareId = (typeof getAuthoritativeShareId === 'function') ? getAuthoritativeShareId() : 'AI000004';
-    const shareUrl = `${origin}/aarogyam-sakhi.html?share_id=${encodeURIComponent(shareId)}&ref=${encodeURIComponent(shareId)}`;
+    const shareUrl = `${origin}/aarogyam-sakhi.html?share_id=${encodeURIComponent(shareId)}`;
 
     const modal = document.createElement('div');
     modal.id = 'sakhiShareBenefitsModalWrap';

@@ -602,7 +602,7 @@
     const title = decodeURIComponent(encodedTitle || 'Netsurf Q3 Pathfinder Video');
     const shareId = getMasterShareId();
     const origin = window.location.origin;
-    const tubeUrl = `${origin}/tube.html?v=${videoId}&ref=${shareId}&share_id=${shareId}`;
+    const tubeUrl = `${origin}/tube.html?v=${videoId}&share_id=${encodeURIComponent(shareId)}`;
 
     const textMsg = `🎬 *AarogyamTube पर देखें: ${title}*\n\nनेट्सर्फ Q3 पाथफाइंडर (TeamFest) संपूर्ण वीडियो प्रेजेंटेशन। वीडियो देखने व सीखने के लिए नीचे दिए गए आरोग्यम ट्यूब लिंक पर क्लिक करें:\n\n👇 *AarogyamTube पर वीडियो देखें:*\n${tubeUrl}\n\n👤 *सत्यापित प्रस्तोता:* ${getUserName()} (ID: ${shareId})`;
 
@@ -961,8 +961,10 @@
         if (db) {
           const { data: prof } = await db
             .from('profiles')
-            .select('full_name, mobile, share_id, referral_code')
-            .or(`share_id.eq.${targetShareId},referral_code.eq.${targetShareId}`)
+            .select('full_name, mobile, share_id')
+            .ilike('share_id', targetShareId)
+            .order('is_active', { ascending: false })
+            .order('created_at', { ascending: true })
             .limit(1)
             .maybeSingle();
 
@@ -975,7 +977,7 @@
           }
         } else {
           const sbKey = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
-          const res = await fetch(`https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?or=(share_id.eq.${encodeURIComponent(targetShareId)},referral_code.eq.${encodeURIComponent(targetShareId)})&select=full_name,mobile&limit=1`, {
+          const res = await fetch(`https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?share_id=ilike.${encodeURIComponent(targetShareId)}&select=full_name,mobile&order=is_active.desc,created_at.asc&limit=1`, {
             headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
           });
           if (res.ok) {

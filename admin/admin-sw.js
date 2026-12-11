@@ -1,6 +1,6 @@
 /* Aarogyam India Admin - Isolated Service Worker (V78) */
 
-const CACHE_NAME = 'aarogyam-admin-shell-v89';
+const CACHE_NAME = 'aarogyam-admin-shell-v91';
 
 const OFFLINE_FALLBACK = '/admin/offline.html';
 
@@ -120,5 +120,47 @@ self.addEventListener('fetch', (event) => {
         if (cachedResponse) return cachedResponse;
         return new Response('', { status: 408, statusText: 'Offline' });
       })
+  );
+});
+
+// Background Push & Click Support inside Admin Scope
+self.addEventListener('push', (event) => {
+  let data = { title: 'आरोग्यम इंडिया 🌾', body: 'नई सूचना प्राप्त हुई है!', url: '/admin/' };
+  try {
+    if (event.data) data = event.data.json();
+  } catch (e) {
+    if (event.data) data.body = event.data.text();
+  }
+  const origin = self.location ? self.location.origin : 'https://aarogyamindia.online';
+  const iconUrl = (data.icon && data.icon.startsWith('http')) ? data.icon : (origin + (data.icon || '/images/icons/pwa-icon-192x192.png'));
+  const badgeUrl = origin + '/images/icons/badge-silhouette-96x96.png';
+  const tag = data.tag || ('aarogyam_admin_push_' + Date.now());
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'आरोग्यम इंडिया 🌾', {
+      body: data.body || '',
+      icon: iconUrl,
+      badge: badgeUrl,
+      tag,
+      renotify: true,
+      requireInteraction: true,
+      vibrate: [300, 100, 400, 100, 300],
+      data: { url: data.url || '/admin/' }
+    }).catch(() => {})
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || '/admin/';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ('focus' in c) {
+          if ('navigate' in c) c.navigate(targetUrl);
+          return c.focus();
+        }
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
+    })
   );
 });

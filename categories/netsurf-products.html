@@ -686,6 +686,13 @@
             <span class="np-glass-kpi-count" id="npKpiCountClean">3 उत्पाद</span>
           </div>
         </div>
+        <div class="np-glass-kpi-card" data-cat="aarogyam_netsurf" onclick="window.filterByCategory('aarogyam_netsurf')">
+          <div class="np-glass-icon-bubble">🚀</div>
+          <div class="np-glass-kpi-info">
+            <span class="np-glass-kpi-title">आरोग्यम × नेटसर्फ</span>
+            <span class="np-glass-kpi-count" id="npKpiCountAarogyamNetsurf">डिजिटल सिस्टम</span>
+          </div>
+        </div>
       </div>
 
     </div>
@@ -865,22 +872,61 @@
           style="background:#f1f5f9; border:none; width:34px; height:34px; border-radius:50%; font-size:1.1rem; cursor:pointer; color:#64748b;">✕</button>
       </div>
 
-      <!-- Scope Selection -->
+      <!-- Scope Selection (All / Single Category 3D Cover + Back Cover) -->
       <div style="margin-bottom:16px;">
-        <label style="font-size:0.82rem; font-weight:800; color:#334155; display:block; margin-bottom:6px;">1. कैटलॉग
-          प्रकार चुनें (Scope):</label>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <label style="font-size:0.82rem; font-weight:800; color:#334155; display:block; margin-bottom:6px;">1. कैटलॉग व 3D कवर श्रेणी चुनें (Scope):</label>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:7px;">
           <label
-            style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px; cursor:pointer; display:flex; align-items:center; gap:8px;">
-            <input type="radio" name="catalogScope" value="all" checked style="accent-color:#10b981;">
-            <span style="font-size:0.82rem; font-weight:700;">🌟 सभी उत्पाद (All Products)</span>
+            style="background:#f0fdf4; border:1.5px solid #16a34a; border-radius:10px; padding:9px; cursor:pointer; display:flex; align-items:center; gap:7px;">
+            <input type="radio" name="catalogScope" value="all" checked style="accent-color:#10b981;" onchange="window.syncCatalogScopeOptions && window.syncCatalogScopeOptions(this.value)">
+            <span style="font-size:0.79rem; font-weight:800; color:#0f172a;">🌟 सभी उत्पाद + सभी 3D कवर + प्लान + गाइड</span>
           </label>
           <label
-            style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px; cursor:pointer; display:flex; align-items:center; gap:8px;">
-            <input type="radio" name="catalogScope" value="filtered" style="accent-color:#10b981;">
-            <span style="font-size:0.82rem; font-weight:700;" id="npScopeFilteredLabel">📁 वर्तमान फ़िल्टर उत्पाद</span>
+            style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px; cursor:pointer; display:flex; align-items:center; gap:7px;">
+            <input type="radio" name="catalogScope" value="filtered" style="accent-color:#10b981;" onchange="window.syncCatalogScopeOptions && window.syncCatalogScopeOptions(this.value)">
+            <span style="font-size:0.79rem; font-weight:700;" id="npScopeFilteredLabel">📁 वर्तमान फ़िल्टर उत्पाद</span>
+          </label>
+          <label
+            style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px; cursor:pointer; display:flex; align-items:center; gap:7px;">
+            <input type="radio" name="catalogScope" value="agri" style="accent-color:#10b981;" onchange="window.syncCatalogScopeOptions && window.syncCatalogScopeOptions(this.value)">
+            <span style="font-size:0.79rem; font-weight:700;">🌾 कृषि बायोफिट (Agri 3D Cover)</span>
+          </label>
+          <label
+            style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px; cursor:pointer; display:flex; align-items:center; gap:7px;">
+            <input type="radio" name="catalogScope" value="cattle" style="accent-color:#10b981;" onchange="window.syncCatalogScopeOptions && window.syncCatalogScopeOptions(this.value)">
+            <span style="font-size:0.79rem; font-weight:700;">🐄 पशु पोषण (Pet-Vet 3D Cover)</span>
+          </label>
+          <label
+            style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px; cursor:pointer; display:flex; align-items:center; gap:7px;">
+            <input type="radio" name="catalogScope" value="health" style="accent-color:#10b981;" onchange="window.syncCatalogScopeOptions && window.syncCatalogScopeOptions(this.value)">
+            <span style="font-size:0.79rem; font-weight:700;">❤️ नेचुरामोरे हेल्थ (Health 3D Cover)</span>
+          </label>
+          <label
+            style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px; cursor:pointer; display:flex; align-items:center; gap:7px;">
+            <input type="radio" name="catalogScope" value="herbs_more" style="accent-color:#10b981;" onchange="window.syncCatalogScopeOptions && window.syncCatalogScopeOptions(this.value)">
+            <span style="font-size:0.79rem; font-weight:700;">🌿 हर्ब्स एंड मोर (Beauty 3D Cover)</span>
+          </label>
+          <label
+            style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px; cursor:pointer; display:flex; align-items:center; gap:7px;">
+            <input type="radio" name="catalogScope" value="clean_more" style="accent-color:#10b981;" onchange="window.syncCatalogScopeOptions && window.syncCatalogScopeOptions(this.value)">
+            <span style="font-size:0.79rem; font-weight:700;">🏡 क्लीन एंड मोर (Home Care 3D Cover)</span>
+          </label>
+          <label
+            style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px; cursor:pointer; display:flex; align-items:center; gap:7px;">
+            <input type="radio" name="catalogScope" value="plan_only" style="accent-color:#10b981;" onchange="window.syncCatalogScopeOptions && window.syncCatalogScopeOptions(this.value)">
+            <span style="font-size:0.79rem; font-weight:700;">📊 केवल नेटसर्फ 4-पेज प्लान</span>
+          </label>
+          <label
+            style="background:#eef2ff; border:1.5px solid #6366f1; border-radius:10px; padding:9px; cursor:pointer; display:flex; align-items:center; gap:7px;">
+            <input type="radio" name="catalogScope" value="aarogyam_netsurf" style="accent-color:#6366f1;" onchange="window.syncCatalogScopeOptions && window.syncCatalogScopeOptions(this.value)">
+            <span style="font-size:0.79rem; font-weight:800; color:#312e81;">🚀 आरोग्यम × नेटसर्फ डिजिटल गाइड</span>
           </label>
         </div>
+        <label id="npIncludePlanToggleWrap"
+          style="margin-top:8px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:7px 10px; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:0.76rem; font-weight:700; color:#92400e;">
+          <input type="checkbox" id="npIncludePlanAndGuide" checked style="accent-color:#d97706;">
+          <span>सिलेक्टेड कैटेगरी के साथ 4-पेज नेटसर्फ प्लान व आरोग्यम डिजिटल गाइड भी जोड़ें (अन्यथा केवल कैटेगरी 3D कवर + उत्पाद + बैक कवर आएगा)</span>
+        </label>
       </div>
 
       <!-- Language Selection -->
@@ -1172,7 +1218,7 @@
   <script src="/js/viral-share-engine.js?v=1.2"></script>
   <script src="/js/live-page-cms-bridge.js?v=20261203_v226"></script>
   <script src="/js/dual-whatsapp-order.js?v=20261203_v4"></script>
-  <script src="/js/netsurf-products-catalog.js?v=20261203_v4"></script>
+  <script src="/js/netsurf-products-catalog.js?v=20261211_v6"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
 </body>
 

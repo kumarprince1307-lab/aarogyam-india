@@ -107,31 +107,39 @@ if (typeof window !== 'undefined') {
     }
 
     try {
-      let userData = {
-        id: 'AI_' + cleanMobile,
-        mobile: cleanMobile,
-        phone: cleanMobile,
-        full_name: 'किसान मित्र',
-        created_at: new Date().toISOString()
-      };
+      let userData = null;
 
-      // Query database if available
+      // Query database strictly — never create fake local login without verified profile
       const db = window.supabaseClient || window.supabase || window.dbClient;
       if (db) {
         try {
-          const { data } = await db.from('profiles').select('*').eq('mobile', cleanMobile).limit(1);
-          if (data && data.length > 0) {
+          const { data } = await db.from('profiles').select('*').eq('mobile', cleanMobile).order('is_active', { ascending: false }).order('created_at', { ascending: false }).limit(1);
+          if (data && data.length > 0 && data[0].id) {
             userData = { ...data[0], mobile: cleanMobile, phone: cleanMobile };
           }
         } catch(e) {}
+      }
+
+      if (!userData) {
+        window.closeLoginPopup();
+        if (typeof window.openGuestLoginModal === 'function') {
+          window.openGuestLoginModal(pendingAuthCallback, { force: true, prefillMobile: cleanMobile });
+          pendingAuthCallback = null;
+        } else {
+          alert('⚠️ यह नंबर पंजीकृत नहीं है या सर्वर से संपर्क नहीं हो सका। कृपया पहले पंजीकरण पूरा करें।');
+        }
+        return;
       }
 
       localStorage.setItem('AI_USER', JSON.stringify(userData));
       localStorage.setItem('AI_PROFILE', JSON.stringify(userData));
       localStorage.setItem('aim_user_mobile', cleanMobile);
       localStorage.setItem('AI_SESSION', JSON.stringify({
+        userId: userData.id,
+        user_id: userData.id,
         mobile: cleanMobile,
         name: userData.full_name || 'किसान मित्र',
+        share_id: userData.share_id || '',
         loginTime: new Date().toISOString(),
         active: true
       }));
@@ -347,33 +355,42 @@ if (typeof window !== 'undefined') {
     window.location.href = readerDemoUrl;
   };
 
-  let deferredUblPwaPrompt = null;
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
-    deferredUblPwaPrompt = e;
+    window.__AI_PWA_PROMPT = e;
+    try { window.dispatchEvent(new CustomEvent('ai:pwa-prompt-ready')); } catch (_) {}
   });
 
+  const existingGlobalInstall = (typeof window.triggerPwaInstall === 'function') ? window.triggerPwaInstall : null;
   window.triggerPWAInstall = function() {
-    if (deferredUblPwaPrompt) {
-      deferredUblPwaPrompt.prompt();
-      deferredUblPwaPrompt.userChoice.then((choice) => {
+    if (existingGlobalInstall) {
+      return existingGlobalInstall();
+    }
+    const promptObj = window.__AI_PWA_PROMPT;
+    if (promptObj) {
+      promptObj.prompt();
+      promptObj.userChoice.then((choice) => {
         if (choice && choice.outcome === 'accepted') {
           try { localStorage.setItem('AI_PWA_INSTALLED', 'true'); } catch(e) {}
         }
-        deferredUblPwaPrompt = null;
+        window.__AI_PWA_PROMPT = null;
       });
-    } else if (typeof window.triggerPwaInstall === 'function' && window.triggerPwaInstall !== window.triggerPWAInstall) {
-      window.triggerPwaInstall();
     } else {
-      const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-      if (isIos) {
+      const ua = navigator.userAgent || '';
+      const isInApp = /FBAN|FBAV|Instagram/i.test(ua);
+      const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      if (isInApp) {
+        alert('📲 Facebook / Instagram ऐप में सीधा इंस्टॉल नहीं होता। ऊपर 3 डॉट्स (⋮) से "Open in Chrome" चुनें, फिर 1 क्लिक में इंस्टॉल करें!');
+      } else if (isIos) {
         alert('📲 Aarogyam App को iPhone/iPad पर जोड़ने के लिए नीचे Share बटन (⎋) दबाएँ और "Add to Home Screen" चुनें।');
       } else {
         alert('📱 Aarogyam App को इंस्टॉल करने के लिए ब्राउज़र के 3 डॉट्स (⋮) पर क्लिक करें और "Install app" या "Add to Home screen" चुनें।');
       }
     }
   };
-  window.triggerPwaInstall = window.triggerPWAInstall;
+  if (!window.triggerPwaInstall) {
+    window.triggerPwaInstall = window.triggerPWAInstall;
+  }
 
   window.toggleMenu = function() {
     const menu = document.getElementById('sideMenu');
@@ -401,8 +418,8 @@ if (typeof window !== 'undefined') {
     let userShareId = 'AI000004';
     try {
       const userObj = JSON.parse(localStorage.getItem('AI_USER') || '{}');
-      if (userObj && (userObj.share_id || userObj.ref_code || userObj.phone)) {
-        userShareId = userObj.share_id || userObj.ref_code || userObj.phone;
+      if (userObj && userObj.share_id && /^AI[A-Z0-9]{4,10}$/i.test(String(userObj.share_id).trim())) {
+        userShareId = String(userObj.share_id).trim().toUpperCase();
       }
     } catch (err) {}
 

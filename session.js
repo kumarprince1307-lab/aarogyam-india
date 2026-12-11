@@ -170,9 +170,9 @@
     function getUnifiedShareId() {
         const user = getCurrentUser();
         if (user) {
-            if (user.share_id && /^AI\d{4,8}$/i.test(user.share_id)) return user.share_id;
-            if (user.referral_code && /^AI\d{4,8}$/i.test(user.referral_code)) return user.referral_code;
+            if (user.share_id && /^AI[A-Z0-9]{4,10}$/i.test(String(user.share_id).trim())) return String(user.share_id).trim().toUpperCase();
             const cleanMob = (user.mobile || '').replace(/\D/g, '').slice(-10);
+            if (cleanMob === '7974422572') return 'AI000004';
             if (cleanMob.length === 10) {
                 const derivedId = 'AI' + cleanMob.slice(-6);
                 try {

@@ -81,7 +81,7 @@
       officialPartner: "आधिकारिक पार्टनर",
       pageLabel: "पृष्ठ",
       genuineFooter: "100% प्रामाणिक व DSIR मान्यता प्राप्त उत्पाद",
-      helplineFooter: "24×7 सहायता: +91 79744 22572 • www.aarogyamindia.online",
+      helplineFooter: "24×7 सहायता: +91 {PHONE} • www.aarogyamindia.online",
       categoryBannerPrefix: "श्रेणी:",
       productsCountSuffix: "उत्पाद",
       viewOnlyCatBtn: "केवल यह श्रेणी देखें",
@@ -132,7 +132,7 @@
       officialPartner: "OFFICIAL PARTNER",
       pageLabel: "Page",
       genuineFooter: "100% Genuine & DSIR Recognized Products",
-      helplineFooter: "24×7 Support: +91 79744 22572 • www.aarogyamindia.online",
+      helplineFooter: "24×7 Support: +91 {PHONE} • www.aarogyamindia.online",
       categoryBannerPrefix: "Category:",
       productsCountSuffix: "Products",
       viewOnlyCatBtn: "View This Category Only",
@@ -183,7 +183,7 @@
       officialPartner: "સત્તાવાર ભાગીદાર",
       pageLabel: "પૃષ્ઠ",
       genuineFooter: "100% પ્રમાણિત અને DSIR માન્ય ઉત્પાદનો",
-      helplineFooter: "24×7 સહાય: +91 79744 22572 • www.aarogyamindia.online",
+      helplineFooter: "24×7 સહાય: +91 {PHONE} • www.aarogyamindia.online",
       categoryBannerPrefix: "શ્રેણી:",
       productsCountSuffix: "ઉત્પાદનો",
       viewOnlyCatBtn: "માત્ર આ શ્રેણી જુઓ",
@@ -234,7 +234,7 @@
       officialPartner: "अधिकृत भागीदार",
       pageLabel: "पान",
       genuineFooter: "100% अस्सल व DSIR मान्यताप्राप्त उत्पादने",
-      helplineFooter: "24×7 मदत: +91 79744 22572 • www.aarogyamindia.online",
+      helplineFooter: "24×7 मदत: +91 {PHONE} • www.aarogyamindia.online",
       categoryBannerPrefix: "वर्गवारी:",
       productsCountSuffix: "उत्पादने",
       viewOnlyCatBtn: "फक्त ही वर्गवारी पहा",
@@ -285,7 +285,7 @@
       officialPartner: "அதிகாரப்பூர்வ கூட்டாளர்",
       pageLabel: "பக்கம்",
       genuineFooter: "100% அசல் மற்றும் DSIR அங்கீகரிக்கப்பட்ட தயாரிப்புகள்",
-      helplineFooter: "24×7 ஆதரவு: +91 79744 22572 • www.aarogyamindia.online",
+      helplineFooter: "24×7 ஆதரவு: +91 {PHONE} • www.aarogyamindia.online",
       categoryBannerPrefix: "பிரிவு:",
       productsCountSuffix: "தயாரிப்புகள்",
       viewOnlyCatBtn: "இந்த பிரிவை மட்டும் காண்க",
@@ -336,7 +336,7 @@
       officialPartner: "అధికారిక భాగస్వామి",
       pageLabel: "పేజీ",
       genuineFooter: "100% నిజమైన మరియు DSIR గుర్తింపు పొందిన ఉత్పత్తులు",
-      helplineFooter: "24×7 సహాయం: +91 79744 22572 • www.aarogyamindia.online",
+      helplineFooter: "24×7 సహాయం: +91 {PHONE} • www.aarogyamindia.online",
       categoryBannerPrefix: "విభాగం:",
       productsCountSuffix: "ఉత్పత్తులు",
       viewOnlyCatBtn: "ఈ విభాగాన్ని మాత్రమే చూడండి",
@@ -387,7 +387,7 @@
       officialPartner: "ਅਧਿਕਾਰਤ ਭਾਈਵਾਲ",
       pageLabel: "ਪੰਨਾ",
       genuineFooter: "100% ਪ੍ਰਮਾਣਿਕ ਤੇ DSIR ਪ੍ਰਮਾਣਿਤ ਉਤਪਾਦ",
-      helplineFooter: "24×7 ਸਹਾਇਤਾ: +91 79744 22572 • www.aarogyamindia.online",
+      helplineFooter: "24×7 ਸਹਾਇਤਾ: +91 {PHONE} • www.aarogyamindia.online",
       categoryBannerPrefix: "ਸ਼੍ਰੇਣੀ:",
       productsCountSuffix: "ਉਤਪਾਦ",
       viewOnlyCatBtn: "ਸਿਰਫ਼ ਇਹ ਸ਼੍ਰੇਣੀ ਦੇਖੋ",
@@ -438,7 +438,7 @@
       officialPartner: "অফিসিয়াল পার্টনার",
       pageLabel: "পৃষ্ঠা",
       genuineFooter: "১০০% খাঁটি ও DSIR অনুমোদিত পণ্য",
-      helplineFooter: "২৪×৭ সহায়তা: +91 79744 22572 • www.aarogyamindia.online",
+      helplineFooter: "২৪×৭ সহায়তা: +91 {PHONE} • www.aarogyamindia.online",
       categoryBannerPrefix: "বিভাগ:",
       productsCountSuffix: "পণ্য",
       viewOnlyCatBtn: "শুধুমাত্র এই বিভাগ দেখুন",
@@ -530,7 +530,8 @@
       if (engMatch && /[a-zA-Z]/.test(engMatch[1])) {
         cleanName = engMatch[1].trim();
       } else if (/[a-zA-Z]/.test(p.name)) {
-        cleanName = p.name.replace(/[ऀ-ॿ]/g, '').trim();
+        const stripped = p.name.replace(/[\u0900-\u097F]+/g, ' ').replace(/^[\s\-–—|:()]+|[\s\-–—|:()]+$/g, '').replace(/\s+/g, ' ').trim();
+        if (stripped && /[a-zA-Z]{4,}/.test(stripped)) cleanName = stripped;
       }
     }
 
@@ -541,6 +542,31 @@
       dose: p.dose || '',
       precautions: p.precautions || ''
     };
+  }
+
+  function applySponsorUiBindings() {
+    const clean10 = String(currentSponsor.phone || '').replace(/\D/g, '').slice(-10) || '7974422572';
+    const waPhone = '91' + clean10;
+
+    const stickyName = document.getElementById('npStickySellerName');
+    if (stickyName) stickyName.textContent = currentSponsor.name;
+
+    const callBtn = document.getElementById('npMobileCallBtn');
+    if (callBtn) callBtn.href = `tel:+${waPhone}`;
+
+    const waBtn = document.getElementById('npMobileWaBtn');
+    if (waBtn) {
+      const msg = encodeURIComponent(`नमस्ते ${currentSponsor.name} जी! मुझे नेटसर्फ उत्पाद कैटलॉग के बारे में जानकारी चाहिए व ऑर्डर करना है।`);
+      waBtn.href = `https://api.whatsapp.com/send?phone=${waPhone}&text=${msg}`;
+    }
+
+    const distNameInput = document.getElementById('npDistributorName');
+    const distPhoneInput = document.getElementById('npDistributorPhone');
+    if (distNameInput) distNameInput.value = currentSponsor.name;
+    if (distPhoneInput) distPhoneInput.value = clean10;
+
+    const leadSharer = document.getElementById('npLeadSharerName');
+    if (leadSharer) leadSharer.textContent = `${currentSponsor.name} (+91 ${clean10})`;
   }
 
   // 1. Resolve Sponsor & Logged-In User from Session or URL
@@ -554,12 +580,12 @@
       currentSponsor.name = sponsorNameParam.trim();
       currentSponsor.isPersonalized = true;
     }
-    if (sponsorPhoneParam && sponsorPhoneParam.length === 10) {
-      currentSponsor.phone = sponsorPhoneParam;
+    if (sponsorPhoneParam && sponsorPhoneParam.length >= 10) {
+      currentSponsor.phone = sponsorPhoneParam.slice(-10);
       currentSponsor.isPersonalized = true;
     }
     if (refParam) {
-      currentSponsor.shareId = refParam.trim();
+      currentSponsor.shareId = refParam.trim().toUpperCase();
     }
 
     const sessionKeys = [
@@ -576,7 +602,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
             const name = parsed.name || parsed.full_name || parsed.userName || parsed.user_name || '';
-            const phone = (parsed.phone || parsed.mobile || parsed.user_phone || parsed.user_mobile || '').replace(/\D/g, '');
+            const phone = (parsed.phone || parsed.mobile || parsed.user_phone || parsed.user_mobile || '').replace(/\D/g, '').slice(-10);
             if (phone || name) {
               loggedInProfile = { name, phone, share_id: parsed.share_id || parsed.referral_code };
               break;
@@ -587,7 +613,7 @@
     }
 
     if (!loggedInProfile) {
-      const fallbackPhone = (localStorage.getItem('aim_user_mobile') || localStorage.getItem('aarogyam_user_phone') || localStorage.getItem('user_phone') || localStorage.getItem('aim_user_phone') || localStorage.getItem('active_user_mobile') || '').replace(/\D/g, '');
+      const fallbackPhone = (localStorage.getItem('aim_user_mobile') || localStorage.getItem('aarogyam_user_phone') || localStorage.getItem('user_phone') || localStorage.getItem('aim_user_phone') || localStorage.getItem('active_user_mobile') || '').replace(/\D/g, '').slice(-10);
       const fallbackName = localStorage.getItem('aim_user_name') || localStorage.getItem('aarogyam_user_name') || localStorage.getItem('user_name') || '';
       if (fallbackPhone || fallbackName) {
         loggedInProfile = { name: fallbackName, phone: fallbackPhone };
@@ -601,25 +627,33 @@
       currentSponsor.isPersonalized = true;
     }
 
-    const stickyName = document.getElementById('npStickySellerName');
-    if (stickyName) stickyName.textContent = currentSponsor.name;
+    applySponsorUiBindings();
 
-    const callBtn = document.getElementById('npMobileCallBtn');
-    if (callBtn) callBtn.href = `tel:+${currentSponsor.phone}`;
-
-    const waBtn = document.getElementById('npMobileWaBtn');
-    if (waBtn) {
-      const msg = encodeURIComponent(`नमस्ते ${currentSponsor.name} जी! मुझे नेटसर्फ उत्पाद कैटलॉग के बारे में जानकारी चाहिए व ऑर्डर करना है।`);
-      waBtn.href = `https://api.whatsapp.com/send?phone=${currentSponsor.phone}&text=${msg}`;
+    // If opened via ?share_id= without direct sponsor phone/login, dynamically fetch that sharer's own name & mobile
+    if (refParam && !sponsorPhoneParam && (!loggedInProfile || !loggedInProfile.phone)) {
+      const cleanRef = String(refParam).trim().toUpperCase();
+      if (/^AI[A-Z0-9]{4,12}$/i.test(cleanRef) && cleanRef !== 'AI000004') {
+        const sbUrl = window.SUPABASE_URL || 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
+        const sbKey = window.SUPABASE_ANON_KEY || 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
+        fetch(`${sbUrl}/rest/v1/profiles?share_id=ilike.${encodeURIComponent(cleanRef)}&select=full_name,mobile,share_id&limit=1`, {
+          headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
+        })
+          .then(r => r.ok ? r.json() : [])
+          .then(rows => {
+            if (Array.isArray(rows) && rows[0] && rows[0].mobile) {
+              const mob10 = String(rows[0].mobile).replace(/\D/g, '').slice(-10);
+              if (mob10.length === 10) {
+                currentSponsor.name = rows[0].full_name || currentSponsor.name;
+                currentSponsor.phone = mob10;
+                currentSponsor.shareId = rows[0].share_id || cleanRef;
+                currentSponsor.isPersonalized = true;
+                applySponsorUiBindings();
+              }
+            }
+          })
+          .catch(() => {});
+      }
     }
-
-    const distNameInput = document.getElementById('npDistributorName');
-    const distPhoneInput = document.getElementById('npDistributorPhone');
-    if (distNameInput) distNameInput.value = currentSponsor.name;
-    if (distPhoneInput) distPhoneInput.value = currentSponsor.phone;
-
-    const leadSharer = document.getElementById('npLeadSharerName');
-    if (leadSharer) leadSharer.textContent = `${currentSponsor.name} (+91 ${currentSponsor.phone})`;
   }
 
   // 2. Fetch Master Products and i18n Translations
@@ -1110,8 +1144,15 @@
     health: { icon: '❤️', accent: '#f43f5e', bg: '#fff1f2', text: '#9f1239', border: '#fecdd3' },
     herbs_more: { icon: '🌿', accent: '#14b8a6', bg: '#f0fdfa', text: '#115e59', border: '#99f6e4' },
     clean_more: { icon: '🏡', accent: '#6366f1', bg: '#eef2ff', text: '#3730a3', border: '#c7d2fe' },
+    aarogyam_netsurf: { icon: '🚀', accent: '#3b82f6', bg: '#eff6ff', text: '#1e3a8a', border: '#bfdbfe' },
     other: { icon: '📦', accent: '#64748b', bg: '#f8fafc', text: '#334155', border: '#cbd5e1' }
   };
+
+  function normalizeProductCategory(cat) {
+    const c = String(cat || '').trim().toLowerCase();
+    if (c === 'agriculture') return 'agri';
+    return c || 'other';
+  }
 
   // 1. Sync Animated Glassy KPI Cards with Live Category Counts
   function syncTopKpis() {
@@ -1133,32 +1174,37 @@
 
     const countAgriEl = document.getElementById('npKpiCountAgri');
     if (countAgriEl) {
-      const c = masterCatalog.filter(p => p.category === 'agri').length;
+      const c = masterCatalog.filter(p => normalizeProductCategory(p.category) === 'agri').length;
       countAgriEl.textContent = `${c} ${suffix}`;
     }
 
     const countCattleEl = document.getElementById('npKpiCountCattle');
     if (countCattleEl) {
-      const c = masterCatalog.filter(p => p.category === 'cattle').length;
+      const c = masterCatalog.filter(p => normalizeProductCategory(p.category) === 'cattle').length;
       countCattleEl.textContent = `${c} ${suffix}`;
     }
 
     const countHealthEl = document.getElementById('npKpiCountHealth');
     if (countHealthEl) {
-      const c = masterCatalog.filter(p => p.category === 'health').length;
+      const c = masterCatalog.filter(p => normalizeProductCategory(p.category) === 'health').length;
       countHealthEl.textContent = `${c} ${suffix}`;
     }
 
     const countHerbsEl = document.getElementById('npKpiCountHerbs');
     if (countHerbsEl) {
-      const c = masterCatalog.filter(p => p.category === 'herbs_more').length;
+      const c = masterCatalog.filter(p => normalizeProductCategory(p.category) === 'herbs_more').length;
       countHerbsEl.textContent = `${c} ${suffix}`;
     }
 
     const countCleanEl = document.getElementById('npKpiCountClean');
     if (countCleanEl) {
-      const c = masterCatalog.filter(p => p.category === 'clean_more').length;
+      const c = masterCatalog.filter(p => normalizeProductCategory(p.category) === 'clean_more').length;
       countCleanEl.textContent = `${c} ${suffix}`;
+    }
+
+    const countAarogyamEl = document.getElementById('npKpiCountAarogyamNetsurf');
+    if (countAarogyamEl) {
+      countAarogyamEl.textContent = 'AI + CRM + 4-पेज प्लान';
     }
   }
 
@@ -1307,9 +1353,53 @@
     const countBadge = document.getElementById('npProductCountBadge');
     if (!container) return;
 
+    // Special Hub View for 'aarogyam_netsurf' Digital Ecosystem & Guide Category
+    if (currentCategory === 'aarogyam_netsurf') {
+      if (countBadge) countBadge.textContent = 'आरोग्यम × नेटसर्फ डिजिटल सिस्टम व प्लान';
+      container.innerHTML = `
+        <section class="np-shelf" id="shelf-aarogyam_netsurf" data-cat="aarogyam_netsurf">
+          <div class="np-shelf-header" style="border-left: 4px solid #3b82f6; padding-left: 12px;">
+            <div class="np-shelf-title-wrap">
+              <span class="np-shelf-icon">🚀</span>
+              <h2 class="np-shelf-title">आरोग्यम × नेटसर्फ (डिजिटल ग्रोथ, AI व लीड सिस्टम)</h2>
+              <span class="np-shelf-count-badge" style="background:#eff6ff; color:#1e3a8a; border-color:#bfdbfe;">
+                8 मॉड्यूल्स + 4-पेज प्लान
+              </span>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:14px; margin-top:12px;">
+            <div style="background:#ffffff; border:1.5px solid #bfdbfe; border-radius:16px; padding:16px; box-shadow:0 4px 14px rgba(30,58,138,0.06);">
+              <div style="font-size:1.5rem; margin-bottom:6px;">🎥 🤖 👤</div>
+              <h3 style="margin:0 0 6px 0; font-size:1rem; font-weight:900; color:#0f172a;">AarogyamTube • सखी AI • प्रोफ़ाइल</h3>
+              <p style="font-size:0.84rem; color:#475569; margin:0 0 10px 0; line-height:1.45;">AI-आधारित वीडियो क्रम, 24×7 फोटो/वॉइस फसल व स्वास्थ्य सलाह और मेरी प्रोफ़ाइल में शेयर/क्लिक/लीड्स की लाइव रिपोर्ट।</p>
+              <a href="/aarogyam-sakhi.html" style="color:#1d4ed8; font-weight:800; font-size:0.82rem; text-decoration:none;">🤖 सखी AI खोलें →</a>
+            </div>
+            <div style="background:#ffffff; border:1.5px solid #bbf7d0; border-radius:16px; padding:16px; box-shadow:0 4px 14px rgba(21,128,61,0.06);">
+              <div style="font-size:1.5rem; margin-bottom:6px;">🔗 🤝 📲</div>
+              <h3 style="margin:0 0 6px 0; font-size:1rem; font-weight:900; color:#0f172a;">Product/Problem शेयर → ऑटो लीड्स</h3>
+              <p style="font-size:0.84rem; color:#475569; margin:0 0 10px 0; line-height:1.45;">हर प्रोडक्ट, समस्या टैग या पेज शेयर लिंक में आपका यूनिक ?share_id= अपने-आप जुड़कर सीधे आपकी WhatsApp व टीम में लीड लाता है।</p>
+              <a href="/pages/profile.html" style="color:#15803d; font-weight:800; font-size:0.82rem; text-decoration:none;">👤 प्रोफ़ाइल व लिंक देखें →</a>
+            </div>
+            <div style="background:#ffffff; border:1.5px solid #fde68a; border-radius:16px; padding:16px; box-shadow:0 4px 14px rgba(180,83,9,0.06);">
+              <div style="font-size:1.5rem; margin-bottom:6px;">📕 💬 📞 🎯</div>
+              <h3 style="margin:0 0 6px 0; font-size:1rem; font-weight:900; color:#0f172a;">My Team • बही-खाता • फॉलो-अप • AC Radar</h3>
+              <p style="font-size:0.84rem; color:#475569; margin:0 0 10px 0; line-height:1.45;">30-सेकंड टीम एंट्री, डिजिटल उधारी-जमा बही-खाता, तैयार WhatsApp/SMS प्रचार संदेश, Call Remark, To-Do व AC Radar Share Target रिपोर्ट।</p>
+              <a href="/pages/myteam.html" style="color:#b45309; font-weight:800; font-size:0.82rem; text-decoration:none;">✍️ My Team खोलें →</a>
+            </div>
+          </div>
+          <div style="margin-top:16px; text-align:center;">
+            <button type="button" onclick="window.openCatalogDownloadModal('aarogyam_netsurf')" style="background:linear-gradient(135deg,#1e3a8a,#10b981); color:#fff; border:none; padding:12px 24px; border-radius:28px; font-weight:900; font-size:0.92rem; cursor:pointer; box-shadow:0 6px 20px rgba(30,58,138,0.28);">
+              📥 आरोग्यम × नेटसर्फ 3D डिजिटल गाइड PDF डाउनलोड करें
+            </button>
+          </div>
+        </section>
+      `;
+      return;
+    }
+
     // Filter by category, problem/concern and search query
     const filtered = masterCatalog.filter(p => {
-      if (currentCategory !== 'all' && p.category !== currentCategory) return false;
+      if (currentCategory !== 'all' && normalizeProductCategory(p.category) !== currentCategory) return false;
       if (currentProblem !== 'all' && !matchesProblem(p, currentProblem)) return false;
       if (currentSearchQuery) {
         const q = currentSearchQuery.toLowerCase();
@@ -1344,7 +1434,7 @@
     masterCategories.forEach(cat => {
       if (currentCategory !== 'all' && cat.id !== currentCategory) return;
 
-      const catProds = filtered.filter(p => p.category === cat.id);
+      const catProds = filtered.filter(p => normalizeProductCategory(p.category) === cat.id);
       if (catProds.length === 0) return;
 
       const catName = getTranslatedCategory(cat.id, currentSiteLang);
@@ -1372,7 +1462,7 @@
     // Handle any other products
     if (currentCategory === 'all' || currentCategory === 'other') {
       const knownIds = masterCategories.map(c => c.id);
-      const otherProds = filtered.filter(p => !knownIds.includes(p.category));
+      const otherProds = filtered.filter(p => !knownIds.includes(normalizeProductCategory(p.category)));
       if (otherProds.length > 0) {
         shelvesHtml.push(`
           <section class="np-shelf" id="shelf-other" data-cat="other">
@@ -1576,7 +1666,7 @@
     if (modal) modal.style.display = 'none';
   };
 
-  window.handleLeadGateSubmit = function (e) {
+  window.handleLeadGateSubmit = async function (e) {
     if (e && e.preventDefault) e.preventDefault();
     const nameInput = document.getElementById('npLeadName');
     const phoneInput = document.getElementById('npLeadPhone');
@@ -1603,15 +1693,86 @@
       return;
     }
 
-    const newShareId = 'AI' + phone.slice(-6);
+    const sbUrl = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
+    const sbKey = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
+    const isUuid = (v) => Boolean(v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v).trim()));
+    let savedProfile = null;
+
+    try {
+      const checkRes = await fetch(`${sbUrl}/rest/v1/profiles?mobile=eq.${encodeURIComponent(phone)}&select=*&order=is_active.desc,created_at.desc&limit=1`, {
+        headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
+      });
+      if (checkRes.ok) {
+        const rows = await checkRes.json();
+        if (Array.isArray(rows) && rows[0] && isUuid(rows[0].id)) {
+          savedProfile = rows[0];
+        }
+      }
+      if (!savedProfile) {
+        let newShareId = (phone === '7974422572') ? 'AI000004' : ('AI' + Math.floor(100000 + Math.random() * 900000));
+        let sponsorUuid = '52ef705c-bb45-4137-bee4-a3f8df73b676';
+        let sponsorMob = currentSponsor.phone || '7974422572';
+        const spCode = (currentSponsor.shareId || 'AI000004').trim().toUpperCase();
+        if (spCode && spCode !== 'AI000004') {
+          try {
+            const spRes = await fetch(`${sbUrl}/rest/v1/profiles?share_id=ilike.${encodeURIComponent(spCode)}&select=id,mobile&limit=1`, {
+              headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
+            });
+            if (spRes.ok) {
+              const spRows = await spRes.json();
+              if (spRows && spRows[0] && spRows[0].id) {
+                sponsorUuid = spRows[0].id;
+                if (spRows[0].mobile) sponsorMob = spRows[0].mobile;
+              }
+            }
+          } catch (_) {}
+        }
+        const insRes = await fetch(`${sbUrl}/rest/v1/profiles`, {
+          method: 'POST',
+          headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey, 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+          body: JSON.stringify([{
+            full_name: name,
+            mobile: phone,
+            share_id: newShareId,
+            referral_code: spCode || 'AI000004',
+            referral_mobile: sponsorMob,
+            referred_by: sponsorUuid,
+            registration_source: 'NetsurfCatalog',
+            is_active: false,
+            profile_complete: false
+          }])
+        });
+        if (insRes.ok) {
+          const insRows = await insRes.json();
+          if (Array.isArray(insRows) && insRows[0] && isUuid(insRows[0].id)) {
+            savedProfile = insRows[0];
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('Catalog profile sync error:', err);
+    }
+
+    if (!savedProfile || !isUuid(savedProfile.id)) {
+      if (msgEl) {
+        msgEl.style.display = 'block';
+        msgEl.style.background = '#fee2e2';
+        msgEl.style.color = '#dc2626';
+        msgEl.textContent = '⚠️ इंटरनेट धीमा होने के कारण खाता सर्वर पर सेव नहीं हो सका। कृपया दोबारा प्रयास करें।';
+      }
+      return;
+    }
+
+    const officialName = (savedProfile.full_name || name).trim();
+    const newShareId = savedProfile.share_id || ('AI' + phone.slice(-6));
     const userObj = {
-      id: 'AI_' + phone,
-      name: name,
-      full_name: name,
+      id: savedProfile.id,
+      name: officialName,
+      full_name: officialName,
       mobile: phone,
       phone: phone,
       share_id: newShareId,
-      referral_code: currentSponsor.shareId || 'AI000004',
+      referral_code: savedProfile.referral_code || currentSponsor.shareId || 'AI000004',
       referral_name: currentSponsor.name,
       referral_phone: currentSponsor.phone,
       registration_source: 'NetsurfCatalog'
@@ -1621,36 +1782,24 @@
       localStorage.setItem('AI_USER', JSON.stringify(userObj));
       localStorage.setItem('AI_PROFILE', JSON.stringify(userObj));
       localStorage.setItem('UCAS_USER', JSON.stringify(userObj));
-      localStorage.setItem('aim_user_name', name);
+      localStorage.setItem('aim_user_name', officialName);
       localStorage.setItem('aim_user_mobile', phone);
+      localStorage.setItem('user_share_id', newShareId);
       localStorage.setItem('aarogyam_user_registered', 'true');
 
       let existingSession = {};
       try { existingSession = JSON.parse(localStorage.getItem('AI_SESSION') || '{}'); } catch (err) { }
       existingSession.user_id = userObj.id;
       existingSession.mobile = phone;
-      existingSession.full_name = name;
-      existingSession.referral_share_id = currentSponsor.shareId || 'AI000004';
+      existingSession.full_name = officialName;
+      existingSession.share_id = newShareId;
+      existingSession.referral_share_id = userObj.referral_code;
       localStorage.setItem('AI_SESSION', JSON.stringify(existingSession));
     } catch (err) {
       console.warn('Local session write notice:', err);
     }
 
-    try {
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        const db = window.supabase.createClient('https://qjhjrzsnrtahmhswxyvb.supabase.co', 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU');
-        db.from('profiles').upsert([{
-          full_name: name,
-          mobile: phone,
-          share_id: newShareId,
-          referral_code: currentSponsor.shareId || 'AI000004',
-          referral_mobile: currentSponsor.phone,
-          registration_source: 'NetsurfCatalog'
-        }]).then(() => { }).catch(() => { });
-      }
-    } catch (err) { }
-
-    currentSponsor.name = name;
+    currentSponsor.name = officialName;
     currentSponsor.phone = phone;
     currentSponsor.shareId = newShareId;
     currentSponsor.isPersonalized = true;
@@ -1694,7 +1843,20 @@
   };
 
   // Download Catalog Modal Handlers
-  window.openCatalogDownloadModal = function () {
+  window.syncCatalogScopeOptions = function (scopeVal) {
+    const chk = document.getElementById('npIncludePlanAndGuide');
+    const wrap = document.getElementById('npIncludePlanToggleWrap');
+    if (!chk) return;
+    if (scopeVal === 'all' || scopeVal === 'plan_only' || scopeVal === 'aarogyam_netsurf') {
+      chk.checked = true;
+      if (wrap) wrap.style.opacity = '0.65';
+    } else {
+      chk.checked = false;
+      if (wrap) wrap.style.opacity = '1';
+    }
+  };
+
+  window.openCatalogDownloadModal = function (preferredScope) {
     if (!window.isCatalogUserRegistered()) {
       window.openLeadGateModal();
       return;
@@ -1702,6 +1864,14 @@
 
     const modal = document.getElementById('npCatalogModal');
     if (modal) modal.style.display = 'flex';
+
+    // Default chosen scope if explicitly passed or active category
+    const scopeTarget = preferredScope || (currentCategory && currentCategory !== 'all' ? currentCategory : 'all');
+    const scopeRadio = document.querySelector(`input[name="catalogScope"][value="${scopeTarget}"]`);
+    if (scopeRadio) {
+      scopeRadio.checked = true;
+      window.syncCatalogScopeOptions(scopeTarget);
+    }
 
     // Default chosen language radio
     const langRadio = document.querySelector(`input[name="catalogLang"][value="${currentSiteLang}"]`);
@@ -1755,9 +1925,12 @@
       sec3Title: "फैमिली प्रोटेक्शन प्लान (पारिवारिक सुरक्षा कवच)",
       sec3Badge: "आजीवन सुरक्षा",
       sec3Desc: "नेटसर्फ अपने सफल डायरेक्ट सेलर्स और उनके परिवारों के भविष्य को पूर्ण सामाजिक व वित्तीय सुरक्षा प्रदान करता है:",
-      sec3MedTitle: "₹3,00,000 मेडिक्लेम", sec3MedSub: "परिवार हेतु स्वास्थ्य बीमा सुरक्षा",
-      sec3AccTitle: "₹5,00,000 दुर्घटना कवर", sec3AccSub: "आकस्मिक सुरक्षा पॉलिसी",
-      sec3NomTitle: "नॉमिनी ट्रांसफर", sec3NomSub: "बिज़नेस व रॉयल्टी आजीवन हस्तांतरणीय",
+      sec3MedTitle: "मेडिक्लेम सुविधा", sec3MedSub: "लेवल व आय के अनुसार परिवार हेतु स्वास्थ्य सुरक्षा",
+      sec3AccTitle: "Accidental व Natural Death सुरक्षा", sec3AccSub: "दुर्घटना एवं प्राकृतिक मृत्यु पारिवारिक सुरक्षा",
+      sec3NomTitle: "नॉमिनी सुविधा (Nominee)", sec3NomSub: "बिज़नेस व आय पात्रता के अनुसार आजीवन हस्तांतरण",
+      sec3Note: "नोट: यह सुविधा डिस्ट्रीब्यूटर के वर्तमान लेवल और आय के आधार पर मिलती है। कंपनी समय-समय पर नियम अपडेट करती है — सटीक जानकारी के लिए अपने Business Consultant से संपर्क करें।",
+      quarterTitle: "वित्तीय वर्ष के 4 क्वार्टरली प्लान (Q1 • Q2 • Q3 • Q4)",
+      quarterNote: "नेटसर्फ के एक फाइनेंशियल ईयर में 4 क्वार्टर (तिमाही) प्लान आते हैं जो कंपनी द्वारा हर तिमाही अपडेट किए जाते हैं। वर्तमान तिमाही प्लान व टारगेट की जानकारी हेतु अपने Business Consultant से संपर्क करें।",
       guaranteeText: "गुणवत्ता गारंटी: प्रत्येक उत्पाद बैच-परीक्षित व क्यूआर कोड सुरक्षित है।",
       missionText: "आरोग्यम भारत डिजिटल हेल्थ मिशन",
       headerSub10: "नेटसर्फ सम्पूर्ण बिज़नेस इनकम प्लान एवं संपर्क",
@@ -1808,9 +1981,12 @@
       sec3Title: "Family Protection Plan (Social Security Shield)",
       sec3Badge: "LIFETIME SECURITY",
       sec3Desc: "Netsurf provides comprehensive institutional welfare benefits to successful direct sellers and their families:",
-      sec3MedTitle: "₹3,00,000 Mediclaim", sec3MedSub: "Family Health Insurance Cover",
-      sec3AccTitle: "₹5,00,000 Accidental Cover", sec3AccSub: "Accident Insurance Policy",
-      sec3NomTitle: "Nominee Transfer", sec3NomSub: "Lifetime Business Transfer",
+      sec3MedTitle: "Mediclaim Facility", sec3MedSub: "Family health cover as per level & income",
+      sec3AccTitle: "Accidental & Natural Death Cover", sec3AccSub: "Comprehensive accidental & natural death shield",
+      sec3NomTitle: "Nominee Facility", sec3NomSub: "Business & royalty transferable to nominee",
+      sec3Note: "Note: Benefits are provided based on distributor level and income criteria. Since company policies update periodically, please contact your Business Consultant for current details.",
+      quarterTitle: "4 Quarterly Plans in a Financial Year (Q1 • Q2 • Q3 • Q4)",
+      quarterNote: "Netsurf introduces 4 quarterly promotional/career plans every Financial Year that evolve each quarter. Please contact your Business Consultant for the active quarter plan details.",
       guaranteeText: "Quality Guarantee: Every batch is tested and authenticated.",
       missionText: "AAROGYAM INDIA DIGITAL MISSION",
       headerSub10: "Complete Compensation Business Plan & Contact",
@@ -1861,9 +2037,9 @@
       sec3Title: "ਫੈਮਿਲੀ ਪ੍ਰੋਟੈਕਸ਼ਨ ਪਲਾਨ (ਪਰਿਵਾਰਕ ਸੁਰੱਖਿਆ ਢਾਲ)",
       sec3Badge: "ਉਮਰ ਭਰ ਸੁਰੱਖਿਆ",
       sec3Desc: "ਨੈੱਟਸਰਫ ਆਪਣੇ ਸਫਲ ਡਾਇਰੈਕਟ ਸੈਲਰਾਂ ਅਤੇ ਉਨ੍ਹਾਂ ਦੇ ਪਰਿਵਾਰਾਂ ਨੂੰ ਪੂਰਨ ਸਮਾਜਿਕ ਤੇ ਵਿੱਤੀ ਸੁਰੱਖਿਆ ਦਿੰਦਾ ਹੈ:",
-      sec3MedTitle: "₹3,00,000 ਮੈਡੀਕਲੇਮ", sec3MedSub: "ਪਰਿਵਾਰ ਲਈ ਸਿਹਤ ਬੀਮਾ ਸੁਰੱਖਿਆ",
-      sec3AccTitle: "₹5,00,000 ਦੁਰਘਟਨਾ ਕਵਰ", sec3AccSub: "ਹਾਦਸਾ ਸੁਰੱਖਿਆ ਪਾਲਿਸੀ",
-      sec3NomTitle: "ਨੌਮਿਨੀ ਟਰਾਂਸਫਰ", sec3NomSub: "ਬਿਜ਼ਨਸ ਤੇ ਰਾਇਲਟੀ ਉਮਰ ਭਰ ਬਦਲੀਯੋਗ",
+      sec3MedTitle: "ਮੈਡੀਕਲੇਮ ਸਹੂਲਤ", sec3MedSub: "ਲੈਵਲ ਤੇ ਆਮਦਨ ਅਨੁਸਾਰ ਪਰਿਵਾਰਕ ਸਿਹਤ ਸੁਰੱਖਿਆ",
+      sec3AccTitle: "Accidental ਤੇ Natural Death ਕਵਰ", sec3AccSub: "ਦੁਰਘਟਨਾ ਅਤੇ ਕੁਦਰਤੀ ਮੌਤ ਸੁਰੱਖਿਆ",
+      sec3NomTitle: "ਨੌਮਿਨੀ ਸਹੂਲਤ (Nominee)", sec3NomSub: "ਬਿਜ਼ਨਸ ਤੇ ਰਾਇਲਟੀ ਉਮਰ ਭਰ ਬਦਲੀਯੋਗ",
       guaranteeText: "ਗੁਣਵੱਤਾ ਗਾਰੰਟੀ: ਹਰ ਉਤਪਾਦ ਬੈਚ-ਟੈਸਟਿਡ ਅਤੇ ਕਿਊਆਰ ਕੋਡ ਪ੍ਰਮਾਣਿਤ ਹੈ।",
       missionText: "ਆਰੋਗਿਅਮ ਇੰਡੀਆ ਡਿਜੀਟਲ ਮਿਸ਼ਨ",
       headerSub10: "ਨੈੱਟਸਰਫ ਸੰਪੂਰਨ ਬਿਜ਼ਨਸ ਇਨਕਮ ਪਲਾਨ ਅਤੇ ਸੰਪਰਕ",
@@ -1914,9 +2090,9 @@
       sec3Title: "फॅमिली प्रोटेक्शन प्लॅन (कौटुंबिक सुरक्षा कवच)",
       sec3Badge: "आजीवन सुरक्षा",
       sec3Desc: "नेटसर्फ आपल्या यशस्वी डायरेक्ट सेलर्सना आणि त्यांच्या कुटुंबांना संपूर्ण सामाजिक व आर्थिक सुरक्षा प्रदान करते:",
-      sec3MedTitle: "₹3,00,000 मेडिक्लेम", sec3MedSub: "कुटुंबासाठी आरोग्य विमा संरक्षण",
-      sec3AccTitle: "₹5,00,000 अपघात विमा", sec3AccSub: "अपघात सुरक्षा पॉलिसी",
-      sec3NomTitle: "नॉमिनी ट्रान्सफर", sec3NomSub: "व्यवसाय व रॉयल्टी आजीवन हस्तांतरणीय",
+      sec3MedTitle: "मेडिक्लेम सुविधा", sec3MedSub: "लेव्हल व उत्पन्नानुसार कौटुंबिक आरोग्य सुरक्षा",
+      sec3AccTitle: "Accidental व Natural Death सुरक्षा", sec3AccSub: "अपघात व नैसर्गिक मृत्यू सुरक्षा कवच",
+      sec3NomTitle: "नॉमिनी सुविधा (Nominee)", sec3NomSub: "व्यवसाय व रॉयल्टी आजीवन हस्तांतरणीय",
       guaranteeText: "गुणवत्ता हमी: प्रत्येक उत्पादन बॅच-परीक्षित व क्यूआर कोड सुरक्षित आहे.",
       missionText: "आरोग्यम भारत डिजिटल हेल्थ मिशन",
       headerSub10: "नेटसर्फ संपूर्ण बिझनेस इन्कम प्लॅन व संपर्क",
@@ -1967,9 +2143,9 @@
       sec3Title: "ફેમિલી પ્રોટેક્શન પ્લાન (પારિવારિક સુરક્ષા કવચ)",
       sec3Badge: "આજીવન સુરક્ષા",
       sec3Desc: "નેટસર્ફ પોતાના સફળ ડાયરેક્ટ સેલર્સ અને તેમના પરિવારોને સંપૂર્ણ સામાજિક અને આર્થિક સુરક્ષા આપે છે:",
-      sec3MedTitle: "₹3,00,000 મેડિક્લેમ", sec3MedSub: "પરિવાર માટે સ્વાસ્થ્ય વીમા સુરક્ષા",
-      sec3AccTitle: "₹5,00,000 અકસ્માત કવર", sec3AccSub: "અકસ્માત સુરક્ષા પોલિસી",
-      sec3NomTitle: "નોમિની ટ્રાન્સફર", sec3NomSub: "બિઝનેસ અને રોયલ્ટી આજીવન ટ્રાન્સફરેબલ",
+      sec3MedTitle: "મેડિક્લેમ સુવિધા", sec3MedSub: "લેવલ અને આવક મુજબ પરિવાર સ્વાસ્થ્ય સુરક્ષા",
+      sec3AccTitle: "Accidental અને Natural Death કવર", sec3AccSub: "અકસ્માત અને કુદરતી મૃત્યુ સુરક્ષા",
+      sec3NomTitle: "નોમિની સુવિધા (Nominee)", sec3NomSub: "બિઝનેસ અને રોયલ્ટી આજીવન ટ્રાન્સફરેબલ",
       guaranteeText: "ગુણવત્તા ગેરંટી: દરેક પ્રોડક્ટ બેચ-ટેસ્ટેડ અને ક્યુઆર કોડ સુરક્ષિત છે.",
       missionText: "આરોગ્યમ ભારત ડિજિટલ મિશન",
       headerSub10: "નેટસર્ફ સંપૂર્ણ બિઝનેસ ઇનકમ પ્લાન અને સંપર્ક",
@@ -2020,9 +2196,9 @@
       sec3Title: "ফ্যামিলি প্রোটেকশন প্ল্যান (পারিবারিক সুরক্ষা ঢাল)",
       sec3Badge: "আজীবন সুরক্ষা",
       sec3Desc: "নেটসার্ফ তার সফল ডিরেক্ট সেলার এবং তাদের পরিবারকে সম্পূর্ণ সামাজিক ও আর্থিক সুরক্ষা প্রদান করে:",
-      sec3MedTitle: "₹৩,০০,০০০ মেডিক্লেম", sec3MedSub: "পরিবারের স্বাস্থ্য বীমা সুরক্ষা",
-      sec3AccTitle: "₹৫,০০,০০০ দুর্ঘটনা বীমা", sec3AccSub: "আকস্মিক দুর্ঘটনা সুরক্ষা পলিসি",
-      sec3NomTitle: "নমিনি ট্রান্সফার", sec3NomSub: "ব্যবসা ও রয়্যালটি আজীবন হস্তান্তরযোগ্য",
+      sec3MedTitle: "মেডিক্লেম সুবিধা", sec3MedSub: "লেভেল ও আয় অনুযায়ী পরিবারের স্বাস্থ্য সুরক্ষা",
+      sec3AccTitle: "Accidental ও Natural Death সুরক্ষা", sec3AccSub: "দুর্ঘটনা ও স্বাভাবিক মৃত্যু সুরক্ষা",
+      sec3NomTitle: "নমিনি সুবিধা (Nominee)", sec3NomSub: "ব্যবসা ও রয়্যালটি আজীবন হস্তান্তরযোগ্য",
       guaranteeText: "গুণমান গ্যারান্টি: প্রতিটি পণ্য ব্যাচ-পরীক্ষিত ও কিউআর কোড সুরক্ষিত।",
       missionText: "আরোগ্যম ভারত ডিজিটাল হেলথ মিশন",
       headerSub10: "নেটসার্ফ সম্পূর্ণ বিজনেস ইনকাম প্ল্যান ও যোগাযোগ",
@@ -2073,9 +2249,9 @@
       sec3Title: "ఫ్యామిలీ ప్రొటెక్షన్ ప్లాన్ (కుటుంబ రక్షణ కవచం)",
       sec3Badge: "జీవితకాల భద్రత",
       sec3Desc: "నెట్‌సర్ఫ్ తన డైరెక్ట్ సెల్లర్లకు మరియు వారి కుటుంబాలకు పూర్తి సామాజిక, ఆర్థిక భద్రతను అందిస్తుంది:",
-      sec3MedTitle: "₹3,00,000 మెడిక్లెయిమ్", sec3MedSub: "కుటుంబ ఆరోగ్య బీమా రక్షణ",
-      sec3AccTitle: "₹5,00,000 ప్రమాద బీమా", sec3AccSub: "ప్రమాద రక్షణ పాలసీ",
-      sec3NomTitle: "నామినీ బదిలీ", sec3NomSub: "వ్యాపారం మరియు రాయల్టీ జీవితకాల బదిలీ",
+      sec3MedTitle: "మెడిక్లెయిమ్ సౌకర్యం", sec3MedSub: "స్థాయి & ఆదాయం ప్రకారం కుటుంబ ఆరోగ్య రక్షణ",
+      sec3AccTitle: "Accidental & Natural Death రక్షణ", sec3AccSub: "ప్రమాద & సహజ మరణ భద్రత",
+      sec3NomTitle: "నామినీ సౌకర్యం (Nominee)", sec3NomSub: "వ్యాపారం మరియు రాయల్టీ జీవితకాల బదిలీ",
       guaranteeText: "నాణ్యత హామీ: ప్రతి బ్యాచ్ పరీక్షించబడినది మరియు QR కోడ్ సురక్షితం.",
       missionText: "ఆరోగ్యం భారత్ డిజిటల్ మిషన్",
       headerSub10: "నెట్‌సర్ఫ్ సంపూర్ణ బిజినెస్ ప్లాన్ & సంప్రదింపులు",
@@ -2126,9 +2302,9 @@
       sec3Title: "ஃபேமிலி புரொடக்ஷன் பிளான் (குடும்ப பாதுகாப்பு கவசம்)",
       sec3Badge: "வாழ்நாள் பாதுகாப்பு",
       sec3Desc: "நெட்சர்ஃப் தனது விற்பனையாளர்களுக்கும் அவர்களின் குடும்பங்களுக்கும் முழு சமூக, நிதி பாதுகாப்பை வழங்குகிறது:",
-      sec3MedTitle: "₹3,00,000 மெடிக்ளைம்", sec3MedSub: "குடும்ப மருத்துவ காப்பீடு பாதுகாப்பு",
-      sec3AccTitle: "₹5,00,000 விபத்து காப்பீடு", sec3AccSub: "விபத்து பாதுகாப்பு பாலிசி",
-      sec3NomTitle: "வாரிசுரிமை மாற்றம்", sec3NomSub: "தொழில் மற்றும் ராயல்டி வாழ்நாள் மாற்றம்",
+      sec3MedTitle: "மெடிக்ளைம் வசதி", sec3MedSub: "நிலை மற்றும் வருமானத்திற்கு ஏற்ப குடும்ப நல பாதுகாப்பு",
+      sec3AccTitle: "Accidental & Natural Death பாதுகாப்பு", sec3AccSub: "விபத்து மற்றும் இயற்கை மரண பாதுகாப்பு",
+      sec3NomTitle: "நாமினி வசதி (Nominee)", sec3NomSub: "தொழில் மற்றும் ராயல்டி வாழ்நாள் மாற்றம்",
       guaranteeText: "தர உத்தரவாதம்: ஒவ்வொரு தயாரிப்பும் பரிசோதிக்கப்பட்டு QR குறியீடு பாதுகாப்பு கொண்டது.",
       missionText: "ஆரோக்கியம் பாரத் டிஜிட்டல் மிஷன்",
       headerSub10: "நெட்சர்ஃப் முழு வணிக வருமான திட்டம் & தொடர்பு",
@@ -2154,9 +2330,695 @@
     }
   };
 
+  // =========================================================================
+  // DYNAMIC 3D MULTI-COVER, 4-PAGE PLAN & TECH GUIDE BUILDERS (ZERO HARDCODE)
+  // =========================================================================
+  function formatPdfChemicalText(raw) {
+    return String(raw || '')
+      .replace(/\$\\text\{H\}_2\\text\{S\}\$/gi, 'H₂S')
+      .replace(/\$\\text\{CO\}_2\$/gi, 'CO₂')
+      .replace(/\$\\text\{O\}_2\$/gi, 'O₂')
+      .replace(/\$\\text\{N\}_2\$/gi, 'N₂')
+      .replace(/\\times/g, '×')
+      .replace(/10\^8/g, '10⁸')
+      .replace(/10\^9/g, '10⁹')
+      .replace(/10\^(\d)/g, '10^$1')
+      .replace(/\\text\{([^}]+)\}/g, '$1')
+      .replace(/\$([^$]{1,28})\$/g, '$1')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  function fitPdfSentence(raw, maxChars) {
+    const clean = formatPdfChemicalText(raw);
+    if (!clean || clean.length <= maxChars) return clean;
+    const slice = clean.slice(0, maxChars);
+    const lastStop = Math.max(slice.lastIndexOf('।'), slice.lastIndexOf('.'), slice.lastIndexOf(','));
+    if (lastStop >= Math.floor(maxChars * 0.55)) {
+      return slice.slice(0, lastStop + 1).trim();
+    }
+    const lastSpace = slice.lastIndexOf(' ');
+    return (lastSpace > 20 ? slice.slice(0, lastSpace) : slice).trim() + '…';
+  }
+
+  const PDF_COVER_THEMES = {
+    master: {
+      bgImg: 'cover-master-v2.jpg',
+      frameBg: 'linear-gradient(135deg, #064e3b 0%, #0c2340 100%)',
+      tintRgba: 'rgba(6, 78, 59, 0.14)',
+      accentHex: '#10b981'
+    },
+    showcase: {
+      bgImg: 'cover-showcase-v2.jpg',
+      frameBg: 'linear-gradient(135deg, #0c2340 0%, #1e3a8a 100%)',
+      tintRgba: 'rgba(12, 35, 64, 0.14)',
+      accentHex: '#f59e0b'
+    },
+    agri: {
+      bgImg: 'cover-agri-v2.jpg',
+      frameBg: 'linear-gradient(135deg, #064e3b 0%, #047857 100%)',
+      tintRgba: 'rgba(5, 150, 105, 0.12)',
+      accentHex: '#10b981'
+    },
+    cattle: {
+      bgImg: 'cover-cattle-v2.jpg',
+      frameBg: 'linear-gradient(135deg, #78350f 0%, #0f172a 100%)',
+      tintRgba: 'rgba(217, 119, 6, 0.12)',
+      accentHex: '#f59e0b'
+    },
+    health: {
+      bgImg: 'cover-health-v2.jpg',
+      frameBg: 'linear-gradient(135deg, #881337 0%, #1e1b4b 100%)',
+      tintRgba: 'rgba(190, 18, 60, 0.12)',
+      accentHex: '#f43f5e'
+    },
+    herbs_more: {
+      bgImg: 'cover-herbs-v2.jpg',
+      frameBg: 'linear-gradient(135deg, #115e59 0%, #0f172a 100%)',
+      tintRgba: 'rgba(13, 148, 136, 0.12)',
+      accentHex: '#14b8a6'
+    },
+    clean_more: {
+      bgImg: 'cover-clean-v2.jpg',
+      frameBg: 'linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%)',
+      tintRgba: 'rgba(37, 99, 235, 0.12)',
+      accentHex: '#3b82f6'
+    },
+    plan_only: {
+      bgImg: 'cover-plan-v2.jpg',
+      frameBg: 'linear-gradient(135deg, #0c2340 0%, #1e293b 100%)',
+      tintRgba: 'rgba(12, 35, 64, 0.12)',
+      accentHex: '#f59e0b'
+    },
+    aarogyam_netsurf: {
+      bgImg: 'cover-aarogyam-guide-v2.jpg',
+      frameBg: 'linear-gradient(135deg, #0284c7 0%, #065f46 100%)',
+      tintRgba: 'rgba(14, 116, 144, 0.12)',
+      accentHex: '#0284c7'
+    }
+  };
+
+  function buildPdfBlurLayer(bgUrl, watermarkUrl, tintRgba) {
+    return `
+      <div class="pdf-bg-blur-layer" aria-hidden="true">
+        <img class="pdf-bg-blur-img" data-bg-src="${bgUrl}" src="${bgUrl}" alt="">
+        <div class="pdf-bg-soft-wash" style="background: linear-gradient(155deg, rgba(255,255,255,0.88) 0%, ${tintRgba || 'rgba(237,245,252,0.80)'} 55%, rgba(255,255,255,0.90) 100%);"></div>
+        <img class="pdf-bg-watermark-logo" src="${watermarkUrl}" alt="">
+      </div>
+    `;
+  }
+
+  function buildPdfRunningHeader(subTitle, distName, distPhone, originUrl, i18n) {
+    return `
+      <div class="running-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <img src="${originUrl}/images/logo/logo.png" style="height: 30px; width: auto;" alt="Aarogyam India" onerror="this.src='/images/logo/logo.png'">
+          <div>
+            <strong style="font-size: 12.5px; color: #0c2340; display: block; line-height: 1.1;" data-no-translate="1">AAROGYAM INDIA</strong>
+            <span style="font-size: 9px; font-weight: 800; color: #b91c1c;">${escapeHtml(subTitle)}</span>
+          </div>
+        </div>
+        <div class="pdf-presenter-pill" style="text-align: center; background: #f0fdf4; border: 2px solid #16a34a; border-radius: 9px; padding: 3px 14px; box-shadow: 0 2px 6px rgba(22,163,74,0.12);">
+          <span style="font-size: 9.5px; color: #166534; font-weight:700;">${escapeHtml(i18n.presentedByHeader)} <strong data-no-translate="1" style="color: #0c2340; font-size: 11px;">${escapeHtml(distName)}</strong></span>
+          <span class="pdf-presenter-pill-phone" style="display: block; font-size: 14px; color: #15803d; font-weight: 900; letter-spacing: 0.4px;">📞 WhatsApp / कॉल: <span data-no-translate="1">+91 ${escapeHtml(distPhone)}</span></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <div style="text-align: right;" data-no-translate="1">
+            <span style="font-size: 7.5px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block;">${escapeHtml(i18n.officialPartner)}</span>
+            <strong style="font-size: 10px; font-weight: 900; color: #b91c1c;">NETSURF DIRECT</strong>
+          </div>
+          <img src="${originUrl}/images/logo/netsurf-logo.png" style="height: 28px; width: 28px; object-fit: contain; border-radius: 4px; border: 1px solid #cbd5e1;" alt="Netsurf" onerror="this.src='/images/logo/netsurf-logo.png'">
+        </div>
+      </div>
+    `;
+  }
+
+  function buildPdfRunningFooter(pageNum, totalPages, genuineFooter, footerHelplineText, i18n) {
+    return `
+      <div class="running-footer">
+        <span>📄 ${escapeHtml(i18n.pageLabel || 'पृष्ठ')} ${pageNum} / ${totalPages}</span>
+        <span style="color: #0c2340; font-weight: 800;">🛡️ ${escapeHtml(genuineFooter)}</span>
+        <span style="font-size: 11.5px; font-weight: 900; color: #b91c1c;">${escapeHtml(footerHelplineText)}</span>
+      </div>
+    `;
+  }
+
+  function buildPdf3dCoverSheet(themeKey, _heroProds, ctx, pageNum, totalPages) {
+    const theme = PDF_COVER_THEMES[themeKey] || PDF_COVER_THEMES.master;
+    const { originUrl, distName, distPhone, shareId, todayDate, i18n } = ctx;
+    const posterUrl = `${originUrl}/images/banners/catalog-3d/${theme.bgImg}`;
+
+    return `
+      <div class="page-break pdf-a4-sheet pdf-3d-cover-sheet pdf-poster-cover-sheet" style="background:${theme.frameBg || '#0c2340'};">
+        <!-- Ambient blurred side aura so every poster fills A4 edge-to-edge without clipping text/bottles -->
+        <img class="pdf-bg-blur-img pdf-poster-aura" data-bg-src="${posterUrl}" src="${posterUrl}" alt="" crossorigin="anonymous">
+        <div class="pdf-poster-aura-scrim"></div>
+
+        <!-- Crisp Full Poster Artwork (Zero Overlapping Elements Over Poster) -->
+        <div class="pdf-poster-stage" data-no-translate="1">
+          <img class="pdf-poster-img" src="${posterUrl}" alt="Cover" crossorigin="anonymous">
+        </div>
+
+        <!-- Dedicated Compact Metallic Presenter Plaque Bar -->
+        <div class="pdf-3d-presenter-bar pdf-poster-presenter-footer" style="border-top:2.5px solid #facc15;">
+          <div>
+            <div style="font-size:8px; font-weight:800; color:#fde68a; text-transform:uppercase; letter-spacing:0.5px;">🛡️ ${escapeHtml(i18n.distributorTitle)}</div>
+            <div data-no-translate="1" style="font-size:15.5px; font-weight:900; color:#ffffff; margin-top:1px; line-height:1.15;">${escapeHtml(distName)}</div>
+            <div style="font-size:13px; font-weight:900; color:#86efac;">📞 WhatsApp / कॉल: <span data-no-translate="1">+91 ${escapeHtml(distPhone)}</span></div>
+          </div>
+          <div style="text-align:right;">
+            <span data-no-translate="1" style="display:inline-block; background:rgba(250,204,21,0.22); border:1px solid #facc15; color:#fef08a; font-size:9px; font-weight:900; padding:2px 8px; border-radius:6px;">🆔 Share ID: ${escapeHtml(shareId)}</span>
+            <div style="font-size:8.5px; color:#e2e8f0; margin-top:2px;"><span data-no-translate="1">📅 ${escapeHtml(todayDate)}</span> • <span>${escapeHtml(i18n.pageLabel || 'पृष्ठ')} ${pageNum} / ${totalPages}</span></div>
+            <div data-no-translate="1" style="font-size:8.5px; color:#93c5fd; font-weight:700;">www.aarogyamindia.online</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function buildFourPagePlanSheets(ctx, startPageNum, totalPages) {
+    const { originUrl, distName, distPhone, planI18n, i18n, genuineFooter, footerHelplineText } = ctx;
+    const planBgUrl = `${originUrl}/images/banners/catalog-3d/cover-plan-v2.jpg`;
+    const watermarkUrl = `${originUrl}/images/logo/logo.png`;
+    const bgHtml = buildPdfBlurLayer(planBgUrl, watermarkUrl, 'rgba(12, 35, 64, 0.10)');
+    const p1 = startPageNum, p2 = startPageNum + 1, p3 = startPageNum + 2, p4 = startPageNum + 3;
+
+    const noteFamilyText = planI18n.sec3Note || 'नोट: यह सुविधा डिस्ट्रीब्यूटर के वर्तमान लेवल और आय के आधार पर मिलती है। कंपनी समय-समय पर नियम अपडेट करती है — सटीक जानकारी के लिए अपने Business Consultant से संपर्क करें।';
+    const qTitle = planI18n.quarterTitle || 'वित्तीय वर्ष के 4 क्वार्टरली प्लान (Q1 • Q2 • Q3 • Q4)';
+    const qNote = planI18n.quarterNote || 'नेटसर्फ के एक फाइनेंशियल ईयर में 4 क्वार्टर (तिमाही) प्लान आते हैं जो कंपनी द्वारा हर तिमाही अपडेट किए जाते हैं। वर्तमान तिमाही प्लान व टारगेट की जानकारी हेतु अपने Business Consultant से संपर्क करें।';
+
+    return `
+      <!-- PLAN PAGE 1: SCIENTIFIC R&D, TRUST MATRIX & 5 CORE DIVISIONS -->
+      <div class="page-break pdf-page-wrap pdf-a4-sheet">
+        ${bgHtml}
+        ${buildPdfRunningHeader('प्लान पृष्ठ 1 / 4 • वैज्ञानिक आधार, विश्वास व 5 श्रेणियाँ', distName, distPhone, originUrl, i18n)}
+        <div class="pdf-cat-bar" style="border-left-color:#f59e0b;">
+          <span>🔬 ${escapeHtml(planI18n.sec1Title)}</span>
+          <span style="font-size:9px; background:#b91c1c; padding:2px 9px; border-radius:10px;">ESTD. 2000 • 26+ YEARS TRUST</span>
+        </div>
+        <div class="pdf-guide-panel">
+          <div style="background:#edf5fc; border:1.5px solid #bfdbfe; border-radius:9px; padding:9px 12px;">
+            <p style="font-size:10.8px; color:#0f172a; line-height:1.45; margin:0; font-weight:700;">${escapeHtml(planI18n.sec1Desc)}</p>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="pdf-pillar-card" style="border-left-color:#0c2340;"><strong>🏛️ ${escapeHtml(planI18n.pillar1Title)}</strong><span>${escapeHtml(planI18n.pillar1Desc)}</span></div>
+            <div class="pdf-pillar-card" style="border-left-color:#16a34a;"><strong>🌿 ${escapeHtml(planI18n.pillar2Title)}</strong><span>${escapeHtml(planI18n.pillar2Desc)}</span></div>
+            <div class="pdf-pillar-card" style="border-left-color:#0284c7;"><strong>🏭 ${escapeHtml(planI18n.pillar3Title)}</strong><span>${escapeHtml(planI18n.pillar3Desc)}</span></div>
+            <div class="pdf-pillar-card" style="border-left-color:#b91c1c;"><strong>👥 ${escapeHtml(planI18n.pillar4Title)}</strong><span>${escapeHtml(planI18n.pillar4Desc)}</span></div>
+          </div>
+
+          <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px 12px;">
+            <h3 style="margin:0 0 6px 0; font-size:12.5px; color:#0c2340; font-weight:900;">📋 ${escapeHtml(planI18n.divHeader)}</h3>
+            <div style="display:grid; grid-template-columns:1fr; gap:6px; font-size:10.3px; color:#1e293b; line-height:1.38;">
+              <div style="background:#ecfdf5; padding:6px 10px; border-radius:7px; border-left:4px solid #10b981;"><strong>🌾 Biofit Agriculture:</strong> ${escapeHtml(planI18n.divAgri)}</div>
+              <div style="background:#fffbeb; padding:6px 10px; border-radius:7px; border-left:4px solid #f59e0b;"><strong>🐄 Pet-Vet & Cattle Care:</strong> ${escapeHtml(planI18n.divCattle)}</div>
+              <div style="background:#fff1f2; padding:6px 10px; border-radius:7px; border-left:4px solid #f43f5e;"><strong>❤️ Naturamore Nutraceuticals:</strong> ${escapeHtml(planI18n.divHealth)}</div>
+              <div style="background:#f0fdfa; padding:6px 10px; border-radius:7px; border-left:4px solid #14b8a6;"><strong>🌿 Herbs & More + 🏡 Clean & More:</strong> ${escapeHtml(planI18n.divHerbs)}</div>
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; border:1.5px solid #0c2340; border-radius:10px; padding:9px 12px;">
+            <strong style="font-size:11.5px; color:#0c2340; display:block; margin-bottom:5px;">🏛️ कंपनी की 4 बड़ी खूबियाँ (क्यों जुड़ें नेटवर्क व उपभोक्ता?):</strong>
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; text-align:center; font-size:9px; font-weight:800; color:#0f172a;">
+              <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:6px 4px;">🔬 अपना R&D<br><small style="color:#64748b;">कोई थर्ड-पार्टी नहीं</small></div>
+              <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:6px 4px;">⚖️ 2021 नियमों<br><small style="color:#64748b;">के 100% अनुरूप</small></div>
+              <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:6px 4px;">📱 डिजिटल पेमेंट<br><small style="color:#64748b;">सीधे बैंक NEFT</small></div>
+              <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:6px 4px;">🇮🇳 स्वदेशी ब्रांड<br><small style="color:#64748b;">मेक इन इंडिया गर्व</small></div>
+            </div>
+          </div>
+
+          <div style="background:#0c2340; color:#ffffff; border-radius:9px; padding:8px 13px; display:flex; justify-content:space-between; align-items:center; font-size:10.5px; font-weight:800;">
+            <span>🛡️ ${escapeHtml(planI18n.guaranteeText)}</span>
+            <span style="color:#fde68a;">${escapeHtml(planI18n.missionText)}</span>
+          </div>
+        </div>
+        ${buildPdfRunningFooter(p1, totalPages, genuineFooter, footerHelplineText, i18n)}
+      </div>
+
+      <!-- PLAN PAGE 2: ZERO EGRESS, COMPARISON & FAMILY PROTECTION SHIELD (NO FIXED AMOUNTS) -->
+      <div class="page-break pdf-page-wrap pdf-a4-sheet">
+        ${bgHtml}
+        ${buildPdfRunningHeader('प्लान पृष्ठ 2 / 4 • ज़ीरो ईग्रेस, तुलना व पारिवारिक सुरक्षा', distName, distPhone, originUrl, i18n)}
+        <div class="pdf-cat-bar" style="border-left-color:#16a34a;">
+          <span>🛡️ ज़ीरो ईग्रेस फ़ॉर्मूला व फैमिली प्रोटेक्शन शील्ड</span>
+          <span style="font-size:9px; background:#16a34a; padding:2px 9px; border-radius:10px;">NO DEMOTION • LIFETIME SECURITY</span>
+        </div>
+        <div class="pdf-guide-panel">
+          <div style="background:linear-gradient(135deg,#0c2340 0%,#1e3a8a 100%); color:#fff; border-radius:11px; padding:11px 14px; border-left:5px solid #facc15;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <h2 style="margin:0; font-size:14.5px; font-weight:900; color:#ffffff;">🛡️ ${escapeHtml(planI18n.sec2Title)}</h2>
+              <span style="background:#facc15; color:#0c2340; font-size:9px; font-weight:900; padding:2.5px 9px; border-radius:10px;">${escapeHtml(planI18n.sec2Badge)}</span>
+            </div>
+            <p style="font-size:10.2px; color:#e2e8f0; margin:0 0 8px 0; line-height:1.4;">${escapeHtml(planI18n.sec2Desc)}</p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; font-size:10px;">
+              <div style="background:rgba(255,255,255,0.12); padding:7px 10px; border-radius:7px; border:1px solid rgba(255,255,255,0.2);"><strong style="color:#fde68a; font-size:11px; display:block;">1. ${escapeHtml(planI18n.pillDemotion)}</strong><span>${escapeHtml(planI18n.pillDemotionSub)}</span></div>
+              <div style="background:rgba(255,255,255,0.12); padding:7px 10px; border-radius:7px; border:1px solid rgba(255,255,255,0.2);"><strong style="color:#fde68a; font-size:11px; display:block;">2. ${escapeHtml(planI18n.pillCarry)}</strong><span>${escapeHtml(planI18n.pillCarrySub)}</span></div>
+              <div style="background:rgba(255,255,255,0.12); padding:7px 10px; border-radius:7px; border:1px solid rgba(255,255,255,0.2);"><strong style="color:#fde68a; font-size:11px; display:block;">3. ${escapeHtml(planI18n.pillStock)}</strong><span>${escapeHtml(planI18n.pillStockSub)}</span></div>
+              <div style="background:rgba(255,255,255,0.12); padding:7px 10px; border-radius:7px; border:1px solid rgba(255,255,255,0.2);"><strong style="color:#fde68a; font-size:11px; display:block;">4. ${escapeHtml(planI18n.pillAuto)}</strong><span>${escapeHtml(planI18n.pillAutoSub)}</span></div>
+            </div>
+          </div>
+
+          <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px 12px;">
+            <strong style="font-size:11.5px; color:#0c2340; display:block; margin-bottom:5px;">⚖️ सामान्य बाज़ार / अन्य प्लान बनाम नेटसर्फ ज़ीरो ईग्रेस:</strong>
+            <table class="pdf-plan-table" style="font-size:9.3px; margin:0;">
+              <thead><tr><th>सुविधा बिंदु</th><th>अन्य पारंपरिक कंपनियाँ</th><th style="background:#15803d;">नेटसर्फ डायरेक्ट (Zero Egress)</th></tr></thead>
+              <tbody>
+                <tr><td><strong>हर माह स्टॉक ख़रीद</strong></td><td>अनिवार्य रिपर्चेस का दबाव</td><td style="color:#15803d; font-weight:800;">शून्य दबाव (ज़रूरत अनुसार ही)</td></tr>
+                <tr><td><strong>मेहनत / बिज़नेस वॉल्यूम</strong></td><td>महीने के अंत में लैप्स / शून्य</td><td style="color:#15803d; font-weight:800;">लाइफटाइम कैरी-फॉरवर्ड</td></tr>
+                <tr><td><strong>अर्जित रैंक व प्रतिशत</strong></td><td>टारगेट न होने पर डिमोशन</td><td style="color:#15803d; font-weight:800;">आजीवन सुरक्षित (No Demotion)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="border:2px solid #b91c1c; border-radius:11px; padding:11px 14px; background:#fff8f8;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <h2 style="margin:0; font-size:14px; font-weight:900; color:#b91c1c;">👨‍👩‍👧 ${escapeHtml(planI18n.sec3Title)}</h2>
+              <span style="background:#b91c1c; color:#ffffff; font-size:8.5px; font-weight:800; padding:2.5px 9px; border-radius:10px;">${escapeHtml(planI18n.sec3Badge)}</span>
+            </div>
+            <p style="font-size:10px; color:#334155; margin:0 0 8px 0; line-height:1.38;">${escapeHtml(planI18n.sec3Desc)}</p>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; text-align:center;">
+              <div style="background:#ffffff; border:1.5px solid #fecaca; border-radius:8px; padding:9px 6px;"><div style="font-size:19px; margin-bottom:2px;">👨‍👩‍👧</div><strong style="color:#b91c1c; font-size:11.5px; display:block;">${escapeHtml(planI18n.sec3NomTitle)}</strong><span style="color:#475569; font-size:9px; display:block; margin-top:3px;">${escapeHtml(planI18n.sec3NomSub)}</span></div>
+              <div style="background:#ffffff; border:1.5px solid #fecaca; border-radius:8px; padding:9px 6px;"><div style="font-size:19px; margin-bottom:2px;">🏥</div><strong style="color:#b91c1c; font-size:11.5px; display:block;">${escapeHtml(planI18n.sec3MedTitle)}</strong><span style="color:#475569; font-size:9px; display:block; margin-top:3px;">${escapeHtml(planI18n.sec3MedSub)}</span></div>
+              <div style="background:#ffffff; border:1.5px solid #fecaca; border-radius:8px; padding:9px 6px;"><div style="font-size:19px; margin-bottom:2px;">🛡️</div><strong style="color:#b91c1c; font-size:11.5px; display:block;">${escapeHtml(planI18n.sec3AccTitle)}</strong><span style="color:#475569; font-size:9px; display:block; margin-top:3px;">${escapeHtml(planI18n.sec3AccSub)}</span></div>
+            </div>
+            <div style="margin-top:8px; background:#fef3c7; border:1.5px solid #f59e0b; border-left:5px solid #b45309; border-radius:7px; padding:7px 10px; font-size:9.8px; font-weight:800; color:#78350f; line-height:1.4;">
+              ⚠️ ${escapeHtml(noteFamilyText)}
+            </div>
+          </div>
+        </div>
+        ${buildPdfRunningFooter(p2, totalPages, genuineFooter, footerHelplineText, i18n)}
+      </div>
+
+      <!-- PLAN PAGE 3: RETAIL COMMISSION, MATCHING BONUS & LIVE EARNING EXAMPLES -->
+      <div class="page-break pdf-page-wrap pdf-a4-sheet">
+        ${bgHtml}
+        ${buildPdfRunningHeader('प्लान पृष्ठ 3 / 4 • रिटेल लाभ, बाइनरी मैचिंग व आय उदाहरण', distName, distPhone, originUrl, i18n)}
+        <div class="pdf-cat-bar" style="border-left-color:#b91c1c;">
+          <span>💰 रिटेल कमीशन स्लैब व 15-दिवसीय बाइनरी मैचिंग आय</span>
+          <span style="font-size:9px; background:#0284c7; padding:2px 9px; border-radius:10px;">WEEKLY & FORTNIGHTLY PAYOUT</span>
+        </div>
+        <div class="pdf-guide-panel">
+          <div style="border:2px solid #0c2340; border-radius:10px; padding:10px 13px; background:#edf5fc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <strong style="font-size:13px; color:#0c2340;">${escapeHtml(planI18n.plan1Title)}</strong>
+              <span style="background:#0c2340; color:#ffffff; font-size:9px; font-weight:800; padding:2.5px 9px; border-radius:6px;">${escapeHtml(planI18n.plan1Payout)}</span>
+            </div>
+            <p style="font-size:10.3px; color:#334155; margin:0 0 7px 0; line-height:1.4;">• <strong>${escapeHtml(planI18n.consumerAdv)}</strong> ${escapeHtml(planI18n.consumerAdvText)}</p>
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:7px; text-align:center;">
+              <div style="background:#ffffff; border:1px solid #cbdfe9; border-radius:6px; padding:6px;"><span style="font-size:9.5px; color:#64748b;">${escapeHtml(planI18n.slab1)}</span><br><strong style="font-size:16px; color:#0c2340;">5%</strong></div>
+              <div style="background:#ffffff; border:1px solid #cbdfe9; border-radius:6px; padding:6px;"><span style="font-size:9.5px; color:#64748b;">${escapeHtml(planI18n.slab2)}</span><br><strong style="font-size:16px; color:#0c2340;">10%</strong></div>
+              <div style="background:#ffffff; border:1px solid #cbdfe9; border-radius:6px; padding:6px;"><span style="font-size:9.5px; color:#64748b;">${escapeHtml(planI18n.slab3)}</span><br><strong style="font-size:16px; color:#0c2340;">12%</strong></div>
+              <div style="background:#fff8f8; border:2px solid #b91c1c; border-radius:6px; padding:6px;"><span style="font-size:9.5px; color:#b91c1c; font-weight:800;">${escapeHtml(planI18n.slab4)}</span><br><strong style="font-size:16px; color:#b91c1c;">15% (Max)</strong></div>
+            </div>
+          </div>
+
+          <div style="border:2px solid #0c2340; border-radius:10px; padding:10px 13px; background:#ffffff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:13px; color:#0c2340;">${escapeHtml(planI18n.plan2Title)}</strong>
+              <span style="background:#b91c1c; color:#ffffff; font-size:9px; font-weight:800; padding:2.5px 9px; border-radius:6px;">${escapeHtml(planI18n.plan2Closing)}</span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; text-align:center; margin-bottom:6px;">
+              <div style="background:#edf5fc; border:1.5px solid #cbdfe9; border-radius:7px; padding:8px 5px;"><span style="font-size:9.5px; color:#475569;">${escapeHtml(planI18n.tier1Label)}</span><br><strong style="font-size:16.5px; color:#0c2340;">3%</strong></div>
+              <div style="background:#edf5fc; border:1.5px solid #cbdfe9; border-radius:7px; padding:8px 5px;"><span style="font-size:9.5px; color:#475569;">${escapeHtml(planI18n.tier2Label)}</span><br><strong style="font-size:16.5px; color:#0c2340;">4%</strong></div>
+              <div style="background:#fff8f8; border:2px solid #b91c1c; border-radius:7px; padding:8px 5px;"><span style="font-size:9.5px; color:#b91c1c; font-weight:800;">${escapeHtml(planI18n.tier3Label)}</span><br><strong style="font-size:16.5px; color:#b91c1c;">${escapeHtml(planI18n.tier3Badge)}</strong></div>
+            </div>
+            <div style="background:#f8fafc; border-radius:6px; padding:6px 10px; font-size:10.5px; color:#0c2340; font-weight:900; text-align:center; border:1px dashed #94a3b8;">
+              👑 ${escapeHtml(planI18n.plan2Capping)}
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+            <div style="background:#f0fdf4; border:1.5px solid #16a34a; border-radius:9px; padding:10px 12px; font-size:10px; color:#14532d; line-height:1.42;">
+              <strong style="font-size:11.5px; display:block; margin-bottom:3px; color:#15803d;">🧮 साप्ताहिक रिटेल कमाई उदाहरण:</strong>
+              • यदि आप सप्ताह में <strong>₹10,000 MRP</strong> के उत्पाद किसानों/परिवारों को देते हैं:<br>
+              • रिटेल बचत (25% तक): <strong>₹2,500</strong><br>
+              • वीकली स्लैब कमीशन (15%): <strong>₹1,125+</strong><br>
+              ✅ हर सोमवार सीधा बैंक भुगतान!
+            </div>
+            <div style="background:#eff6ff; border:1.5px solid #2563eb; border-radius:9px; padding:10px 12px; font-size:10px; color:#1e3a8a; line-height:1.42;">
+              <strong style="font-size:11.5px; display:block; margin-bottom:3px; color:#1d4ed8;">📈 15-दिन टीम मैचिंग उदाहरण:</strong>
+              • मान लें Team A = <strong>₹1,00,000</strong> व Team B = <strong>₹1,00,000</strong> टर्नओवर:<br>
+              • 3% स्तर पर: <strong>₹3,000</strong> प्रति 15-दिन<br>
+              • 5% स्तर पर: <strong>₹5,000</strong> प्रति 15-दिन (+ जनरेशन रॉयल्टी अलग!)
+            </div>
+          </div>
+
+          <div style="background:#0c2340; color:#ffffff; border-radius:8px; padding:7px 12px; font-size:10px; font-weight:800; display:flex; justify-content:space-between;">
+            <span>🔄 5+1 फ्री ऑटोशिप: लगातार 5 माह ख़रीद पर 6वें माह उत्पाद बिल्कुल मुफ़्त!</span>
+            <span style="color:#fde68a;">Min NEFT: ₹100</span>
+          </div>
+        </div>
+        ${buildPdfRunningFooter(p3, totalPages, genuineFooter, footerHelplineText, i18n)}
+      </div>
+
+      <!-- PLAN PAGE 4: GENERATION ROYALTY, 8-LEVEL LADDER, 90-DAY PLAN & 4 QUARTERLY PLANS -->
+      <div class="page-break pdf-page-wrap pdf-a4-sheet">
+        ${bgHtml}
+        ${buildPdfRunningHeader('प्लान पृष्ठ 4 / 4 • जनरेशन रॉयल्टी, 8-लेवल व 4 क्वार्टर प्लान', distName, distPhone, originUrl, i18n)}
+        <div class="pdf-cat-bar" style="border-left-color:#7c3aed;">
+          <span>👑 जनरेशन रॉयल्टी (3%–8%) • 8-लेवल करियर व तिमाही प्लान</span>
+          <span style="font-size:9px; background:#7c3aed; padding:2px 9px; border-radius:10px;">4 QUARTERLY PLANS / FY</span>
+        </div>
+        <div class="pdf-guide-panel">
+          <div style="border:2px solid #0c2340; border-radius:10px; padding:8px 11px; background:#ffffff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:12.5px; color:#0c2340;">${escapeHtml(planI18n.plan3Title)}</strong>
+              <span style="background:#0c2340; color:#fff; font-size:8.5px; font-weight:800; padding:2px 8px; border-radius:6px;">${escapeHtml(planI18n.plan3Payout)}</span>
+            </div>
+            <table class="pdf-plan-table" style="font-size:9.5px; width:100%; margin:0;">
+              <thead>
+                <tr><th>${escapeHtml(planI18n.colSlab)}</th><th>${escapeHtml(planI18n.colGen)}</th><th>${escapeHtml(planI18n.colBonus)}</th><th>${escapeHtml(planI18n.colBenefit)}</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>₹10,000</strong></td><td><strong>3%</strong></td><td>₹300</td><td>${escapeHtml(planI18n.genRow1Benefit)}</td></tr>
+                <tr><td><strong>₹20,000</strong></td><td><strong>4%</strong></td><td>₹800</td><td>${escapeHtml(planI18n.genRow2Benefit)}</td></tr>
+                <tr><td><strong>₹40,000</strong></td><td><strong>5%</strong></td><td>₹2,000</td><td>${escapeHtml(planI18n.genRow3Benefit)}</td></tr>
+                <tr><td><strong>₹80,000</strong></td><td><strong>6%</strong></td><td>₹4,800</td><td>${escapeHtml(planI18n.genRow4Benefit)}</td></tr>
+                <tr><td><strong>₹1,20,000</strong></td><td><strong>7%</strong></td><td>₹8,400</td><td>${escapeHtml(planI18n.genRow5Benefit)}</td></tr>
+                <tr style="background:#fff8f8; font-weight:800;"><td><strong>₹1,60,000+</strong></td><td style="color:#b91c1c;">8% (Max)</td><td style="color:#b91c1c;">₹12,800+</td><td style="color:#b91c1c;">${escapeHtml(planI18n.genRow6Benefit)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:8px 11px;">
+            <strong style="font-size:11.5px; color:#0c2340; display:block; margin-bottom:5px;">🏆 आरोग्यम × नेटसर्फ 8-लेवल करियर रोडमैप:</strong>
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px; font-size:9px; text-align:center;">
+              <div class="pdf-rank-chip">1. प्रो ई-टेलर<br><small>शुरुआती रैंक</small></div>
+              <div class="pdf-rank-chip">2. रॉक स्टार<br><small>रिटेल चैंपियन</small></div>
+              <div class="pdf-rank-chip">3. BC लीडर<br><small>बिज़नेस कंसलटेंट</small></div>
+              <div class="pdf-rank-chip">4. सीनियर BC<br><small>टीम बिल्डर</small></div>
+              <div class="pdf-rank-chip">5. फास्ट ट्रैक<br><small>अचीवर क्लब</small></div>
+              <div class="pdf-rank-chip">6. क्लब एलीट<br><small>लीडरशिप पूल</small></div>
+              <div class="pdf-rank-chip" style="border-color:#b91c1c; background:#fff1f2;">7. कैप शिखर<br><small>15-दिन मैक्स कैप</small></div>
+              <div class="pdf-rank-chip" style="border-color:#d97706; background:#fffbeb;">8. लेजेंडरी क्लब<br><small>राष्ट्रीय लीडर</small></div>
+            </div>
+          </div>
+
+          <div style="background:#eef2ff; border:1.5px solid #6366f1; border-radius:9px; padding:8px 11px;">
+            <strong style="font-size:11px; color:#312e81; display:block; margin-bottom:4px;">🚀 नए साथी के लिए 90-दिन सफलता ब्लूप्रिंट:</strong>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; font-size:9.2px; color:#1e293b;">
+              <div style="background:#ffffff; padding:5px 7px; border-radius:6px; border:1px solid #c7d2fe;"><strong>माह 1: सीखें & शेयर</strong><br>खुद इस्तेमाल + सखी AI व My Team में 25 संपर्क</div>
+              <div style="background:#ffffff; padding:5px 7px; border-radius:6px; border:1px solid #c7d2fe;"><strong>माह 2: ऑटोशिप & टीम</strong><br>5+1 उपभोक्ता जोड़ें + साप्ताहिक रिटेल स्लैब</div>
+              <div style="background:#ffffff; padding:5px 7px; border-radius:6px; border:1px solid #c7d2fe;"><strong>माह 3: मैचिंग & रैंक</strong><br>बाइनरी मैचिंग + Fast Track / BC की तैयारी</div>
+            </div>
+          </div>
+
+          <div style="background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%); border:2px solid #d97706; border-radius:10px; padding:9px 12px;">
+            <strong style="font-size:11.5px; color:#92400e; display:block; margin-bottom:4px;">📅 ${escapeHtml(qTitle)}</strong>
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px; margin-bottom:5px; text-align:center; font-size:9px; font-weight:800; color:#78350f;">
+              <div style="background:#ffffff; padding:3.5px; border-radius:5px; border:1px solid #fcd34d;">Q1 (अप्रैल–जून)</div>
+              <div style="background:#ffffff; padding:3.5px; border-radius:5px; border:1px solid #fcd34d;">Q2 (जुलाई–सितंबर)</div>
+              <div style="background:#ffffff; padding:3.5px; border-radius:5px; border:1px solid #fcd34d;">Q3 (अक्टूबर–दिसंबर)</div>
+              <div style="background:#ffffff; padding:3.5px; border-radius:5px; border:1px solid #fcd34d;">Q4 (जनवरी–मार्च)</div>
+            </div>
+            <p style="margin:0; font-size:9.6px; color:#78350f; font-weight:800; line-height:1.35;">💬 ${escapeHtml(qNote)}</p>
+          </div>
+        </div>
+        ${buildPdfRunningFooter(p4, totalPages, genuineFooter, footerHelplineText, i18n)}
+      </div>
+    `;
+  }
+
+  function buildFourPageTechGuideSheets(ctx, startPageNum, totalPages) {
+    const { originUrl, distName, distPhone, shareId, i18n, genuineFooter, footerHelplineText } = ctx;
+    const guideBgUrl = `${originUrl}/images/banners/catalog-3d/cover-aarogyam-guide-v2.jpg`;
+    const watermarkUrl = `${originUrl}/images/logo/logo.png`;
+    const bgHtml = buildPdfBlurLayer(guideBgUrl, watermarkUrl, 'rgba(2, 132, 199, 0.10)');
+    const g1 = startPageNum, g2 = startPageNum + 1, g3 = startPageNum + 2, g4 = startPageNum + 3;
+
+    return `
+      <!-- GUIDE PAGE 1: AAROGYAMTUBE, SAKHI AI (SCOPE/HOW/BENEFITS) & MY PROFILE -->
+      <div class="page-break pdf-page-wrap pdf-a4-sheet">
+        ${bgHtml}
+        ${buildPdfRunningHeader('टेक्निकल गाइड 1 / 4 • AarogyamTube, सखी AI व प्रोफ़ाइल', distName, distPhone, originUrl, i18n)}
+        <div class="pdf-cat-bar" style="border-left-color:#0284c7;">
+          <span>🚀 डिजिटल टूल्स: AarogyamTube • सखी AI • मेरी प्रोफ़ाइल</span>
+          <span style="font-size:9px; background:#0284c7; padding:2px 9px; border-radius:10px;">TECH GUIDE PART 1</span>
+        </div>
+        <div class="pdf-guide-panel">
+          <div class="pdf-guide-box" style="border-left-color:#e11d48;">
+            <h3>🎥 1. AarogyamTube के ख़ास फ़ीचर (tube.html)</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; font-size:9.6px; color:#334155;">
+              <div style="background:#fff1f2; padding:6px 8px; border-radius:6px;"><strong>🧠 AI-पर्सनलाइज़्ड वीडियो क्रम:</strong> यूज़र जिस विषय (खेती, डेयरी, सेहत या बिज़नेस) में रुचि लेता है, उसी अनुसार अगले वीडियो स्वतः ऊपर आते हैं।</div>
+              <div style="background:#fff1f2; padding:6px 8px; border-radius:6px;"><strong>📲 Shorts/Reels + 1-टैप शेयर:</strong> हर वीडियो के शेयर लिंक में आपकी <code>?share_id=${escapeHtml(shareId)}</code> स्वतः जुड़कर किसान/ग्राहक को आपसे जोड़ती है।</div>
+            </div>
+          </div>
+
+          <div class="pdf-guide-box" style="border-left-color:#10b981;">
+            <h3>🤖 2. आरोग्यम सखी AI — Scope, उपयोग विधि व लाभ (aarogyam-sakhi.html)</h3>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; font-size:9.3px; margin-bottom:6px;">
+              <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:6px; padding:6px 7px;"><strong style="color:#065f46;">🎯 Scope (दायरा)</strong><br>फसल रोग-कीट, पशु दूध/फैट, डायबिटीज/जोड़ दर्द, सौंदर्य व नेटसर्फ प्रोडक्ट डोज़ 24×7।</div>
+              <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:6px; padding:6px 7px;"><strong style="color:#065f46;">🎙️ How to Use (विधि)</strong><br>हिंदी में <strong>लिखकर</strong>, माइक से <strong>बोलकर</strong>, या फसल/पत्ती की <strong>फ़ोटो भेजकर</strong> पूछें।</div>
+              <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:6px; padding:6px 7px;"><strong style="color:#065f46;">✅ Benefits (लाभ)</strong><br>सटीक दवा + सही मात्रा तुरंत मिलने से ग्राहक भरोसा बढ़ता है, गलत सलाह नहीं जाती।</div>
+            </div>
+            <div style="background:#f8fafc; border:1px dashed #10b981; border-radius:6px; padding:5px 8px; font-size:9.2px; color:#0f172a;">
+              <strong>💡 सखी AI में पूछने के उदाहरण:</strong> <em>"गेहूँ के पत्ते पीले पड़ रहे हैं कौन-सा Biofit डालें?"</em> • <em>"गाय का दूध व फैट बढ़ाने के लिए CFC की मात्रा बताएं?"</em>
+            </div>
+          </div>
+
+          <div class="pdf-guide-box" style="border-left-color:#2563eb;">
+            <h3>👤 3. मेरी प्रोफ़ाइल डैशबोर्ड में क्या-क्या देख सकते हैं (pages/profile.html)</h3>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; font-size:9.2px; margin-bottom:5px;">
+              <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:6px 7px;"><strong>📤 शेयर व क्लिक KPI</strong><br>कुल शेयर, लिंक क्लिक, वीडियो शेयर/व्यू व कुल लीड्स संख्या</div>
+              <div style="background:#fefce8; border:1px solid #fde047; border-radius:6px; padding:6px 7px;"><strong>🎁 रिवॉर्ड वॉलेट</strong><br>90-दिन टाइमर, Self व Referral कॉइन्स व कुल खरीदारी</div>
+              <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; padding:6px 7px;"><strong>🔗 पेज-वाइज लिंक्स</strong><br>होम, ई-बुक, Tube शेयर शॉर्टकट + मेरी लाइब्रेरी, मंडी, मौसम व VIP पास</div>
+            </div>
+          </div>
+        </div>
+        ${buildPdfRunningFooter(g1, totalPages, genuineFooter, footerHelplineText, i18n)}
+      </div>
+
+      <!-- GUIDE PAGE 2: PRODUCT, PROBLEM & PAGE SHARING -> AUTO LEAD GENERATION -->
+      <div class="page-break pdf-page-wrap pdf-a4-sheet">
+        ${bgHtml}
+        ${buildPdfRunningHeader('टेक्निकल गाइड 2 / 4 • शेयरिंग से ऑटोमैटिक लीड जेनरेशन', distName, distPhone, originUrl, i18n)}
+        <div class="pdf-cat-bar" style="border-left-color:#10b981;">
+          <span>🔗 Product, Problem व Page शेयरिंग = ऑटो लीड जेनरेशन इंजन</span>
+          <span style="font-size:9px; background:#059669; padding:2px 9px; border-radius:10px;">ZERO-LEAK SHARE_ID</span>
+        </div>
+        <div class="pdf-guide-panel">
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+            <div style="background:#ecfdf5; border:1.5px solid #10b981; border-radius:9px; padding:9px;">
+              <div style="font-size:18px; margin-bottom:2px;">🧴</div>
+              <strong style="font-size:11px; color:#065f46; display:block;">1. Product कार्ड शेयर</strong>
+              <p style="font-size:9.5px; color:#334155; margin:3px 0 0 0; line-height:1.38;">किसी भी उत्पाद का <em>शेयर</em> बटन दबाते ही फोटो, कीमत व आपकी Share ID के साथ WhatsApp लिंक तैयार होता है।</p>
+            </div>
+            <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:9px; padding:9px;">
+              <div style="font-size:18px; margin-bottom:2px;">🩺</div>
+              <strong style="font-size:11px; color:#92400e; display:block;">2. Problem / रोग पेज शेयर</strong>
+              <p style="font-size:9.5px; color:#334155; margin:3px 0 0 0; line-height:1.38;">शुगर, जोड़ दर्द, कीट, फंगस या दूध वृद्धि जैसे समस्या फ़िल्टर लिंक भेजकर टार्गेटेड ग्राहक पाएं।</p>
+            </div>
+            <div style="background:#eff6ff; border:1.5px solid #3b82f6; border-radius:9px; padding:9px;">
+              <div style="font-size:18px; margin-bottom:2px;">🌐</div>
+              <strong style="font-size:11px; color:#1e3a8a; display:block;">3. ऑडियो, ई-बुक व PDF शेयर</strong>
+              <p style="font-size:9.5px; color:#334155; margin:3px 0 0 0; line-height:1.38;">ट्रेनिंग ऑडियो या कैटलॉग लिंक शेयर करने पर लीड कैप्चर फॉर्म नाम व मोबाइल सुरक्षित कर लेता है।</p>
+            </div>
+          </div>
+
+          <div style="background:#0c2340; color:#ffffff; border-radius:10px; padding:10px 13px;">
+            <h3 style="margin:0 0 6px 0; font-size:12.5px; color:#fde68a;">⚡ शेयरिंग से लीड बनने का 3-कदम ऑटोमैटिक सिस्टम:</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; font-size:9.8px;">
+              <div style="background:rgba(255,255,255,0.1); padding:7px 9px; border-radius:7px;"><strong style="color:#86efac; display:block;">कदम 1: ऑटो टैगिंग</strong>हर URL के अंत में आपकी <code>?share_id=${escapeHtml(shareId)}</code> स्वतः लॉक होती है।</div>
+              <div style="background:rgba(255,255,255,0.1); padding:7px 9px; border-radius:7px;"><strong style="color:#93c5fd; display:block;">कदम 2: WhatsApp लॉक</strong>नया विज़िटर खुलते ही कॉल/ऑर्डर बटन सीधे <strong>+91 ${escapeHtml(distPhone)}</strong> पर खुलता है।</div>
+              <div style="background:rgba(255,255,255,0.1); padding:7px 9px; border-radius:7px;"><strong style="color:#fde68a; display:block;">कदम 3: टीम में जुड़ाव</strong>रजिस्ट्रेशन व ऑडियो लीड सीधे आपकी Share ID के अंदर My Team व Profile में जुड़ती है।</div>
+            </div>
+          </div>
+
+          <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:9px; padding:9px 12px;">
+            <strong style="font-size:11px; color:#0c2340; display:block; margin-bottom:5px;">🔥 सबसे ज़्यादा लीड देने वाले 6 समस्या विषय (WhatsApp स्टेटस व ग्रुप्स हेतु):</strong>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; font-size:9.3px;">
+              <div style="background:#f0fdf4; padding:5px 7px; border-radius:5px; border:1px solid #bbf7d0;">🐛 फसल कीट व इल्ली बचाव</div>
+              <div style="background:#f0fdf4; padding:5px 7px; border-radius:5px; border:1px solid #bbf7d0;">🍄 जड़ सड़न व फंगस सुरक्षा</div>
+              <div style="background:#fffbeb; padding:5px 7px; border-radius:5px; border:1px solid #fde68a;">🥛 गाय-भैंस दूध व फैट वृद्धि</div>
+              <div style="background:#fff1f2; padding:5px 7px; border-radius:5px; border:1px solid #fecdd3;">🩸 शुगर / डायबिटीज पोषण</div>
+              <div style="background:#fff1f2; padding:5px 7px; border-radius:5px; border:1px solid #fecdd3;">🦴 जोड़ों व कमर दर्द राहत</div>
+              <div style="background:#f0fdfa; padding:5px 7px; border-radius:5px; border:1px solid #99f6e4;">💇 हेयर फॉल व स्किन ग्लो</div>
+            </div>
+          </div>
+
+          <div class="pdf-guide-box" style="border-left-color:#b91c1c;">
+            <h3>💬 प्रो-टिप: रोज़ कम-से-कम 1 समस्या पेज + 1 AarogyamTube वीडियो स्टेटस पर लगाएं</h3>
+            <p>सीधे उत्पाद बेचने के बजाय समस्या समाधान का लिंक <code>?share_id=${escapeHtml(shareId)}</code> के साथ शेयर करने से इच्छुक किसान व ग्राहक स्वयं संपर्क करते हैं।</p>
+          </div>
+        </div>
+        ${buildPdfRunningFooter(g2, totalPages, genuineFooter, footerHelplineText, i18n)}
+      </div>
+
+      <!-- GUIDE PAGE 3: MY TEAM, TEAM ENTRY, BAHI KHATA & SMART FOLLOW-UP -->
+      <div class="page-break pdf-page-wrap pdf-a4-sheet">
+        ${bgHtml}
+        ${buildPdfRunningHeader('टेक्निकल गाइड 3 / 4 • My Team, बही-खाता व स्मार्ट फॉलो-अप', distName, distPhone, originUrl, i18n)}
+        <div class="pdf-cat-bar" style="border-left-color:#d97706;">
+          <span>👥 My Team लिस्ट • Team Entry • डिजिटल बही-खाता • फॉलो-अप</span>
+          <span style="font-size:9px; background:#d97706; padding:2px 9px; border-radius:10px;">CRM WORKBENCH</span>
+        </div>
+        <div class="pdf-guide-panel">
+          <div class="pdf-guide-box" style="border-left-color:#1d4ed8;">
+            <h3>✍️ 1. टीम लिस्ट बनाना व 30-सेकंड Team Entry (pages/myteam.html)</h3>
+            <p>हर किसान, ग्राहक, नया लीड और टीम साथी को तुरंत डिजिटल डायरी में सेव करें ताकि कोई नंबर गुम न हो:</p>
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px; margin-top:4px; font-size:8.8px; text-align:center;">
+              <div style="background:#eff6ff; padding:4px; border-radius:5px;"><strong>1. नाम व गाँव</strong></div>
+              <div style="background:#eff6ff; padding:4px; border-radius:5px;"><strong>2. 10-अंकीय मोबाइल</strong></div>
+              <div style="background:#eff6ff; padding:4px; border-radius:5px;"><strong>3. श्रेणी (Team/Customer)</strong></div>
+              <div style="background:#eff6ff; padding:4px; border-radius:5px;"><strong>4. NetSurf ID टैग</strong></div>
+            </div>
+          </div>
+
+          <div class="pdf-guide-box" style="border-left-color:#b91c1c;">
+            <h3>📕 2. डिजिटल बही-खाता — उधारी-जमा व पासबुक (pages/myteam-bahikhata.html)</h3>
+            <p><strong>• पक्का हिसाब-किताब:</strong> ग्राहक व सप्लायर की उधारी (दिया) और जमा (मिला) की तुरंत एंट्री — ऑल / उधारी / एडवांस फ़िल्टर के साथ।</p>
+            <p><strong>• ऑनलाइन पासबुक व 1-टैप रिमाइंडर:</strong> ग्राहक को पारदर्शी ऑनलाइन लेज़र पासबुक दिखती है और आप 1 बटन से <strong>WhatsApp या SMS बकाया रिमाइंडर</strong> भेजकर समय पर भुगतान प्राप्त कर सकते हैं।</p>
+          </div>
+
+          <div class="pdf-guide-box" style="border-left-color:#16a34a;">
+            <h3>📲 3. स्मार्ट फॉलो-अप — तैयार प्रचार मैसेज से आसान प्रमोशन (pages/myteam-followup.html)</h3>
+            <p><strong>• टाइप करने की झंझट ख़त्म:</strong> फ़सल/बीमारी/उत्पाद के अनुसार पहले से लिखे हुए पेशेवर हिंदी <strong>WhatsApp संदेश</strong>, <strong>160-अक्षर SMS</strong> व <strong>ऑटो प्रोडक्ट फ़ोटो सुझाव</strong> तैयार रहते हैं।</p>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:5px; font-size:9px;">
+              <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; padding:5px;"><strong>💬 WhatsApp मोड</strong><br>फोटो + पूरा विवरण + आपका लिंक 1 क्लिक में</div>
+              <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:6px; padding:5px;"><strong>📱 SMS मोड</strong><br>कम नेटवर्क या बिना WhatsApp वाले किसानों के लिए</div>
+              <div style="background:#fefce8; border:1px solid #fde047; border-radius:6px; padding:5px;"><strong>🎚️ मल्टी-फ़िल्टर</strong><br>Pending, Done, Date व Customer से तुरंत छँटाई</div>
+            </div>
+          </div>
+        </div>
+        ${buildPdfRunningFooter(g3, totalPages, genuineFooter, footerHelplineText, i18n)}
+      </div>
+
+      <!-- GUIDE PAGE 4: CALL REMARK, REMINDER, TARGET SET, TO-DO & AC RADAR REPORT -->
+      <div class="page-break pdf-page-wrap pdf-a4-sheet">
+        ${bgHtml}
+        ${buildPdfRunningHeader('टेक्निकल गाइड 4 / 4 • Call Remark, To-Do व AC Radar रिपोर्ट', distName, distPhone, originUrl, i18n)}
+        <div class="pdf-cat-bar" style="border-left-color:#9333ea;">
+          <span>🎯 Call Remark • Reminder • Target Set & To-Do • AC Radar</span>
+          <span style="font-size:9px; background:#9333ea; padding:2px 9px; border-radius:10px;">TARGET & EXECUTION</span>
+        </div>
+        <div class="pdf-guide-panel">
+          <div class="pdf-guide-box" style="border-left-color:#0284c7;">
+            <h3>📞 1. Call Remark व अगली तारीख Reminder (callRemarkModal)</h3>
+            <p>फ़ोन रखने के तुरंत बाद 3 बातें दर्ज करें — ताकि कोई भी संभावित ऑर्डर हाथ से न छूटे:</p>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:4px; font-size:9px;">
+              <div style="background:#f0f9ff; padding:5px 7px; border-radius:5px;"><strong>📝 कॉल नोट:</strong> जैसे <em>"शुक्रवार को 2 Biofit लेंगे"</em></div>
+              <div style="background:#f0f9ff; padding:5px 7px; border-radius:5px;"><strong>💰 सदस्य लक्ष्य:</strong> टारगेट बनाम अचीव्ड राशि</div>
+              <div style="background:#f0f9ff; padding:5px 7px; border-radius:5px;"><strong>📅 Reminder तारीख:</strong> अगली कॉल की पक्की तारीख</div>
+            </div>
+          </div>
+
+          <div class="pdf-guide-box" style="border-left-color:#059669;">
+            <h3>📋 2. Target Set व To-Do कार्य डायरी से आगे बढ़ना (pages/myteam-todo.html)</h3>
+            <p><strong>• दैनिक To-Do चेकलिस्ट:</strong> हर सुबह अपने मुख्य काम जोड़ें और पूरे होने पर टिक करें (<em>Completed Activities & Remarks</em> में पक्का रिकॉर्ड)। साथ में <strong>लाइव एक्टिविटी काउंटर</strong> (आज कितने WhatsApp, SMS व कॉल्स किए) गति बनाए रखता है।</p>
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px; margin-top:5px; font-size:8.8px; text-align:center;">
+              <div style="background:#ecfdf5; padding:4px; border-radius:5px;">☀️ 5 नए संपर्क एंट्री</div>
+              <div style="background:#ecfdf5; padding:4px; border-radius:5px;">📲 10 स्मार्ट फॉलो-अप</div>
+              <div style="background:#ecfdf5; padding:4px; border-radius:5px;">📞 5 कॉल रिमार्क/रिमाइंडर</div>
+              <div style="background:#ecfdf5; padding:4px; border-radius:5px;">🎥 1 सखी/Tube स्टेटस</div>
+            </div>
+          </div>
+
+          <div class="pdf-guide-box" style="border-left-color:#9333ea; background:#faf5ff;">
+            <h3>🎯 3. AC Radar — Target Meter, Live Cycle Timer व Share Target रिपोर्ट (pages/myteam-dairy.html)</h3>
+            <p><strong>• 15-दिन लाइव साइकिल घड़ी:</strong> क्लोज़िंग में बचे हुए <strong>DAYS • HOURS • MIN • SEC</strong> का लाइव काउंटडाउन।</p>
+            <p><strong>• मासिक लक्ष्य व संपर्क-वार आवंटन:</strong> पूरे साइकिल का लक्ष्य सेट करें और <em>संपर्कों पर आवंटित</em> मीटर में ट्रैक करें कि किस साथी/ग्राहक से कितना टर्नओवर पूरा हुआ।</p>
+            <p><strong>• 1-क्लिक Share Target रिपोर्ट:</strong> <em>WhatsApp शेयर</em> बटन से टीम साथी या अपलाइन को तुरंत प्रोग्रेस रिपोर्ट भेजें, और क्लोज़िंग पूरा होने पर FY / क्वार्टर इतिहास सुरक्षित सेव करें।</p>
+          </div>
+        </div>
+        ${buildPdfRunningFooter(g4, totalPages, genuineFooter, footerHelplineText, i18n)}
+      </div>
+    `;
+  }
+
+  function buildCommonBackCoverSheet(ctx, totalPages) {
+    const { originUrl, distName, distPhone, shareId, i18n } = ctx;
+    const backBgUrl = `${originUrl}/images/banners/catalog-3d/cover-back-3d.jpg`;
+    const personalLink = `https://aarogyamindia.online/categories/netsurf-products.html?share_id=${encodeURIComponent(shareId)}`;
+
+    return `
+      <div class="pdf-a4-sheet pdf-3d-cover-sheet pdf-back-cover-sheet">
+        <img class="pdf-3d-bg-stage" src="${backBgUrl}" alt="" crossorigin="anonymous">
+        <div class="pdf-3d-scrim" style="background:radial-gradient(circle at 50% 45%, rgba(6,78,59,0.20) 0%, rgba(10,15,29,0.68) 100%);"></div>
+
+        <div class="pdf-3d-cover-inner" style="justify-content:space-between; gap:10px;">
+          <!-- Top Executive Brand Lockup -->
+          <div class="pdf-3d-top-bar" data-no-translate="1">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <img src="${originUrl}/images/logo/logo.png" style="height:42px; width:auto;" alt="Aarogyam India">
+              <div>
+                <strong style="font-size:16px; color:#ffffff; display:block;">AAROGYAM INDIA</strong>
+                <span style="font-size:8.5px; color:#fde68a; font-weight:800;">DIGITAL SWADESHI WELLNESS & AGRI MISSION</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:9px; font-weight:900; color:#86efac; border:1px solid rgba(134,239,172,0.5); padding:3px 9px; border-radius:12px;">OFFICIAL PARTNER</span>
+              <img src="${originUrl}/images/logo/netsurf-logo.png" style="height:40px; width:40px; object-fit:contain; border-radius:8px; background:#fff; padding:2px;" alt="Netsurf">
+            </div>
+          </div>
+
+          <!-- Aarogyam 6-Power Services Strip -->
+          <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(250,204,21,0.38); border-radius:12px; padding:10px 12px; text-align:center;">
+            <div style="font-size:10px; font-weight:900; color:#fde68a; margin-bottom:7px; letter-spacing:0.4px;">✨ आरोग्यम डिजिटल प्लेटफ़ॉर्म पर 24×7 उपलब्ध सेवाएँ ✨</div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; font-size:9.3px; color:#ffffff; font-weight:800;">
+              <div style="background:rgba(16,185,129,0.22); border:1px solid rgba(16,185,129,0.45); border-radius:7px; padding:6px 4px;">🤖 सखी AI 24×7 सलाह</div>
+              <div style="background:rgba(244,63,94,0.22); border:1px solid rgba(244,63,94,0.45); border-radius:7px; padding:6px 4px;">🎥 AarogyamTube वीडियो</div>
+              <div style="background:rgba(59,130,246,0.22); border:1px solid rgba(59,130,246,0.45); border-radius:7px; padding:6px 4px;">📚 डिजिटल ई-बुक्स लाइब्रेरी</div>
+              <div style="background:rgba(245,158,11,0.22); border:1px solid rgba(245,158,11,0.45); border-radius:7px; padding:6px 4px;">🌾 मंडी व मौसम अलर्ट</div>
+              <div style="background:rgba(168,85,247,0.22); border:1px solid rgba(168,85,247,0.45); border-radius:7px; padding:6px 4px;">📕 बही-खाता व फॉलो-अप</div>
+              <div style="background:rgba(20,184,166,0.22); border:1px solid rgba(20,184,166,0.45); border-radius:7px; padding:6px 4px;">🎯 AC Radar टारगेट सिस्टम</div>
+            </div>
+          </div>
+
+          <!-- Center 3D Executive Contact & Dynamic QR Spotlight -->
+          <div style="background:rgba(12, 26, 48, 0.88); border:2px solid rgba(250, 204, 21, 0.78); border-radius:16px; padding:18px 20px; text-align:center; box-shadow:0 16px 40px rgba(0,0,0,0.45); color:#ffffff;">
+            <span style="display:inline-block; background:#b91c1c; color:#ffffff; font-size:9.5px; font-weight:900; padding:4px 14px; border-radius:16px; letter-spacing:0.6px;">
+              🛡️ ${escapeHtml(i18n.distributorTitle)}
+            </span>
+            <h2 data-no-translate="1" style="font-size:25px; font-weight:900; color:#ffffff; margin:8px 0 3px 0; letter-spacing:-0.3px;">
+              ${escapeHtml(distName)}
+            </h2>
+            <div style="font-size:19px; font-weight:900; color:#86efac; margin-bottom:8px;">
+              📞 WhatsApp / कॉल: <span data-no-translate="1">+91 ${escapeHtml(distPhone)}</span>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:11px 14px; margin:6px 0;">
+              <div id="pdfBackQrWrap" data-no-translate="1" data-qr-url="${escapeHtml(personalLink)}" style="background:#ffffff; padding:6px; border-radius:9px; width:96px; height:96px; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 4px 14px rgba(0,0,0,0.3);">
+                <div style="font-size:10px; font-weight:900; color:#0c2340; line-height:1.2;">🆔<br>${escapeHtml(shareId)}</div>
+              </div>
+              <div style="text-align:left; max-width:330px;">
+                <div style="font-size:10.5px; font-weight:900; color:#fde68a; margin-bottom:3px;">📲 QR स्कैन करें या सीधे विज़िट करें (Live Store & Sakhi AI):</div>
+                <div data-no-translate="1" style="font-size:9.2px; color:#bfdbfe; word-break:break-all; font-weight:700; margin-bottom:5px;">${escapeHtml(personalLink)}</div>
+                <span style="display:inline-block; background:#16a34a; color:#ffffff; font-size:9px; font-weight:900; padding:3px 10px; border-radius:6px;">यूनिक Share ID: <strong data-no-translate="1">${escapeHtml(shareId)}</strong></span>
+              </div>
+            </div>
+
+            <p style="font-size:10.5px; color:#e2e8f0; margin:8px 0 0 0; line-height:1.42; font-weight:600;">
+              ${escapeHtml(i18n.orderNote)}
+            </p>
+          </div>
+
+          <!-- Trust Seals & Legal Footer -->
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; text-align:center;">
+              <div class="pdf-back-seal">🏛️ 26+ Years<br><small>Corporate Trust</small></div>
+              <div class="pdf-back-seal">🔬 DSIR R&D<br><small>Govt. Recognized</small></div>
+              <div class="pdf-back-seal">🏭 ISO & GMP<br><small>Certified Quality</small></div>
+              <div class="pdf-back-seal">🇮🇳 2021 Rules<br><small>Direct Selling Safe</small></div>
+            </div>
+            <div style="background:rgba(255,255,255,0.93); color:#1e293b; border-radius:10px; padding:8px 12px; font-size:8.4px; line-height:1.38; border:1px solid #cbd5e1;">
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:3px; font-weight:800; color:#0c2340;">
+                <span>🏢 ${escapeHtml(i18n.corporateAddressText)}</span>
+                <span>☎️ ${escapeHtml(i18n.customerCareText)}</span>
+              </div>
+              <div style="color:#475569;">⚖️ ${escapeHtml(i18n.disclaimerText)}</div>
+              <div style="text-align:right; font-weight:900; color:#0c2340; margin-top:2px;">📄 ${escapeHtml(i18n.pageLabel || 'पृष्ठ')} ${totalPages} / ${totalPages} • <span data-no-translate="1">www.aarogyamindia.online</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   window.generateAndDownloadPdfCatalog = function () {
     const scopeRadio = document.querySelector('input[name="catalogScope"]:checked');
     const langRadio = document.querySelector('input[name="catalogLang"]:checked');
+    const includePlanChk = document.getElementById('npIncludePlanAndGuide');
     const scope = scopeRadio ? scopeRadio.value : 'all';
     const langKey = langRadio ? langRadio.value : (currentSiteLang || 'hi');
     const baseI18n = I18N_CATALOG[langKey] || I18N_CATALOG.hi;
@@ -2178,124 +3040,173 @@
     };
 
     const distName = (document.getElementById('npDistributorName')?.value || currentSponsor.name || DEFAULT_SUPPORT_NAME).trim();
-    const distPhone = (document.getElementById('npDistributorPhone')?.value || currentSponsor.phone || DEFAULT_SUPPORT_PHONE).trim();
+    const rawDistPhone = (document.getElementById('npDistributorPhone')?.value || currentSponsor.phone || DEFAULT_SUPPORT_PHONE).trim();
+    const distPhoneClean = rawDistPhone.replace(/\D/g, '').slice(-10);
+    const distPhone = distPhoneClean.length === 10 ? distPhoneClean : '7974422572';
+    let shareId = currentSponsor.shareId || '';
+    try {
+      if (!shareId) {
+        const logged = JSON.parse(localStorage.getItem('AI_USER') || 'null');
+        shareId = (logged && logged.share_id) || localStorage.getItem('user_share_id') || '';
+      }
+    } catch (_) {}
+    if (!shareId) shareId = 'AI' + distPhone.slice(-6);
 
-    // Filter products according to chosen scope
-    let prodsToPrint = masterCatalog;
-    if (scope === 'filtered') {
-      prodsToPrint = masterCatalog.filter(p => {
-        if (currentCategory !== 'all' && p.category !== currentCategory) return false;
-        if (currentProblem !== 'all' && !matchesProblem(p, currentProblem)) return false;
-        return true;
-      });
-      if (prodsToPrint.length === 0) prodsToPrint = masterCatalog;
+    const originUrl = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.startsWith('http'))
+      ? window.location.origin
+      : 'https://aarogyamindia.online';
+    const footerHelplineText = String(i18n.helplineFooter || '24×7 सहायता: +91 {PHONE} • www.aarogyamindia.online').replace(/\{PHONE\}/g, distPhone);
+    const pdfWatermarkUrl = `${originUrl}/images/logo/logo.png`;
+
+    // Determine effective product selection & section flags
+    const singleCatScopes = ['agri', 'cattle', 'health', 'herbs_more', 'clean_more'];
+    let prodsToPrint = [...masterCatalog];
+    let includeMasterCover = false;
+    let includePlanSection = Boolean(includePlanChk && includePlanChk.checked);
+    let includeGuideSection = Boolean(includePlanChk && includePlanChk.checked);
+
+    if (scope === 'all') {
+      includeMasterCover = true;
+      includePlanSection = true;
+      includeGuideSection = true;
+    } else if (scope === 'plan_only') {
+      prodsToPrint = [];
+      includePlanSection = true;
+      includeGuideSection = false;
+    } else if (scope === 'aarogyam_netsurf') {
+      prodsToPrint = [];
+      includePlanSection = false;
+      includeGuideSection = true;
+    } else if (singleCatScopes.includes(scope)) {
+      prodsToPrint = masterCatalog.filter(p => normalizeProductCategory(p.category) === scope);
+    } else if (scope === 'filtered') {
+      if (currentCategory === 'aarogyam_netsurf') {
+        prodsToPrint = [];
+        includePlanSection = false;
+        includeGuideSection = true;
+      } else {
+        prodsToPrint = masterCatalog.filter(p => {
+          if (currentCategory !== 'all' && normalizeProductCategory(p.category) !== currentCategory) return false;
+          if (currentProblem !== 'all' && !matchesProblem(p, currentProblem)) return false;
+          return true;
+        });
+        if (currentCategory === 'all') {
+          includeMasterCover = true;
+          includePlanSection = true;
+          includeGuideSection = true;
+        }
+      }
     }
 
     window.closeCatalogDownloadModal();
 
-    // Sort products in standard masterCategories sequence:
-    const orderedCatIds = masterCategories.map(c => c.id);
-    const sortedProds = [...prodsToPrint].sort((a, b) => {
-      const idxA = orderedCatIds.indexOf(a.category);
-      const idxB = orderedCatIds.indexOf(b.category);
-      return (idxA === -1 ? 999 : idxA) - (idxB === -1 ? 999 : idxB);
+    // Group products strictly by category (never mixing categories on the same page)
+    const orderedCatIds = [...new Set([...masterCategories.map(c => c.id), 'agri', 'cattle', 'health', 'herbs_more', 'clean_more'])];
+    const catGroups = [];
+    orderedCatIds.forEach(catId => {
+      const catItems = prodsToPrint.filter(p => normalizeProductCategory(p.category) === catId);
+      if (catItems.length > 0) {
+        const chunks = [];
+        for (let i = 0; i < catItems.length; i += 6) {
+          chunks.push(catItems.slice(i, i + 6));
+        }
+        catGroups.push({ catId, items: catItems, chunks });
+      }
     });
-
-    // Chunk into 6 products per page (2 columns x 3 rows grid)
-    const productPages = [];
-    for (let i = 0; i < sortedProds.length; i += 6) {
-      productPages.push(sortedProds.slice(i, i + 6));
+    const uncategorized = prodsToPrint.filter(p => !orderedCatIds.includes(normalizeProductCategory(p.category)));
+    if (uncategorized.length > 0) {
+      const chunks = [];
+      for (let i = 0; i < uncategorized.length; i += 6) {
+        chunks.push(uncategorized.slice(i, i + 6));
+      }
+      catGroups.push({ catId: 'other', items: uncategorized, chunks });
     }
 
-    const totalProductPages = productPages.length;
-    // Total Pages: Cover (1) + Product Pages (7) + Philosophy & Protection (1) + Compensation Plan & Back Cover (1) = 10 Pages Total
-    const totalPages = totalProductPages + 3;
-    const todayDate = new Date().toLocaleDateString(langKey === 'en' ? 'en-US' : (langKey === 'hi' ? 'hi-IN' : 'en-IN'), { year: 'numeric', month: 'long', day: 'numeric' });
+    // Calculate exact total pages before rendering so page X / Y is accurate everywhere
+    let totalPages = 0;
+    if (includeMasterCover) totalPages += 2; // Master Cover + 4-Shelf All-Range Visual Showcase Poster
+    catGroups.forEach(g => {
+      totalPages += 1 + g.chunks.length; // 1 Category Poster Cover + Product pages
+    });
+    if (includePlanSection) totalPages += 5; // 1 Plan Poster Cover + 4 Plan pages
+    if (includeGuideSection) totalPages += 5; // 1 Guide Poster Cover + 4 Tech Guide pages
+    totalPages += 1; // Common Executive Back Cover
 
-    // Render individual 2-column product card with enlarged images & bold typography
+    const todayDate = new Date().toLocaleDateString(langKey === 'en' ? 'en-US' : (langKey === 'hi' ? 'hi-IN' : 'en-IN'), { year: 'numeric', month: 'long', day: 'numeric' });
+    const ctx = {
+      originUrl, distName, distPhone, shareId, todayDate, langKey, i18n, planI18n,
+      genuineFooter: i18n.genuineFooter, footerHelplineText
+    };
+
+    // Render balanced, rich, non-clipping 2-column product card
     function renderPdfGridProductCard(p) {
+      const normCat = normalizeProductCategory(p.category);
       const mrp = parseInt(p.mrp, 10) || 0;
       const discountPct = parseInt(p.discount_pct, 10) || 0;
       const offerPrice = p.discounted_price || (discountPct ? Math.round(mrp * (1 - discountPct / 100)) : mrp);
-      const imgSrc = (p.image && !p.image.includes('logo.png')) ? (p.image.startsWith('http') ? p.image : 'https://aarogyamindia.online' + p.image) : 'https://aarogyamindia.online/images/logo/logo.png';
+      const imgSrc = (p.image && !p.image.includes('logo.png')) ? (p.image.startsWith('http') ? p.image : originUrl + p.image) : `${originUrl}/images/logo/logo.png`;
       const multi = getProductMultilingualData(p, langKey);
       const packTranslated = translatePackSize(p.pack_size, langKey);
 
-      // Clean, short brand tag with distinctive styling
-      const shortBrandTag = ({
-        agri: '🌿 Biofit Agriculture',
-        cattle: '🐄 Biofit Cattle Care',
-        health: '🩺 Naturamore Health',
-        herbs_more: '✨ Herbs & More',
-        clean_more: '🏡 Clean & More'
-      })[p.category] || '🌱 Netsurf Direct';
+      const descText = fitPdfSentence(multi.description, 215);
+      const ingText = fitPdfSentence(multi.ingredients, 120);
+      const doseText = fitPdfSentence(multi.dose, 165);
+      const totalChars = descText.length + ingText.length + doseText.length;
+      const isDense = totalChars > 350;
+      const precText = (!isDense && multi.precautions) ? fitPdfSentence(multi.precautions, 95) : '';
 
-      const benefitTag = p.category === 'agri' ? 'उत्कृष्ट फसल वृद्धि व अधिक पैदावार' : (p.category === 'cattle' ? 'रोगमुक्त पशु, दुग्ध व वजन वृद्धि' : 'सम्पूर्ण स्वास्थ्य व ऊर्जा');
+      const shortBrandTag = getTranslatedCategory(normCat, langKey) || ({
+        agri: '🌾 Biofit Agriculture',
+        cattle: '🐄 Pet-Vet & Cattle Care',
+        health: '❤️ Naturamore Health',
+        herbs_more: '🌿 Herbs & More',
+        clean_more: '🏡 Clean & More'
+      })[normCat] || '🌱 Netsurf Direct';
+
+      const benefitHighlight = ({
+        agri: 'उत्कृष्ट फसल वृद्धि व जैविक पैदावार',
+        cattle: 'रोगमुक्त पशु, दूध व फैट वृद्धि',
+        health: 'संपूर्ण स्वास्थ्य, ऊर्जा व रोग प्रतिरोध',
+        herbs_more: 'सल्फेट-मुक्त प्राकृतिक सौंदर्य',
+        clean_more: 'इको-एंजाइम सुरक्षित होम केयर'
+      })[normCat] || 'DSIR प्रमाणित प्रीमियम उत्पाद';
 
       return `
-        <div class="pdf-product-card-grid">
-          <!-- Top Card Strip: Category Badge & Pack Size -->
+        <div class="pdf-product-card-grid ${isDense ? 'is-dense-card' : ''}">
           <div class="pdf-card-top-strip">
             <span class="pdf-cat-chip-grid">${escapeHtml(shortBrandTag)}</span>
-            <div style="display:flex; align-items:center; gap:5px;">
-              ${packTranslated ? `<span class="pdf-pack-chip-grid">📦 ${escapeHtml(packTranslated)}</span>` : ''}
-              ${discountPct > 0 ? `<span class="pdf-discount-badge-grid">${discountPct}% ${escapeHtml(i18n.discountBadge || 'छूट')}</span>` : ''}
+            <div style="display:flex; align-items:center; gap:4px;">
+              ${packTranslated ? `<span class="pdf-pack-chip-grid">📦 <span data-no-translate="1">${escapeHtml(packTranslated)}</span></span>` : ''}
+              ${discountPct > 0 ? `<span class="pdf-discount-badge-grid"><span data-no-translate="1">${discountPct}%</span> ${escapeHtml(i18n.discountBadge || 'छूट')}</span>` : ''}
             </div>
           </div>
 
-          <!-- Main Body: Unified Visual Hub Left (142px) + Information Suite Right -->
           <div class="pdf-card-main-body">
-            <!-- Left: High-Res Image (136px), High-Impact Canva Red Price Card & Order Tag -->
             <div class="pdf-card-left-grid">
               <div class="pdf-card-img-box-grid">
-                <img src="${imgSrc}" alt="${escapeHtml(multi.name)}" onerror="this.src='https://aarogyamindia.online/images/logo/logo.png'">
+                <img src="${imgSrc}" alt="${escapeHtml(multi.name)}" crossorigin="anonymous" onerror="this.src='${originUrl}/images/logo/logo.png'">
               </div>
-              <div class="pdf-price-box-grid">
+              <div class="pdf-price-box-grid" data-no-translate="1">
                 <span class="pdf-offer-price-grid">₹${offerPrice}</span>
-                <div style="display:flex; align-items:center; justify-content:center; gap:5px; margin-top:2px;">
+                <div style="display:flex; align-items:center; justify-content:center; gap:4px; margin-top:1px;">
                   ${mrp > offerPrice ? `<span class="pdf-mrp-cross-grid">MRP ₹${mrp}</span>` : ''}
-                  ${discountPct > 0 ? `<span class="pdf-discount-badge-grid">${discountPct}% ${escapeHtml(i18n.discountBadge || 'छूट')}</span>` : ''}
                 </div>
               </div>
-              <div class="pdf-order-micro-pill">
+              <div class="pdf-order-micro-pill" data-no-translate="1">
                 <span>📞 +91 ${escapeHtml(distPhone)}</span>
               </div>
             </div>
 
-            <!-- Right: Title, Concise Description, Benefits, Ingredients, Dosage & Trust Tags -->
             <div class="pdf-card-right-grid">
-              <h4 class="pdf-product-title-grid">
-                ${escapeHtml(multi.name)}
-              </h4>
-
-              ${multi.description ? `
-                <div class="pdf-card-desc-grid">
-                  ${escapeHtml(multi.description)}
-                </div>
-              ` : ''}
-
-              <!-- Key Benefits bullet strip to eliminate dead space -->
-              <div class="pdf-card-benefits-grid">
-                <span class="pdf-benefit-item">✨ <strong>${benefitTag}</strong></span>
-                <span class="pdf-benefit-item">🌱 <strong>100% बायो-टेक्नोलॉजी आधारित</strong></span>
-              </div>
-
-              ${multi.ingredients ? `
-                <div class="pdf-card-box-grid">
-                  <strong style="color:#15803d; font-weight:900;">${escapeHtml(i18n.ingLabel)}</strong> ${escapeHtml(multi.ingredients)}
-                </div>
-              ` : ''}
-
-              ${multi.dose ? `
-                <div class="pdf-card-box-grid dose">
-                  <strong style="color:#b45309; font-weight:900;">${escapeHtml(i18n.doseLabel)}</strong> ${escapeHtml(multi.dose)}
-                </div>
-              ` : ''}
-
+              <h4 class="pdf-product-title-grid">${escapeHtml(formatPdfChemicalText(multi.name))}</h4>
+              <div class="pdf-benefit-ribbon">✨ ${escapeHtml(benefitHighlight)}</div>
+              ${descText ? `<div class="pdf-card-desc-grid">${escapeHtml(descText)}</div>` : ''}
+              ${ingText ? `<div class="pdf-card-box-grid"><strong style="color:#15803d; font-weight:900;">${escapeHtml(i18n.ingLabel)}</strong> ${escapeHtml(ingText)}</div>` : ''}
+              ${doseText ? `<div class="pdf-card-box-grid dose"><strong style="color:#b45309; font-weight:900;">${escapeHtml(i18n.doseLabel)}</strong> ${escapeHtml(doseText)}</div>` : ''}
+              ${precText ? `<div class="pdf-card-prec-note"><strong>${escapeHtml(i18n.precautionsLabel || '⚠️ सावधानी:')}</strong> ${escapeHtml(precText)}</div>` : ''}
               <div class="pdf-card-trust-strip">
-                <span class="pdf-trust-pill">✓ 100% प्राकृतिक</span>
-                <span class="pdf-trust-pill">✓ DSIR R&D लैब प्रमाणित</span>
-                <span class="pdf-trust-pill">🚚 सुरक्षित डिलीवरी</span>
+                <span class="pdf-trust-pill">✓ 100% बायो-टेक्नोलॉजी</span>
+                <span class="pdf-trust-pill">✓ DSIR R&D प्रमाणित</span>
               </div>
             </div>
           </div>
@@ -2303,33 +3214,99 @@
       `;
     }
 
-    // Corporate feature filler card to balance the 6-slot grid on the final product page
-    function renderPdfQualityGuaranteeFiller(title, icon, desc) {
+    function renderPdfCategoryActionBanner(catTitle, countInCat, themeObj) {
       return `
-        <div class="pdf-product-card-grid" style="border: 2px solid #0c2340; background: #f8fbfe;">
-          <div class="pdf-card-top-strip">
-            <span class="pdf-cat-chip-grid" style="background:#0c2340;">✓ आधिकारिक नेटसर्फ गारंटी</span>
-            <span class="pdf-pack-chip-grid" style="background:#fee2e2; color:#b91c1c; border-color:#fecaca; font-weight:900;">100% प्रामाणिक</span>
-          </div>
-          <div class="pdf-card-main-body" style="align-items:center;">
-            <div class="pdf-card-left-grid" style="justify-content: center; align-items: center; border-right: 1.5px dashed #cbdfe9;">
-              <div style="width: 76px; height: 76px; border-radius: 50%; background: #0c2340; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 4px 10px rgba(12,35,64,0.15);">
-                ${icon}
-              </div>
+        <div class="pdf-partial-banner" style="border-left: 5px solid ${themeObj.accentHex};">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1.5px solid #e2e8f0; padding-bottom:6px; margin-bottom:7px;">
+            <div>
+              <span style="display:inline-block; background:#0c2340; color:#ffffff; font-size:8.5px; font-weight:900; padding:2px 9px; border-radius:10px; margin-bottom:3px;">✓ श्रेणी पूर्ण विवरण व प्रमाणित गुणवत्ता</span>
+              <h4 style="margin:0; font-size:13.5px; font-weight:900; color:#0c2340;">${escapeHtml(catTitle)} — कुल ${countInCat} विशेष उत्पाद</h4>
             </div>
-            <div class="pdf-card-right-grid" style="justify-content: center; gap: 5px;">
-              <h4 class="pdf-product-title-grid" style="color: #0c2340; font-size: 15px;">${title}</h4>
-              <div class="pdf-card-desc-grid" style="color: #334155; font-size: 11px; line-height: 1.4;">
-                ${desc}
-              </div>
-              <div style="background: #ffffff; border: 1.5px solid #cbdfe9; border-radius: 7px; padding: 5px 10px; font-size: 11px; color: #0c2340; font-weight: 900; margin-top: 3px;">
-                📞 WhatsApp परामर्श: +91 ${escapeHtml(distPhone)}
-              </div>
+            <div style="text-align:right; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:9px; padding:5px 11px;">
+              <div style="font-size:8px; font-weight:800; color:#166534;">सीधा ऑर्डर व सही उपयोग सलाह:</div>
+              <div data-no-translate="1" style="font-size:13px; font-weight:900; color:#15803d;">📞 +91 ${escapeHtml(distPhone)}</div>
+              <div data-no-translate="1" style="font-size:8px; font-weight:800; color:#0c2340;">Share ID: ${escapeHtml(shareId)}</div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; font-size:9px; color:#334155;">
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px; padding:6px 8px;">
+              <strong style="color:#0c2340; display:block; margin-bottom:2px;">🔬 DSIR मान्यता प्राप्त R&D</strong>
+              <span>100% बायो-टेक्नोलॉजी, ISO व GMP मानकों पर आधारित इन-हाउस फॉर्मूलेशन।</span>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px; padding:6px 8px;">
+              <strong style="color:#0c2340; display:block; margin-bottom:2px;">🚚 सुरक्षित होम डिलीवरी</strong>
+              <span>सलाहकार मार्गदर्शन व मूल सील-पैक पैकिंग के साथ तेज़ और सुरक्षित डिलीवरी।</span>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px; padding:6px 8px;">
+              <strong style="color:#0c2340; display:block; margin-bottom:2px;">🤖 24×7 सखी AI मार्गदर्शन</strong>
+              <span>सही मात्रा व समय जानने हेतु आरोग्यम वेबसाइट या WhatsApp पर तुरंत पूछें।</span>
             </div>
           </div>
         </div>
       `;
     }
+
+    // Assemble dynamic sheet sequence (Master Cover -> Categories & Products -> Showcase Bridge -> Plan -> Guide -> Back Cover)
+    const sheetChunks = [];
+    let currentPageNo = 1;
+
+    if (includeMasterCover) {
+      sheetChunks.push(buildPdf3dCoverSheet('master', [], ctx, currentPageNo++, totalPages));
+    }
+
+    catGroups.forEach(group => {
+      const catThemeKey = PDF_COVER_THEMES[group.catId] ? group.catId : 'agri';
+      const themeObj = PDF_COVER_THEMES[catThemeKey] || PDF_COVER_THEMES.master;
+      sheetChunks.push(buildPdf3dCoverSheet(catThemeKey, [], ctx, currentPageNo++, totalPages));
+
+      const catBlurBgUrl = `${originUrl}/images/banners/catalog-3d/${themeObj.bgImg}`;
+      const catBgLayer = buildPdfBlurLayer(catBlurBgUrl, pdfWatermarkUrl, themeObj.tintRgba);
+      const catTitle = getTranslatedCategory(group.catId, langKey);
+
+      group.chunks.forEach((pageProds, chunkIdx) => {
+        const showActionBanner = pageProds.length <= 4;
+
+        sheetChunks.push(`
+          <div class="page-break pdf-page-wrap pdf-a4-sheet">
+            ${catBgLayer}
+            ${buildPdfRunningHeader(i18n.title, distName, distPhone, originUrl, i18n)}
+            <div class="pdf-cat-bar" style="border-left-color:${themeObj.accentHex};">
+              <span style="display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:800;">
+                <span>📑</span>
+                <span>${escapeHtml(i18n.categoryBannerPrefix || 'श्रेणी:')} ${escapeHtml(catTitle)}</span>
+              </span>
+              <span style="font-size:9px; font-weight:700; color:#cbd5e1;">
+                (${escapeHtml(i18n.pageLabel || 'पृष्ठ')} ${chunkIdx + 1} / ${group.chunks.length} • ${group.items.length} ${escapeHtml(i18n.productsCountSuffix || 'उत्पाद')})
+              </span>
+            </div>
+            <div class="pdf-grid-6 ${pageProds.length < 6 ? 'is-partial-page' : ''}">
+              ${pageProds.map(p => renderPdfGridProductCard(p)).join('')}
+              ${showActionBanner ? renderPdfCategoryActionBanner(catTitle, group.items.length, themeObj) : ''}
+            </div>
+            ${buildPdfRunningFooter(currentPageNo++, totalPages, i18n.genuineFooter, footerHelplineText, i18n)}
+          </div>
+        `);
+      });
+    });
+
+    if (includeMasterCover) {
+      sheetChunks.push(buildPdf3dCoverSheet('showcase', [], ctx, currentPageNo++, totalPages));
+    }
+
+    if (includePlanSection) {
+      sheetChunks.push(buildPdf3dCoverSheet('plan_only', [], ctx, currentPageNo++, totalPages));
+      sheetChunks.push(buildFourPagePlanSheets(ctx, currentPageNo, totalPages));
+      currentPageNo += 4;
+    }
+
+    if (includeGuideSection) {
+      sheetChunks.push(buildPdf3dCoverSheet('aarogyam_netsurf', [], ctx, currentPageNo++, totalPages));
+      sheetChunks.push(buildFourPageTechGuideSheets(ctx, currentPageNo, totalPages));
+      currentPageNo += 4;
+    }
+
+    sheetChunks.push(buildCommonBackCoverSheet(ctx, totalPages));
+    const assembledSheetsHtml = sheetChunks.join('\n');
 
     const htmlContent = `
       <!DOCTYPE html>
@@ -2378,6 +3355,54 @@
             break-after: page;
           }
 
+          .pdf-sheet-container {
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 6px 8px;
+          }
+
+          /* Soft Blurred Background & Watermark Layer Across Every PDF Page */
+          .pdf-a4-sheet {
+            position: relative !important;
+            overflow: hidden !important;
+          }
+          .pdf-bg-blur-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+          }
+          .pdf-bg-blur-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(10px) saturate(1.15);
+            -webkit-filter: blur(10px) saturate(1.15);
+            transform: scale(1.08);
+            opacity: 0.22;
+          }
+          .pdf-bg-soft-wash {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, rgba(237, 245, 252, 0.80) 0%, rgba(240, 253, 244, 0.74) 52%, rgba(239, 246, 255, 0.82) 100%);
+          }
+          .pdf-bg-watermark-logo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            max-width: 55%;
+            height: auto;
+            opacity: 0.05;
+            filter: blur(1px);
+          }
+          .pdf-fg-layer {
+            position: relative;
+            z-index: 2;
+          }
+
           /* Main Page Canvas: Glossy Light Blue */
           .pdf-page-wrap {
             height: 284mm;
@@ -2387,7 +3412,12 @@
             justify-content: space-between;
             background: #edf5fc;
             box-sizing: border-box;
-            padding: 2mm 0;
+            padding: 2mm 4px;
+            border-radius: 10px;
+          }
+          .pdf-page-wrap > *:not(.pdf-bg-blur-layer) {
+            position: relative;
+            z-index: 2;
           }
 
           /* Master Corporate Cover Outer Frame */
@@ -2404,6 +3434,8 @@
             box-sizing: border-box;
           }
           .cover-inner-frame {
+            position: relative;
+            overflow: hidden;
             border: 1.5px solid #0c2340;
             border-radius: 10px;
             padding: 16px 18px;
@@ -2413,6 +3445,130 @@
             justify-content: space-between;
             box-sizing: border-box;
             background: #edf5fc;
+          }
+          .cover-inner-frame > *:not(.pdf-bg-blur-layer) {
+            position: relative;
+            z-index: 2;
+          }
+
+          /* Force crisp A4 layout while capturing direct .pdf even on mobile screens */
+          body.is-pdf-capturing {
+            width: 794px !important;
+            min-width: 794px !important;
+            max-width: 794px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+          body.is-pdf-capturing .no-print {
+            display: none !important;
+          }
+          body.is-pdf-capturing .pdf-sheet-container {
+            width: 794px !important;
+            max-width: 794px !important;
+            padding: 4px !important;
+            margin: 0 !important;
+          }
+
+          /* Mobile-Responsive Screen Preview (Fixes squished 1-char text & oversized phone pill without affecting A4 Print/PDF) */
+          @media screen and (max-width: 899px) {
+            body:not(.is-pdf-capturing) .pdf-sheet-container {
+              max-width: 100%;
+              padding: 8px;
+            }
+            body:not(.is-pdf-capturing) .no-print {
+              flex-direction: column !important;
+              align-items: stretch !important;
+              gap: 8px !important;
+              padding: 10px 12px !important;
+            }
+            body:not(.is-pdf-capturing) .np-toolbar-actions {
+              display: grid !important;
+              grid-template-columns: 1fr 1fr !important;
+              gap: 6px !important;
+            }
+            body:not(.is-pdf-capturing) .np-toolbar-actions .np-btn-close-preview {
+              grid-column: 1 / -1;
+            }
+            body:not(.is-pdf-capturing) .pdf-page-wrap,
+            body:not(.is-pdf-capturing) .cover-outer-frame {
+              height: auto !important;
+              max-height: none !important;
+              margin-bottom: 14px;
+            }
+            body:not(.is-pdf-capturing) .cover-inner-frame {
+              height: auto !important;
+              padding: 12px !important;
+              gap: 10px;
+            }
+            body:not(.is-pdf-capturing) .running-header {
+              flex-wrap: wrap !important;
+              justify-content: center !important;
+              text-align: center !important;
+              gap: 8px !important;
+              padding: 8px 10px !important;
+            }
+            body:not(.is-pdf-capturing) .pdf-presenter-pill {
+              width: 100% !important;
+              padding: 6px 10px !important;
+            }
+            body:not(.is-pdf-capturing) .pdf-presenter-pill-phone {
+              font-size: 13.5px !important;
+            }
+            body:not(.is-pdf-capturing) .pdf-cat-bar,
+            body:not(.is-pdf-capturing) .running-footer,
+            body:not(.is-pdf-capturing) .presenter-platinum-card {
+              flex-wrap: wrap !important;
+              gap: 6px !important;
+              justify-content: center !important;
+              text-align: center !important;
+            }
+            body:not(.is-pdf-capturing) .pdf-grid-6 {
+              grid-template-columns: 1fr !important;
+              grid-template-rows: auto !important;
+              height: auto !important;
+              max-height: none !important;
+              overflow: visible !important;
+              gap: 12px !important;
+            }
+            body:not(.is-pdf-capturing) .pdf-product-card-grid {
+              height: auto !important;
+              max-height: none !important;
+              overflow: visible !important;
+              padding: 10px 12px !important;
+              gap: 8px !important;
+            }
+            body:not(.is-pdf-capturing) .pdf-card-main-body {
+              flex-direction: column !important;
+              overflow: visible !important;
+              gap: 10px !important;
+            }
+            body:not(.is-pdf-capturing) .pdf-card-left-grid {
+              width: 100% !important;
+              min-width: 0 !important;
+              max-width: 100% !important;
+              border-right: none !important;
+              border-bottom: 1.5px dashed #cbdfe9 !important;
+              padding-right: 0 !important;
+              padding-bottom: 10px !important;
+              gap: 6px !important;
+            }
+            body:not(.is-pdf-capturing) .pdf-card-img-box-grid {
+              width: 150px !important;
+              height: 150px !important;
+            }
+            body:not(.is-pdf-capturing) .pdf-card-right-grid {
+              width: 100% !important;
+              overflow: visible !important;
+              gap: 6px !important;
+            }
+            body:not(.is-pdf-capturing) .pdf-grid-5-resp,
+            body:not(.is-pdf-capturing) .pdf-grid-4-resp {
+              grid-template-columns: repeat(2, 1fr) !important;
+            }
+            body:not(.is-pdf-capturing) .pdf-grid-3-resp,
+            body:not(.is-pdf-capturing) .pdf-grid-2-resp {
+              grid-template-columns: 1fr !important;
+            }
           }
 
           /* Running Header */
@@ -2459,22 +3615,22 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             grid-template-rows: repeat(3, 78mm);
-            gap: 3mm 4mm;
-            height: 240mm;
-            max-height: 240mm;
+            gap: 2.5mm 3.5mm;
+            height: 239mm;
+            max-height: 239mm;
             overflow: hidden;
             margin: 2px 0 3px 0;
           }
 
-          /* Individual 2-Column Product Shelf Card - Executive Canva Magazine Architecture */
+          /* Individual 2-Column Product Shelf Card - Calibrated Zero-Clip Architecture */
           .pdf-product-card-grid {
-            background: #ffffff;
+            background: rgba(255, 255, 255, 0.95);
             border: 1.5px solid #cbd5e1;
             border-radius: 12px;
-            padding: 6px 9px;
+            padding: 5px 8px;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
             box-shadow: 0 4px 12px rgba(12, 35, 64, 0.07);
             box-sizing: border-box;
             break-inside: avoid !important;
@@ -2488,15 +3644,15 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 6px;
+            gap: 5px;
             border-bottom: 1px solid #f1f5f9;
-            padding-bottom: 4px;
+            padding-bottom: 3px;
             flex-shrink: 0;
           }
 
           .pdf-card-main-body {
             display: flex;
-            gap: 12px;
+            gap: 9px;
             flex: 1;
             min-height: 0;
             overflow: hidden;
@@ -2504,33 +3660,33 @@
           }
 
           .pdf-card-left-grid {
-            width: 142px;
-            min-width: 142px;
-            max-width: 142px;
+            width: 110px;
+            min-width: 110px;
+            max-width: 110px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            gap: 4px;
+            gap: 3px;
             flex-shrink: 0;
             border-right: 1.5px dashed #cbdfe9;
-            padding-right: 10px;
+            padding-right: 7px;
           }
 
           .pdf-card-img-box-grid {
-            width: 136px;
-            height: 136px;
+            width: 100px;
+            height: 112px;
             background: #ffffff;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            padding: 4px;
+            padding: 3px;
             box-sizing: border-box;
             flex-shrink: 0;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
           }
           .pdf-card-img-box-grid img {
             width: 100%;
@@ -2543,32 +3699,32 @@
             width: 100%;
             background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
             border: 1.5px solid #7f1d1d;
-            border-radius: 8px;
-            padding: 4px 2px;
+            border-radius: 7px;
+            padding: 3px 2px;
             box-sizing: border-box;
             flex-shrink: 0;
-            box-shadow: 0 3px 8px rgba(185,28,28,0.28);
+            box-shadow: 0 2px 6px rgba(185,28,28,0.25);
           }
           .pdf-offer-price-grid {
-            font-size: 24px;
+            font-size: 19px;
             font-weight: 900;
             color: #ffffff;
             display: block;
             line-height: 1.05;
-            letter-spacing: -0.5px;
+            letter-spacing: -0.4px;
           }
           .pdf-mrp-cross-grid {
-            font-size: 11px;
+            font-size: 10px;
             color: #fee2e2;
             text-decoration: line-through;
             font-weight: 700;
           }
           .pdf-discount-badge-grid {
-            font-size: 9.5px;
+            font-size: 8.5px;
             font-weight: 900;
             background: #ffffff;
             color: #b91c1c;
-            padding: 1px 6px;
+            padding: 1px 5px;
             border-radius: 4px;
             display: inline-block;
           }
@@ -2576,10 +3732,10 @@
             background: #f0fdf4;
             color: #166534;
             border: 1.5px solid #bbf7d0;
-            font-size: 9.5px;
+            font-size: 8.6px;
             font-weight: 800;
-            border-radius: 6px;
-            padding: 3px 4px;
+            border-radius: 5px;
+            padding: 2.5px 3px;
             text-align: center;
             width: 100%;
             box-sizing: border-box;
@@ -2590,32 +3746,53 @@
             min-width: 0;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            justify-content: flex-start;
             gap: 3px;
             overflow: hidden;
-            padding-left: 2px;
+            padding-left: 1px;
+          }
+          .pdf-benefit-ribbon {
+            font-size: 8.4px;
+            font-weight: 800;
+            color: #0f172a;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            padding: 1.5px 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+          .pdf-card-prec-note {
+            font-size: 7.9px;
+            line-height: 1.18;
+            color: #991b1b;
+            background: #fff5f5;
+            border-left: 2.5px solid #ef4444;
+            border-radius: 3px;
+            padding: 2px 5px;
           }
           .pdf-product-title-grid {
-            font-size: 16px;
+            font-size: 13px;
             font-weight: 900;
             color: #0c2340;
             margin: 0;
-            line-height: 1.22;
+            line-height: 1.18;
             letter-spacing: -0.2px;
           }
           .pdf-cat-chip-grid {
-            font-size: 10px;
+            font-size: 9px;
             font-weight: 800;
-            padding: 2.5px 9px;
+            padding: 2px 8px;
             border-radius: 6px;
             background: #0c2340;
             color: #ffffff;
             white-space: nowrap;
           }
           .pdf-pack-chip-grid {
-            font-size: 10px;
+            font-size: 9px;
             font-weight: 800;
-            padding: 2.5px 9px;
+            padding: 2px 7px;
             border-radius: 6px;
             background: #eff6ff;
             color: #1e40af;
@@ -2623,33 +3800,19 @@
             white-space: nowrap;
           }
           .pdf-card-desc-grid {
-            font-size: 11.8px;
+            font-size: 9.2px;
             font-weight: 600;
             color: #334155;
-            line-height: 1.35;
+            line-height: 1.26;
             margin: 0;
-          }
-          .pdf-card-benefits-grid {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 3px 6px;
-          }
-          .pdf-benefit-item {
-            font-size: 10px;
-            color: #0f172a;
-            font-weight: 700;
           }
           .pdf-card-box-grid {
             background: #f0fdf4;
-            border-left: 3.5px solid #16a34a;
-            border-radius: 5px;
-            padding: 3.5px 8px;
-            font-size: 10.8px;
-            line-height: 1.30;
+            border-left: 3px solid #16a34a;
+            border-radius: 4px;
+            padding: 2.5px 6px;
+            font-size: 8.6px;
+            line-height: 1.22;
             color: #14532d;
             font-weight: 600;
           }
@@ -2658,22 +3821,364 @@
             background: #fefce8;
             color: #78350f;
           }
+          .pdf-partial-banner {
+            grid-column: 1 / -1;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px 14px;
+            box-shadow: 0 6px 18px rgba(12, 35, 64, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 78mm;
+            max-height: 78mm;
+            box-sizing: border-box;
+          }
+          .is-dense-card .pdf-product-title-grid { font-size: 12.2px; }
+          .is-dense-card .pdf-card-desc-grid { font-size: 8.4px; line-height: 1.2; }
+          .is-dense-card .pdf-card-box-grid { font-size: 8px; line-height: 1.18; padding: 2px 5px; }
           .pdf-card-trust-strip {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             flex-wrap: wrap;
+            margin-top: auto;
             padding-top: 2px;
           }
           .pdf-trust-pill {
-            font-size: 9.5px;
+            font-size: 8.2px;
             font-weight: 800;
             color: #0369a1;
             background: #f0f9ff;
             border: 1px solid #bae6fd;
             border-radius: 4px;
-            padding: 2px 7px;
+            padding: 1.5px 6px;
             white-space: nowrap;
+          }
+
+          /* FULL-BLEED POSTER COVER ARCHITECTURE */
+          .pdf-3d-cover-sheet {
+            position: relative !important;
+            height: 284mm;
+            max-height: 284mm;
+            border-radius: 14px;
+            overflow: hidden !important;
+            border: 3px solid #0c2340;
+            background: #0b162c;
+            box-sizing: border-box;
+          }
+          .pdf-poster-cover-sheet {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+          }
+          .pdf-poster-aura {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(18px) saturate(1.2);
+            -webkit-filter: blur(18px) saturate(1.2);
+            transform: scale(1.12);
+            opacity: 0.72;
+            z-index: 0;
+          }
+          .pdf-poster-aura-scrim {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(6,15,34,0.22) 0%, rgba(6,15,34,0.35) 100%);
+            z-index: 1;
+          }
+          .pdf-poster-stage {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            box-sizing: border-box;
+          }
+          .pdf-poster-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 9px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+          }
+          .pdf-poster-presenter-footer {
+            position: relative;
+            z-index: 3;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-bottom: none !important;
+            padding: 8px 16px !important;
+          }
+          @media screen and (max-width: 899px) {
+            body:not(.is-pdf-capturing) .pdf-poster-stage { padding: 4px; height: auto !important; }
+            body:not(.is-pdf-capturing) .pdf-poster-img { height: auto !important; max-height: 75vh; }
+          }
+          .pdf-3d-bg-stage {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+          }
+          .pdf-3d-scrim {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(6, 15, 34, 0.72) 0%, rgba(6, 15, 34, 0.36) 38%, rgba(6, 15, 34, 0.16) 68%, rgba(6, 15, 34, 0.88) 100%);
+            z-index: 1;
+          }
+          .pdf-3d-cover-inner {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+          }
+          .pdf-3d-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 20, 42, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 8px 12px;
+          }
+          .pdf-3d-hero-head {
+            text-align: center;
+            padding: 4px 10px;
+          }
+          .pdf-3d-badge {
+            display: inline-block;
+            background: rgba(15, 23, 42, 0.85);
+            color: #fde68a;
+            border: 1.5px solid #facc15;
+            font-size: 9.5px;
+            font-weight: 900;
+            padding: 4px 14px;
+            border-radius: 20px;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+          }
+          .pdf-3d-title {
+            font-size: 23px;
+            font-weight: 900;
+            color: #ffffff;
+            margin: 0 0 6px 0;
+            line-height: 1.22;
+            text-shadow: 0 3px 14px rgba(0, 0, 0, 0.65);
+          }
+          .pdf-3d-subtitle {
+            font-size: 11px;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin: 0 auto 10px auto;
+            max-width: 92%;
+            line-height: 1.42;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+          }
+          .pdf-3d-pillars-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+          }
+          .pdf-3d-pillar-chip {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            font-size: 9.2px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 16px;
+          }
+          .pdf-3d-podium-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 8px 0 6px 0;
+            min-height: 0;
+          }
+          .pdf-3d-bottles-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            width: 100%;
+            gap: 4px;
+            padding: 0 8px;
+          }
+          .pdf-3d-bottle-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            flex: 1;
+            max-width: 138px;
+          }
+          .pdf-3d-bottle-img {
+            object-fit: contain;
+            filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55));
+            transition: transform 0.2s ease;
+          }
+          .slot-c { z-index: 5; transform: scale(1.06); }
+          .slot-c .pdf-3d-bottle-img { height: 210px; max-width: 135px; }
+          .slot-il, .slot-ir { z-index: 4; margin: 0 -6px; }
+          .slot-il .pdf-3d-bottle-img, .slot-ir .pdf-3d-bottle-img { height: 174px; max-width: 118px; }
+          .slot-ol, .slot-or { z-index: 3; margin: 0 -10px; }
+          .slot-ol .pdf-3d-bottle-img, .slot-or .pdf-3d-bottle-img { height: 146px; max-width: 102px; }
+          .pdf-3d-bottle-shadow {
+            width: 78%;
+            height: 11px;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0) 72%);
+            margin-top: -5px;
+          }
+          .pdf-3d-bottle-tag {
+            margin-top: 3px;
+            background: rgba(12, 23, 48, 0.84);
+            color: #ffffff;
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            font-size: 8px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 10px;
+            white-space: nowrap;
+            max-width: 115px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+          .pdf-3d-stage-glaze {
+            margin-top: 6px;
+            background: rgba(250, 204, 21, 0.16);
+            border: 1px solid rgba(250, 204, 21, 0.5);
+            color: #fef08a;
+            font-size: 9px;
+            font-weight: 900;
+            padding: 3px 14px;
+            border-radius: 14px;
+          }
+          .pdf-3d-feature-stage {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            align-content: center;
+            padding: 16px 8px;
+          }
+          .pdf-3d-stage-card {
+            background: rgba(12, 24, 52, 0.80);
+            border: 1.5px solid rgba(250, 204, 21, 0.55);
+            border-radius: 12px;
+            padding: 16px 14px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+          }
+          .pdf-3d-stage-num {
+            background: #facc15;
+            color: #0c2340;
+            font-weight: 900;
+            font-size: 13px;
+            padding: 5px 9px;
+            border-radius: 8px;
+          }
+          .pdf-3d-presenter-bar {
+            background: linear-gradient(135deg, rgba(12,35,64,0.92) 0%, rgba(15,23,42,0.96) 100%);
+            border: 2px solid #facc15;
+            border-radius: 12px;
+            padding: 11px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+          }
+          .pdf-guide-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.93);
+            border: 2px solid #0c2340;
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin: 3px 0;
+            gap: 9px;
+          }
+          .pdf-guide-box {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-left: 5px solid #0c2340;
+            border-radius: 10px;
+            padding: 10px 13px;
+          }
+          .pdf-guide-box h3 {
+            margin: 0 0 5px 0;
+            font-size: 13px;
+            font-weight: 900;
+            color: #0c2340;
+          }
+          .pdf-guide-box p {
+            margin: 0 0 4px 0;
+            font-size: 10.3px;
+            color: #334155;
+            line-height: 1.42;
+          }
+          .pdf-guide-box p:last-child { margin-bottom: 0; }
+          .pdf-guide-box code {
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-weight: 800;
+          }
+          .pdf-pillar-card {
+            background: #edf5fc;
+            border-left: 4px solid #0c2340;
+            border-radius: 7px;
+            padding: 9px 11px;
+          }
+          .pdf-pillar-card strong { font-size: 11.5px; color: #0c2340; display: block; margin-bottom: 2px; }
+          .pdf-pillar-card span { font-size: 9.6px; color: #334155; line-height: 1.35; display: block; }
+          .pdf-rank-chip {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 7px;
+            padding: 6px 4px;
+            font-weight: 900;
+            color: #0c2340;
+          }
+          .pdf-rank-chip small { font-weight: 700; color: #64748b; font-size: 8px; }
+          .pdf-back-seal {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(250,204,21,0.5);
+            color: #ffffff;
+            border-radius: 9px;
+            padding: 8px 4px;
+            font-size: 10.5px;
+            font-weight: 900;
+          }
+          .pdf-back-seal small { color: #fde68a; font-size: 8.2px; font-weight: 700; }
+          @media screen and (max-width: 899px) {
+            body:not(.is-pdf-capturing) .pdf-3d-cover-sheet { height: auto !important; max-height: none !important; margin-bottom: 14px; }
+            body:not(.is-pdf-capturing) .pdf-3d-title { font-size: 18px !important; }
+            body:not(.is-pdf-capturing) .pdf-3d-bottles-row { flex-wrap: wrap !important; gap: 8px !important; }
+            body:not(.is-pdf-capturing) .pdf-3d-bottle-slot { max-width: 44% !important; margin: 0 !important; transform: none !important; }
+            body:not(.is-pdf-capturing) .pdf-3d-bottle-img { height: 110px !important; max-width: 90px !important; }
           }
 
           /* Running Header & Footer Font Increases */
@@ -2819,473 +4324,394 @@
           <div style="display:flex; align-items:center; gap:12px;">
             <span style="font-size:24px;">📥</span>
             <div>
-              <strong style="font-size:14px; display:block;">${escapeHtml(i18n.title)} (${prodsToPrint.length} ${escapeHtml(i18n.productsCountSuffix || 'उत्पाद')})</strong>
-              <span style="font-size:11px; color:#cbd5e1;">2-कॉलम 6-उत्पाद ग्रिड • पूर्ण प्रोडक्ट फिलॉसफी व बिज़नेस प्लान शामिल</span>
+              <strong style="font-size:14px; display:block;">${escapeHtml(i18n.title)} (<span data-no-translate="1">${prodsToPrint.length}</span> ${escapeHtml(i18n.productsCountSuffix || 'उत्पाद')})</strong>
+              <span style="font-size:11px; color:#cbd5e1;">पर्सनलाइज़्ड: <strong data-no-translate="1" style="color:#ffffff;">${escapeHtml(distName)} (+91 ${escapeHtml(distPhone)})</strong></span>
             </div>
           </div>
-          <div style="display:flex; gap:10px;">
-            <button type="button" onclick="window.print()" style="background:#b91c1c; color:#fff; border:none; padding:9px 20px; border-radius:20px; font-weight:800; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 3px 10px rgba(185,28,28,0.4);">
-              📥 PDF डाउनलोड / प्रिंट करें
+          <div class="np-toolbar-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnDirectPdfDownload" onclick="window.downloadDirectNetsurfPdf()" style="background:linear-gradient(135deg,#16a34a,#059669); color:#fff; border:none; padding:9px 16px; border-radius:20px; font-weight:800; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 3px 10px rgba(22,163,74,0.4);">
+              📥 सीधे PDF डाउनलोड करें
             </button>
-            <button type="button" onclick="window.close()" style="background:#1e293b; color:#cbd5e1; border:none; padding:9px 16px; border-radius:20px; font-weight:700; font-size:12px; cursor:pointer;">
+            <button type="button" onclick="window.print()" style="background:#b91c1c; color:#fff; border:none; padding:9px 16px; border-radius:20px; font-weight:800; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 3px 10px rgba(185,28,28,0.4);">
+              🖨️ प्रिंट / सेव करें
+            </button>
+            <button type="button" class="np-btn-close-preview" onclick="window.close()" style="background:#1e293b; color:#cbd5e1; border:none; padding:9px 14px; border-radius:20px; font-weight:700; font-size:12px; cursor:pointer;">
               ✕ बंद करें
             </button>
           </div>
         </div>
 
-        <div style="padding: 6px 8px;">
-
-          <!-- ================= PAGE 1: GRAND CORPORATE COVER ================= -->
-          <div class="page-break">
-            <div class="cover-outer-frame">
-              <div class="cover-inner-frame">
-
-                <!-- Header: Aarogyam India & Official Netsurf Logo -->
-                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0c2340; padding-bottom: 8px;">
-                  <div style="display: flex; align-items: center; gap: 10px;">
-                    <img src="https://aarogyamindia.online/images/logo/logo.png" style="height: 46px; width: auto;" alt="Aarogyam India" onerror="this.src='/images/logo/logo.png'">
-                    <div>
-                      <h1 style="font-size: 21px; font-weight: 900; color: #0c2340; margin: 0; letter-spacing: -0.5px;">AAROGYAM INDIA</h1>
-                      <span style="font-size: 9.5px; font-weight: 800; color: #b91c1c; letter-spacing: 0.8px;">NATIONAL DIRECT HEALTH & AGRI NETWORK</span>
-                    </div>
-                  </div>
-
-                  <div style="display: flex; align-items: center; gap: 8px;">
-                    <div style="text-align: right;">
-                      <span style="font-size: 8px; font-weight: 800; color: #0c2340; letter-spacing: 0.5px; text-transform: uppercase;">${escapeHtml(i18n.officialPartner)}</span>
-                      <div style="font-size: 12px; font-weight: 900; color: #b91c1c;">NETSURF DIRECT</div>
-                    </div>
-                    <img src="https://aarogyamindia.online/images/logo/netsurf-logo.png" style="height: 42px; width: 42px; object-fit: contain; border-radius: 6px; border: 1.5px solid #0c2340;" alt="Netsurf" onerror="this.src='/images/logo/netsurf-logo.png'">
-                  </div>
-                </div>
-
-                <!-- Grand Netsurf Hero Branding Card with Slogan: सेहत, बरकत, मुस्कुराहट -->
-                <div class="netsurf-grand-brand-card">
-                  <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 4px;">
-                    <img src="https://aarogyamindia.online/images/logo/netsurf-sehat-barkat.png" style="height: 64px; max-width: 290px; object-fit: contain;" alt="Netsurf Direct - सेहत, बरकत, मुस्कुराहट" onerror="this.style.display='none';">
-                  </div>
-                  <div class="netsurf-slogan-title">
-                    ✨ ${escapeHtml(i18n.slogan || 'सेहत • बरकत • मुस्कुराहट')} ✨
-                  </div>
-                  <div class="netsurf-slogan-tagline">
-                    ${escapeHtml(i18n.sloganTagline || '26 वर्षों का अटूट विश्वास • DSIR मान्यता प्राप्त इन-हाउस R&D केंद्र (सन 2000 से स्थापित)')}
-                  </div>
-                  <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
-                    <span style="background: #edf5fc; border: 1px solid #0c2340; font-size: 8.5px; font-weight: 800; color: #0c2340; padding: 3px 10px; border-radius: 6px;">
-                      🏛️ DSIR Recognized In-House R&D
-                    </span>
-                    <span style="background: #edf5fc; border: 1px solid #0c2340; font-size: 8.5px; font-weight: 800; color: #b91c1c; padding: 3px 10px; border-radius: 6px;">
-                      🌿 100% Bio-Technology & Organic
-                    </span>
-                    <span style="background: #edf5fc; border: 1px solid #0c2340; font-size: 8.5px; font-weight: 800; color: #0c2340; padding: 3px 10px; border-radius: 6px;">
-                      👥 2.5 Million+ Satisfied Families
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Main Hero Plaque -->
-                <div class="cover-hero-card">
-                  <div class="cover-badge-pill">${i18n.coverBadge}</div>
-                  <h2 class="cover-title-text">${i18n.title}</h2>
-                  <p class="cover-subtitle-text">${i18n.subtitle}</p>
-                  <div style="margin-top: 6px; display: flex; justify-content: center; gap: 16px; font-size: 10px; color: #edf5fc; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 6px;">
-                    <span>📅 ${i18n.dateLabel} <strong style="color: #ffffff;">${todayDate}</strong></span>
-                    <span>📦 ${i18n.totalProductsLabel} <strong style="color: #ffffff;">${prodsToPrint.length}</strong></span>
-                    <span>🌐 <strong>7-Language Certified</strong></span>
-                  </div>
-                </div>
-
-                <!-- Corporate Credibility Box -->
-                <div style="background: #ffffff; border: 1.5px solid #d4e5f2; border-left: 5px solid #0c2340; border-radius: 10px; padding: 10px 14px; margin: 4px 0;">
-                  <h3 style="font-size: 11.5px; font-weight: 800; color: #0c2340; margin: 0 0 3px 0;">
-                    🏢 ${i18n.coverCompanyTitle}
-                  </h3>
-                  <p style="font-size: 9.2px; color: #334155; line-height: 1.42; margin: 0 0 5px 0;">
-                    ${i18n.coverCompanyDesc}
-                  </p>
-                  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <span style="background: #edf5fc; border: 1px solid #cbdfe9; font-size: 8.5px; font-weight: 700; color: #0c2340; padding: 2px 7px; border-radius: 4px;">
-                      🏛️ 26 Years Corporate Trust
-                    </span>
-                    <span style="background: #edf5fc; border: 1px solid #cbdfe9; font-size: 8.5px; font-weight: 700; color: #b91c1c; padding: 2px 7px; border-radius: 4px;">
-                      🔬 In-House DSIR Recognized R&D
-                    </span>
-                    <span style="background: #edf5fc; border: 1px solid #cbdfe9; font-size: 8.5px; font-weight: 700; color: #0c2340; padding: 2px 7px; border-radius: 4px;">
-                      🇮🇳 Direct Selling Rules 2021 Compliant
-                    </span>
-                  </div>
-                </div>
-
-                <!-- 5-Category Executive Colorful KPI Cards -->
-                <div style="background: #ffffff; border: 2px solid #0c2340; border-radius: 12px; padding: 10px 14px; margin: 6px 0; box-shadow: 0 4px 12px rgba(12,35,64,0.06);">
-                  <div style="font-size: 13px; font-weight: 900; color: #0c2340; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
-                    <span>🌱 ${i18n.categoryIntroTitle}</span>
-                    <span style="font-size: 10px; font-weight: 800; color: #b91c1c;">5 प्रमुख वैज्ञानिक श्रेणियां</span>
-                  </div>
-                  <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; text-align: center;">
-                    <div style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; border-radius: 10px; padding: 10px 4px; box-shadow: 0 4px 10px rgba(5,150,105,0.25);">
-                      <div style="font-size: 20px; line-height: 1;">🌾</div>
-                      <strong style="font-size: 11.5px; display: block; margin-top: 4px; color: #ffffff;">Biofit Agri</strong>
-                      <span style="font-size: 8.5px; color: #a7f3d0; font-weight: 700; display: block;">जैविक कृषि</span>
-                    </div>
-                    <div style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: #ffffff; border-radius: 10px; padding: 10px 4px; box-shadow: 0 4px 10px rgba(217,119,6,0.25);">
-                      <div style="font-size: 20px; line-height: 1;">🐄</div>
-                      <strong style="font-size: 11.5px; display: block; margin-top: 4px; color: #ffffff;">Cattle Care</strong>
-                      <span style="font-size: 8.5px; color: #fde68a; font-weight: 700; display: block;">पशु पोषण व डेयरी</span>
-                    </div>
-                    <div style="background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); color: #ffffff; border-radius: 10px; padding: 10px 4px; box-shadow: 0 4px 10px rgba(225,29,72,0.25);">
-                      <div style="font-size: 20px; line-height: 1;">❤️</div>
-                      <strong style="font-size: 11.5px; display: block; margin-top: 4px; color: #ffffff;">Naturamore</strong>
-                      <span style="font-size: 8.5px; color: #fecdd3; font-weight: 700; display: block;">स्वास्थ्य पोषण</span>
-                    </div>
-                    <div style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: #ffffff; border-radius: 10px; padding: 10px 4px; box-shadow: 0 4px 10px rgba(13,148,136,0.25);">
-                      <div style="font-size: 20px; line-height: 1;">🌿</div>
-                      <strong style="font-size: 11.5px; display: block; margin-top: 4px; color: #ffffff;">Herbs & More</strong>
-                      <span style="font-size: 8.5px; color: #99f6e4; font-weight: 700; display: block;">पर्सनल केयर</span>
-                    </div>
-                    <div style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border-radius: 10px; padding: 10px 4px; box-shadow: 0 4px 10px rgba(37,99,235,0.25);">
-                      <div style="font-size: 20px; line-height: 1;">🏡</div>
-                      <strong style="font-size: 11.5px; display: block; margin-top: 4px; color: #ffffff;">Clean & More</strong>
-                      <span style="font-size: 8.5px; color: #bfdbfe; font-weight: 700; display: block;">इको होम केयर</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Platinum Presenter Business Card on Cover -->
-                <div class="presenter-platinum-card">
-                  <div>
-                    <span style="font-size: 8.5px; font-weight: 800; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px;">${i18n.distributorTitle}</span>
-                    <div style="font-size: 15px; font-weight: 900; color: #ffffff; margin-top: 2px;">${escapeHtml(distName)}</div>
-                    <div style="font-size: 13px; font-weight: 900; color: #fca5a5; margin-top: 2px;">${i18n.phoneWaLabel} +91 ${escapeHtml(distPhone)}</div>
-                  </div>
-                  <div style="text-align: right;">
-                    <span style="font-size: 8.5px; color: #cbd5e1;">${i18n.helplineLabel}</span>
-                    <strong style="display: block; font-size: 12px; color: #ffffff;">+91 79744 22572</strong>
-                    <span style="font-size: 8.5px; color: #cbd5e1;">www.aarogyamindia.online</span>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </div>
-
-          <!-- ================= 2-COLUMN GRID PRODUCT PAGES (6 Products Per Page) ================= -->
-          ${productPages.map((pageProds, pageIdx) => {
-      const catsOnPage = [...new Set(pageProds.map(p => getTranslatedCategory(p.category, langKey)))];
-      const fillerCount = 6 - pageProds.length;
-      const fillers = [];
-
-      if (fillerCount > 0) {
-        const fillerData = [
-          { title: 'DSIR शोध व गुणवत्ता', icon: '🔬', desc: 'भारत सरकार मान्यता प्राप्त इन-हाउस R&D केंद्र द्वारा 100% बायो-टेक्नोलॉजी आधारित प्रामाणिक फॉर्मूलेशन।' },
-          { title: 'घर-घर सुरक्षित डिलीवरी', icon: '🚚', desc: 'सीधे कंपनी से मूल सील-पैक उत्पाद सुरक्षित होम डिलीवरी व संपूर्ण सलाहकार मार्गदर्शन के साथ उपलब्ध।' },
-          { title: '24×7 कस्टमर सपोर्ट', icon: '📞', desc: 'उत्पाद खुराक, फसल सुरक्षा या पशु पोषण सलाह हेतु सीधे हमारे अधिकृत केंद्र से संपर्क करें।' }
-        ];
-        for (let f = 0; f < fillerCount; f++) {
-          const item = fillerData[f % fillerData.length];
-          fillers.push(renderPdfQualityGuaranteeFiller(item.title, item.icon, item.desc));
-        }
-      }
-
-      return `
-              <div class="page-break pdf-page-wrap">
-
-                <!-- Running Header -->
-                <div class="running-header">
-                  <div style="display: flex; align-items: center; gap: 8px;">
-                    <img src="https://aarogyamindia.online/images/logo/logo.png" style="height: 30px; width: auto;" alt="Aarogyam India" onerror="this.src='/images/logo/logo.png'">
-                    <div>
-                      <strong style="font-size: 12.5px; color: #0c2340; display: block; line-height: 1.1;">AAROGYAM INDIA</strong>
-                      <span style="font-size: 9.5px; font-weight: 700; color: #b91c1c;">${escapeHtml(i18n.title)}</span>
-                    </div>
-                  </div>
-
-                  <div style="text-align: center; background: #f0fdf4; border: 2.5px solid #16a34a; border-radius: 9px; padding: 4px 18px; box-shadow: 0 2px 6px rgba(22,163,74,0.15);">
-                    <span style="font-size: 10px; color: #166534; font-weight:700;">${escapeHtml(i18n.presentedByHeader)} <strong style="color: #0c2340; font-size: 12px;">${escapeHtml(distName)}</strong></span>
-                    <span style="display: block; font-size: 16.5px; color: #15803d; font-weight: 900; letter-spacing: 0.6px;">📞 WhatsApp / कॉल: +91 ${escapeHtml(distPhone)}</span>
-                  </div>
-
-                  <div style="display: flex; align-items: center; gap: 6px;">
-                    <div style="text-align: right;">
-                      <span style="font-size: 7.5px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; display: block;">${escapeHtml(i18n.officialPartner)}</span>
-                      <strong style="font-size: 10px; font-weight: 900; color: #b91c1c;">NETSURF DIRECT</strong>
-                    </div>
-                    <img src="https://aarogyamindia.online/images/logo/netsurf-logo.png" style="height: 28px; width: 28px; object-fit: contain; border-radius: 4px; border: 1px solid #cbd5e1;" alt="Netsurf" onerror="this.src='/images/logo/netsurf-logo.png'">
-                  </div>
-                </div>
-
-                <!-- Category Header Bar -->
-                <div class="pdf-cat-bar">
-                  <span style="display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800;">
-                    <span>📑</span>
-                    <span>${i18n.categoryBannerPrefix || 'श्रेणी:'} ${escapeHtml(catsOnPage.join(' • '))}</span>
-                  </span>
-                  <span style="font-size: 9px; font-weight: 700; color: #cbd5e1;">
-                    (${i18n.pageLabel || 'पृष्ठ'} ${pageIdx + 1} / ${totalProductPages} • 6 ${i18n.productsCountSuffix || 'उत्पाद स्लॉट'})
-                  </span>
-                </div>
-
-                <!-- 2-Column Grid (6 Products) -->
-                <div class="pdf-grid-6">
-                  ${pageProds.map(p => renderPdfGridProductCard(p)).join('')}
-                  ${fillers.join('')}
-                </div>
-
-                <!-- Running Footer -->
-                <div class="running-footer" style="font-size: 10.5px; font-weight: 800; border-top: 2px solid #0c2340; padding-top: 5px;">
-                  <span>📄 ${i18n.pageLabel || 'पृष्ठ'} ${pageIdx + 2} / ${totalPages}</span>
-                  <span style="color: #0c2340; font-weight: 800;">🛡️ ${i18n.genuineFooter}</span>
-                  <span style="font-size: 12.5px; font-weight: 900; color: #b91c1c;">📞 24x7 हेल्पलाइन: +91 ${escapeHtml(distPhone)}</span>
-                </div>
-              </div>
-            `;
-    }).join('')}
-
-          <!-- ================= PAGE A: PRODUCT PHILOSOPHY, R&D & ZERO EGRESS FAMILY PROTECTION (PAGE 9) ================= -->
-          <div class="page-break pdf-page-wrap">
-            <div class="running-header">
-              <div style="display: flex; align-items: center; gap: 10px;">
-                <img src="https://aarogyamindia.online/images/logo/logo.png" style="height: 34px; width: auto;" alt="Aarogyam India" onerror="this.src='/images/logo/logo.png'">
-                <div>
-                  <strong style="font-size: 14px; color: #0c2340; display: block; line-height: 1.1;">AAROGYAM INDIA</strong>
-                  <span style="font-size: 10.5px; font-weight: 700; color: #b91c1c;">${planI18n.headerSub9}</span>
-                </div>
-              </div>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <strong style="font-size: 11px; font-weight: 900; color: #b91c1c;">NETSURF DIRECT</strong>
-                <img src="https://aarogyamindia.online/images/logo/netsurf-logo.png" style="height: 32px; width: 32px; object-fit: contain; border-radius: 4px; border: 1px solid #cbd5e1;" alt="Netsurf">
-              </div>
-            </div>
-
-            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; border: 2px solid #0c2340; border-radius: 12px; padding: 14px 18px; margin: 4px 0; gap: 10px;">
-              <!-- Section 1: 26 Years Scientific Heritage & 4 Research Pillars -->
-              <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0c2340; padding-bottom: 5px; margin-bottom: 8px;">
-                  <h2 style="font-size: 17px; font-weight: 900; color: #0c2340; margin: 0;">🔬 ${planI18n.sec1Title}</h2>
-                  <span style="background: #b91c1c; color: #fff; font-size: 9.5px; font-weight: 800; padding: 3px 10px; border-radius: 10px;">100% ORGANIC & BIOTECH</span>
-                </div>
-                <p style="font-size: 11px; color: #334155; line-height: 1.45; margin: 0 0 10px 0;">
-                  ${planI18n.sec1Desc}
-                </p>
-
-                <!-- 4 Research Pillars -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
-                  <div style="background: #edf5fc; border-left: 4px solid #0c2340; border-radius: 7px; padding: 8px 10px;">
-                    <strong style="font-size: 12px; color: #0c2340; display: block;">🏛️ ${planI18n.pillar1Title}</strong>
-                    <span style="font-size: 9.8px; color: #334155; line-height: 1.35; display: block; margin-top: 2px;">${planI18n.pillar1Desc}</span>
-                  </div>
-                  <div style="background: #edf5fc; border-left: 4px solid #b91c1c; border-radius: 7px; padding: 8px 10px;">
-                    <strong style="font-size: 12px; color: #b91c1c; display: block;">🌿 ${planI18n.pillar2Title}</strong>
-                    <span style="font-size: 9.8px; color: #334155; line-height: 1.35; display: block; margin-top: 2px;">${planI18n.pillar2Desc}</span>
-                  </div>
-                  <div style="background: #edf5fc; border-left: 4px solid #0c2340; border-radius: 7px; padding: 8px 10px;">
-                    <strong style="font-size: 12px; color: #0c2340; display: block;">🏭 ${planI18n.pillar3Title}</strong>
-                    <span style="font-size: 9.8px; color: #334155; line-height: 1.35; display: block; margin-top: 2px;">${planI18n.pillar3Desc}</span>
-                  </div>
-                  <div style="background: #edf5fc; border-left: 4px solid #b91c1c; border-radius: 7px; padding: 8px 10px;">
-                    <strong style="font-size: 12px; color: #b91c1c; display: block;">👥 ${planI18n.pillar4Title}</strong>
-                    <span style="font-size: 9.8px; color: #334155; line-height: 1.35; display: block; margin-top: 2px;">${planI18n.pillar4Desc}</span>
-                  </div>
-                </div>
-
-                <!-- Division Summaries -->
-                <div style="border: 1.5px solid #cbdfe9; border-radius: 8px; padding: 8px 12px; background: #f8fbfe;">
-                  <strong style="font-size: 12px; color: #0c2340; display: block; margin-bottom: 5px;">📋 ${planI18n.divHeader}</strong>
-                  <div style="display: flex; flex-direction: column; gap: 4px; font-size: 10.2px; color: #334155; line-height: 1.35;">
-                    <div><strong>🌾 Biofit Agriculture:</strong> ${planI18n.divAgri}</div>
-                    <div><strong>🐄 Pet-Vet Cattle Care:</strong> ${planI18n.divCattle}</div>
-                    <div><strong>❤️ Naturamore Nutraceuticals:</strong> ${planI18n.divHealth}</div>
-                    <div><strong>🌿 Herbs & More & Clean & More:</strong> ${planI18n.divHerbs}</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Section 2: Zero Egress Formula -->
-              <div style="background: #0c2340; color: #ffffff; border-radius: 10px; padding: 10px 14px; border-left: 5px solid #b91c1c;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <h3 style="font-size: 14.5px; font-weight: 900; margin: 0; color: #ffffff;">🛡️ ${planI18n.sec2Title}</h3>
-                  <span style="background: #b91c1c; font-size: 9px; font-weight: 900; padding: 2.5px 9px; border-radius: 10px;">${planI18n.sec2Badge}</span>
-                </div>
-                <p style="font-size: 10.5px; color: #edf5fc; margin: 4px 0 7px 0; line-height: 1.38;">
-                  ${planI18n.sec2Desc}
-                </p>
-                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; font-size: 10px;">
-                  <div style="background: rgba(255,255,255,0.12); padding: 5px; border-radius: 6px;"><strong style="font-size:11px;">${planI18n.pillDemotion}</strong><br>${planI18n.pillDemotionSub}</div>
-                  <div style="background: rgba(255,255,255,0.12); padding: 5px; border-radius: 6px;"><strong style="font-size:11px;">${planI18n.pillCarry}</strong><br>${planI18n.pillCarrySub}</div>
-                  <div style="background: rgba(255,255,255,0.12); padding: 5px; border-radius: 6px;"><strong style="font-size:11px;">${planI18n.pillStock}</strong><br>${planI18n.pillStockSub}</div>
-                  <div style="background: rgba(255,255,255,0.12); padding: 5px; border-radius: 6px;"><strong style="font-size:11px;">${planI18n.pillAuto}</strong><br>${planI18n.pillAutoSub}</div>
-                </div>
-              </div>
-
-              <!-- Section 3: Family Protection Plan -->
-              <div style="border: 2px solid #b91c1c; border-radius: 10px; padding: 10px 14px; background: #fff8f8;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 14px; color: #b91c1c;">👨‍👩‍👧 ${planI18n.sec3Title}</strong>
-                  <span style="background: #b91c1c; color: #ffffff; font-size: 9px; font-weight: 800; padding: 2.5px 9px; border-radius: 10px;">${planI18n.sec3Badge}</span>
-                </div>
-                <p style="font-size: 10.5px; color: #334155; margin: 4px 0 7px 0; line-height: 1.38;">
-                  ${planI18n.sec3Desc}
-                </p>
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; font-size: 10px;">
-                  <div style="background: #ffffff; border: 1.5px solid #fecaca; border-radius: 6px; padding: 6px 4px;">
-                    <strong style="color: #b91c1c; font-size: 12.5px; display: block;">🏥 ${planI18n.sec3MedTitle}</strong>
-                    <span style="color: #475569;">${planI18n.sec3MedSub}</span>
-                  </div>
-                  <div style="background: #ffffff; border: 1.5px solid #fecaca; border-radius: 6px; padding: 6px 4px;">
-                    <strong style="color: #b91c1c; font-size: 12.5px; display: block;">🛡️ ${planI18n.sec3AccTitle}</strong>
-                    <span style="color: #475569;">${planI18n.sec3AccSub}</span>
-                  </div>
-                  <div style="background: #ffffff; border: 1.5px solid #fecaca; border-radius: 6px; padding: 6px 4px;">
-                    <strong style="color: #b91c1c; font-size: 12.5px; display: block;">👨‍👩‍👧 ${planI18n.sec3NomTitle}</strong>
-                    <span style="color: #475569;">${planI18n.sec3NomSub}</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Quality Guarantee Strip -->
-              <div style="background: #edf5fc; border: 1.5px solid #0c2340; border-radius: 7px; padding: 7px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 10.5px;">
-                <span style="color: #0c2340; font-weight: 800;">🛡️ ${planI18n.guaranteeText}</span>
-                <span style="color: #b91c1c; font-weight: 900;">${planI18n.missionText}</span>
-              </div>
-            </div>
-
-            <div class="running-footer">
-              <span>📄 ${i18n.pageLabel || 'पृष्ठ'} 9 / 10</span>
-              <span>🛡️ ${i18n.genuineFooter}</span>
-              <span>${i18n.helplineFooter}</span>
-            </div>
-          </div>
-
-          <!-- ================= PAGE B: MASTER BUSINESS INCOME PLAN & EXECUTIVE BACK COVER (PAGE 10) ================= -->
-          <div class="page-break pdf-page-wrap">
-            <div class="running-header">
-              <div style="display: flex; align-items: center; gap: 10px;">
-                <img src="https://aarogyamindia.online/images/logo/logo.png" style="height: 34px; width: auto;" alt="Aarogyam India" onerror="this.src='/images/logo/logo.png'">
-                <div>
-                  <strong style="font-size: 14px; color: #0c2340; display: block; line-height: 1.1;">AAROGYAM INDIA</strong>
-                  <span style="font-size: 10.5px; font-weight: 700; color: #b91c1c;">${planI18n.headerSub10}</span>
-                </div>
-              </div>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <strong style="font-size: 11px; font-weight: 900; color: #b91c1c;">NETSURF DIRECT</strong>
-                <img src="https://aarogyamindia.online/images/logo/netsurf-logo.png" style="height: 32px; width: 32px; object-fit: contain; border-radius: 4px; border: 1px solid #cbd5e1;" alt="Netsurf">
-              </div>
-            </div>
-
-            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; border: 2px solid #0c2340; border-radius: 12px; padding: 12px 16px; margin: 4px 0; gap: 8px;">
-              <!-- 1. Retail Profit & Slabs -->
-              <div style="border: 2px solid #0c2340; border-radius: 9px; padding: 9px 12px; background: #edf5fc;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                  <strong style="font-size: 13.5px; color: #0c2340;">${planI18n.plan1Title}</strong>
-                  <span style="background: #0c2340; color: #ffffff; font-size: 9.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px;">${planI18n.plan1Payout}</span>
-                </div>
-                <div style="font-size: 10.5px; color: #334155; line-height: 1.38; margin-bottom: 6px;">
-                  • <strong>${planI18n.consumerAdv}</strong> ${planI18n.consumerAdvText}
-                </div>
-                <!-- 4 Slabs -->
-                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center;">
-                  <div style="background: #ffffff; border: 1px solid #cbdfe9; border-radius: 5px; padding: 5px;">
-                    <span style="font-size: 9.5px; color: #64748b;">${planI18n.slab1}</span><br>
-                    <strong style="font-size: 15px; color: #0c2340;">5%</strong>
-                  </div>
-                  <div style="background: #ffffff; border: 1px solid #cbdfe9; border-radius: 5px; padding: 5px;">
-                    <span style="font-size: 9.5px; color: #64748b;">${planI18n.slab2}</span><br>
-                    <strong style="font-size: 15px; color: #0c2340;">10%</strong>
-                  </div>
-                  <div style="background: #ffffff; border: 1px solid #cbdfe9; border-radius: 5px; padding: 5px;">
-                    <span style="font-size: 9.5px; color: #64748b;">${planI18n.slab3}</span><br>
-                    <strong style="font-size: 15px; color: #0c2340;">12%</strong>
-                  </div>
-                  <div style="background: #fff8f8; border: 1.5px solid #b91c1c; border-radius: 5px; padding: 5px;">
-                    <span style="font-size: 9.5px; color: #b91c1c; font-weight: 700;">${planI18n.slab4}</span><br>
-                    <strong style="font-size: 15px; color: #b91c1c;">15% (Max)</strong>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 2. Binary Matching & Cap -->
-              <div style="border: 2px solid #0c2340; border-radius: 9px; padding: 9px 12px; background: #ffffff;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                  <strong style="font-size: 13.5px; color: #0c2340;">${planI18n.plan2Title}</strong>
-                  <span style="background: #b91c1c; color: #ffffff; font-size: 9px; font-weight: 800; padding: 3px 9px; border-radius: 6px;">${planI18n.plan2Closing}</span>
-                </div>
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin: 4px 0;">
-                  <div style="background: #edf5fc; border: 1.5px solid #cbdfe9; border-radius: 6px; padding: 6px 3px;">
-                    <span style="font-size: 9.5px; color: #64748b;">${planI18n.tier1Label}</span><br>
-                    <strong style="font-size: 16px; color: #0c2340;">3%</strong>
-                  </div>
-                  <div style="background: #edf5fc; border: 1.5px solid #cbdfe9; border-radius: 6px; padding: 6px 3px;">
-                    <span style="font-size: 9.5px; color: #64748b;">${planI18n.tier2Label}</span><br>
-                    <strong style="font-size: 16px; color: #0c2340;">4%</strong>
-                  </div>
-                  <div style="background: #fff8f8; border: 1.5px solid #b91c1c; border-radius: 6px; padding: 6px 3px;">
-                    <span style="font-size: 9.5px; color: #b91c1c; font-weight: 700;">${planI18n.tier3Label}</span><br>
-                    <strong style="font-size: 16px; color: #b91c1c;">${planI18n.tier3Badge}</strong>
-                  </div>
-                </div>
-                <div style="font-size: 11px; color: #0c2340; font-weight: 800; text-align: center; margin-top: 2px;">
-                  👑 ${planI18n.plan2Capping}
-                </div>
-              </div>
-
-              <!-- 3. Generation Royalty Matrix Table -->
-              <div style="border: 2px solid #0c2340; border-radius: 9px; padding: 8px 12px; background: #ffffff;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                  <strong style="font-size: 13px; color: #0c2340;">${planI18n.plan3Title}</strong>
-                  <span style="background: #0c2340; color: #fff; font-size: 8.5px; font-weight: 800; padding: 2px 8px; border-radius: 6px;">${planI18n.plan3Payout}</span>
-                </div>
-                <table class="pdf-plan-table" style="margin: 3px 0; font-size: 10px; width: 100%;">
-                  <thead>
-                    <tr>
-                      <th style="padding: 4px 8px; font-size: 10.5px;">${planI18n.colSlab}</th>
-                      <th style="padding: 4px 8px; font-size: 10.5px;">${planI18n.colGen}</th>
-                      <th style="padding: 4px 8px; font-size: 10.5px;">${planI18n.colBonus}</th>
-                      <th style="padding: 4px 8px; font-size: 10.5px;">${planI18n.colBenefit}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr><td style="padding: 3.5px 8px;"><strong>₹10,000</strong></td><td style="padding: 3.5px 8px;"><strong style="color:#0c2340;">3%</strong></td><td style="padding: 3.5px 8px;">₹300</td><td style="padding: 3.5px 8px;">${planI18n.genRow1Benefit}</td></tr>
-                    <tr><td style="padding: 3.5px 8px;"><strong>₹20,000</strong></td><td style="padding: 3.5px 8px;"><strong style="color:#0c2340;">4%</strong></td><td style="padding: 3.5px 8px;">₹800</td><td style="padding: 3.5px 8px;">${planI18n.genRow2Benefit}</td></tr>
-                    <tr><td style="padding: 3.5px 8px;"><strong>₹40,000</strong></td><td style="padding: 3.5px 8px;"><strong style="color:#0c2340;">5%</strong></td><td style="padding: 3.5px 8px;">₹2,000</td><td style="padding: 3.5px 8px;">${planI18n.genRow3Benefit}</td></tr>
-                    <tr><td style="padding: 3.5px 8px;"><strong>₹80,000</strong></td><td style="padding: 3.5px 8px;"><strong style="color:#0c2340;">6%</strong></td><td style="padding: 3.5px 8px;">₹4,800</td><td style="padding: 3.5px 8px;">${planI18n.genRow4Benefit}</td></tr>
-                    <tr><td style="padding: 3.5px 8px;"><strong>₹1,20,000</strong></td><td style="padding: 3.5px 8px;"><strong style="color:#0c2340;">7%</strong></td><td style="padding: 3.5px 8px;">₹8,400</td><td style="padding: 3.5px 8px;">${planI18n.genRow5Benefit}</td></tr>
-                    <tr style="background: #fff8f8; font-weight: 800;"><td style="padding: 3.5px 8px;"><strong>₹1,60,000+</strong></td><td style="padding: 3.5px 8px; color:#b91c1c; font-size:11.5px;">8% (Max)</td><td style="padding: 3.5px 8px; color:#b91c1c;">₹12,800+</td><td style="padding: 3.5px 8px; color:#b91c1c;">${planI18n.genRow6Benefit}</td></tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <!-- 4. Executive Distributor Contact Card & Order Guide -->
-              <div style="border: 2.5px solid #d97706; border-radius: 10px; padding: 11px 14px; background: #ffffff; text-align: center; box-shadow: 0 4px 12px rgba(217,119,6,0.12);">
-                <span style="font-size: 11px; font-weight: 900; color: #b91c1c; text-transform: uppercase; letter-spacing: 0.8px;">
-                  🛡️ ${i18n.distributorTitle}
-                </span>
-                <h3 style="font-size: 22px; font-weight: 900; color: #0c2340; margin: 3px 0 2px 0;">
-                  ${escapeHtml(distName)}
-                </h3>
-                <div style="font-size: 16px; font-weight: 900; color: #b91c1c; margin-bottom: 4px;">
-                  ${i18n.phoneWaLabel} +91 ${escapeHtml(distPhone)}
-                </div>
-                <div style="font-size: 10.5px; color: #334155; font-weight: 600;">
-                  ${i18n.orderNote}
-                </div>
-              </div>
-            </div>
-
-            <div class="running-footer">
-              <span>📄 ${i18n.pageLabel || 'पृष्ठ'} 10 / 10</span>
-              <span>🛡️ ${i18n.genuineFooter}</span>
-              <span>${i18n.helplineFooter}</span>
-            </div>
-          </div>
+        <div class="pdf-sheet-container">
+          ${assembledSheetsHtml}
+        </div>
 
 <script>
-          window.addEventListener('load', function() {
-            setTimeout(function() {
+          (function () {
+            const pdfLang = ${JSON.stringify(langKey || 'hi')};
+            let pdfCancelRequested = false;
+            const blurBgCache = {};
+            let translationPromise = null;
+
+            async function translateTextViaGtx(text, targetLang) {
+              const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+              const tId = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 6500) : null;
               try {
-                window.print();
-              } catch(e) {}
-            }, 800);
-          });
+                const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=hi&tl=' + encodeURIComponent(targetLang) + '&dt=t&q=' + encodeURIComponent(text);
+                const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+                if (!res.ok) return text;
+                const data = await res.json();
+                if (Array.isArray(data) && Array.isArray(data[0])) {
+                  return data[0].map(part => (part && part[0]) ? part[0] : '').join('');
+                }
+              } catch (_) {} finally {
+                if (tId) clearTimeout(tId);
+              }
+              return text;
+            }
+
+            async function autoTranslatePdfContent() {
+              if (!pdfLang || pdfLang === 'hi') return;
+              if (translationPromise) return translationPromise;
+              translationPromise = (async function () {
+                const devanagariRe = /[\\u0900-\\u097F]/;
+                const cacheKey = 'aim_pdf_tr_v1_' + pdfLang;
+                let cache = {};
+                try {
+                  cache = JSON.parse(localStorage.getItem(cacheKey) || '{}') || {};
+                } catch (_) { cache = {}; }
+
+                const roots = [
+                  document.querySelector('.pdf-sheet-container'),
+                  document.querySelector('.no-print')
+                ].filter(Boolean);
+
+                const nodeEntries = [];
+                roots.forEach(root => {
+                  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+                    acceptNode(node) {
+                      if (!node.nodeValue || !devanagariRe.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+                      const parent = node.parentElement;
+                      if (!parent) return NodeFilter.FILTER_REJECT;
+                      const tag = parent.tagName;
+                      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'NOSCRIPT') return NodeFilter.FILTER_REJECT;
+                      if (parent.closest('[data-no-translate="1"], .pdf-poster-stage, code, svg')) return NodeFilter.FILTER_REJECT;
+                      return NodeFilter.FILTER_ACCEPT;
+                    }
+                  });
+                  let n;
+                  while ((n = walker.nextNode())) {
+                    const m = n.nodeValue.match(/^(\\s*)([\\s\\S]*?)(\\s*)$/);
+                    const core = m ? m[2].replace(/\\s+/g, ' ').trim() : '';
+                    if (core && devanagariRe.test(core)) {
+                      nodeEntries.push({ node: n, lead: m[1] || '', trail: m[3] || '', core });
+                    }
+                  }
+                });
+
+                const titleNeedsTr = document.title && devanagariRe.test(document.title);
+                const missingSet = new Set();
+                if (titleNeedsTr && !cache[document.title.trim()]) missingSet.add(document.title.trim());
+
+                nodeEntries.forEach(e => {
+                  if (cache[e.core]) {
+                    e.node.nodeValue = e.lead + cache[e.core] + e.trail;
+                  } else {
+                    missingSet.add(e.core);
+                  }
+                });
+
+                if (titleNeedsTr && cache[document.title.trim()]) {
+                  document.title = cache[document.title.trim()];
+                }
+
+                const missingList = Array.from(missingSet);
+                if (!missingList.length) return;
+
+                // Batch short phrases with newline delimiter & validate exact line alignment
+                const batches = [];
+                let curBatch = [];
+                let curLen = 0;
+                for (let i = 0; i < missingList.length; i++) {
+                  const s = missingList[i];
+                  if (curBatch.length >= 10 || (curLen + s.length + 1 > 1250 && curBatch.length > 0)) {
+                    batches.push(curBatch);
+                    curBatch = [s];
+                    curLen = s.length;
+                  } else {
+                    curBatch.push(s);
+                    curLen += s.length + 1;
+                  }
+                }
+                if (curBatch.length) batches.push(curBatch);
+
+                const applyCache = () => {
+                  nodeEntries.forEach(e => {
+                    if (cache[e.core]) {
+                      e.node.nodeValue = e.lead + cache[e.core] + e.trail;
+                    }
+                  });
+                  if (titleNeedsTr && cache[document.title.trim()]) {
+                    document.title = cache[document.title.trim()];
+                  }
+                };
+
+                // Run up to 3 concurrent batch requests cleanly
+                for (let bIdx = 0; bIdx < batches.length; bIdx += 3) {
+                  const slice = batches.slice(bIdx, bIdx + 3);
+                  await Promise.all(slice.map(async (batch) => {
+                    if (batch.length === 1) {
+                      const out = await translateTextViaGtx(batch[0], pdfLang);
+                      if (out && out !== batch[0]) cache[batch[0]] = out.trim();
+                      return;
+                    }
+                    const joined = batch.join('\\n');
+                    const outJoined = await translateTextViaGtx(joined, pdfLang);
+                    const lines = String(outJoined || '').split('\\n');
+                    if (lines.length === batch.length) {
+                      for (let k = 0; k < batch.length; k++) {
+                        const cleanLine = lines[k].trim();
+                        if (cleanLine) cache[batch[k]] = cleanLine;
+                      }
+                    } else {
+                      // Safe individual fallback when batch line count shifts
+                      for (let k = 0; k < batch.length; k++) {
+                        const outOne = await translateTextViaGtx(batch[k], pdfLang);
+                        if (outOne && outOne !== batch[k]) cache[batch[k]] = outOne.trim();
+                      }
+                    }
+                  }));
+                  applyCache();
+                }
+
+                try {
+                  localStorage.setItem(cacheKey, JSON.stringify(cache));
+                } catch (_) {}
+              })().catch(() => {});
+              return translationPromise;
+            }
+
+            function loadExternalScript(urls) {
+              return new Promise((resolve, reject) => {
+                let idx = 0;
+                function tryNext() {
+                  if (idx >= urls.length) return reject(new Error('Script load failed'));
+                  const s = document.createElement('script');
+                  s.src = urls[idx++];
+                  s.onload = () => resolve();
+                  s.onerror = () => tryNext();
+                  document.head.appendChild(s);
+                }
+                tryNext();
+              });
+            }
+
+            async function ensurePdfLibs() {
+              if (!window.html2canvas) {
+                await loadExternalScript([
+                  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+                  'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'
+                ]);
+              }
+              if (!(window.jspdf && window.jspdf.jsPDF)) {
+                await loadExternalScript([
+                  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+                  'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
+                ]);
+              }
+              if (!window.qrcode) {
+                try {
+                  await loadExternalScript([
+                    'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
+                    'https://unpkg.com/qrcode-generator@1.4.4/qrcode.min.js'
+                  ]);
+                } catch (_) {}
+              }
+            }
+
+            function renderBackCoverQrCode() {
+              const qrWrap = document.getElementById('pdfBackQrWrap');
+              if (!qrWrap || typeof window.qrcode !== 'function') return;
+              const targetUrl = qrWrap.getAttribute('data-qr-url');
+              if (!targetUrl) return;
+              try {
+                const qr = window.qrcode(0, 'M');
+                qr.addData(targetUrl);
+                qr.make();
+                const count = qr.getModuleCount();
+                const size = 180;
+                const c = document.createElement('canvas');
+                c.width = size;
+                c.height = size;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, size, size);
+                const cell = size / count;
+                ctx.fillStyle = '#0c2340';
+                for (let r = 0; r < count; r++) {
+                  for (let col = 0; col < count; col++) {
+                    if (qr.isDark(r, col)) {
+                      ctx.fillRect(Math.floor(col * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+                    }
+                  }
+                }
+                const qrDataUrl = c.toDataURL('image/png');
+                qrWrap.innerHTML = '<img src="' + qrDataUrl + '" alt="QR Code" style="width:100%;height:100%;display:block;border-radius:4px;">';
+              } catch (_) {}
+            }
+
+            function createBlurredBgDataUrl(imgSrc) {
+              if (!imgSrc) return Promise.resolve(null);
+              if (blurBgCache[imgSrc]) return blurBgCache[imgSrc];
+              blurBgCache[imgSrc] = new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                  try {
+                    const c = document.createElement('canvas');
+                    c.width = 794;
+                    c.height = 1122;
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#edf5fc';
+                    ctx.fillRect(0, 0, c.width, c.height);
+                    ctx.save();
+                    ctx.globalAlpha = 0.20;
+                    try { ctx.filter = 'blur(12px) saturate(1.15)'; } catch (_) {}
+                    ctx.drawImage(img, -24, -24, c.width + 48, c.height + 48);
+                    ctx.restore();
+                    resolve(c.toDataURL('image/jpeg', 0.80));
+                  } catch (_) {
+                    resolve(null);
+                  }
+                };
+                img.onerror = () => resolve(null);
+                img.src = imgSrc;
+              });
+              return blurBgCache[imgSrc];
+            }
+
+            function showProgressModal(msg) {
+              let wrap = document.getElementById('npDirectPdfProgress');
+              if (!wrap) {
+                wrap = document.createElement('div');
+                wrap.id = 'npDirectPdfProgress';
+                wrap.className = 'no-print';
+                wrap.style.cssText = 'position:fixed;inset:0;background:rgba(12,35,64,0.78);backdrop-filter:blur(5px);z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px;';
+                wrap.innerHTML = '<div style="background:#ffffff;border-radius:16px;border:2px solid #16a34a;padding:22px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.4);font-family:sans-serif;">' +
+                  '<div style="font-size:34px;margin-bottom:8px;">📄</div>' +
+                  '<h3 style="margin:0 0 6px 0;font-size:16px;color:#0c2340;font-weight:900;">कैटलॉग PDF तैयार हो रहा है</h3>' +
+                  '<p id="npDirectPdfMsg" style="margin:0 0 14px 0;font-size:13px;color:#334155;font-weight:700;"></p>' +
+                  '<button type="button" id="npCancelPdfBtn" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:8px 16px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">केवल स्क्रीन प्रिव्यू देखें</button>' +
+                  '</div>';
+                document.body.appendChild(wrap);
+                document.getElementById('npCancelPdfBtn').onclick = () => {
+                  pdfCancelRequested = true;
+                  document.body.classList.remove('is-pdf-capturing');
+                  wrap.remove();
+                };
+              }
+              const mEl = document.getElementById('npDirectPdfMsg');
+              if (mEl) mEl.textContent = msg;
+            }
+
+            window.downloadDirectNetsurfPdf = async function () {
+              pdfCancelRequested = false;
+              const btn = document.getElementById('btnDirectPdfDownload');
+              if (btn) { btn.disabled = true; btn.textContent = '⏳ PDF बन रहा है...'; }
+              showProgressModal('QR कोड व हाई-क्वालिटी पेज तैयार हो रहे हैं...');
+              try {
+                await ensurePdfLibs();
+                renderBackCoverQrCode();
+                if (pdfLang && pdfLang !== 'hi') {
+                  showProgressModal('भाषा अनुवाद व हाई-क्वालिटी पेज तैयार हो रहे हैं...');
+                  await autoTranslatePdfContent();
+                }
+                if (pdfCancelRequested) return;
+
+                const sheets = Array.from(document.querySelectorAll('.pdf-a4-sheet'));
+                if (!sheets.length) throw new Error('No PDF pages found');
+
+                // Pre-blur category/poster backgrounds into lightweight cached canvas data URLs
+                const bgImgs = Array.from(document.querySelectorAll('.pdf-bg-blur-img'));
+                const origSrcs = bgImgs.map(el => el.src);
+                await Promise.all(bgImgs.map(async (el) => {
+                  const bgSrc = el.getAttribute('data-bg-src') || el.src;
+                  const blurred = await createBlurredBgDataUrl(bgSrc);
+                  if (blurred) {
+                    el.src = blurred;
+                    el.style.opacity = '1';
+                    el.style.filter = 'none';
+                    el.style.transform = 'none';
+                  }
+                }));
+
+                document.body.classList.add('is-pdf-capturing');
+                await new Promise(r => setTimeout(r, 120));
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+
+                for (let i = 0; i < sheets.length; i++) {
+                  if (pdfCancelRequested) break;
+                  showProgressModal('पेज ' + (i + 1) + ' / ' + sheets.length + ' PDF में जुड़ रहा है...');
+                  let canvas = await window.html2canvas(sheets[i], {
+                    scale: 1.55,
+                    useCORS: true,
+                    allowTaint: false,
+                    backgroundColor: '#edf5fc',
+                    width: 786,
+                    windowWidth: 794,
+                    logging: false
+                  });
+                  const imgData = canvas.toDataURL('image/jpeg', 0.78);
+                  const pdfW = 210;
+                  const pdfH = Math.min(297, Math.round((canvas.height * pdfW / canvas.width) * 100) / 100);
+                  // Immediately release offscreen canvas memory after encoding page to keep mobile RAM low
+                  try { canvas.width = 0; canvas.height = 0; canvas = null; } catch (_) {}
+                  if (i > 0) pdf.addPage('a4', 'portrait');
+                  pdf.addImage(imgData, 'JPEG', 0, 0, pdfW, pdfH, undefined, 'MEDIUM');
+                  await new Promise(r => setTimeout(r, 15));
+                }
+
+                document.body.classList.remove('is-pdf-capturing');
+                bgImgs.forEach((el, idx) => {
+                  el.src = origSrcs[idx];
+                  el.style.opacity = '';
+                  el.style.filter = '';
+                  el.style.transform = '';
+                });
+
+                if (!pdfCancelRequested) {
+                  const safeName = ${JSON.stringify(String(distName || 'Aarogyam').replace(/[^\w\u0900-\u097F-]+/g, '_'))};
+                  const scopeSuffix = ${JSON.stringify(String(scope || 'all').replace(/[^\w-]+/g, '_'))};
+                  pdf.save('Netsurf-' + scopeSuffix + '-' + safeName + '-${distPhone}.pdf');
+                  const wrap = document.getElementById('npDirectPdfProgress');
+                  if (wrap) {
+                    const mEl = document.getElementById('npDirectPdfMsg');
+                    if (mEl) mEl.innerHTML = '✅ कम मेमोरी व हाई क्वालिटी PDF तैयार! (Downloads देखें)';
+                    setTimeout(() => { wrap.remove(); }, 2200);
+                  }
+                }
+              } catch (err) {
+                console.warn('Direct PDF fallback to print:', err);
+                document.body.classList.remove('is-pdf-capturing');
+                const wrap = document.getElementById('npDirectPdfProgress');
+                if (wrap) wrap.remove();
+                try { window.print(); } catch (_) {}
+              } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '📥 सीधे PDF डाउनलोड करें'; }
+              }
+            };
+
+            window.addEventListener('load', function () {
+              autoTranslatePdfContent();
+              ensurePdfLibs().then(() => { renderBackCoverQrCode(); }).catch(() => {});
+              setTimeout(function () {
+                if (typeof window.downloadDirectNetsurfPdf === 'function') {
+                  window.downloadDirectNetsurfPdf();
+                }
+              }, 750);
+            });
+          })();
         </script>
       </body>
       </html>

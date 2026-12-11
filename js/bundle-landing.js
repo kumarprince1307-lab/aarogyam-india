@@ -1453,7 +1453,7 @@ window.initiateBundleCheckout = function () {
   const resolvedRef = urlP.get('ref') || urlP.get('share_id') || urlP.get('share_token') || localStorage.getItem('aim_referral_id') || localStorage.getItem('session_referral_code') || '';
   const resolvedRefMob = urlP.get('referral_mobile') || urlP.get('referral') || localStorage.getItem('aim_referral_mobile') || localStorage.getItem('session_referral_mobile') || '';
 
-  const userQueryParams = `${uMob ? `&mobile=${encodeURIComponent(uMob)}` : ''}${uName ? `&name=${encodeURIComponent(uName)}` : ''}${uEmail ? `&email=${encodeURIComponent(uEmail)}` : ''}${resolvedSource ? `&source=${encodeURIComponent(resolvedSource)}` : ''}${resolvedRef ? `&ref=${encodeURIComponent(resolvedRef)}&share_id=${encodeURIComponent(resolvedRef)}` : ''}${resolvedRefMob ? `&referral_mobile=${encodeURIComponent(resolvedRefMob)}` : ''}`;
+  const userQueryParams = `${uMob ? `&mobile=${encodeURIComponent(uMob)}` : ''}${uName ? `&name=${encodeURIComponent(uName)}` : ''}${uEmail ? `&email=${encodeURIComponent(uEmail)}` : ''}${resolvedSource ? `&source=${encodeURIComponent(resolvedSource)}` : ''}${resolvedRef ? `&share_id=${encodeURIComponent(resolvedRef)}` : ''}${resolvedRefMob ? `&referral_mobile=${encodeURIComponent(resolvedRefMob)}` : ''}`;
 
   // Redirect to checkout with multi-book bundle parameter and customer prefill
   window.location.href = `/ebooks/checkout.html?bundle=${encodeURIComponent(currentBundle.id)}&books=${encodeURIComponent(bookParams)}&price=${finalPrice}&title=${encodeURIComponent(currentBundle.title)}${userQueryParams}`;
@@ -1470,8 +1470,8 @@ window.handleUniversalBookShare = function (event) {
   let userShareId = 'AI000004';
   try {
     const userObj = JSON.parse(localStorage.getItem('AI_USER') || '{}');
-    if (userObj && (userObj.share_id || userObj.ref_code)) {
-      userShareId = userObj.share_id || userObj.ref_code;
+    if (userObj && userObj.share_id && /^AI[A-Z0-9]{4,10}$/i.test(String(userObj.share_id).trim())) {
+      userShareId = String(userObj.share_id).trim().toUpperCase();
     }
   } catch (_) { }
 

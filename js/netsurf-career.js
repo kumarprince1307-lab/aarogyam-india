@@ -221,7 +221,9 @@
           if (!sponsorProf && myProf.referral_code && myProf.referral_code.toUpperCase() !== 'AI000004') {
             const { data: upProf } = await db.from('profiles')
               .select('id, full_name, mobile')
-              .or(`share_id.eq.${myProf.referral_code},referral_code.eq.${myProf.referral_code}`)
+              .ilike('share_id', myProf.referral_code)
+              .order('is_active', { ascending: false })
+              .order('created_at', { ascending: true })
               .limit(1)
               .maybeSingle();
             if (upProf && upProf.mobile) sponsorProf = upProf;
@@ -261,7 +263,7 @@
               }
             }
             if (!sponsorProf && myProf.referral_code && myProf.referral_code.toUpperCase() !== 'AI000004') {
-              const upRes = await fetch(`https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?or=(share_id.eq.${encodeURIComponent(myProf.referral_code)},referral_code.eq.${encodeURIComponent(myProf.referral_code)})&select=full_name,mobile&limit=1`, {
+              const upRes = await fetch(`https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?share_id=ilike.${encodeURIComponent(myProf.referral_code)}&select=full_name,mobile&order=is_active.desc,created_at.asc&limit=1`, {
                 headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
               });
               if (upRes.ok) {
@@ -324,8 +326,10 @@
       if (db) {
         const { data: prof, error } = await db
           .from('profiles')
-          .select('id, full_name, mobile, share_id, referral_code')
-          .or(`share_id.eq.${shareId},referral_code.eq.${shareId}`)
+          .select('id, full_name, mobile, share_id')
+          .ilike('share_id', shareId)
+          .order('is_active', { ascending: false })
+          .order('created_at', { ascending: true })
           .limit(1)
           .maybeSingle();
 
@@ -341,7 +345,7 @@
         }
       } else {
         const sbKey = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
-        const res = await fetch(`https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?or=(share_id.eq.${encodeURIComponent(shareId)},referral_code.eq.${encodeURIComponent(shareId)})&select=full_name,mobile&limit=1`, {
+        const res = await fetch(`https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?share_id=ilike.${encodeURIComponent(shareId)}&select=full_name,mobile&order=is_active.desc,created_at.asc&limit=1`, {
           headers: {
             'apikey': sbKey,
             'Authorization': 'Bearer ' + sbKey

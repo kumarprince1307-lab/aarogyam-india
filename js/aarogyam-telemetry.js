@@ -78,9 +78,9 @@
   function getActiveReferrerCode() {
     try {
       const p = new URLSearchParams(window.location.search);
-      const r = p.get('ref') || p.get('share_id') || p.get('sponsor') || '';
-      if (r) return String(r).trim().slice(0, 40);
-      return String(localStorage.getItem('aim_last_sponsor_id') || localStorage.getItem('aim_upline_share_id') || '').trim().slice(0, 40);
+      const r = p.get('share_id') || p.get('share_token') || p.get('ref') || p.get('sponsor') || '';
+      if (r) return String(r).trim().toUpperCase().slice(0, 40);
+      return String(localStorage.getItem('aim_referral_id') || localStorage.getItem('aim_last_sponsor_id') || localStorage.getItem('aim_upline_share_id') || '').trim().toUpperCase().slice(0, 40);
     } catch (e) {
       return '';
     }
@@ -138,7 +138,7 @@
           };
         }
       }
-      const aiUserRaw = localStorage.getItem('AI_USER');
+      const aiUserRaw = localStorage.getItem('AI_USER') || localStorage.getItem('UCAS_USER') || localStorage.getItem('AI_PROFILE');
       if (aiUserRaw) {
         const aiU = JSON.parse(aiUserRaw);
         if (aiU && (aiU.mobile || aiU.phone || aiU.full_name || aiU.name)) {
@@ -150,20 +150,30 @@
           };
         }
       }
-      const m = localStorage.getItem('aim_user_mobile') || localStorage.getItem('aoi_user_mobile') || '';
-      const n = localStorage.getItem('aim_user_name') || localStorage.getItem('aoi_user_name') || '';
+      const m = localStorage.getItem('aim_user_mobile') || localStorage.getItem('aoi_user_mobile') || localStorage.getItem('user_mobile') || '';
+      const n = localStorage.getItem('aim_user_name') || localStorage.getItem('aoi_user_name') || localStorage.getItem('user_name') || '';
       if (m || n) {
-        return { id: m || 'user', mobile: m, name: n || 'किसान साथी', email: '' };
+        return { id: m || localStorage.getItem('user_id') || 'user', mobile: m, name: n || 'किसान साथी', email: '' };
       }
     } catch (e) {}
     return { id: 'anonymous', mobile: '', name: 'अज्ञात पाठक', email: '' };
+  }
+
+  // Unified 5-Domain Classifier (agri | dairy | health | netsurf | business) for pages & videos
+  function classifyBrainDomain(text = '', pathname = '') {
+    const raw = `${text || ''} ${pathname || ''}`.toLowerCase();
+    if (/pashu|dairy|cattle|milk|pet-vet|पशु|डेयरी|गाय|भैंस|दूध|थनैला|बछड़/.test(raw)) return 'dairy';
+    if (/netsurf|biofit|naturamore|नेटसर्फ|बायोफिट|नैचरामोर|स्टिम|स्टीम/.test(raw)) return 'netsurf';
+    if (/smart-etailer|myteam|my-team|business|income|career|mlm|motiv|हाउसवाइफ|लाख|करोड़|कमाई|बिज़नेस|टीम|लीडर|प्रमोशन|आय|प्रेरणा/.test(raw)) return 'business';
+    if (/health|diabetes|ayurved|joint|weight-loss|hair-care|skin-care|womens-care|kids-care|sexual-wellness|home-care|immunity|digestion|sugar|thyroid|स्वास्थ्य|आयुर्वेद|शुगर|मधुमेह|जोड़|दर्द|पाचन|बीमारी|सेहत/.test(raw)) return 'health';
+    return 'agri';
   }
 
   // Categorize Page based on URL pathname
   function detectPageCategory(pathname) {
     const p = (pathname || window.location.pathname || '').toLowerCase();
     
-    if (p.includes('/health/') || p.includes('diabetes') || p.includes('joint-care') || p.includes('weight-loss') || p.includes('hair-care') || p.includes('skin-care') || p.includes('womens-care') || p.includes('kids-care') || p.includes('sexual-wellness') || p.includes('home-care') || p.includes('immunity') || p.includes('digestion')) {
+    if (p.includes('/health') || p.includes('health.html') || p.includes('diabetes') || p.includes('joint-care') || p.includes('weight-loss') || p.includes('hair-care') || p.includes('skin-care') || p.includes('womens-care') || p.includes('kids-care') || p.includes('sexual-wellness') || p.includes('home-care') || p.includes('immunity') || p.includes('digestion')) {
       let sub = 'सामान्य स्वास्थ्य (General Health)';
       if (p.includes('diabetes')) sub = 'मधुमेह नियंत्रण (Diabetes Care)';
       else if (p.includes('joint-care')) sub = 'जोड़ों व घुटनों का दर्द (Joint Care)';
@@ -185,6 +195,10 @@
 
     if (p.includes('netsurf') || p.includes('biofit') || p.includes('naturamore')) {
       return { category: 'netsurf', categoryLabel: '🌿 नेट्सर्फ बायोफिट व जैविक', subCategory: 'जैविक कृषि व वेलनेस उत्पाद' };
+    }
+
+    if (p.includes('business') || p.includes('smart-etailer') || p.includes('myteam') || p.includes('career')) {
+      return { category: 'business', categoryLabel: '💼 बिज़नेस व My Team ग्रोथ', subCategory: 'नेटवर्क व स्मार्ट ईटेलर' };
     }
 
     if (p.includes('tube') || p.includes('reels') || p.includes('video')) {
@@ -291,8 +305,8 @@
       });
 
       const user = getCurrentUserIdentity();
-      const uKey = String(user.mobile || user.id || getOrCreateVisitorId());
-      const brainDom = catInfo.category === 'pashupalan' ? 'dairy' : (catInfo.category === 'netsurf' ? 'netsurf' : (catInfo.category === 'health' ? 'health' : 'agri'));
+      const uKey = String(user.mobile || (user.id && user.id !== 'anonymous' ? user.id : '') || getOrCreateVisitorId());
+      const brainDom = classifyBrainDomain(`${document.title || ''} ${catInfo.category || ''} ${catInfo.subCategory || ''}`, path);
       sendRpcIncrement('upsert_user_brain_signal', {
         p_user_key: uKey,
         p_mobile: user.mobile || null,
@@ -398,6 +412,18 @@
         watch_secs: 0
       });
       sendBehaviorEvent('video_view', videoId, title || videoId, category || 'Agriculture', 0, '/tube.html');
+      const vUser = getCurrentUserIdentity();
+      const vKey = String(vUser.mobile || (vUser.id && vUser.id !== 'anonymous' ? vUser.id : '') || getOrCreateVisitorId());
+      sendRpcIncrement('upsert_user_brain_signal', {
+        p_user_key: vKey,
+        p_mobile: vUser.mobile || null,
+        p_profile_id: (vUser.id && vUser.id !== 'anonymous') ? String(vUser.id) : null,
+        p_user_name: (vUser.name && vUser.name !== 'अज्ञात पाठक') ? vUser.name : null,
+        p_domain: classifyBrainDomain(`${title || ''} ${category || ''}`, '/tube.html'),
+        p_points: 5,
+        p_topic: String(title || videoId).slice(0, 60),
+        p_engagement_secs: 0
+      });
     } catch (e) {}
   }
 
@@ -496,14 +522,28 @@
         watch_secs: secs
       });
       if (secs >= 5 || isCompleted) {
+        const vTitle = store.videos[videoId].title || title || videoId;
+        const vCat = store.videos[videoId].category || category || 'Agriculture';
         sendBehaviorEvent(
           'video_watch',
           videoId,
-          store.videos[videoId].title || title || videoId,
-          store.videos[videoId].category || category || 'Agriculture',
+          vTitle,
+          vCat,
           secs,
           '/tube.html'
         );
+        const vUser = getCurrentUserIdentity();
+        const vKey = String(vUser.mobile || (vUser.id && vUser.id !== 'anonymous' ? vUser.id : '') || getOrCreateVisitorId());
+        sendRpcIncrement('upsert_user_brain_signal', {
+          p_user_key: vKey,
+          p_mobile: vUser.mobile || null,
+          p_profile_id: (vUser.id && vUser.id !== 'anonymous') ? String(vUser.id) : null,
+          p_user_name: (vUser.name && vUser.name !== 'अज्ञात पाठक') ? vUser.name : null,
+          p_domain: classifyBrainDomain(`${vTitle} ${vCat}`, '/tube.html'),
+          p_points: isCompleted ? 10 : 4,
+          p_topic: String(vTitle).slice(0, 60),
+          p_engagement_secs: secs
+        });
       }
       store.totalWatchMinutes = Math.round(Object.values(store.videos).reduce((acc, v) => acc + (v.totalWatchSeconds || 0), 0) / 60);
       setStorageJson(STORAGE_TUBE_TELEMETRY, store);

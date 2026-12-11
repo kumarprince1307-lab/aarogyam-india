@@ -74,25 +74,76 @@ function extractUrlsFromText(msg) {
   return m ? m[0] : null;
 }
 
-async function dispatchFcmToSubscribers(toastObj) {
+function resolveSubscriberDomain(brainRow, fallbackDomain, noRepeatDays, isCron) {
+  if (!brainRow) return fallbackDomain;
+
+  const scores = [
+    { dom: 'dairy', val: Number(brainRow.score_dairy || 0) },
+    { dom: 'health', val: Number(brainRow.score_health || 0) },
+    { dom: 'netsurf', val: Number(brainRow.score_netsurf || 0) },
+    { dom: 'business', val: Number(brainRow.score_business || 0) },
+    { dom: 'agri', val: Number(brainRow.score_agri || 0) }
+  ].sort((a, b) => b.val - a.val);
+
+  let ranked = scores.filter(s => s.val > 0).map(s => s.dom);
+  if (brainRow.primary_domain && DOMAIN_ORDER.includes(brainRow.primary_domain) && !ranked.includes(brainRow.primary_domain)) {
+    ranked.unshift(brainRow.primary_domain);
+  }
+  if (ranked.length === 0) return fallbackDomain;
+
+  // Enforce no-repeat domain rotation on scheduled cron if same domain was recently sent
+  const lastDom = String(brainRow.last_outreach_sent || '').toLowerCase();
+  const lastAt = brainRow.last_outreach_at ? new Date(brainRow.last_outreach_at).getTime() : 0;
+  const repeatWindowMs = Math.max(1, Number(noRepeatDays || 7)) * 86400000;
+  if (isCron && lastDom && lastAt && (Date.now() - lastAt < repeatWindowMs)) {
+    const nextDom = ranked.find(d => d !== lastDom);
+    if (nextDom) return nextDom;
+  }
+
+  return ranked[0];
+}
+
+function buildPayloadForDomain(domainKey, userName, cfg, customOverride, seq) {
+  const baseUrl = 'https://aarogyamindia.online';
+  const defTpl = DEFAULT_TEMPLATES[domainKey] || DEFAULT_TEMPLATES.agri;
+  const rawUserTpl = (cfg.templates && cfg.templates[domainKey]) ? String(cfg.templates[domainKey]) : '';
+  const firstName = String(userName || '').trim().split(/\s+/)[0];
+  const displayName = (firstName && !/अज्ञात|guest|user/i.test(firstName)) ? firstName : 'किसान';
+  const cleanedMsg = rawUserTpl
+    ? rawUserTpl.replace(/\{name\}/gi, displayName).trim()
+    : defTpl.message;
+
+  const title = (customOverride && customOverride.title) || defTpl.title;
+  const message = (customOverride && customOverride.message) || cleanedMsg;
+  const url = (customOverride && (customOverride.action_url || customOverride.url)) || extractUrlsFromText(rawUserTpl) || defTpl.url;
+  const img = (customOverride && customOverride.image) || '/images/icons/pwa-icon-192x192.png';
+  const uid = `ai_brain_${domainKey}_${Date.now()}_${seq}`;
+
+  return JSON.stringify({
+    title: title || 'आरोग्यम इंडिया 🌾',
+    body: message || 'फसल सुरक्षा, मौसम व नई सलाह देखें!',
+    icon: toAbsUrl(img) || (baseUrl + '/images/icons/pwa-icon-192x192.png'),
+    badge: baseUrl + '/images/icons/badge-silhouette-96x96.png',
+    image: toAbsUrl(img),
+    url: url || '/',
+    id: uid,
+    tag: 'aarogyam_brain_' + uid
+  });
+}
+
+async function dispatchPersonalizedFcmToSubscribers({ cfg, forcedDomain, customToast, fallbackDomain, isCron }) {
   const webpushModule = await import('web-push');
   const webpush = webpushModule.default || webpushModule;
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 
-  const baseUrl = 'https://aarogyamindia.online';
-  const payload = JSON.stringify({
-    title: toastObj.title || 'आरोग्यम इंडिया 🌾',
-    body: toastObj.message || 'फसल सुरक्षा, मौसम व नई सलाह देखें!',
-    icon: toAbsUrl(toastObj.image) || (baseUrl + '/images/icons/pwa-icon-192x192.png'),
-    badge: baseUrl + '/images/icons/badge-silhouette-96x96.png',
-    image: toAbsUrl(toastObj.image),
-    url: toastObj.url || toastObj.action_url || '/',
-    id: toastObj.id || ('ai_brain_' + Date.now())
-  });
-
-  const sbRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=id,mobile,push_subscription&notifications_enabled=eq.true&push_subscription=not.is.null`, {
-    headers: sbHeaders()
-  });
+  const [sbRes, brainRes] = await Promise.all([
+    fetch(`${SUPABASE_URL}/rest/v1/profiles?select=id,full_name,mobile,push_subscription&notifications_enabled=eq.true&push_subscription=not.is.null&limit=2000`, {
+      headers: sbHeaders()
+    }),
+    fetch(`${SUPABASE_URL}/rest/v1/user_ai_brain?select=user_key,mobile,profile_id,user_name,primary_domain,score_agri,score_dairy,score_health,score_netsurf,score_business,last_outreach_sent,last_outreach_at&limit=2000`, {
+      headers: sbHeaders()
+    }).catch(() => null)
+  ]);
 
   if (!sbRes.ok) {
     throw new Error('Failed to fetch subscribers from Supabase');
@@ -100,18 +151,45 @@ async function dispatchFcmToSubscribers(toastObj) {
 
   const profiles = await sbRes.json();
   if (!Array.isArray(profiles) || profiles.length === 0) {
-    return { sent: 0, failed: 0, total_subscribers: 0 };
+    return { sent: 0, failed: 0, total_subscribers: 0, domain_breakdown: {} };
   }
 
-  let sent = 0;
-  let failed = 0;
+  const brainByMobile = new Map();
+  const brainByProfileId = new Map();
+  if (brainRes && brainRes.ok) {
+    const bRows = await brainRes.json().catch(() => []);
+    if (Array.isArray(bRows)) {
+      bRows.forEach(b => {
+        const m = String(b.mobile || b.user_key || '').replace(/\D/g, '').slice(-10);
+        if (m.length === 10) brainByMobile.set(m, b);
+        if (b.profile_id) brainByProfileId.set(String(b.profile_id), b);
+      });
+    }
+  }
 
-  await Promise.all(profiles.map(async (p) => {
+  const seenEndpoints = new Set();
+  const targets = [];
+  for (const p of profiles) {
     let sub = p.push_subscription;
     if (typeof sub === 'string') {
       try { sub = JSON.parse(sub); } catch (_) { sub = null; }
     }
-    if (!sub || !sub.endpoint) return;
+    if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) continue;
+    if (seenEndpoints.has(sub.endpoint)) continue;
+    seenEndpoints.add(sub.endpoint);
+
+    const mob = String(p.mobile || '').replace(/\D/g, '').slice(-10);
+    const brainRow = (mob.length === 10 ? brainByMobile.get(mob) : null) || (p.id ? brainByProfileId.get(String(p.id)) : null) || null;
+    targets.push({ profile: p, sub, brainRow });
+  }
+
+  let sent = 0;
+  let failed = 0;
+  const domainBreakdown = {};
+
+  await Promise.all(targets.map(async ({ profile: p, sub, brainRow }, idxSeq) => {
+    const userDom = forcedDomain || resolveSubscriberDomain(brainRow, fallbackDomain, cfg.no_repeat_days, isCron);
+    const payload = buildPayloadForDomain(userDom, p.full_name || brainRow?.user_name, cfg, customToast, idxSeq);
 
     try {
       await webpush.sendNotification(sub, payload, {
@@ -119,6 +197,7 @@ async function dispatchFcmToSubscribers(toastObj) {
         urgency: 'high'
       });
       sent++;
+      domainBreakdown[userDom] = (domainBreakdown[userDom] || 0) + 1;
     } catch (err) {
       failed++;
       if (err.statusCode === 410 || err.statusCode === 404) {
@@ -136,7 +215,7 @@ async function dispatchFcmToSubscribers(toastObj) {
     }
   }));
 
-  return { sent, failed, total_subscribers: profiles.length };
+  return { sent, failed, total_subscribers: targets.length, domain_breakdown: domainBreakdown };
 }
 
 module.exports = async function handler(req, res) {
@@ -174,23 +253,29 @@ module.exports = async function handler(req, res) {
     }
 
     const idx = Number(cfg.group_cursor || 0) % DOMAIN_ORDER.length;
-    const pickedDomain = String(body.domain || DOMAIN_ORDER[idx]).toLowerCase();
-    const defTpl = DEFAULT_TEMPLATES[pickedDomain] || DEFAULT_TEMPLATES.agri;
-    const rawUserTpl = (cfg.templates && cfg.templates[pickedDomain]) ? String(cfg.templates[pickedDomain]) : '';
-    const cleanedMsg = rawUserTpl
-      ? rawUserTpl.replace(/\{name\}/gi, 'किसान').trim()
-      : defTpl.message;
-
+    const forcedDomain = body.domain ? String(body.domain).toLowerCase() : null;
+    const fallbackDomain = forcedDomain || DOMAIN_ORDER[idx];
+    const defTpl = DEFAULT_TEMPLATES[fallbackDomain] || DEFAULT_TEMPLATES.agri;
     const customToast = body.toast || (Array.isArray(body.toasts) && body.toasts[0]) || null;
-    const targetToast = {
-      id: (customToast && customToast.id) || `ai_grp_${pickedDomain}_${Date.now()}`,
-      title: body.title || (customToast && customToast.title) || defTpl.title,
-      message: body.message || (customToast && customToast.message) || cleanedMsg,
-      image: body.image || (customToast && customToast.image) || '/images/icons/pwa-icon-192x192.png',
-      url: body.url || (customToast && (customToast.action_url || customToast.url)) || extractUrlsFromText(rawUserTpl) || defTpl.url
-    };
+    const hasCustomOverride = Boolean(body.title || body.message || body.url || customToast);
+    const customOverrideObj = hasCustomOverride ? {
+      title: body.title || customToast?.title,
+      message: body.message || customToast?.message,
+      image: body.image || customToast?.image,
+      url: body.url || customToast?.action_url || customToast?.url
+    } : null;
 
-    const result = await dispatchFcmToSubscribers(targetToast);
+    const result = await dispatchPersonalizedFcmToSubscribers({
+      cfg,
+      forcedDomain,
+      customToast: customOverrideObj,
+      fallbackDomain,
+      isCron
+    });
+
+    const breakdownStr = Object.entries(result.domain_breakdown || {})
+      .map(([d, c]) => `${d.toUpperCase()}:${c}`)
+      .join(' ') || fallbackDomain.toUpperCase();
 
     const prevStats = cfg.push_stats || { manual: 0, auto: 0 };
     const prevLog = Array.isArray(cfg.sent_log) ? cfg.sent_log : [];
@@ -206,15 +291,15 @@ module.exports = async function handler(req, res) {
       today_push_count: prevCount + (result.sent > 0 ? 1 : 0),
       push_stats: {
         manual: Number(prevStats.manual || 0),
-        auto: Number(prevStats.auto || 0) + (result.sent > 0 ? result.sent : 1)
+        auto: Number(prevStats.auto || 0) + (result.sent > 0 ? result.sent : 0)
       },
       sent_log: [
         {
-          user: `Group: ${pickedDomain.toUpperCase()} (${result.sent}/${result.total_subscribers} devices)`,
-          domain: pickedDomain,
-          mode: isCron ? 'Auto-Cron' : 'Start Now (FCM)',
-          title: targetToast.title,
-          message: targetToast.message,
+          user: `Personalized (${result.sent}/${result.total_subscribers}) • ${breakdownStr}`,
+          domain: forcedDomain || 'personalized',
+          mode: isCron ? 'Auto-Cron (AI Personalized)' : 'Start Now (AI Personalized)',
+          title: forcedDomain ? defTpl.title : '🎯 हर यूज़र को उसके विषय का संदेश',
+          message: `वितरण: ${breakdownStr}`,
           sent: result.sent,
           failed: result.failed,
           time: new Date().toLocaleTimeString('hi-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true }),
@@ -228,8 +313,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
-      domain: pickedDomain,
-      toast: targetToast,
+      domain: forcedDomain || 'personalized',
       ...result,
       config: nextCfg
     });

@@ -151,10 +151,22 @@
   function getActiveSponsor() {
     try {
       const params = new URLSearchParams(window.location.search);
-      const ref = params.get('ref') || params.get('share_id') || params.get('s') || '';
-      if (ref && /^AI\d{4,8}[A-Z]?$/i.test(ref.trim())) return ref.trim().toUpperCase();
-      const cached = localStorage.getItem('AI_SPONSOR_SHARE_ID') || localStorage.getItem('ref');
-      if (cached && /^AI\d{4,8}[A-Z]?$/i.test(cached.trim())) return cached.trim().toUpperCase();
+      const ref = params.get('share_id') || params.get('share_token') || params.get('ref') || params.get('s') || '';
+      if (ref && /^AI[A-Z0-9]{4,10}$/i.test(ref.trim())) {
+        const cleanSid = ref.trim().toUpperCase();
+        try {
+          if (cleanSid !== 'AI000004') {
+            localStorage.setItem('AI_SPONSOR_SHARE_ID', cleanSid);
+            localStorage.setItem('AI_PENDING_REFERRAL', cleanSid);
+            localStorage.setItem('aim_referral_id', cleanSid);
+            localStorage.setItem('session_referral_code', cleanSid);
+            sessionStorage.setItem('temp_share_id', cleanSid);
+          }
+        } catch (_) {}
+        return cleanSid;
+      }
+      const cached = sessionStorage.getItem('temp_share_id') || localStorage.getItem('aim_referral_id') || localStorage.getItem('AI_PENDING_REFERRAL') || localStorage.getItem('AI_SPONSOR_SHARE_ID') || localStorage.getItem('ref');
+      if (cached && /^AI[A-Z0-9]{4,10}$/i.test(cached.trim())) return cached.trim().toUpperCase();
     } catch (_) { }
     return 'AI000004';
   }
@@ -1112,12 +1124,45 @@
             .update(updatePayload)
             .eq('id', existingProfile.id);
         } else {
-          // नया यूजर रजिस्ट्रेशन
+          // नया यूजर रजिस्ट्रेशन (Universal Share ID Resolution — कभी referral_code कॉलम मैच नहीं करेगा)
+          let resolvedSponsorUuid = '52ef705c-bb45-4137-bee4-a3f8df73b676';
+          let resolvedSponsorMobile = '7974422572';
+          let resolvedSponsorSid = sponsorShareId || 'AI000004';
+          if (resolvedSponsorSid && resolvedSponsorSid !== 'AI000004') {
+            try {
+              const { data: spList } = await db
+                .from('profiles')
+                .select('id, mobile, share_id')
+                .ilike('share_id', resolvedSponsorSid)
+                .order('is_active', { ascending: false })
+                .order('created_at', { ascending: true })
+                .limit(1);
+              if (spList && spList[0] && spList[0].id) {
+                resolvedSponsorUuid = spList[0].id;
+                if (spList[0].mobile) resolvedSponsorMobile = spList[0].mobile;
+                if (spList[0].share_id) resolvedSponsorSid = spList[0].share_id;
+              }
+            } catch (_) {}
+          }
+
+          let finalNewShareId = userShareId;
+          if (finalNewShareId !== 'AI000004') {
+            try {
+              for (let attempt = 0; attempt < 5; attempt++) {
+                const { data: colCheck } = await db.from('profiles').select('id').ilike('share_id', finalNewShareId).limit(1).maybeSingle();
+                if (!colCheck) break;
+                finalNewShareId = 'AI' + Math.floor(100000 + Math.random() * 900000);
+              }
+            } catch (_) {}
+          }
+
           const insertPayload = {
             full_name: enteredName,
             mobile: cleanMobile,
-            share_id: userShareId,
-            referral_code: sponsorShareId,
+            share_id: finalNewShareId,
+            referral_code: resolvedSponsorSid,
+            referral_mobile: resolvedSponsorMobile,
+            referred_by: resolvedSponsorUuid,
             occupation: professionText,
             registration_source: sourceLockedString,
             created_at: new Date().toISOString()
@@ -1127,6 +1172,7 @@
           await db
             .from('profiles')
             .insert(insertPayload);
+          officialShareId = finalNewShareId;
         }
 
         // Heal local storage with authoritative Supabase data if needed

@@ -124,15 +124,17 @@
   function getActiveSponsorShareId() {
     try {
       const urlParams = new URLSearchParams(window.location.search);
-      const urlRef = urlParams.get('ref') || urlParams.get('share_id') || urlParams.get('share_token') || urlParams.get('sponsor');
+      const urlRef = urlParams.get('share_id') || urlParams.get('share_token') || urlParams.get('ref') || urlParams.get('sponsor');
       if (isValidShareCode(urlRef)) {
         const cleanRef = String(urlRef).trim().toUpperCase();
         try {
           sessionStorage.setItem('temp_share_id', cleanRef);
           localStorage.setItem('AI_PENDING_REFERRAL', cleanRef);
           localStorage.setItem('aim_last_sponsor_id', cleanRef);
+          localStorage.setItem('aim_referral_id', cleanRef);
+          localStorage.setItem('session_referral_code', cleanRef);
           const sess = JSON.parse(localStorage.getItem('AI_SESSION') || '{}');
-          if (!sess.referral_share_id) {
+          if (!sess.referral_share_id || sess.referral_share_id === 'AI000004') {
             sess.referral_share_id = cleanRef;
             localStorage.setItem('AI_SESSION', JSON.stringify(sess));
           }
@@ -154,10 +156,72 @@
     return 'AI000004';
   }
 
+  function isValidUuid(val) {
+    return !!(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val).trim()));
+  }
+
+  let checkAbortCtrl = null;
+  async function fastFetchProfileByMobile(cleanedMobile, timeoutMs = 6000) {
+    if (!cleanedMobile || cleanedMobile.length !== 10) return { ok: false, data: null };
+    try {
+      if (checkAbortCtrl) {
+        try { checkAbortCtrl.abort(); } catch (_) {}
+      }
+      const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      checkAbortCtrl = ctrl;
+      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, timeoutMs) : null;
+      const url = `${SUPABASE_URL}/rest/v1/profiles?mobile=eq.${encodeURIComponent(cleanedMobile)}&select=id,full_name,mobile,share_id,referral_code,is_active&order=is_active.desc,created_at.desc&limit=1`;
+      const res = await fetch(url, {
+        method: 'GET',
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined,
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      if (timer) clearTimeout(timer);
+      if (!res.ok) return { ok: false, data: null };
+      const rows = await res.json();
+      const row = (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+      return { ok: true, data: row };
+    } catch (err) {
+      if (err && err.name === 'AbortError') return { ok: false, aborted: true, data: null };
+      return { ok: false, data: null };
+    }
+  }
+
+  async function fastRestInsertProfile(payload, timeoutMs = 8000) {
+    try {
+      const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, timeoutMs) : null;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles`, {
+        method: 'POST',
+        signal: ctrl ? ctrl.signal : undefined,
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify([payload])
+      });
+      if (timer) clearTimeout(timer);
+      if (!res.ok) return { data: null, error: new Error('HTTP ' + res.status) };
+      const rows = await res.json();
+      return { data: (Array.isArray(rows) && rows[0]) ? rows[0] : null, error: null };
+    } catch (err) {
+      return { data: null, error: err };
+    }
+  }
+
   let pendingAuthCallback = null;
   let currentAuthOptions = {};
   let detectedExistingProfile = null;
   let phoneCheckTimer = null;
+  let isCheckingPhone = false;
+  let phoneCheckFailed = false;
+  let lastCheckedMobile = '';
 
   // 4. Build and Inject the Single Universal Smart 2-Step Modal
   function createOrGetAuthModal() {
@@ -298,8 +362,113 @@
     const counter = overlay.querySelector('#ai-auth-mobile-counter');
 
     detectedExistingProfile = null;
+    isCheckingPhone = false;
+    phoneCheckFailed = false;
+    lastCheckedMobile = '';
 
-    // Mobile Input Realtime Smart Sanitizer & Auto DB Check
+    function setModalButtonLocked(locked, labelHtml) {
+      if (submitBtn) {
+        submitBtn.disabled = Boolean(locked);
+        submitBtn.style.opacity = locked ? '0.65' : '1';
+        submitBtn.style.cursor = locked ? 'not-allowed' : 'pointer';
+      }
+      if (btnLabel && labelHtml) {
+        btnLabel.innerHTML = labelHtml;
+      }
+    }
+
+    async function runFastMobileLookup(cleaned) {
+      isCheckingPhone = true;
+      phoneCheckFailed = false;
+      detectedExistingProfile = null;
+      lastCheckedMobile = '';
+      setModalButtonLocked(true, '⏳ खाता जाँचा जा रहा है...');
+      if (nameWrapper) {
+        nameWrapper.style.display = 'none';
+        nameWrapper.style.opacity = '0';
+        nameWrapper.style.transform = 'translateY(-8px)';
+        if (nameInput) nameInput.required = false;
+      }
+      if (msgBox) {
+        msgBox.style.display = 'block';
+        msgBox.style.background = '#fef3c7';
+        msgBox.style.color = '#b45309';
+        msgBox.style.border = '1.5px solid #fde68a';
+        msgBox.innerHTML = '⏳ सर्वर से नंबर जाँचा जा रहा है... कृपया प्रतीक्षा करें';
+      }
+
+      const result = await fastFetchProfileByMobile(cleaned, 6000);
+      if (result.aborted) return result;
+      isCheckingPhone = false;
+
+      // Make sure user didn't change the input while request was in-flight
+      if (cleanIndianMobile(mobileInput?.value || '') !== cleaned) {
+        return { ok: false, stale: true, data: null };
+      }
+
+      if (!result.ok) {
+        phoneCheckFailed = true;
+        setModalButtonLocked(false, '🔄 नंबर दोबारा जाँचें &rarr;');
+        if (msgBox) {
+          msgBox.style.display = 'block';
+          msgBox.style.background = '#fee2e2';
+          msgBox.style.color = '#dc2626';
+          msgBox.style.border = '1.5px solid #fca5a5';
+          msgBox.innerHTML = '⚠️ नेटवर्क धीमा है! ऊपर या नीचे बटन दबाकर नंबर दोबारा जाँचें।';
+        }
+        return result;
+      }
+
+      lastCheckedMobile = cleaned;
+      phoneCheckFailed = false;
+      const data = result.data;
+
+      if (data && data.full_name && data.full_name.trim()) {
+        // CASE A: EXISTING USER FOUND
+        detectedExistingProfile = data;
+        if (nameWrapper) {
+          nameWrapper.style.display = 'none';
+          nameWrapper.style.opacity = '0';
+          if (nameInput) {
+            nameInput.value = data.full_name;
+            nameInput.required = false;
+          }
+        }
+        if (msgBox) {
+          msgBox.style.display = 'block';
+          msgBox.style.background = '#dcfce7';
+          msgBox.style.color = '#15803d';
+          msgBox.style.border = '1.5px solid #86efac';
+          msgBox.innerHTML = `✅ पूर्व पंजीकृत खाता: <strong>${data.full_name} जी</strong>`;
+        }
+        setModalButtonLocked(false, '🟢 तुरंत लॉगिन करें (Continue) &rarr;');
+      } else {
+        // CASE B: CONFIRMED NEW USER (OR EXISTING PROFILE WITH EMPTY NAME)
+        detectedExistingProfile = data || null;
+        if (msgBox) {
+          msgBox.style.display = 'block';
+          msgBox.style.background = '#eff6ff';
+          msgBox.style.color = '#1d4ed8';
+          msgBox.style.border = '1.5px solid #bfdbfe';
+          msgBox.innerHTML = '✨ नया खाता: कृपया नीचे अपना शुभ नाम दर्ज करें';
+        }
+        if (nameWrapper) {
+          nameWrapper.style.display = 'flex';
+          setTimeout(() => {
+            nameWrapper.style.opacity = '1';
+            nameWrapper.style.transform = 'translateY(0)';
+          }, 20);
+          if (nameInput) {
+            nameInput.required = true;
+            if (!nameInput.value) nameInput.focus();
+          }
+        }
+        setModalButtonLocked(false, '⚡ खाता बनाएं और तुरंत शुरू करें (Register & Continue) &rarr;');
+      }
+      return result;
+    }
+
+    // Mobile Input Realtime Smart Sanitizer & Ultra-Fast DB Check (Button Locked During Lookup)
     mobileInput?.addEventListener('input', () => {
       const cleaned = cleanIndianMobile(mobileInput.value);
       mobileInput.value = cleaned;
@@ -310,8 +479,14 @@
       }
 
       clearTimeout(phoneCheckTimer);
+      if (checkAbortCtrl) {
+        try { checkAbortCtrl.abort(); } catch (_) {}
+      }
 
       if (cleaned.length < 10) {
+        isCheckingPhone = false;
+        phoneCheckFailed = false;
+        lastCheckedMobile = '';
         detectedExistingProfile = null;
         if (msgBox) msgBox.style.display = 'none';
         if (nameWrapper) {
@@ -320,12 +495,14 @@
           nameWrapper.style.transform = 'translateY(-8px)';
           if (nameInput) nameInput.required = false;
         }
-        if (btnLabel) btnLabel.innerHTML = '🟢 तुरंत शुरू करें / लॉगिन करें (Continue) &rarr;';
+        setModalButtonLocked(false, '🟢 तुरंत शुरू करें / लॉगिन करें (Continue) &rarr;');
         return;
       }
 
       // Exactly 10 digits entered: validate starting digit [6-9]
       if (!/^[6-9]\d{9}$/.test(cleaned)) {
+        isCheckingPhone = false;
+        setModalButtonLocked(true, '⚠️ मान्य नंबर दर्ज करें');
         if (msgBox) {
           msgBox.style.display = 'block';
           msgBox.style.background = '#fee2e2';
@@ -336,79 +513,25 @@
         return;
       }
 
-      // Show looking up spinner
+      // Immediately lock button & show checking state (zero race condition)
+      isCheckingPhone = true;
+      setModalButtonLocked(true, '⏳ खाता जाँचा जा रहा है...');
+      if (nameWrapper) {
+        nameWrapper.style.display = 'none';
+        nameWrapper.style.opacity = '0';
+        if (nameInput) nameInput.required = false;
+      }
       if (msgBox) {
         msgBox.style.display = 'block';
         msgBox.style.background = '#fef3c7';
         msgBox.style.color = '#b45309';
         msgBox.style.border = '1.5px solid #fde68a';
-        msgBox.innerHTML = '⏳ खाता जाँचा जा रहा है...';
+        msgBox.innerHTML = '⏳ सर्वर से नंबर जाँचा जा रहा है... कृपया प्रतीक्षा करें';
       }
 
-      phoneCheckTimer = setTimeout(async () => {
-        const db = getDb();
-        if (!db) return;
-
-        try {
-          const { data } = await db
-            .from('profiles')
-            .select('id, full_name, mobile, share_id, referral_code, is_active')
-            .eq('mobile', cleaned)
-            .limit(1)
-            .maybeSingle();
-
-          if (data && data.full_name && data.full_name.trim()) {
-            // CASE A: EXISTING USER FOUND
-            detectedExistingProfile = data;
-            if (nameWrapper) {
-              nameWrapper.style.display = 'none';
-              nameWrapper.style.opacity = '0';
-              if (nameInput) {
-                nameInput.value = data.full_name;
-                nameInput.required = false;
-              }
-            }
-            if (msgBox) {
-              msgBox.style.display = 'block';
-              msgBox.style.background = '#dcfce7';
-              msgBox.style.color = '#15803d';
-              msgBox.style.border = '1.5px solid #86efac';
-              msgBox.innerHTML = `✅ पूर्व पंजीकृत खाता: <strong>${data.full_name} जी</strong>`;
-            }
-            if (btnLabel) btnLabel.innerHTML = '🟢 तुरंत लॉगिन करें (Continue) &rarr;';
-          } else {
-            // CASE B: NEW USER (OR EXISTING PROFILE WITH EMPTY NAME)
-            detectedExistingProfile = data || null;
-            if (msgBox) {
-              msgBox.style.display = 'block';
-              msgBox.style.background = '#eff6ff';
-              msgBox.style.color = '#1d4ed8';
-              msgBox.style.border = '1.5px solid #bfdbfe';
-              msgBox.innerHTML = '✨ नया खाता: कृपया नीचे अपना शुभ नाम दर्ज करें';
-            }
-            if (nameWrapper) {
-              nameWrapper.style.display = 'flex';
-              setTimeout(() => {
-                nameWrapper.style.opacity = '1';
-                nameWrapper.style.transform = 'translateY(0)';
-              }, 20);
-              if (nameInput) {
-                nameInput.required = true;
-                if (!nameInput.value) nameInput.focus();
-              }
-            }
-            if (btnLabel) btnLabel.innerHTML = '⚡ खाता बनाएं और तुरंत शुरू करें (Register & Continue) &rarr;';
-          }
-        } catch (err) {
-          console.warn('Profile auto-check notice:', err);
-          if (nameWrapper) {
-            nameWrapper.style.display = 'flex';
-            nameWrapper.style.opacity = '1';
-            nameWrapper.style.transform = 'translateY(0)';
-            if (nameInput) nameInput.required = true;
-          }
-        }
-      }, 250);
+      phoneCheckTimer = setTimeout(() => {
+        runFastMobileLookup(cleaned);
+      }, 120);
     });
 
     function dismissModal() {
@@ -448,6 +571,21 @@
           }
           mobileInput?.focus();
           return;
+        }
+
+        // Strict Check Gate: Never proceed until server lookup has completed for this mobile
+        if (isCheckingPhone) {
+          return;
+        }
+        if (lastCheckedMobile !== mobile || phoneCheckFailed) {
+          const checkRes = await runFastMobileLookup(mobile);
+          if (!checkRes || !checkRes.ok) {
+            return;
+          }
+          // If it's a brand-new user and name isn't filled yet, pause so they can enter their name
+          if ((!detectedExistingProfile || !detectedExistingProfile.full_name) && (nameInput?.value || '').trim().length < 2) {
+            return;
+          }
         }
 
         // If new user or profile needs name
@@ -522,22 +660,43 @@
               } catch (_) {}
             }
 
-            // Sponsor Lookup (100% Manas Compliant Dual Resolution & Zero-Null Rule)
+            // Sponsor Lookup (Universal Pure Share ID Resolution — NEVER match referral_code!)
             if (sponsorShareId && sponsorShareId !== 'AI000004') {
               try {
-                const cleanDigits = sponsorShareId.replace(/\D/g, '');
-                let query = db.from('profiles').select('id, mobile, share_id');
-                if (cleanDigits && cleanDigits.length >= 6) {
-                  query = query.or(`share_id.eq.${sponsorShareId},referral_code.eq.${sponsorShareId},mobile.like.%${cleanDigits}`);
-                } else {
-                  query = query.or(`share_id.eq.${sponsorShareId},referral_code.eq.${sponsorShareId}`);
+                const cleanSponsorCode = String(sponsorShareId).trim().toUpperCase();
+                const cleanDigits = cleanSponsorCode.replace(/\D/g, '');
+                let refUser = null;
+
+                // 1. Primary: Exact/Case-insensitive match on user's OWN unique share_id column ONLY
+                const { data: byShareId } = await db
+                  .from('profiles')
+                  .select('id, mobile, share_id')
+                  .ilike('share_id', cleanSponsorCode)
+                  .order('is_active', { ascending: false })
+                  .order('created_at', { ascending: true })
+                  .limit(1);
+                if (byShareId && byShareId[0] && byShareId[0].id) {
+                  refUser = byShareId[0];
                 }
-                const { data: refUserList } = await query.limit(1);
-                const refUser = refUserList && refUserList[0];
+
+                // 2. Mobile fallback ONLY if incoming sponsor identifier is a 10-digit mobile number
+                if (!refUser && /^[6-9]\d{9}$/.test(cleanDigits)) {
+                  const { data: byMob } = await db
+                    .from('profiles')
+                    .select('id, mobile, share_id')
+                    .eq('mobile', cleanDigits)
+                    .order('is_active', { ascending: false })
+                    .order('created_at', { ascending: true })
+                    .limit(1);
+                  if (byMob && byMob[0] && byMob[0].id) {
+                    refUser = byMob[0];
+                  }
+                }
+
                 if (refUser && refUser.id) {
                   sponsorProfileId = refUser.id;
                   if (refUser.mobile) sponsorMobile = refUser.mobile;
-                  if (refUser.share_id) sponsorShareId = refUser.share_id;
+                  if (refUser.share_id) sponsorShareId = String(refUser.share_id).trim().toUpperCase();
                 }
               } catch(e) {}
             }
@@ -545,11 +704,10 @@
             // Share ID Collision Guard (Zero Duplicate Share IDs in Aarogyam Manas)
             if (!existingProfile && userUniqueShareId !== 'AI000004') {
               try {
-                const { data: colUser } = await db.from('profiles').select('id, mobile').eq('share_id', userUniqueShareId).limit(1).maybeSingle();
-                if (colUser && colUser.mobile !== mobile) {
-                  const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'K', 'M'];
-                  const randChar = letters[Math.floor(Math.random() * letters.length)];
-                  userUniqueShareId = 'AI' + mobile.slice(-5) + randChar;
+                for (let attempt = 0; attempt < 5; attempt++) {
+                  const { data: colUser } = await db.from('profiles').select('id, mobile').ilike('share_id', userUniqueShareId).limit(1).maybeSingle();
+                  if (!colUser || colUser.mobile === mobile) break;
+                  userUniqueShareId = 'AI' + Math.floor(100000 + Math.random() * 900000);
                 }
               } catch(_) {}
             }
@@ -580,22 +738,51 @@
             officialShareId = existingProfile.share_id;
           }
           finalUserId = existingProfile.id;
-        } else if (db) {
-          // BRAND NEW USER REGISTRATION IN SUPABASE
-          try {
-            const { data: newReg, error: insErr } = await db.from('profiles').insert([{
-              full_name: officialName,
-              mobile: mobile,
-              share_id: userUniqueShareId,
-              referral_code: sponsorShareId,
-              referral_mobile: sponsorShareId === 'AI000004' ? '7974422572' : (sponsorMobile || null),
-              referred_by: sponsorProfileId,
-              registration_source: resolvedPageSource,
-              profile_complete: false,
-              is_active: false // STRICT: Inactive until user purchases or admin activates
-            }]).select().single();
+        } else {
+          // BRAND NEW USER REGISTRATION IN SUPABASE (STRICT: MUST SUCCEED ON SERVER!)
+          let insertErrMsg = '';
+          const newProfilePayload = {
+            full_name: officialName,
+            mobile: mobile,
+            share_id: userUniqueShareId,
+            referral_code: sponsorShareId,
+            referral_mobile: sponsorShareId === 'AI000004' ? '7974422572' : (sponsorMobile || null),
+            referred_by: sponsorProfileId,
+            registration_source: resolvedPageSource,
+            profile_complete: false,
+            is_active: false // STRICT: Inactive until user purchases or admin activates
+          };
 
-            if (!insErr && newReg) {
+          try {
+            let newReg = null;
+            let insErr = null;
+            if (db) {
+              const res = await db.from('profiles').insert([newProfilePayload]).select().single();
+              newReg = res.data;
+              insErr = res.error;
+            }
+            if (!newReg) {
+              const restRes = await fastRestInsertProfile(newProfilePayload, 8000);
+              if (restRes.data) {
+                newReg = restRes.data;
+                insErr = null;
+              } else if (restRes.error) {
+                insErr = restRes.error;
+              }
+            }
+
+            if (insErr) {
+              insertErrMsg = insErr.message || 'Server error';
+              // Check if another concurrent request already created this mobile profile
+              const recheck = await fastFetchProfileByMobile(mobile, 5000);
+              if (recheck.ok && recheck.data && isValidUuid(recheck.data.id)) {
+                newReg = recheck.data;
+                officialName = (newReg.full_name || officialName).trim();
+                insertErrMsg = '';
+              }
+            }
+
+            if (newReg && isValidUuid(newReg.id)) {
               finalUserId = newReg.id;
               if (newReg.share_id) officialShareId = newReg.share_id;
 
@@ -607,12 +794,37 @@
               } catch (_) {}
 
               // [Aarogyam Manas XXIX] Mark surveys record as converted/registered so data is unified
-              try {
-                await db.from('surveys').update({
-                  source: 'registered_profile',
-                  profile_id: userUniqueShareId
-                }).eq('mobile', mobile);
-              } catch (_) {}
+              if (db) {
+                try {
+                  await db.from('surveys').update({
+                    source: 'registered_profile',
+                    profile_id: userUniqueShareId
+                  }).eq('mobile', mobile);
+                } catch (_) {}
+
+                // 👥 Sponsor Reward: +5 Points to the referring friend/sponsor
+                if (sponsorProfileId) {
+                  try {
+                    await db.from('wallet_transactions').insert([{
+                      profile_id: sponsorProfileId,
+                      type: 'credit',
+                      amount: 5,
+                      title: `👥 नए मित्र (${officialName}) के जुड़ने पर 5 पॉइंट्स`,
+                      created_at: new Date().toISOString()
+                    }]);
+                  } catch (_) {}
+                }
+
+                // Log referral
+                try {
+                  await db.from('referrals').insert([{
+                    referred_by: sponsorProfileId,
+                    referral_code: sponsorShareId,
+                    status: 'success',
+                    joined_at: new Date().toISOString()
+                  }]);
+                } catch (_) {}
+              }
 
               // Play Audio Chime Sound
               try {
@@ -620,40 +832,30 @@
                   window.AarogyamPromotionGateway.playChimeSound();
                 }
               } catch (_) {}
-
-              // 👥 Sponsor Reward: +5 Points to the referring friend/sponsor
-              if (sponsorProfileId && db) {
-                try {
-                  await db.from('wallet_transactions').insert([{
-                    profile_id: sponsorProfileId,
-                    type: 'credit',
-                    amount: 5,
-                    title: `👥 नए मित्र (${officialName}) के जुड़ने पर 5 पॉइंट्स`,
-                    created_at: new Date().toISOString()
-                  }]);
-                } catch (_) {}
-              }
-            }
-
-            // Log referral
-            if (finalUserId || sponsorProfileId) {
-              try {
-                await db.from('referrals').insert([{
-                  referred_by: sponsorProfileId,
-                  referral_code: sponsorShareId,
-                  status: 'success',
-                  joined_at: new Date().toISOString()
-                }]);
-              } catch (_) {}
             }
           } catch (e) {
+            insertErrMsg = (e && e.message) ? e.message : 'Network error';
             console.warn('Insert profile warning:', e);
+          }
+
+          // ZERO FAKE LOCAL LOGIN: Abort if Supabase did NOT save and return a real UUID!
+          if (!isValidUuid(finalUserId)) {
+            setModalButtonLocked(false, '🔄 दोबारा प्रयास करें (Retry) &rarr;');
+            if (msgBox) {
+              msgBox.style.display = 'block';
+              msgBox.style.background = '#fee2e2';
+              msgBox.style.color = '#dc2626';
+              msgBox.style.border = '1.5px solid #fca5a5';
+              msgBox.innerHTML = '⚠️ इंटरनेट धीमा होने के कारण सर्वर पर खाता सुरक्षित नहीं हो सका। कृपया नेटवर्क जाँचकर दोबारा प्रयास करें।';
+            }
+            console.error('[UniversalAuth] Registration aborted — Supabase profile not confirmed:', insertErrMsg);
+            return;
           }
         }
 
-        // Complete 100% Session & Storage Synchronization
+        // Complete 100% Session & Storage Synchronization (Guaranteed Real Supabase UUID)
         const userObj = {
-          id: finalUserId || ('AI_' + mobile),
+          id: finalUserId,
           name: officialName,
           full_name: officialName,
           mobile: mobile,
@@ -806,8 +1008,13 @@
       modal.style.visibility = 'visible';
       modal.style.opacity = '1';
       card.style.transform = 'scale(1) translateY(0)';
-      if (mobInp && document.activeElement !== mobInp) {
-        setTimeout(() => { if (mobInp) mobInp.focus(); }, 120);
+      if (mobInp) {
+        if (currentAuthOptions.prefillMobile) {
+          mobInp.value = cleanIndianMobile(currentAuthOptions.prefillMobile);
+          mobInp.dispatchEvent(new Event('input'));
+        } else if (document.activeElement !== mobInp) {
+          setTimeout(() => { if (mobInp) mobInp.focus(); }, 120);
+        }
       }
     }
   };

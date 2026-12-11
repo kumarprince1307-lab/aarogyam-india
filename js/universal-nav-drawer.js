@@ -19,15 +19,15 @@
     try {
       savedUser = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || localStorage.getItem('UCAS_USER') || '{}');
     } catch (e) { }
-    if (savedUser.share_id && /^AI\d{4,8}$/i.test(savedUser.share_id)) return savedUser.share_id;
-    if (savedUser.referral_code && /^AI\d{4,8}$/i.test(savedUser.referral_code)) return savedUser.referral_code;
+    if (savedUser.share_id && /^AI[A-Z0-9]{4,10}$/i.test(String(savedUser.share_id).trim())) return String(savedUser.share_id).trim().toUpperCase();
 
     // Check specific storage keys
     const regShare = localStorage.getItem('user_share_id') || localStorage.getItem('aim_user_share_id') || localStorage.getItem('aarogyam_user_share_id');
-    if (regShare && /^AI\d{4,8}$/i.test(regShare)) return regShare;
+    if (regShare && /^AI[A-Z0-9]{4,10}$/i.test(String(regShare).trim())) return String(regShare).trim().toUpperCase();
 
     // Derive AI-code from stored mobile (Strict: Never raw 10 digits)
     const cleanMob = (savedUser.mobile || localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_mobile') || '').replace(/\D/g, '').slice(-10);
+    if (cleanMob === '7974422572') return 'AI000004';
     if (cleanMob.length === 10) {
       return 'AI' + cleanMob.slice(-6);
     }
@@ -35,10 +35,10 @@
     // Check URL parameters & referrer caches
     try {
       const params = new URLSearchParams(window.location.search);
-      const urlRef = params.get('ref') || params.get('share_id');
-      if (urlRef && /^AI\d{4,8}$/i.test(urlRef)) return urlRef;
+      const urlRef = params.get('share_id') || params.get('ref');
+      if (urlRef && /^AI[A-Z0-9]{4,10}$/i.test(String(urlRef).trim())) return String(urlRef).trim().toUpperCase();
       const cachedRef = localStorage.getItem('AOI_REFERRER_ID');
-      if (cachedRef && /^AI\d{4,8}$/i.test(cachedRef)) return cachedRef;
+      if (cachedRef && /^AI[A-Z0-9]{4,10}$/i.test(String(cachedRef).trim())) return String(cachedRef).trim().toUpperCase();
     } catch (e) { }
 
     return 'AI000004';
@@ -125,7 +125,7 @@
     const topicTitle = topic || pageTitle;
     const cleanDetails = details ? `\n• मुख्य समस्या / लक्षण: ${details.replace(/<[^>]+>/g, '').trim()}` : '';
     const currentUrl = window.location.href.split('?')[0];
-    const shareLink = `${currentUrl}?ref=${encodeURIComponent(shareId)}`;
+    const shareLink = `${currentUrl}?share_id=${encodeURIComponent(shareId)}`;
 
     // 4. Build Complete Structured WhatsApp Message
     const waMessage =
@@ -154,7 +154,7 @@
     const userMeta = userPhone ? ` (मोबाइल: ${userPhone})` : '';
     const cleanTopic = topic || (document.title || 'आरोग्यम स्वास्थ्य हब').split('|')[0].trim();
     const shareId = window.getUserShareId();
-    const shareLink = `${window.location.href.split('?')[0]}?ref=${encodeURIComponent(shareId)}`;
+    const shareLink = `${window.location.href.split('?')[0]}?share_id=${encodeURIComponent(shareId)}`;
 
     let consultantPhone = '7974422572';
     let consultantName = 'आरोग्यम प्रोडक्ट कंसलटेंट जी';
@@ -172,18 +172,19 @@
   };
 
   // -------------------------------------------------------------
-  // 4. UNIVERSAL PWA INSTALLATION CONTROLLER (SMART DETECTION)
+  // 4. UNIVERSAL PWA INSTALLATION CONTROLLER (SINGLETON 1-CLICK ENGINE)
   // -------------------------------------------------------------
-  let deferredPwaPrompt = null;
+  if (typeof window.__AI_PWA_PROMPT === 'undefined') {
+    window.__AI_PWA_PROMPT = null;
+  }
+  let pwaInstallInFlight = false;
 
   function isPwaInstalled() {
     try {
-      // Return true ONLY when running inside the installed standalone PWA app window
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true;
       if (isStandalone) return true;
 
-      // Android TWA / WebAPK wrapper
       if (document.referrer && document.referrer.startsWith('android-app://')) {
         return true;
       }
@@ -193,7 +194,7 @@
 
   function checkPwaInstallState() {
     const installed = isPwaInstalled();
-    const installBtns = document.querySelectorAll('#universal-sticky-pwa-install-btn, .sticky-float-install-pill, #header-pwa-install-btn, .btn-pwa-install');
+    const installBtns = document.querySelectorAll('#universal-sticky-pwa-install-btn, .sticky-float-install-pill, #header-pwa-install-btn, .btn-pwa-install, #drawer-pwa-install-btn');
     installBtns.forEach(btn => {
       if (installed) {
         btn.style.setProperty('display', 'none', 'important');
@@ -203,55 +204,127 @@
     });
   }
 
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPwaPrompt = e;
-    checkPwaInstallState();
-  });
+  if (!window.__AI_PWA_LISTENERS_BOUND) {
+    window.__AI_PWA_LISTENERS_BOUND = true;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      window.__AI_PWA_PROMPT = e;
+      checkPwaInstallState();
+      try {
+        window.dispatchEvent(new CustomEvent('ai:pwa-prompt-ready'));
+      } catch (_) {}
+    });
 
-  window.addEventListener('appinstalled', () => {
-    try { localStorage.setItem('AI_PWA_INSTALLED', 'true'); } catch (e) { }
-    const installBtns = document.querySelectorAll('#universal-sticky-pwa-install-btn, .sticky-float-install-pill, #header-pwa-install-btn, .btn-pwa-install');
-    installBtns.forEach(btn => btn.style.setProperty('display', 'none', 'important'));
-  });
+    window.addEventListener('appinstalled', () => {
+      window.__AI_PWA_PROMPT = null;
+      try { localStorage.setItem('AI_PWA_INSTALLED', 'true'); } catch (e) { }
+      checkPwaInstallState();
+    });
+  }
 
   try {
     if (window.matchMedia) {
-      window.matchMedia('(display-mode: standalone)').addEventListener('change', (evt) => {
+      window.matchMedia('(display-mode: standalone)').addEventListener('change', () => {
         checkPwaInstallState();
       });
     }
   } catch (e) { }
 
-  window.triggerPwaInstall = function () {
+  async function runNativePwaPrompt(promptEvent) {
+    if (!promptEvent || typeof promptEvent.prompt !== 'function') return false;
+    try {
+      promptEvent.prompt();
+      const choiceResult = await promptEvent.userChoice;
+      window.__AI_PWA_PROMPT = null;
+      if (choiceResult && choiceResult.outcome === 'accepted') {
+        try { localStorage.setItem('AI_PWA_INSTALLED', 'true'); } catch (e) { }
+        const installBtns = document.querySelectorAll('#universal-sticky-pwa-install-btn, .sticky-float-install-pill, #header-pwa-install-btn, .btn-pwa-install, #drawer-pwa-install-btn');
+        installBtns.forEach(btn => btn.style.setProperty('display', 'none', 'important'));
+        showDrawerToast('🎉 Aarogyam India App इंस्टॉल हो रहा है!', 'success');
+      }
+      return true;
+    } catch (err) {
+      console.warn('PWA prompt invoke notice:', err);
+      return false;
+    }
+  }
+
+  function showManualInstallGuide() {
+    const ua = navigator.userAgent || '';
+    const isInApp = /FBAN|FBAV|Instagram/i.test(ua);
+    const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+    if (isInApp) {
+      alert('📲 Facebook / Instagram ऐप के अंदर से सीधा इंस्टॉल नहीं होता।\n\n1 क्लिक में ऐप इंस्टॉल करने के लिए:\n1. ऊपर दाईं ओर 3 डॉट्स (⋮) पर टैप करें।\n2. "Open in Chrome" (ब्राउज़र में खोलें) चुनें।\n3. फिर "Install App" दबाएं — तुरंत इंस्टॉल हो जाएगा!');
+    } else if (isIos) {
+      alert('📲 Aarogyam App को iPhone / iPad पर इंस्टॉल करने के लिए:\n1. नीचे Safari Share बटन (⎋) दबाएं।\n2. "Add to Home Screen" (+) चुनें।');
+    } else {
+      alert('📲 Aarogyam App इंस्टॉल करने के लिए ब्राउज़र मेनू (⋮) खोलें और "Install App" या "Add to Home screen" दबाएं।\n\n(यदि ऐप पहले से इंस्टॉल है तो अपने फोन के होम स्क्रीन पर देखें)');
+    }
+  }
+
+  window.triggerPwaInstall = async function () {
     if (isPwaInstalled()) {
       showDrawerToast('🎉 Aarogyam India App पहले से आपके मोबाइल में इंस्टॉल है!', 'success');
       checkPwaInstallState();
       return;
     }
-    if (deferredPwaPrompt) {
-      deferredPwaPrompt.prompt();
-      deferredPwaPrompt.userChoice.then((choiceResult) => {
-        if (choiceResult.outcome === 'accepted') {
-          try { localStorage.setItem('AI_PWA_INSTALLED', 'true'); } catch (e) { }
-          const installBtns = document.querySelectorAll('#universal-sticky-pwa-install-btn, .sticky-float-install-pill');
-          installBtns.forEach(btn => btn.style.setProperty('display', 'none', 'important'));
-          showDrawerToast('🎉 Aarogyam India App installed successfully!', 'success');
-        }
-        deferredPwaPrompt = null;
-      });
-    } else {
-      const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-      if (isIos) {
-        alert('📲 Aarogyam App को iPhone / iPad पर इनस्टॉल करने के लिए:\n1. नीचे Safari Share बटन (⎋) दबाएं।\n2. "Add to Home Screen" (+) चुनें।');
-      } else {
-        alert('📲 Aarogyam App इनस्टॉल करने के लिए ब्राउज़र मेनू (⋮) खोलें और "Add to Home screen" या "Install App" दबाएं।');
+
+    const ua = navigator.userAgent || '';
+    if (/FBAN|FBAV|Instagram/i.test(ua)) {
+      showManualInstallGuide();
+      return;
+    }
+
+    if (pwaInstallInFlight) return;
+    pwaInstallInFlight = true;
+
+    try {
+      if (window.__AI_PWA_PROMPT) {
+        const invoked = await runNativePwaPrompt(window.__AI_PWA_PROMPT);
+        if (invoked) return;
       }
+
+      // Ensure service worker is registering if not yet active, then wait briefly (max 2.5s) for browser prompt
+      if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {
+        try { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); } catch (_) {}
+      }
+
+      showDrawerToast('⏳ ऐप इंस्टॉल तैयार हो रहा है...', 'info');
+      const readyPrompt = await new Promise((resolve) => {
+        if (window.__AI_PWA_PROMPT) {
+          resolve(window.__AI_PWA_PROMPT);
+          return;
+        }
+        let done = false;
+        const onReady = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          window.removeEventListener('ai:pwa-prompt-ready', onReady);
+          resolve(window.__AI_PWA_PROMPT || null);
+        };
+        const timer = setTimeout(() => {
+          if (done) return;
+          done = true;
+          window.removeEventListener('ai:pwa-prompt-ready', onReady);
+          resolve(window.__AI_PWA_PROMPT || null);
+        }, 2500);
+        window.addEventListener('ai:pwa-prompt-ready', onReady);
+      });
+
+      if (readyPrompt) {
+        const invoked = await runNativePwaPrompt(readyPrompt);
+        if (invoked) return;
+      }
+
+      showManualInstallGuide();
+    } finally {
+      pwaInstallInFlight = false;
     }
   };
 
   // -------------------------------------------------------------
-  // 4.1 SMART DRAWER NOTIFICATION PERMISSION CONTROLLER
+  // 4.1 SMART DRAWER NOTIFICATION PERMISSION CONTROLLER (LIVE SYNC)
   // -------------------------------------------------------------
   window.updateDrawerNotificationStatus = function () {
     const btn = document.getElementById('drawer-notif-control-btn');
@@ -298,39 +371,75 @@
     }
   };
 
+  window.syncAllNotificationUIs = function () {
+    try {
+      if (typeof window === 'undefined' || !('Notification' in window)) return;
+      const perm = Notification.permission;
+      if (perm === 'granted') {
+        document.getElementById('ai-push-permission-modal-wrap')?.remove();
+        document.getElementById('ai-top-smart-notif-bar')?.remove();
+      }
+      if (typeof window.updateDrawerNotificationStatus === 'function') {
+        window.updateDrawerNotificationStatus();
+      }
+      if (typeof window.syncUserPushAndPwaStatus === 'function') {
+        window.syncUserPushAndPwaStatus(perm);
+      }
+    } catch (_) {}
+  };
+
+  // Auto-sync live permission changes (when returning from Chrome settings or PWA reopen)
+  if (!window.__AI_NOTIF_SYNC_LISTENERS_BOUND) {
+    window.__AI_NOTIF_SYNC_LISTENERS_BOUND = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        window.syncAllNotificationUIs();
+      }
+    });
+    window.addEventListener('focus', () => {
+      window.syncAllNotificationUIs();
+    });
+    try {
+      if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+        navigator.permissions.query({ name: 'notifications' }).then((status) => {
+          status.onchange = () => {
+            window.syncAllNotificationUIs();
+          };
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
   window.triggerDrawerNotificationToggle = async function () {
     if (typeof window === 'undefined' || !('Notification' in window)) {
       alert('⚠️ आपके ब्राउज़र में वेब नोटिफिकेशन सपोर्ट उपलब्ध नहीं है।');
       return;
     }
 
+    if (/FBAN|FBAV|Instagram/i.test(navigator.userAgent || '')) {
+      alert('⚠️ Facebook / Instagram ऐप के अंदर नोटिफिकेशन ब्लॉक रहते हैं।\n\nऊपर 3 डॉट्स (⋮) पर टैप करके "Open in Chrome" चुनें, फिर 1 क्लिक में सूचनाएं चालू हो जाएंगी!');
+      return;
+    }
+
     const perm = Notification.permission;
     if (perm === 'granted') {
+      window.syncAllNotificationUIs();
       if (typeof showDrawerToast === 'function') {
         showDrawerToast('🔔 सूचनाएं आपके मोबाइल पर पहले से 100% चालू हैं!', 'success');
       }
-      // Fire a live sample alert so user instantly sees their phone ring
-      if (typeof window.triggerNativePushNotification === 'function') {
-        window.triggerNativePushNotification({
-          title: 'आरोग्यम सूचनाएं 🌾',
-          message: 'बधाई! आपके मोबाइल पर लाइव नोटिफिकेशन सफलतापूर्वक सक्रिय हैं।',
-          image: '/images/books/fasal-ka-doctor-cover.webp',
-          action_url: '/'
-        });
-      }
-      window.updateDrawerNotificationStatus();
       return;
     }
 
     if (perm === 'denied') {
-      alert('⚠️ आपके मोबाइल/ब्राउज़र में नोटिफिकेशन ब्लॉक (Blocked) किया हुआ है!\n\nइसे चालू करने के लिए:\n1. स्क्रीन के सबसे ऊपर वेबसाइट नाम के पास 🔒 (Lock / Tune Icon) पर क्लिक करें।\n2. "Permissions" या "Site Settings" में जाएं।\n3. "Notifications" को "Allow" (चालू) करें।\n4. इसके बाद पेज को रिफ्रेश करें।');
+      window.syncAllNotificationUIs();
+      alert('⚠️ आपके मोबाइल/ब्राउज़र में नोटिफिकेशन बंद (Blocked) हैं!\n\nइसे चालू करने के लिए:\n1. स्क्रीन के सबसे ऊपर वेबसाइट नाम के पास 🔒 (Lock / Settings आइकॉन) पर क्लिक करें।\n2. "Permissions" या "Site Settings" में जाएं।\n3. "Notifications" को "Allow" (चालू) करें।\n4. इसके बाद पेज को रिफ्रेश करें।');
       return;
     }
 
-    // Default: Request permission now
+    // Default: Request permission once and sync everywhere immediately
     try {
       const res = await Notification.requestPermission();
-      window.updateDrawerNotificationStatus();
+      window.syncAllNotificationUIs();
       if (res === 'granted') {
         if (typeof showDrawerToast === 'function') {
           showDrawerToast('🎉 बधाई! नोटिफिकेशन सफलतापूर्वक चालू हो गए!', 'success');
@@ -344,7 +453,7 @@
           });
         }
       } else if (res === 'denied') {
-        alert('⚠️ आपने अनुमति नहीं दी। आप कभी भी ब्राउज़र के 🔒 लॉक आइकॉन पर क्लिक करके नोटिफिकेशन चालू कर सकते हैं।');
+        alert('⚠️ नोटिफिकेशन ब्लॉक हो गए हैं। चालू करने के लिए ऊपर वेबसाइट नाम के पास 🔒 (Lock) आइकॉन → Permissions → Notifications को Allow करें।');
       }
     } catch (e) {
       console.warn('Notification permission error:', e);
@@ -796,10 +905,10 @@
             </div>
           `}
 
-          <a href="/aarogyam-app.html" onclick="window.closeUniversalDrawer();" style="flex:1;height:38px;background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:800;font-size:0.80rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:all 0.2s;" title="Install App">
+          <button type="button" id="drawer-pwa-install-btn" onclick="window.closeUniversalDrawer();window.triggerPwaInstall();" style="flex:1;height:38px;background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:800;font-size:0.80rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:all 0.2s;" title="Install App">
             <i class="fa-solid fa-mobile-screen-button" style="color:#2563eb;font-size:0.9rem;"></i>
             <span>Install App</span>
-          </a>
+          </button>
         </div>
 
         <!-- Row 2: Notification (Green ON / Red OFF) & Logout (Red) / Login (Green) -->
@@ -1893,6 +2002,9 @@
     }
     bindDrawerTriggers();
     checkPwaInstallState();
+    if (typeof window.updateDrawerNotificationStatus === 'function') {
+      window.updateDrawerNotificationStatus();
+    }
   }
 
   function bindDrawerTriggers() {

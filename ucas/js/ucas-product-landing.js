@@ -144,8 +144,11 @@
 
   async function loadProductLandingPages() {
     let profileId = window.UCAS_SESSION?.getUserId();
+    const uMob = String(window.UCAS_SESSION?.getMobile?.() || '').replace(/\D/g, '').slice(-10);
     if (!profileId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(profileId).trim())) {
-      profileId = '52ef705c-bb45-4137-bee4-a3f8df73b676';
+      profileId = (uMob === '7974422572') ? '52ef705c-bb45-4137-bee4-a3f8df73b676' : null;
+    } else if (uMob !== '7974422572' && String(profileId).toLowerCase() === '52ef705c-bb45-4137-bee4-a3f8df73b676') {
+      profileId = null;
     }
     const shareId = window.UCAS_SESSION?.getShareId() || 'AI000004';
     const client = window.UCAS_DB?.getDb();
@@ -158,10 +161,13 @@
     // 1. Fetch from Supabase landing_pages where content_type = 'product'
     if (client) {
       try {
+        const orFilter = profileId
+          ? `profile_id.eq.${profileId},share_id.eq.${shareId},share_id.eq.ADMIN,share_id.eq.ALL_USERS`
+          : `share_id.eq.${shareId},share_id.eq.ADMIN,share_id.eq.ALL_USERS`;
         const { data: dbPages } = await client
           .from('landing_pages')
           .select('*')
-          .or(`profile_id.eq.${profileId},share_id.eq.${shareId},share_id.eq.ADMIN,share_id.eq.ALL_USERS`)
+          .or(orFilter)
           .eq('content_type', 'product')
           .order('created_at', { ascending: false });
 
@@ -414,7 +420,19 @@
       submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> सेव हो रहा है...';
     }
 
-    const profileId = window.UCAS_SESSION?.getUserId() || '52ef705c-bb45-4137-bee4-a3f8df73b676';
+    const rawUid = window.UCAS_SESSION?.getUserId();
+    const uMob = String(window.UCAS_SESSION?.getMobile?.() || '').replace(/\D/g, '').slice(-10);
+    const profileId = (rawUid && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(rawUid).trim()) && (uMob === '7974422572' || String(rawUid).toLowerCase() !== '52ef705c-bb45-4137-bee4-a3f8df73b676'))
+      ? rawUid
+      : (uMob === '7974422572' ? '52ef705c-bb45-4137-bee4-a3f8df73b676' : null);
+    if (!profileId) {
+      window.UCAS_APP?.showToast?.('⚠️ कृपया पहले लॉगिन/रजिस्टर करें!', 'warning');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> 🛒 प्रोडक्ट लैंडिंग पेज बनाएं (Create Product Page)';
+      }
+      return;
+    }
     const shareId = window.UCAS_SESSION?.getShareId() || 'AI000004';
     const id = editingProductId || ('LP_PROD_' + Math.floor(100000 + Math.random() * 900000));
 
@@ -543,7 +561,7 @@
   async function deleteProductLandingPage(lpId) {
     if (!confirm('क्या आप वाकई इस प्रोडक्ट लैंडिंग पेज को हटाना चाहते हैं?')) return;
 
-    const profileId = window.UCAS_SESSION?.getUserId() || '52ef705c-bb45-4137-bee4-a3f8df73b676';
+    const profileId = window.UCAS_SESSION?.getUserId() || 'GUEST';
     const client = window.UCAS_DB?.getDb();
 
     if (client) {

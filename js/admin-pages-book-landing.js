@@ -2234,8 +2234,13 @@ Instant Download & Lifetime Access
 
       <!-- GLOBAL TOAST SETTINGS & ANIMATION CONTROLS -->
       <div style="background: var(--admin-surface-2, #0f172a); border: 1.5px solid var(--admin-border); border-radius: 12px; padding: 16px; margin-bottom: 18px;">
-        <div style="font-weight: 800; font-size: 0.95rem; color: #fde047; margin-bottom: 12px;">
-          ⚙️ टोस्ट डिस्प्ले व एनिमेशन सेटिंग्स (Global Display & Animation)
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+          <div style="font-weight: 800; font-size: 0.95rem; color: #fde047;">
+            ⚙️ टोस्ट डिस्प्ले व एनिमेशन सेटिंग्स (Global Display & Animation)
+          </div>
+          <button type="button" onclick="window.saveAllToastsConfig()" class="admin-button" style="background: #16a34a; color: #fff; font-weight: 800; padding: 6px 14px; font-size: 0.82rem; box-shadow: 0 3px 10px rgba(22,163,74,0.3);">
+            💾 सेटिंग्स सेव और लागू करें
+          </button>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px;">
           <div>
@@ -2245,12 +2250,15 @@ Instant Download & Lifetime Access
             </label>
           </div>
           <div>
-            <label class="admin-label" style="font-size: 0.78rem;">अंतराल (Interval Seconds):</label>
-            <input type="number" id="adm_toast_interval" min="5" max="120" value="18" class="admin-input" style="width: 100%; padding: 6px 10px; font-weight: 700;" />
+            <label class="admin-label" style="font-size: 0.78rem;">
+              अंतराल (Interval Seconds) <span id="adm_toast_interval_hint" style="color: #38bdf8; font-weight: 700;">(= 3 मिनट)</span>:
+            </label>
+            <input type="number" id="adm_toast_interval" min="10" max="3600" value="180" oninput="(function(el){var h=document.getElementById('adm_toast_interval_hint');if(!h)return;var v=parseInt(el.value,10)||0;h.textContent=v>=60?'(= '+(v/60).toFixed(1).replace(/\.0$/,'')+' मिनट)':'('+v+' सेकंड)';})(this)" class="admin-input" style="width: 100%; padding: 6px 10px; font-weight: 700;" />
+            <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 3px;">180 = 3 मिनट, 300 = 5 मिनट (कम से कम 10 सेकंड)</div>
           </div>
           <div>
             <label class="admin-label" style="font-size: 0.78rem;">दिखने की अवधि (Duration Sec):</label>
-            <input type="number" id="adm_toast_duration" min="3" max="20" value="6" class="admin-input" style="width: 100%; padding: 6px 10px; font-weight: 700;" />
+            <input type="number" id="adm_toast_duration" min="3" max="60" value="8" class="admin-input" style="width: 100%; padding: 6px 10px; font-weight: 700;" />
           </div>
           <div>
             <label class="admin-label" style="font-size: 0.78rem;">स्क्रीन पर स्थिति (Position):</label>
@@ -2272,22 +2280,27 @@ Instant Download & Lifetime Access
 
         <!-- 5 TOAST TYPES TOGGLE PILLS -->
         <div style="font-size: 0.8rem; font-weight: 700; color: #cbd5e1; margin-bottom: 8px;">सक्रिय टोस्ट प्रकार (Enabled Types):</div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <label style="background: rgba(16,185,129,0.15); border: 1px solid #10b981; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; color: #34d399; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-            <input type="checkbox" id="adm_type_book_sell" checked /> 🛒 बुक खरीद (Book Purchase)
-          </label>
-          <label style="background: rgba(245,158,11,0.15); border: 1px solid #f59e0b; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; color: #fbbf24; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-            <input type="checkbox" id="adm_type_user_sell" checked /> 👑 VIP मेंबर (Member Join)
-          </label>
-          <label style="background: rgba(56,189,248,0.15); border: 1px solid #38bdf8; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; color: #38bdf8; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-            <input type="checkbox" id="adm_type_sakhi_ask" checked /> ⚡ सखी AI सवाल (User Query)
-          </label>
-          <label style="background: rgba(168,85,247,0.15); border: 1px solid #a855f7; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; color: #c084fc; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-            <input type="checkbox" id="adm_type_sakhi_curiosity" checked /> 💡 रोचक सवाल (Curiosity)
-          </label>
-          <label style="background: rgba(20,184,166,0.15); border: 1px solid #14b8a6; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; color: #2dd4bf; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-            <input type="checkbox" id="adm_type_webpage" checked /> 🌿 वेबपेज लिंक (Direct Link)
-          </label>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <label style="background: rgba(16,185,129,0.15); border: 1px solid #10b981; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; color: #34d399; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+              <input type="checkbox" id="adm_type_book_sell" checked /> 🛒 बुक खरीद (Book Purchase)
+            </label>
+            <label style="background: rgba(245,158,11,0.15); border: 1px solid #f59e0b; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; color: #fbbf24; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+              <input type="checkbox" id="adm_type_user_sell" checked /> 👑 VIP मेंबर (Member Join)
+            </label>
+            <label style="background: rgba(56,189,248,0.15); border: 1px solid #38bdf8; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; color: #38bdf8; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+              <input type="checkbox" id="adm_type_sakhi_ask" checked /> ⚡ सखी AI सवाल (User Query)
+            </label>
+            <label style="background: rgba(168,85,247,0.15); border: 1px solid #a855f7; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; color: #c084fc; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+              <input type="checkbox" id="adm_type_sakhi_curiosity" checked /> 💡 रोचक सवाल (Curiosity)
+            </label>
+            <label style="background: rgba(20,184,166,0.15); border: 1px solid #14b8a6; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; color: #2dd4bf; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+              <input type="checkbox" id="adm_type_webpage" checked /> 🌿 वेबपेज लिंक (Direct Link)
+            </label>
+          </div>
+          <button type="button" onclick="window.saveAllToastsConfig()" class="admin-button" style="background: linear-gradient(135deg,#16a34a,#059669); color: #fff; font-weight: 800; padding: 8px 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(16,185,129,0.28);">
+            💾 टाइमिंग व सेटिंग्स लागू करें
+          </button>
         </div>
       </div>
 
@@ -2499,12 +2512,12 @@ Instant Download & Lifetime Access
 
               <div style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; color: #fde047; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); padding: 5px 10px; border-radius: 6px;">
                 <span>📊 दिन में अधिकतम:</span>
-                <input type="number" min="1" max="20" value="${localStorage.getItem('AI_BRAIN_MAX_PER_DAY') || 4}" onchange="localStorage.setItem('AI_BRAIN_MAX_PER_DAY', this.value)" style="width: 46px; background: #0f172a; color: #fff; border: 1px solid #f59e0b; border-radius: 4px; padding: 2px 4px; text-align: center; font-weight: 800;" />
+                <input type="number" id="adm_wakeup_max_per_day" min="1" max="20" value="${localStorage.getItem('AI_BRAIN_MAX_PER_DAY') || 4}" onchange="window.syncWakeUpPushLimitsToCloud()" style="width: 46px; background: #0f172a; color: #fff; border: 1px solid #f59e0b; border-radius: 4px; padding: 2px 4px; text-align: center; font-weight: 800;" />
               </div>
 
               <div style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; color: #fde047; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); padding: 5px 10px; border-radius: 6px;">
                 <span>🔁 रिपीट न हो (दिन):</span>
-                <input type="number" min="1" max="90" value="${localStorage.getItem('AI_BRAIN_NO_REPEAT_DAYS') || 7}" onchange="localStorage.setItem('AI_BRAIN_NO_REPEAT_DAYS', this.value)" style="width: 46px; background: #0f172a; color: #fff; border: 1px solid #f59e0b; border-radius: 4px; padding: 2px 4px; text-align: center; font-weight: 800;" />
+                <input type="number" id="adm_wakeup_no_repeat_days" min="1" max="90" value="${localStorage.getItem('AI_BRAIN_NO_REPEAT_DAYS') || 7}" onchange="window.syncWakeUpPushLimitsToCloud()" style="width: 46px; background: #0f172a; color: #fff; border: 1px solid #f59e0b; border-radius: 4px; padding: 2px 4px; text-align: center; font-weight: 800;" />
               </div>
             </div>
 
@@ -3805,13 +3818,89 @@ Instant Download & Lifetime Access
     }
   };
 
+  async function getToastSupabaseAuthHeaders() {
+    const sbKey = (typeof window !== 'undefined' && window.SUPABASE_ANON_KEY) ? window.SUPABASE_ANON_KEY : 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
+    let token = sbKey;
+    try {
+      const client = window.supabaseClient || window.dbClient || window.supabase;
+      const sess = await client?.auth?.getSession?.();
+      if (sess?.data?.session?.access_token) token = sess.data.session.access_token;
+    } catch (_) { }
+    return {
+      sbUrl: (typeof window !== 'undefined' && window.SUPABASE_URL) ? window.SUPABASE_URL : 'https://qjhjrzsnrtahmhswxyvb.supabase.co',
+      sbKey,
+      token
+    };
+  }
+
+  async function syncToastsConfigToSupabase(toastsCfg, updatedAtIso) {
+    if (!toastsCfg) return false;
+    try {
+      const { sbUrl, sbKey, token } = await getToastSupabaseAuthHeaders();
+      const hdrs = {
+        'apikey': sbKey,
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      };
+      const ts = updatedAtIso || new Date().toISOString();
+
+      // 1. Save full toasts_config to Supabase site_configs for instant live sync across all visitors
+      const resMain = await fetch(`${sbUrl}/rest/v1/site_configs?on_conflict=key`, {
+        method: 'POST',
+        headers: hdrs,
+        body: JSON.stringify({
+          key: 'toasts_config',
+          value: { ...toastsCfg, updated_at: ts },
+          updated_at: ts
+        })
+      });
+
+      // 2. Keep ai_brain_autopilot_config in sync so old override never reverts interval back to 30s
+      try {
+        const apRes = await fetch(`${sbUrl}/rest/v1/site_configs?key=eq.ai_brain_autopilot_config&select=value&limit=1`, {
+          cache: 'no-store',
+          headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + token }
+        });
+        let apVal = {};
+        if (apRes.ok) {
+          const apRows = await apRes.json();
+          if (Array.isArray(apRows) && apRows[0] && apRows[0].value) apVal = apRows[0].value;
+        }
+        apVal.toast_interval_sec = Number(toastsCfg.interval_seconds || 180);
+        apVal.toast_duration_sec = Number(toastsCfg.display_duration_seconds || 8);
+        apVal.toast_pos = String(toastsCfg.position || 'bottom_left').replace(/_/g, '-');
+        await fetch(`${sbUrl}/rest/v1/site_configs?on_conflict=key`, {
+          method: 'POST',
+          headers: hdrs,
+          body: JSON.stringify({ key: 'ai_brain_autopilot_config', value: apVal, updated_at: ts })
+        });
+      } catch (_) { }
+
+      try {
+        localStorage.setItem('AI_BRAIN_TOAST_INTERVAL_SEC', String(toastsCfg.interval_seconds || 180));
+        localStorage.setItem('AI_BRAIN_TOAST_DURATION_SEC', String(toastsCfg.display_duration_seconds || 8));
+        localStorage.setItem('AI_BRAIN_TOAST_POS', String(toastsCfg.position || 'bottom_left').replace(/_/g, '-'));
+        sessionStorage.removeItem('AI_BRAIN_AUTOPILOT_CLOUD_V1');
+        sessionStorage.removeItem('AI_BRAIN_AUTOPILOT_CLOUD_V2');
+      } catch (_) { }
+
+      return !!resMain?.ok;
+    } catch (e) {
+      console.warn('[ToastsConfig] Supabase sync notice:', e);
+      return false;
+    }
+  }
+
   window.renderPopupsManagerTab = async function () {
     let serverConfigLoaded = false;
+    let jsonUpdatedAt = 0;
     try {
       const res = await fetch('/data/store-shelves-config.json?v=' + Date.now());
       if (res.ok) {
         const json = await res.json();
         serverConfigLoaded = true;
+        jsonUpdatedAt = Date.parse(json.updated_at || '') || 0;
         if (json.toasts_config) adminToastsConfig = json.toasts_config;
         if (Array.isArray(json.live_toasts) && json.live_toasts.length > 0) {
           adminLiveToastsList = json.live_toasts;
@@ -3846,6 +3935,7 @@ Instant Download & Lifetime Access
       try {
         const localData = JSON.parse(localStorage.getItem('AAROGYAM_STORE_SHELVES_CONFIG') || 'null');
         if (localData) {
+          jsonUpdatedAt = Date.parse(localData.updated_at || '') || 0;
           if (localData.toasts_config) adminToastsConfig = localData.toasts_config;
           if (Array.isArray(localData.live_toasts) && localData.live_toasts.length > 0) adminLiveToastsList = localData.live_toasts;
           if (localData.mobile_push_config) {
@@ -3858,11 +3948,36 @@ Instant Download & Lifetime Access
       } catch (e) { }
     }
 
+    // Prefer newest cloud-saved toasts_config from Supabase if newer than JSON file
+    try {
+      const { sbUrl, sbKey, token } = await getToastSupabaseAuthHeaders();
+      const sbRes = await fetch(`${sbUrl}/rest/v1/site_configs?key=in.(toasts_config,ai_brain_autopilot_config)&select=key,value,updated_at`, {
+        cache: 'no-store',
+        headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + token }
+      });
+      if (sbRes.ok) {
+        const rows = await sbRes.json();
+        const tcRow = Array.isArray(rows) ? rows.find(r => r.key === 'toasts_config') : null;
+        const apRow = Array.isArray(rows) ? rows.find(r => r.key === 'ai_brain_autopilot_config') : null;
+        const tcTs = tcRow ? (Date.parse(tcRow.updated_at || tcRow.value?.updated_at || '') || 0) : 0;
+        const apTs = apRow ? (Date.parse(apRow.updated_at || '') || 0) : 0;
+        if (tcRow && tcRow.value && (tcTs >= jsonUpdatedAt || !jsonUpdatedAt)) {
+          adminToastsConfig = { ...(adminToastsConfig || {}), ...tcRow.value };
+        }
+        if (apRow && apRow.value && apTs > Math.max(jsonUpdatedAt, tcTs)) {
+          adminToastsConfig = adminToastsConfig || {};
+          if (Number(apRow.value.toast_interval_sec) >= 10) adminToastsConfig.interval_seconds = Number(apRow.value.toast_interval_sec);
+          if (Number(apRow.value.toast_duration_sec) >= 3) adminToastsConfig.display_duration_seconds = Number(apRow.value.toast_duration_sec);
+          if (apRow.value.toast_pos) adminToastsConfig.position = String(apRow.value.toast_pos).replace(/-/g, '_');
+        }
+      }
+    } catch (_) { }
+
     if (!adminToastsConfig) {
       adminToastsConfig = {
         enabled: true,
-        interval_seconds: 30,
-        display_duration_seconds: 6,
+        interval_seconds: 180,
+        display_duration_seconds: 8,
         position: 'bottom_left',
         animation: 'slide_up',
         types_enabled: {
@@ -3882,7 +3997,14 @@ Instant Download & Lifetime Access
     const selectAnimation = document.getElementById('adm_toast_animation');
 
     if (chkEnabled) chkEnabled.checked = adminToastsConfig.enabled !== false;
-    if (inputInterval) inputInterval.value = adminToastsConfig.interval_seconds || 30;
+    if (inputInterval) {
+      inputInterval.value = adminToastsConfig.interval_seconds || 180;
+      const hint = document.getElementById('adm_toast_interval_hint');
+      if (hint) {
+        const iv = parseInt(inputInterval.value, 10) || 180;
+        hint.textContent = iv >= 60 ? `(= ${(iv / 60).toFixed(1).replace(/\.0$/, '')} मिनट)` : `(${iv} सेकंड)`;
+      }
+    }
     if (inputDuration) inputDuration.value = adminToastsConfig.display_duration_seconds || 8;
     if (selectPosition) selectPosition.value = adminToastsConfig.position || 'bottom_left';
     if (selectAnimation) selectAnimation.value = adminToastsConfig.animation || 'slide_up';
@@ -5026,9 +5148,40 @@ Instant Download & Lifetime Access
     await window.triggerServerWakeUpPush(targetToasts, 'test_instant');
   };
 
+  window.syncWakeUpPushLimitsToCloud = async function () {
+    try {
+      const maxEl = document.getElementById('adm_wakeup_max_per_day');
+      const repEl = document.getElementById('adm_wakeup_no_repeat_days');
+      const maxPerDay = Math.max(1, Math.min(20, parseInt(maxEl?.value || '4', 10) || 4));
+      const noRepeatDays = Math.max(1, Math.min(90, parseInt(repEl?.value || '7', 10) || 7));
+      localStorage.setItem('AI_BRAIN_MAX_PER_DAY', String(maxPerDay));
+      localStorage.setItem('AI_BRAIN_NO_REPEAT_DAYS', String(noRepeatDays));
+      const { sbUrl, sbKey, token } = await getToastSupabaseAuthHeaders();
+      const hdrs = { 'apikey': sbKey, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' };
+      const apRes = await fetch(`${sbUrl}/rest/v1/site_configs?key=eq.ai_brain_autopilot_config&select=value&limit=1`, { cache: 'no-store', headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + token } });
+      let apVal = {};
+      if (apRes.ok) {
+        const rows = await apRes.json();
+        if (Array.isArray(rows) && rows[0] && rows[0].value) apVal = rows[0].value;
+      }
+      apVal.max_per_day = maxPerDay;
+      apVal.no_repeat_days = noRepeatDays;
+      await fetch(`${sbUrl}/rest/v1/site_configs?on_conflict=key`, {
+        method: 'POST',
+        headers: hdrs,
+        body: JSON.stringify({ key: 'ai_brain_autopilot_config', value: apVal, updated_at: new Date().toISOString() })
+      });
+      if (typeof showToast === 'function') {
+        showToast(`✅ सीमा सुरक्षित: ${maxPerDay}/दिन, ${noRepeatDays} दिन नो-रिपीट`, 'success');
+      }
+    } catch (_) { }
+  };
+
   window.triggerServerWakeUpPush = async function (toasts, mode = 'live') {
-    const targetToast = toasts[0];
-    if (!targetToast) return;
+    if (!Array.isArray(toasts) || toasts.length === 0) return;
+    const cursorKey = 'AAROGYAM_WAKEUP_CURSOR_IDX';
+    const cursorIdx = parseInt(localStorage.getItem(cursorKey) || '0', 10) || 0;
+    const targetToast = toasts[cursorIdx % toasts.length] || toasts[0];
 
     if (typeof showToast === 'function') {
       showToast('⚡ Google FCM को वेक-अप सिग्नल भेजा जा रहा है...', 'info');
@@ -5043,25 +5196,37 @@ Instant Download & Lifetime Access
       const resp = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ toasts: toasts })
+        body: JSON.stringify({ toasts: toasts, cursorIndex: cursorIdx, mode })
       });
-      if (resp.ok) {
-        const data = await resp.json();
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data.success) {
+        const nextIdx = Number.isFinite(Number(data.next_cursor_index)) ? Number(data.next_cursor_index) : ((cursorIdx + 1) % toasts.length);
+        localStorage.setItem(cursorKey, String(nextIdx));
+
         if (data.sent > 0) {
           if (typeof showToast === 'function') {
-            showToast(`🔔 ${data.sent} मोबाइल डिवाइसेस पर वेक-अप अलर्ट भेजा गया! बंद मोबाइल तुरंत जाग जाएगा।`, 'success');
+            showToast(`🔔 Google FCM सफल! ${data.sent}/${data.total_subscribers || data.sent} बंद मोबाइल पर "${data.dispatched_toast_title || targetToast.title}" भेजा गया!${data.failed ? ` (असफल: ${data.failed})` : ''}`, 'success');
           }
-        } else {
-          if (typeof showToast === 'function') {
-            showToast('⚡ वेक-अप ट्रिगर हो गया! (यदि किसी डिवाइस ने अनुमति नहीं दी है तो पहले Allow करें)', 'info');
-          }
+          return data;
+        }
+        if (typeof showToast === 'function') {
+          const reason = data.failed > 0 ? `(${data.failed} एक्सपायर्ड/ब्लॉक डिवाइस)` : '(कोई सक्रिय Push Subscriber नहीं मिला)';
+          showToast(`⚠️ सर्वर से 0 मोबाइल पर गया ${reason}`, 'warning');
+        }
+      } else {
+        const errMsg = data?.error || `HTTP ${resp.status}`;
+        if (typeof showToast === 'function') {
+          showToast(`❌ Google FCM सर्वर एरर: ${errMsg}`, 'error');
         }
       }
     } catch (apiErr) {
       console.warn('API wake-up error:', apiErr);
+      if (typeof showToast === 'function') {
+        showToast('❌ Google FCM नेटवर्क एरर: सर्वर से संपर्क नहीं हो पाया', 'error');
+      }
     }
 
-    // 2. Client-side Native Fallback for currently active devices
+    // 2. Client-side local preview ONLY when server dispatch sent 0 or failed
     try {
       await window.triggerNativePushNotification(targetToast);
     } catch (e) { }
@@ -5215,10 +5380,21 @@ Instant Download & Lifetime Access
     const selectPosition = document.getElementById('adm_toast_position');
     const selectAnimation = document.getElementById('adm_toast_animation');
 
+    const rawInterval = inputInterval ? parseInt(inputInterval.value, 10) : 180;
+    const rawDuration = inputDuration ? parseInt(inputDuration.value, 10) : 8;
+    const finalInterval = Math.min(3600, Math.max(10, Number.isFinite(rawInterval) ? rawInterval : 180));
+    const finalDuration = Math.min(60, Math.max(3, Number.isFinite(rawDuration) ? rawDuration : 8));
+    if (inputInterval) {
+      inputInterval.value = finalInterval;
+      const hint = document.getElementById('adm_toast_interval_hint');
+      if (hint) hint.textContent = finalInterval >= 60 ? `(= ${(finalInterval / 60).toFixed(1).replace(/\.0$/, '')} मिनट)` : `(${finalInterval} सेकंड)`;
+    }
+    if (inputDuration) inputDuration.value = finalDuration;
+
     adminToastsConfig = {
       enabled: chkEnabled ? chkEnabled.checked : true,
-      interval_seconds: inputInterval ? (parseInt(inputInterval.value, 10) || 30) : 30,
-      display_duration_seconds: inputDuration ? (parseInt(inputDuration.value, 10) || 8) : 8,
+      interval_seconds: finalInterval,
+      display_duration_seconds: finalDuration,
       position: selectPosition ? selectPosition.value : 'bottom_left',
       animation: selectAnimation ? selectAnimation.value : 'slide_up',
       types_enabled: {
@@ -5242,13 +5418,23 @@ Instant Download & Lifetime Access
     }
     if (!shelvesMaster) shelvesMaster = {};
 
+    const nowIso = new Date().toISOString();
     shelvesMaster.toasts_config = adminToastsConfig;
     shelvesMaster.live_toasts = adminLiveToastsList;
-    shelvesMaster.updated_at = new Date().toISOString();
+    shelvesMaster.updated_at = nowIso;
 
-    await window.syncStoreShelvesToCloud(shelvesMaster, 'Save Live Toasts and Display Settings [Admin]');
+    const [, sbOk] = await Promise.all([
+      window.syncStoreShelvesToCloud(shelvesMaster, 'Save Live Toasts and Display Settings [Admin]'),
+      syncToastsConfigToSupabase(adminToastsConfig, nowIso)
+    ]);
 
-    showToast('🎉 सभी लाइव टोस्ट्स व सेटिंग्स सुरक्षित हो गईं!', 'success');
+    const labelTime = finalInterval >= 60 ? `${(finalInterval / 60).toFixed(1).replace(/\.0$/, '')} मिनट (${finalInterval}s)` : `${finalInterval} सेकंड`;
+    showToast(
+      sbOk
+        ? `🎉 सेटिंग्स सेव व लाइव लागू हो गईं! नया टोस्ट अंतराल: ${labelTime}`
+        : `✅ लोकल व फ़ाइल में सेव हो गया! नया टोस्ट अंतराल: ${labelTime}`,
+      'success'
+    );
   };
 
   // -------------------------------------------------------------

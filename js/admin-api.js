@@ -1484,7 +1484,7 @@ export async function fetchUsers(params = {}) {
         const cleanMob = String(user.mobile || '').replace(/\D/g, '').slice(-10);
         const last6 = cleanMob ? cleanMob.slice(-6) : '';
         const fallbackShare = last6 ? ('AI' + last6) : 'AI000004';
-        const currentShareId = (user.share_id || user.referral_code || user.share_token || fallbackShare).toUpperCase().trim();
+        const currentShareId = (user.share_id || user.share_token || fallbackShare).toUpperCase().trim();
         const shareStats = shareStatsMap[currentShareId] || { shares: 0, clicks: 0, visitors: 0, registrations: 0, logs: [] };
         const wbStats = webinarStatsMap[user.id] || webinarStatsMap[currentShareId] || webinarStatsMap[user.mobile] || { leads: 0, joined: 0, attendees: [] };
 
@@ -2081,7 +2081,7 @@ export async function fetchUserDetails(userId) {
 
     // Fetch share_logs exact counts for this user (0-egress head counts)
     let userShareCounts = { shares: 0, clicks: 0, visitors: 0 };
-    const uShareId = (profile.share_id || profile.referral_code || '').trim().toUpperCase();
+    const uShareId = (profile.share_id || '').trim().toUpperCase();
     if (uShareId) {
       try {
         const [shC, clC, viC] = await Promise.all([

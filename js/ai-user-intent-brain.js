@@ -48,7 +48,14 @@
         exploratory_health: 0  // Health, Home Remedies, Dairy, Pashupalan
       },
       user_score: 0,
-      dominant_domain: 'cold_start', // 'agri' | 'business' | 'health' | 'cold_start'
+      dominant_domain: 'cold_start', // 'agri' | 'dairy' | 'health' | 'netsurf' | 'business' | 'cold_start'
+      domain_scores: {
+        agri: 0,
+        dairy: 0,
+        health: 0,
+        netsurf: 0,
+        business: 0
+      },
       buyer_tier: 'New Visitor',
       purchased_book_ids: [],
       topics_detected: [],
@@ -88,8 +95,19 @@
       currentState.user_score = calculateUserScore(currentState.scores);
       currentState.updated_at = new Date().toISOString();
 
+      const dScores = currentState.domain_scores || {};
+      const entries = [
+        ['dairy', Number(dScores.dairy || 0)],
+        ['health', Number(dScores.health || 0)],
+        ['netsurf', Number(dScores.netsurf || 0)],
+        ['business', Number(dScores.business || 0)],
+        ['agri', Number(dScores.agri || 0)]
+      ].sort((a, b) => b[1] - a[1]);
+
       const { regular_interest: reg, business_interest: bus, exploratory_health: hlt } = currentState.scores;
-      if (reg === 0 && bus === 0 && hlt === 0) {
+      if (entries[0] && entries[0][1] > 0) {
+        currentState.dominant_domain = entries[0][0];
+      } else if (reg === 0 && bus === 0 && hlt === 0) {
         currentState.dominant_domain = 'cold_start';
       } else if (reg >= bus && reg >= hlt) {
         currentState.dominant_domain = 'agri';
@@ -99,6 +117,9 @@
         currentState.dominant_domain = 'health';
       }
 
+      if (currentState.dominant_domain && currentState.dominant_domain !== 'cold_start') {
+        localStorage.setItem('AI_USER_PRIMARY_DOMAIN', currentState.dominant_domain);
+      }
       localStorage.setItem(STORAGE_INTENT_KEY, JSON.stringify(currentState));
     } catch (e) { }
   }
@@ -128,13 +149,27 @@
       currentState.recent_actions.pop();
     }
 
-    // Weight allocation
-    if (cleanTopic.includes('fasal') || cleanTopic.includes('crop') || cleanTopic.includes('spray') || cleanTopic.includes('kisan') || cleanTopic.includes('agri') || cleanTopic.includes('bk001') || cleanTopic.includes('bk002') || cleanTopic.includes('bk016')) {
-      currentState.scores.regular_interest = Math.min(100, (currentState.scores.regular_interest || 0) + 12);
-    } else if (cleanTopic.includes('vip') || cleanTopic.includes('sub001') || cleanTopic.includes('combo') || cleanTopic.includes('business') || cleanTopic.includes('kamai') || cleanTopic.includes('reward')) {
-      currentState.scores.business_interest = Math.min(100, (currentState.scores.business_interest || 0) + 15);
-    } else if (cleanTopic.includes('health') || cleanTopic.includes('nuskhe') || cleanTopic.includes('pashu') || cleanTopic.includes('dairy') || cleanTopic.includes('doodh') || cleanTopic.includes('sugar')) {
+    // Weight allocation (English + Hindi across all 5 domains)
+    const weightTxt = `${cleanTopic} ${String((metadata && (metadata.title || metadata.category || metadata.domain)) || '').toLowerCase()}`;
+    if (!currentState.domain_scores) {
+      currentState.domain_scores = { agri: 0, dairy: 0, health: 0, netsurf: 0, business: 0 };
+    }
+    const explicitDom = metadata && metadata.domain ? String(metadata.domain).toLowerCase() : '';
+    if (explicitDom === 'dairy' || /dairy|pashu|milk|cattle|pet.?vet|पशु|डेयरी|गाय|भैंस|दूध|थनैला/.test(weightTxt)) {
       currentState.scores.exploratory_health = Math.min(100, (currentState.scores.exploratory_health || 0) + 14);
+      currentState.domain_scores.dairy = (currentState.domain_scores.dairy || 0) + 14;
+    } else if (explicitDom === 'netsurf' || /netsurf|biofit|naturamore|नेटसर्फ|बायोफिट|नैचरामोर/.test(weightTxt)) {
+      currentState.scores.regular_interest = Math.min(100, (currentState.scores.regular_interest || 0) + 12);
+      currentState.domain_scores.netsurf = (currentState.domain_scores.netsurf || 0) + 14;
+    } else if (explicitDom === 'business' || /vip|sub001|combo|business|kamai|reward|myteam|smart-etailer|बिज़नेस|कमाई|लाख|करोड़|टीम|मोटिवेशन|प्रेरणा/.test(weightTxt)) {
+      currentState.scores.business_interest = Math.min(100, (currentState.scores.business_interest || 0) + 15);
+      currentState.domain_scores.business = (currentState.domain_scores.business || 0) + 15;
+    } else if (explicitDom === 'health' || /health|nuskhe|sugar|diabetes|joint|ayurved|स्वास्थ्य|आयुर्वेद|शुगर|मधुमेह|दर्द/.test(weightTxt)) {
+      currentState.scores.exploratory_health = Math.min(100, (currentState.scores.exploratory_health || 0) + 14);
+      currentState.domain_scores.health = (currentState.domain_scores.health || 0) + 14;
+    } else if (explicitDom === 'agri' || /fasal|crop|spray|kisan|agri|bk001|bk002|bk016|खेती|फसल|किसान|जैविक/.test(weightTxt)) {
+      currentState.scores.regular_interest = Math.min(100, (currentState.scores.regular_interest || 0) + 12);
+      currentState.domain_scores.agri = (currentState.domain_scores.agri || 0) + 12;
     }
 
     saveCurrentState();
@@ -245,12 +280,16 @@
     const path = window.location.pathname.toLowerCase();
     const urlParams = new URLSearchParams(window.location.search);
 
-    if (path.includes('agriculture') || path.includes('crop-doctor')) {
-      recordInteraction('page_view', 'agri_hub');
-    } else if (path.includes('health')) {
-      recordInteraction('page_view', 'health_wellness');
-    } else if (path.includes('pashu-palan')) {
-      recordInteraction('page_view', 'dairy_pashupalan');
+    if (path.includes('pashu-palan') || path.includes('dairy') || path.includes('cattle')) {
+      recordInteraction('page_view', 'dairy_pashupalan', { domain: 'dairy' });
+    } else if (path.includes('netsurf') || path.includes('biofit')) {
+      recordInteraction('page_view', 'netsurf_biofit', { domain: 'netsurf' });
+    } else if (path.includes('business') || path.includes('smart-etailer') || path.includes('myteam')) {
+      recordInteraction('page_view', 'business_team', { domain: 'business' });
+    } else if (path.includes('health') || path.includes('diabetes') || path.includes('joint') || path.includes('ayurved')) {
+      recordInteraction('page_view', 'health_wellness', { domain: 'health' });
+    } else if (path.includes('agriculture') || path.includes('crop-doctor') || path.includes('mandi') || path.includes('krishi')) {
+      recordInteraction('page_view', 'agri_hub', { domain: 'agri' });
     }
 
     const bId = urlParams.get('id');
@@ -269,16 +308,16 @@
 
   function getBrainUserIdentity() {
     try {
-      const u = JSON.parse(localStorage.getItem('AI_USER') || '{}');
-      const mob = String(u.mobile || '').replace(/\D/g, '').slice(-10);
-      const pid = u.id || u.profile_id || '';
-      const key = mob || pid || getOrCreateProfileId();
+      const u = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('UCAS_USER') || localStorage.getItem('AI_PROFILE') || '{}');
+      const mob = String(u.mobile || u.phone || localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_mobile') || '').replace(/\D/g, '').slice(-10);
+      const pid = u.id || u.profile_id || localStorage.getItem('user_id') || '';
+      const key = mob || pid || localStorage.getItem('AI_VISITOR_ID') || getOrCreateProfileId();
       return {
         user_key: key,
         mobile: mob || null,
         profile_id: pid || null,
-        user_name: u.full_name || u.name || null,
-        share_id: u.share_id || null
+        user_name: u.full_name || u.name || localStorage.getItem('aim_user_name') || localStorage.getItem('user_name') || null,
+        share_id: u.share_id || localStorage.getItem('user_share_id') || null
       };
     } catch (_) {
       return { user_key: getOrCreateProfileId(), mobile: null, profile_id: null, user_name: null, share_id: null };
@@ -334,6 +373,9 @@
       const data = Array.isArray(rows) && rows[0] ? rows[0] : null;
       if (data) {
         sessionStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+        if (data.primary_domain && data.primary_domain !== 'cold_start') {
+          try { localStorage.setItem('AI_USER_PRIMARY_DOMAIN', data.primary_domain); } catch (_) {}
+        }
       }
       return data;
     } catch (_) {
@@ -349,8 +391,15 @@
     getBuyerTier: () => currentState.buyer_tier,
     recordInteraction: function (type, target, meta) {
       recordInteraction(type, target, meta);
+      if (meta && meta.skipCloud) return;
       const t = String(type || '').toLowerCase();
-      const dom = (meta && meta.domain) || (String(target || '').match(/dairy|pashu/i) ? 'dairy' : (String(target || '').match(/health|sugar|joint|thyroid/i) ? 'health' : (String(target || '').match(/netsurf|biofit/i) ? 'netsurf' : (String(target || '').match(/team|business/i) ? 'business' : 'agri'))));
+      const rawSig = `${String((meta && (meta.domain || meta.category || meta.title || meta.topic)) || '')} ${String(target || '')} ${String(window.location?.pathname || '')}`.toLowerCase();
+      const dom = (meta && meta.domain) || (
+        /dairy|pashu|milk|cattle|पशु|डेयरी|गाय|भैंस|दूध|थनैला/.test(rawSig) ? 'dairy'
+        : (/netsurf|biofit|naturamore|नेटसर्फ|बायोफिट/.test(rawSig) ? 'netsurf'
+        : (/team|smart-etailer|business|kamai|income|motiv|कमाई|बिज़नेस|टीम|लाख|करोड़|प्रेरणा/.test(rawSig) ? 'business'
+        : (/health|sugar|diabetes|joint|thyroid|ayurved|स्वास्थ्य|शुगर|मधुमेह|दर्द|पाचन/.test(rawSig) ? 'health' : 'agri')))
+      );
       pushCloudSignal({
         domain: dom,
         points: t.includes('like') ? 12 : (t.includes('checkout') ? 35 : (t.includes('share') ? 10 : 5)),
@@ -399,6 +448,13 @@
       currentState = loadIntentState();
       return currentState;
     }
+  };
+
+  // Backwards-compatible alias for scripts reading window.AarogyamIntentBrain
+  window.AarogyamIntentBrain = window.AarogyamIntentBrain || {
+    getState: () => ({ ...currentState, primary_domain: currentState.dominant_domain }),
+    getDominantDomain: () => currentState.dominant_domain,
+    getEngagementToastPills: () => window.AarogyamAiProfileBrain.getCachedPills()
   };
 
   // Auto initialize and sync purchases

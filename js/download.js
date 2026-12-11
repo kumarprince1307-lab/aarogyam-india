@@ -1099,21 +1099,25 @@ function setupDownloadAudioAutoplay() {
     });
 }
 
-// PWA Deferred Prompt Listener
-let deferredPwaPrompt = null;
+// PWA Deferred Prompt Listener (Shared Singleton)
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
-    deferredPwaPrompt = e;
+    window.__AI_PWA_PROMPT = e;
+    try { window.dispatchEvent(new CustomEvent('ai:pwa-prompt-ready')); } catch (_) {}
 });
 
 window.triggerPwaInstallPrompt = async function () {
-    if (deferredPwaPrompt) {
-        deferredPwaPrompt.prompt();
-        const choiceResult = await deferredPwaPrompt.userChoice;
-        if (choiceResult.outcome === 'accepted') {
+    if (typeof window.triggerPwaInstall === 'function') {
+        return window.triggerPwaInstall();
+    }
+    const activePrompt = window.__AI_PWA_PROMPT;
+    if (activePrompt) {
+        activePrompt.prompt();
+        const choiceResult = await activePrompt.userChoice;
+        if (choiceResult && choiceResult.outcome === 'accepted') {
             console.log('User accepted PWA installation');
         }
-        deferredPwaPrompt = null;
+        window.__AI_PWA_PROMPT = null;
     } else {
         alert('📲 Aarogyam App फोन स्क्रीन पर जोड़ने का तरीका:\n\n1. अपने क्रोम ब्राउज़र में ऊपर दाईं ओर 3 डॉट्स (⋮) दबाएं।\n2. मेन्यू में "Add to Home screen" (होम स्क्रीन में जोड़ें) चुनें।\n3. "Add" पर क्लिक करें।\n\nऐप तुरंत आपके मोबाइल में ऐप की तरह इंस्टॉल हो जाएगी!');
     }

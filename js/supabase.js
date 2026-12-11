@@ -54,9 +54,9 @@ function readShareContextFromUrl() {
         else if (rawSource.includes("telegram")) rawSource = "telegram";
     }
 
-    // Comprehensive Referral & Share Identification (Supports ?ref=, ?share_id=, ?share_token=, ?sponsor=, ?referral=)
-    const rawRef = params.get("ref") || params.get("share_id") || params.get("share_token") || params.get("tracking_token") || params.get("sponsor") || null;
-    let shareToken = params.get("share_token") || params.get("share_id") || params.get("tracking_token") || null;
+    // Comprehensive Referral & Share Identification (Universal ?share_id= primary; legacy ?ref=/?sponsor= supported)
+    const rawRef = params.get("share_id") || params.get("share_token") || params.get("ref") || params.get("tracking_token") || params.get("sponsor") || null;
+    let shareToken = params.get("share_id") || params.get("share_token") || params.get("tracking_token") || null;
     let referralMobile = params.get("referral_mobile") || params.get("referral") || params.get("phone") || null;
 
     if (rawRef) {
@@ -64,15 +64,19 @@ function readShareContextFromUrl() {
         if (/^[6-9]\d{9}$/.test(cleanRef)) {
             if (!referralMobile) referralMobile = cleanRef;
         } else if (cleanRef.length >= 3) {
-            if (!shareToken) shareToken = cleanRef;
+            if (!shareToken) shareToken = cleanRef.toUpperCase();
         }
     }
 
     // Persist genuine non-master referrals immediately so they survive across navigation & app reloads
     if (shareToken && shareToken.toUpperCase() !== 'AI000004') {
+        const cleanSid = shareToken.toUpperCase();
         try {
-            localStorage.setItem('aim_referral_id', shareToken);
-            localStorage.setItem('session_referral_code', shareToken);
+            localStorage.setItem('aim_referral_id', cleanSid);
+            localStorage.setItem('session_referral_code', cleanSid);
+            localStorage.setItem('AI_PENDING_REFERRAL', cleanSid);
+            localStorage.setItem('aim_last_sponsor_id', cleanSid);
+            sessionStorage.setItem('temp_share_id', cleanSid);
         } catch (_) {}
     }
     if (referralMobile && referralMobile !== '7974422572') {
@@ -279,35 +283,38 @@ async function createUserProfile(userData) {
         let incomingReferralCode = userData.referralCode || attribution.shareToken || null;
 
         // 1. यदि रेफरल कोड AI000004 है या डायरेक्ट विज़िटर है, तो बिना DB क्वेरी किए मास्टर अकाउंट से मैप करें (Zero Egress)
-        if (incomingReferralCode === 'AI000004' || incomingReferralCode === MASTER_ACCOUNT.SHARE_ID) {
+        if (incomingReferralCode && incomingReferralCode.toUpperCase() === MASTER_ACCOUNT.SHARE_ID) {
             referrerProfileId = MASTER_ACCOUNT.UUID;
             referralCodeMobile = referralCodeMobile || MASTER_ACCOUNT.MOBILE;
             incomingReferralCode = MASTER_ACCOUNT.SHARE_ID;
         } 
-        // 2. यदि किसी अन्य यूजर का मोबाइल नंबर दिया गया है
+        // 2. यदि किसी अन्य यूजर का Share ID दिया गया है (केवल share_id कॉलम से ही खोजें — कभी referral_code कॉलम से नहीं!)
+        else if (!referrerProfileId && incomingReferralCode && !/^[6-9]\d{9}$/.test(String(incomingReferralCode).trim())) {
+            try {
+                const cleanCode = String(incomingReferralCode).trim().toUpperCase();
+                const { data: refUsers } = await db
+                    .from("profiles")
+                    .select("id, mobile, share_id")
+                    .ilike("share_id", cleanCode)
+                    .order("is_active", { ascending: false })
+                    .order("created_at", { ascending: true })
+                    .limit(1);
+                const refUser = refUsers && refUsers[0];
+                if (refUser) {
+                    referrerProfileId = refUser.id;
+                    referralCodeMobile = refUser.mobile;
+                    incomingReferralCode = refUser.share_id || cleanCode;
+                }
+            } catch (queryErr) {
+                console.warn("Referrer share_id query notice:", queryErr);
+            }
+        }
+        // 3. यदि किसी अन्य यूजर का 10-अंकीय मोबाइल नंबर दिया गया है
         else if (!referrerProfileId && referralCodeMobile && /^[6-9]\d{9}$/.test(referralCodeMobile)) {
             const referrer = await isMobileRegistered(referralCodeMobile);
             if (referrer) {
                 referrerProfileId = referrer.id;
-                incomingReferralCode = referrer.share_id || referrer.referral_code || incomingReferralCode;
-            }
-        } 
-        // 3. यदि किसी अन्य यूजर का Share ID दिया गया है
-        else if (!referrerProfileId && incomingReferralCode) {
-            try {
-                const { data: refUser } = await db
-                    .from("profiles")
-                    .select("id, mobile, share_id, referral_code")
-                    .or(`share_id.eq.${incomingReferralCode},referral_code.eq.${incomingReferralCode}`)
-                    .limit(1)
-                    .maybeSingle();
-                if (refUser) {
-                    referrerProfileId = refUser.id;
-                    referralCodeMobile = refUser.mobile;
-                    incomingReferralCode = refUser.share_id || refUser.referral_code || incomingReferralCode;
-                }
-            } catch (queryErr) {
-                console.warn("Referrer share_id query notice:", queryErr);
+                incomingReferralCode = referrer.share_id || incomingReferralCode;
             }
         }
 
@@ -319,8 +326,6 @@ async function createUserProfile(userData) {
         }
 
         const sponsorShareCode = incomingReferralCode || MASTER_ACCOUNT.SHARE_ID;
-        // प्रत्येक नए यूजर की अपनी यूनिक Share ID होगी (ताकि Postgres UNIQUE constraint "profiles_share_id_idx" वायलेट न हो)
-        const userUniqueShareId = "AI" + Math.floor(100000 + Math.random() * 900000);
 
         const cleanMobile = String(userData.mobile || '').replace(/\D/g, '').slice(-10);
         if (cleanMobile && cleanMobile.length === 10) {
@@ -331,13 +336,32 @@ async function createUserProfile(userData) {
             }
         }
 
+        // प्रत्येक नए यूजर की अपनी 100% यूनिक Share ID होगी (Postgres profiles_share_id_idx संगत)
+        const activeDb = window.dbClient || window.supabase || db;
+        if (!activeDb) throw new Error("Database client not available");
+
+        let userUniqueShareId = (cleanMobile === MASTER_ACCOUNT.MOBILE)
+            ? MASTER_ACCOUNT.SHARE_ID
+            : ("AI" + Math.floor(100000 + Math.random() * 900000));
+        if (userUniqueShareId !== MASTER_ACCOUNT.SHARE_ID) {
+            try {
+                for (let attempt = 0; attempt < 5; attempt++) {
+                    const { data: existingSid } = await activeDb
+                        .from("profiles")
+                        .select("id")
+                        .ilike("share_id", userUniqueShareId)
+                        .limit(1)
+                        .maybeSingle();
+                    if (!existingSid) break;
+                    userUniqueShareId = "AI" + Math.floor(100000 + Math.random() * 900000);
+                }
+            } catch (_) {}
+        }
+
         const validName = String(userData.fullName || userData.name || '').trim();
         if (!validName || validName.length < 2 || validName.toLowerCase() === 'kisan mitra' || validName.toLowerCase() === 'null') {
             throw new Error("वैध नाम अनिवार्य है। बिना नाम के प्रोफाइल नहीं बन सकती।");
         }
-
-        const activeDb = window.dbClient || window.supabase || db;
-        if (!activeDb) throw new Error("Database client not available");
 
         const { data, error } = await activeDb
             .from("profiles")

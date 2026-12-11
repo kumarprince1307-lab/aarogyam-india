@@ -187,11 +187,30 @@
     if (durSecs > 0 && lastMs && firstMs === lastMs) {
       firstMs = lastMs - Math.min(durSecs, 1800) * 1000;
     }
+    let lastPageRaw = '';
+    if (uEvs.length) {
+      const latestEv = uEvs[0];
+      const et = String(latestEv.event_type || '').toLowerCase();
+      if (et === 'video_watch' || et === 'video_view' || et === 'video_like') {
+        lastPageRaw = 'tube.html';
+      } else if (latestEv.page_path) {
+        lastPageRaw = String(latestEv.page_path);
+      } else if (latestEv.target_id && !/^VID_/i.test(String(latestEv.target_id))) {
+        lastPageRaw = String(latestEv.target_id);
+      }
+    }
+    if (!lastPageRaw && r.recommended_page) lastPageRaw = String(r.recommended_page);
+    if (!lastPageRaw && Array.isArray(r.top_topics)) {
+      const htmlTopic = r.top_topics.find(t => /\.html$/i.test(String(t || '').trim()) || String(t || '').startsWith('/'));
+      if (htmlTopic) lastPageRaw = String(htmlTopic);
+    }
+    const lastPageShort = lastPageRaw ? cleanPageName(lastPageRaw) : '';
     return {
       arrivedStr: firstMs ? formatClockTime(firstMs) : '—',
       stayedUntilStr: lastMs ? formatClockTime(lastMs) : '—',
       durHMS: formatHMS(durSecs),
-      durSecs
+      durSecs,
+      lastPageShort
     };
   }
 
@@ -243,11 +262,36 @@
 
   function cleanPageName(key) {
     if (!key) return 'Home';
-    return String(key)
-      .replace(/^\/+|\/+$/g, '')
+    const raw = String(key).trim().replace(/^\/+|\/+$/g, '').split('?')[0].split('#')[0];
+    const base = (raw.split('/').pop() || raw).toLowerCase();
+    const shortMap = {
+      '': 'Home',
+      'index.html': 'Home',
+      'aarogyam-app.html': 'App Home',
+      'tube.html': 'Tube',
+      'aarogyam-sakhi.html': 'Sakhi AI',
+      'myteam.html': 'My Team',
+      'smart-etailer.html': 'Smart Etailer',
+      'pashu-palan.html': 'Pashu Palan',
+      'crop-doctor.html': 'Crop Doctor',
+      'book-landing.html': 'Book Page',
+      'reader.html': 'Reader',
+      'my-library.html': 'Library',
+      'mandi.html': 'Mandi',
+      'weather.html': 'Weather',
+      'krishi-panchang.html': 'Panchang',
+      'health.html': 'Health',
+      'diabetes.html': 'Diabetes',
+      'netsurf.html': 'Netsurf',
+      'business.html': 'Business',
+      'cart.html': 'Cart'
+    };
+    if (shortMap[base]) return shortMap[base];
+    return raw
       .replace(/\.html$/i, '')
       .replace(/^pages\//i, '')
       .replace(/^categories\//i, '')
+      .replace(/^ebooks\//i, '')
       .replace(/[-_]/g, ' ')
       .replace(/\b\w/g, c => c.toUpperCase()) || 'Home';
   }
@@ -288,6 +332,7 @@
         if (sess?.data?.session?.access_token) token = sess.data.session.access_token;
       } catch (_) {}
       const hdrs = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' };
+      const nowIso = new Date().toISOString();
       const payload = {
         auto_notif: localStorage.getItem('AI_BRAIN_AUTO_NOTIF') !== 'false',
         auto_toast: localStorage.getItem('AI_BRAIN_AUTO_TOAST') !== 'false',
@@ -295,7 +340,7 @@
         interval_hrs: Number(localStorage.getItem('AI_BRAIN_PUSH_INTERVAL_HRS') || 4),
         max_per_day: Number(localStorage.getItem('AI_BRAIN_MAX_PER_DAY') || 4),
         no_repeat_days: Number(localStorage.getItem('AI_BRAIN_NO_REPEAT_DAYS') || 7),
-        toast_interval_sec: Number(localStorage.getItem('AI_BRAIN_TOAST_INTERVAL_SEC') || 30),
+        toast_interval_sec: Number(localStorage.getItem('AI_BRAIN_TOAST_INTERVAL_SEC') || 180),
         toast_duration_sec: Number(localStorage.getItem('AI_BRAIN_TOAST_DURATION_SEC') || 8),
         toast_pos: localStorage.getItem('AI_BRAIN_TOAST_POS') || 'bottom-left',
         templates: getTemplates(),
@@ -307,8 +352,12 @@
         method: 'POST',
         keepalive: true,
         headers: hdrs,
-        body: JSON.stringify({ key: 'ai_brain_autopilot_config', value: payload, updated_at: new Date().toISOString() })
+        body: JSON.stringify({ key: 'ai_brain_autopilot_config', value: payload, updated_at: nowIso })
       });
+      try {
+        sessionStorage.removeItem('AI_BRAIN_AUTOPILOT_CLOUD_V1');
+        sessionStorage.removeItem('AI_BRAIN_AUTOPILOT_CLOUD_V2');
+      } catch (_) {}
     } catch (_) {}
   }
 
@@ -953,8 +1002,11 @@
                 <a href="${getUserDetailHref(r)}" target="_blank" style="color:#38bdf8;text-decoration:none;font-weight:700;">${escapeHtml(r.user_name || r.mobile || 'Guest')} ↗</a>
                 <span style="color:#94a3b8;">${escapeHtml(r.primary_domain || '—')}</span>
               </div>
-              <div style="color:#cbd5e1;font-size:0.72rem;margin-top:2px;">
-                🕒 आया: <strong>${tm.arrivedStr}</strong> • रहा: <strong>${tm.stayedUntilStr}</strong> • <span style="color:#10b981;font-weight:800;">⏱️ ${tm.durHMS}</span>
+              <div style="color:#cbd5e1;font-size:0.72rem;margin-top:2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                <span>🕒 आया: <strong>${tm.arrivedStr}</strong></span>
+                <span>• रहा: <strong>${tm.stayedUntilStr}</strong></span>
+                <span style="color:#10b981;font-weight:800;">⏱️ ${tm.durHMS}</span>
+                ${tm.lastPageShort ? `<span style="background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#7dd3fc;padding:1px 6px;border-radius:99px;font-weight:700;">📄 ${escapeHtml(tm.lastPageShort)}</span>` : ''}
               </div>
             </div>`;
           }).join('') || '<div style="color:#64748b;">इस समय कोई लाइव यूज़र नहीं</div>'}
@@ -1280,7 +1332,7 @@
                 ${autoNotif?'⏹️ Push रोकें':'▶️ Push शुरू करें'}
               </button>
               <button type="button" id="btn-brain-start-now-push" onclick="window.AIBrainAdmin.startAutoPushNow(this)" class="btn-sm" style="background:#2563eb;color:#fff;">
-                ⚡ Start Now (पहला ग्रुप पुश भेजें)
+                ⚡ Start Now (हर यूज़र को उसके विषय का पुश भेजें)
               </button>
             </div>
           </div>
@@ -1290,14 +1342,14 @@
               🔔 Auto Book/Video Toast (वेबसाइट पॉप-अप)
             </label>
             <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;font-size:0.75rem;color:#94a3b8;">
-              <span>⏱️ ${localStorage.getItem('AI_BRAIN_TOAST_INTERVAL_SEC')||30}s अंतराल • दिन में ${localStorage.getItem('AI_BRAIN_MAX_PER_DAY')||4} बार (Cloud Synced)</span>
+              <span>⏱️ ${localStorage.getItem('AI_BRAIN_TOAST_INTERVAL_SEC')||180}s अंतराल • दिन में ${localStorage.getItem('AI_BRAIN_MAX_PER_DAY')||4} बार (Cloud Synced)</span>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;">
               <button type="button" onclick="const cur=localStorage.getItem('AI_BRAIN_AUTOPILOT_ACTIVE')!=='false';localStorage.setItem('AI_BRAIN_AUTOPILOT_ACTIVE',!cur);window.AIBrainAdmin.syncControlsToCloud();window.AIBrainAdmin.renderAll();" class="btn-sm" style="background:${localStorage.getItem('AI_BRAIN_AUTOPILOT_ACTIVE')!=='false'?'#dc2626':'#16a34a'};color:#fff;">
                 ${localStorage.getItem('AI_BRAIN_AUTOPILOT_ACTIVE')!=='false'?'⏹️ Auto-Pilot रोकें':'▶️ Auto-Pilot शुरू करें'}
               </button>
               <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:0.75rem;align-items:center;">
-                <input type="number" min="5" max="300" value="${localStorage.getItem('AI_BRAIN_TOAST_INTERVAL_SEC')||30}" onchange="localStorage.setItem('AI_BRAIN_TOAST_INTERVAL_SEC', this.value);window.AIBrainAdmin.syncControlsToCloud();" title="Interval Seconds" style="width:48px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px;text-align:center;">s Int
+                <input type="number" min="10" max="3600" value="${localStorage.getItem('AI_BRAIN_TOAST_INTERVAL_SEC')||180}" onchange="localStorage.setItem('AI_BRAIN_TOAST_INTERVAL_SEC', this.value);window.AIBrainAdmin.syncControlsToCloud();" title="Interval Seconds" style="width:54px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px;text-align:center;">s Int
                 <input type="number" min="3" max="30" value="${localStorage.getItem('AI_BRAIN_TOAST_DURATION_SEC')||8}" onchange="localStorage.setItem('AI_BRAIN_TOAST_DURATION_SEC', this.value);window.AIBrainAdmin.syncControlsToCloud();" title="Duration Seconds" style="width:44px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px;text-align:center;">s Dur
                 <select onchange="localStorage.setItem('AI_BRAIN_TOAST_POS', this.value);window.AIBrainAdmin.syncControlsToCloud();" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px 6px;">
                   <option value="bottom-left" ${(localStorage.getItem('AI_BRAIN_TOAST_POS')||'bottom-left')==='bottom-left'?'selected':''}>↙️ Bottom Left</option>
@@ -1727,7 +1779,8 @@
         if (res.ok && data.success) {
           if (data.config) hydrateAutopilotFromCloud(data.config);
           renderAll();
-          alert(`⚡ पहला ग्रुप पुश (${String(data.domain || 'AGRI').toUpperCase()}) सफलतापूर्वक भेजा गया!\n\n📱 भेजे गए डिवाइस: ${data.sent || 0} / ${data.total_subscribers || 0}`);
+          const bd = data.domain_breakdown ? Object.entries(data.domain_breakdown).map(([k, v]) => `${k.toUpperCase()}: ${v}`).join(', ') : String(data.domain || 'AGRI').toUpperCase();
+          alert(`⚡ पर्सनलाइज़्ड AI Brain पुश सफलतापूर्वक भेजा गया!\n\n📱 भेजे गए डिवाइस: ${data.sent || 0} / ${data.total_subscribers || 0}${data.failed ? `\n⚠️ असफल: ${data.failed}` : ''}\n🎯 विषय-अनुसार वितरण: ${bd}`);
         } else {
           alert('⚠️ पुश भेजने में त्रुटि: ' + (data.error || 'Unknown error'));
         }

@@ -61,8 +61,8 @@
 
   let toastsConfig = {
     enabled: true,
-    interval_seconds: 30,
-    display_duration_seconds: 6,
+    interval_seconds: 180,
+    display_duration_seconds: 8,
     position: 'bottom_left',
     animation: 'slide_up',
     types_enabled: {
@@ -85,33 +85,44 @@
 
   async function loadBrainAutopilotCloudConfig() {
     try {
-      const cached = JSON.parse(sessionStorage.getItem('AI_BRAIN_AUTOPILOT_CLOUD_V1') || 'null');
-      if (cached && cached.ts && (Date.now() - cached.ts < 300000) && cached.val) {
-        brainAutoConfig = cached.val;
-        return brainAutoConfig;
+      const cached = JSON.parse(sessionStorage.getItem('AI_BRAIN_AUTOPILOT_CLOUD_V2') || 'null');
+      if (cached && cached.ts && (Date.now() - cached.ts < 300000) && cached.data) {
+        brainAutoConfig = cached.data.autopilot || null;
+        return cached.data;
       }
     } catch (_) {}
+    const out = { autopilot: null, toastsCfg: null, autopilotUpdatedAt: 0, toastsUpdatedAt: 0 };
     try {
       const SB_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
       const SB_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
-      const res = await fetch(`${SB_URL}/rest/v1/site_configs?key=eq.ai_brain_autopilot_config&select=value&limit=1`, {
+      const res = await fetch(`${SB_URL}/rest/v1/site_configs?key=in.(toasts_config,ai_brain_autopilot_config)&select=key,value,updated_at`, {
         headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
       });
       if (res.ok) {
         const rows = await res.json();
-        if (Array.isArray(rows) && rows[0] && rows[0].value) {
-          brainAutoConfig = rows[0].value;
+        if (Array.isArray(rows)) {
+          const apRow = rows.find(r => r.key === 'ai_brain_autopilot_config');
+          const tcRow = rows.find(r => r.key === 'toasts_config');
+          if (apRow && apRow.value) {
+            out.autopilot = apRow.value;
+            out.autopilotUpdatedAt = Date.parse(apRow.updated_at || '') || 0;
+            brainAutoConfig = apRow.value;
+          }
+          if (tcRow && tcRow.value) {
+            out.toastsCfg = tcRow.value;
+            out.toastsUpdatedAt = Date.parse(tcRow.updated_at || tcRow.value.updated_at || '') || 0;
+          }
           try {
-            sessionStorage.setItem('AI_BRAIN_AUTOPILOT_CLOUD_V1', JSON.stringify({ ts: Date.now(), val: brainAutoConfig }));
+            sessionStorage.setItem('AI_BRAIN_AUTOPILOT_CLOUD_V2', JSON.stringify({ ts: Date.now(), data: out }));
           } catch (_) {}
         }
       }
     } catch (_) {}
-    return brainAutoConfig;
+    return out;
   }
 
   // -------------------------------------------------------------
-  // 1. DATA LOADER (CENTRAL SERVER JSON SINGLE SOURCE OF TRUTH)
+  // 1. DATA LOADER (CENTRAL SERVER JSON + CLOUD SYNC)
   // -------------------------------------------------------------
   let lastConfigFetchTs = 0;
   let configFetchInFlight = null;
@@ -126,6 +137,7 @@
     configFetchInFlight = (async () => {
     try {
     let serverLoaded = false;
+    let jsonUpdatedAt = 0;
     try {
       const cacheBucket = Math.floor(Date.now() / 300000);
       const res = await fetch('/data/store-shelves-config.json?v=' + cacheBucket);
@@ -133,6 +145,7 @@
         lastConfigFetchTs = Date.now();
         const json = await res.json();
         serverLoaded = true;
+        jsonUpdatedAt = Date.parse(json.updated_at || '') || 0;
         if (json.toasts_config) {
           toastsConfig = { ...toastsConfig, ...json.toasts_config };
         }
@@ -153,6 +166,7 @@
       try {
         const localShelves = JSON.parse(localStorage.getItem('AAROGYAM_STORE_SHELVES_CONFIG') || 'null');
         if (localShelves) {
+          jsonUpdatedAt = Date.parse(localShelves.updated_at || '') || 0;
           if (localShelves.toasts_config) toastsConfig = { ...toastsConfig, ...localShelves.toasts_config };
           if (Array.isArray(localShelves.live_toasts) && localShelves.live_toasts.length > 0) {
             activeToastsList = localShelves.live_toasts;
@@ -162,11 +176,19 @@
       } catch (e) { }
     }
 
-    // Load AI Brain Auto-Toast cloud overrides safely (5-min cached, fallback preserves manual toasts)
+    // Load Supabase site_configs (1 cached call/5m): apply toasts_config or newer AI Brain autopilot overrides
     try {
-      const ap = await loadBrainAutopilotCloudConfig();
-      if (ap && ap.auto_toast !== false && ap.autopilot_active !== false) {
-        if (Number(ap.toast_interval_sec) >= 5) toastsConfig.interval_seconds = Number(ap.toast_interval_sec);
+      const cloud = await loadBrainAutopilotCloudConfig();
+      const tc = cloud?.toastsCfg;
+      const tcTs = cloud?.toastsUpdatedAt || 0;
+      if (tc && (tcTs >= jsonUpdatedAt || !jsonUpdatedAt)) {
+        toastsConfig = { ...toastsConfig, ...tc };
+      }
+      const ap = cloud?.autopilot;
+      const apTs = cloud?.autopilotUpdatedAt || 0;
+      const newestToastsTs = Math.max(jsonUpdatedAt, tcTs);
+      if (ap && ap.auto_toast !== false && ap.autopilot_active !== false && apTs > newestToastsTs) {
+        if (Number(ap.toast_interval_sec) >= 10) toastsConfig.interval_seconds = Number(ap.toast_interval_sec);
         if (Number(ap.toast_duration_sec) >= 3) toastsConfig.display_duration_seconds = Number(ap.toast_duration_sec);
         if (ap.toast_pos) {
           toastsConfig.position = String(ap.toast_pos).replace(/-/g, '_');
@@ -466,6 +488,7 @@
 
     const card = container.firstElementChild;
     if (!card) return;
+    try { localStorage.setItem('AI_LAST_TOAST_SHOWN_AT', String(Date.now())); } catch (_) {}
 
     // Apply animation style
     const anim = toastsConfig.animation || 'slide_up';
@@ -552,15 +575,22 @@
     if (isStreamRunning) return;
     isStreamRunning = true;
 
+    if (toastsConfig.enabled === false) return;
+
     // Suppress popups on reader and checkout
     const path = window.location.pathname.toLowerCase();
     if (path.includes('reader') || path.includes('checkout') || path.includes('payment')) {
       return;
     }
 
-    const intervalSeconds = Math.max(10, parseInt(toastsConfig.interval_seconds, 10) || 30);
+    const intervalSeconds = Math.max(10, parseInt(toastsConfig.interval_seconds, 10) || 180);
+    const intervalMs = intervalSeconds * 1000;
+    let lastShownAt = 0;
+    try { lastShownAt = Number(localStorage.getItem('AI_LAST_TOAST_SHOWN_AT') || 0); } catch (_) {}
+    const elapsedMs = lastShownAt > 0 ? Math.max(0, Date.now() - lastShownAt) : intervalMs;
+    const firstDelayMs = elapsedMs >= intervalMs ? 12000 : Math.max(12000, intervalMs - elapsedMs);
 
-    // First toast after 10 seconds
+    // Respect global cross-page interval cooldown so page navigation doesn't reset the timer
     setTimeout(() => {
       showNextToast();
       toastTimer = setInterval(() => {
@@ -569,8 +599,8 @@
           return;
         }
         showNextToast();
-      }, intervalSeconds * 1000);
-    }, 12000);
+      }, intervalMs);
+    }, firstDelayMs);
   }
 
   // -------------------------------------------------------------
@@ -757,16 +787,66 @@
   }
 
   // -------------------------------------------------------------
-  // 7.1 UNIVERSAL CENTER PUSH PERMISSION PROMPT (ALL SITE PAGES)
+  // 7.1 UNIVERSAL CENTER PUSH PERMISSION PROMPT (SINGLETON, 24-HOUR SNOOZE)
   // -------------------------------------------------------------
+  const PUSH_SNOOZE_KEY = 'AI_PUSH_MODAL_SNOOZE_UNTIL';
+  const PUSH_SNOOZE_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+  function isInAppRestrictedWebView() {
+    try {
+      const ua = navigator.userAgent || '';
+      return /FBAN|FBAV|Instagram/i.test(ua);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isPushModalSnoozed() {
+    try {
+      const until = parseInt(localStorage.getItem(PUSH_SNOOZE_KEY) || '0', 10);
+      return until > Date.now();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function snoozePushModal24h() {
+    try {
+      localStorage.setItem(PUSH_SNOOZE_KEY, String(Date.now() + PUSH_SNOOZE_MS));
+    } catch (_) {}
+  }
+
+  function notifyAllPermissionUIs() {
+    try {
+      if (Notification.permission === 'granted') {
+        document.getElementById('ai-push-permission-modal-wrap')?.remove();
+        document.getElementById('ai-top-smart-notif-bar')?.remove();
+      }
+      if (typeof window.syncAllNotificationUIs === 'function') {
+        window.syncAllNotificationUIs();
+      } else {
+        if (typeof window.updateDrawerNotificationStatus === 'function') window.updateDrawerNotificationStatus();
+        if (typeof window.syncUserPushAndPwaStatus === 'function') window.syncUserPushAndPwaStatus(Notification.permission);
+      }
+    } catch (_) {}
+  }
+
   function ensureWebPushPermissionPrompt() {
     try {
       if (typeof window === 'undefined' || !('Notification' in window)) return;
-      if (Notification.permission === 'granted') return;
+      if (Notification.permission === 'granted' || Notification.permission === 'denied') return;
+      if (isInAppRestrictedWebView()) return;
+      if (isPushModalSnoozed()) return;
       if (window.location.pathname.includes('/admin/')) return;
+      if (window.__AI_PUSH_PROMPT_SCHEDULED) return;
+      window.__AI_PUSH_PROMPT_SCHEDULED = true;
 
       const showModal = () => {
-        if (Notification.permission === 'granted') return;
+        if (Notification.permission !== 'default') {
+          notifyAllPermissionUIs();
+          return;
+        }
+        if (isPushModalSnoozed()) return;
         if (document.getElementById('ai-push-permission-modal-wrap')) return;
 
         const backdrop = document.createElement('div');
@@ -829,25 +909,25 @@
             </div>
 
             <button type="button" id="btnAiPushDeny" style="background: transparent; border: none; color: #64748b; font-size: 0.78rem; font-weight: 700; cursor: pointer; padding: 4px;">
-              बाद में याद दिलाएं (Remind Later)
+              आज नहीं, बाद में याद दिलाएं
             </button>
           </div>
         `;
 
         document.body.appendChild(backdrop);
 
-        const closeAndSnooze = (e) => {
+        const closeAndSnooze24h = (e) => {
           if (e) e.stopPropagation();
           backdrop.remove();
-          setTimeout(showModal, 60000);
+          snoozePushModal24h();
         };
 
         const requestAndAllow = async () => {
           backdrop.remove();
           try {
             const res = await Notification.requestPermission();
+            notifyAllPermissionUIs();
             if (res === 'granted') {
-              // Immediately fire first toast from push queue on mobile phone!
               let firstToast = activeToastsList[0];
               try {
                 const localShelves = JSON.parse(localStorage.getItem('AAROGYAM_STORE_SHELVES_CONFIG') || '{}');
@@ -858,7 +938,6 @@
               if (firstToast) {
                 dispatchNativeToastAlert(firstToast);
               }
-              // Initialize native push scheduler
               let shelvesData = null;
               try {
                 shelvesData = JSON.parse(localStorage.getItem('AAROGYAM_STORE_SHELVES_CONFIG') || 'null');
@@ -867,13 +946,19 @@
                 setupNativeBackgroundPushScheduler(shelvesData);
               }
             } else {
-              setTimeout(showModal, 60000);
+              // Snooze for 24h so we NEVER spam or cause browser auto-block!
+              snoozePushModal24h();
+              if (res === 'denied') {
+                ensureTopSmartNotificationBar();
+              }
             }
-          } catch (e) { }
+          } catch (e) {
+            snoozePushModal24h();
+          }
         };
 
-        document.getElementById('btnAiPushCloseX')?.addEventListener('click', closeAndSnooze);
-        document.getElementById('btnAiPushDeny')?.addEventListener('click', closeAndSnooze);
+        document.getElementById('btnAiPushCloseX')?.addEventListener('click', closeAndSnooze24h);
+        document.getElementById('btnAiPushDeny')?.addEventListener('click', closeAndSnooze24h);
 
         // Clicking anywhere on card triggers permission allow
         document.getElementById('aiPushModalCard')?.addEventListener('click', (e) => {
@@ -889,16 +974,18 @@
   }
 
   // -------------------------------------------------------------
-  // 7.2 SLEEK TOP FLOATING NOTIFICATION PERMISSION BAR (AUTO-HIDES ON ALLOW)
+  // 7.2 SLEEK TOP FLOATING NOTIFICATION BAR (ONLY WHEN USER HAS BLOCKED/TURNED OFF NOTIFICATIONS!)
   // -------------------------------------------------------------
   function ensureTopSmartNotificationBar() {
     try {
       if (typeof window === 'undefined' || !('Notification' in window)) return;
-      if (Notification.permission === 'granted') {
+      // Show top bar ONLY when user explicitly blocked/turned off notifications ('denied')
+      if (Notification.permission !== 'denied') {
         const ex = document.getElementById('ai-top-smart-notif-bar');
         if (ex) ex.remove();
         return;
       }
+      if (isInAppRestrictedWebView()) return;
       if (window.location.pathname.includes('/admin/')) return;
       if (sessionStorage.getItem('AI_TOP_NOTIF_BAR_DISMISSED') === 'true') return;
       if (document.getElementById('ai-top-smart-notif-bar')) return;
@@ -913,10 +1000,10 @@
         width: calc(100% - 20px);
         max-width: 520px;
         z-index: 99998;
-        background: linear-gradient(135deg, #090d16 0%, #0f172a 100%);
-        border: 1.5px solid #10b981;
+        background: linear-gradient(135deg, #2a0b0f 0%, #0f172a 100%);
+        border: 1.5px solid #ef4444;
         border-radius: 28px;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.65), 0 0 12px rgba(16,185,129,0.3);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.65), 0 0 12px rgba(239,68,68,0.28);
         padding: 6px 12px;
         display: flex;
         align-items: center;
@@ -929,16 +1016,16 @@
 
       bar.innerHTML = `
         <div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; cursor: pointer;" id="ai_top_bar_text_area">
-          <div style="width: 32px; height: 32px; min-width: 32px; border-radius: 50%; background: #022c22; border: 1.5px solid #10b981; display: flex; align-items: center; justify-content: center;">
-            <span style="font-size: 1.05rem;">🔔</span>
+          <div style="width: 32px; height: 32px; min-width: 32px; border-radius: 50%; background: #450a0a; border: 1.5px solid #ef4444; display: flex; align-items: center; justify-content: center;">
+            <span style="font-size: 1.05rem;">🔕</span>
           </div>
           <div style="min-width: 0;">
             <div style="font-size: 0.8rem; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px;">
-              <span>सूचनाएं चालू करें</span>
-              <span style="font-size: 0.65rem; background: #ef4444; color: #fff; padding: 1px 5px; border-radius: 8px; font-weight: 900;">जरूरी</span>
+              <span>सूचनाएं बंद (Off) हैं</span>
+              <span style="font-size: 0.65rem; background: #ef4444; color: #fff; padding: 1px 5px; border-radius: 8px; font-weight: 900;">चालू करें</span>
             </div>
-            <div style="font-size: 0.7rem; color: #a7f3d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-              मौसम, फसल रोग व डिस्काउंट सीधे मोबाइल पर
+            <div style="font-size: 0.7rem; color: #fecaca; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              मौसम, फसल रोग व जरूरी अलर्ट्स के लिए यहाँ टैप करें
             </div>
           </div>
         </div>
@@ -956,13 +1043,16 @@
       document.body.prepend(bar);
 
       const triggerAllow = async () => {
+        if (Notification.permission === 'denied') {
+          alert('⚠️ आपके मोबाइल/ब्राउज़र में नोटिफिकेशन बंद (Blocked) हैं।\n\n1 क्लिक में चालू करने के लिए:\n1. ब्राउज़र में ऊपर वेबसाइट नाम के पास 🔒 (Lock / Settings आइकॉन) पर क्लिक करें।\n2. "Permissions" या "Notifications" खोलें।\n3. उसे "Allow" (चालू) करके पेज रिफ्रेश करें।');
+          return;
+        }
         try {
           const res = await Notification.requestPermission();
+          notifyAllPermissionUIs();
           if (res === 'granted') {
             bar.remove();
             if (typeof window.playAarogyamChime === 'function') window.playAarogyamChime();
-            if (typeof window.syncUserPushAndPwaStatus === 'function') window.syncUserPushAndPwaStatus('granted');
-            if (typeof window.updateDrawerNotificationStatus === 'function') window.updateDrawerNotificationStatus();
             let notifToast = activeToastsList[0];
             try {
               const localShelves = JSON.parse(localStorage.getItem('AAROGYAM_STORE_SHELVES_CONFIG') || '{}');
@@ -973,14 +1063,8 @@
             if (notifToast) {
               dispatchNativeToastAlert(notifToast);
             }
-          } else {
-            bar.remove();
-            sessionStorage.setItem('AI_TOP_NOTIF_BAR_DISMISSED', 'true');
-            if (typeof window.syncUserPushAndPwaStatus === 'function') window.syncUserPushAndPwaStatus('denied');
           }
-        } catch (e) {
-          bar.remove();
-        }
+        } catch (e) {}
       };
 
       document.getElementById('btn_top_bar_allow')?.addEventListener('click', (e) => {

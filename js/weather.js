@@ -573,7 +573,7 @@
     }
 
     const shareId = getSafeShareId();
-    const referralUrl = `https://aarogyamindia.online/weather.html?share_id=${encodeURIComponent(shareId)}&ref=${encodeURIComponent(shareId)}`;
+    const referralUrl = `https://aarogyamindia.online/weather.html?share_id=${encodeURIComponent(shareId)}`;
 
     const isSpraySafe = (s.rainProb < 35 && s.windSpeed < 18 && s.temp < 36);
     let spraySection = '';

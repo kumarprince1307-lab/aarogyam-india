@@ -571,8 +571,8 @@
   window.shareUcasReferralLink = function() {
     if (!checkUcasShareAuth(() => window.shareUcasReferralLink())) return;
     const user = (window.AarogyamWallet && window.AarogyamWallet.getCurrentUser()) || (window.UCAS_SESSION && window.UCAS_SESSION.getCurrentUser()) || {};
-    const sid = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (user.share_id || user.mobile || 'AI000004');
-    const shareUrl = `https://aarogyamindia.online/?ref=${encodeURIComponent(sid)}`;
+    const sid = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (user.share_id || 'AI000004');
+    const shareUrl = `https://aarogyamindia.online/?share_id=${encodeURIComponent(sid)}`;
     const msg = `🌾 *नमस्ते किसान भाई!* 🙏\n\nआरोग्यम इंडिया पर कृषि व पशुपालन की सभी ई-बुक्स, फसल डॉक्टर AI और खाद-दवा डायरेक्टरी उपलब्ध हैं।\n\n👉 *नीचे दिए गए विशेष लिंक से जुड़ें और 20% तक की छूट का लाभ उठाएं:*\n${shareUrl}\n\nधन्यवाद!\n_आरोग्यम इंडिया_`;
     if (typeof window.recordModalShareEvent === 'function') window.recordModalShareEvent('whatsapp_direct', shareUrl, 'UCAS Referral Link');
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
@@ -581,8 +581,8 @@
   window.shareTubeVideoLink = function() {
     if (!checkUcasShareAuth(() => window.shareTubeVideoLink())) return;
     const user = (window.AarogyamWallet && window.AarogyamWallet.getCurrentUser()) || (window.UCAS_SESSION && window.UCAS_SESSION.getCurrentUser()) || {};
-    const sid = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (user.share_id || user.mobile || 'AI000004');
-    const shareUrl = `https://aarogyamindia.online/tube.html?ref=${encodeURIComponent(sid)}`;
+    const sid = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (user.share_id || 'AI000004');
+    const shareUrl = `https://aarogyamindia.online/tube.html?share_id=${encodeURIComponent(sid)}`;
 
     // 🎥 Real-time share telemetry record (single unified event)
     if (typeof window.recordModalShareEvent === 'function') {
@@ -597,8 +597,8 @@
 
   window.copyTubeVideoLink = function() {
     const user = (window.AarogyamWallet && window.AarogyamWallet.getCurrentUser()) || (window.UCAS_SESSION && window.UCAS_SESSION.getCurrentUser()) || {};
-    const sid = user.share_id || user.mobile || 'AI000004';
-    const shareUrl = `https://aarogyamindia.online/tube.html?ref=${encodeURIComponent(sid)}`;
+    const sid = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (user.share_id || 'AI000004');
+    const shareUrl = `https://aarogyamindia.online/tube.html?share_id=${encodeURIComponent(sid)}`;
 
     // 🎥 Real-time share telemetry record
     recordLocalPageShare('/tube.html', sid);
@@ -816,11 +816,14 @@
     const user = window.UCAS_SESSION.getCurrentUser() || {};
 
     const isUuid = (val) => Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val).trim()));
-    if (!profileId || !isUuid(profileId)) {
-      if (user.id && isUuid(user.id)) {
+    const curMob = String(user.mobile || '').replace(/\D/g, '').slice(-10);
+    if (!profileId || !isUuid(profileId) || (curMob !== '7974422572' && String(profileId).toLowerCase() === '52ef705c-bb45-4137-bee4-a3f8df73b676')) {
+      if (user.id && isUuid(user.id) && (curMob === '7974422572' || String(user.id).toLowerCase() !== '52ef705c-bb45-4137-bee4-a3f8df73b676')) {
         profileId = user.id;
-      } else {
+      } else if (curMob === '7974422572') {
         profileId = '52ef705c-bb45-4137-bee4-a3f8df73b676';
+      } else {
+        profileId = null;
       }
     }
 
@@ -1029,9 +1032,9 @@
   window.shareSpecificPage = function(pagePath, pageTitle) {
     if (!checkUcasShareAuth(() => window.shareSpecificPage(pagePath, pageTitle))) return;
     const user = (window.UCAS_SESSION && window.UCAS_SESSION.getCurrentUser()) || {};
-    const sid = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (user.share_id || user.referral_code || 'AI000004');
+    const sid = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (user.share_id || 'AI000004');
     const name = user.full_name || user.name || 'आरोग्यम सहयोगी';
-    const url = `https://aarogyamindia.online${pagePath}?ref=${encodeURIComponent(sid)}`;
+    const url = `https://aarogyamindia.online${pagePath}?share_id=${encodeURIComponent(sid)}`;
     const text = `🌾 *नमस्ते! मैं ${name} (ID: ${sid}) बोल रहा हूँ।* 🙏\n\nमैंने आरोग्यम इंडिया पर *"${pageTitle}"* देखा। यह किसानों, पशुपालकों व हमारे परिवार के लिए अत्यंत उपयोगी है!\n\n👉 *यहाँ क्लिक करके पूरा विवरण देखें:*\n${url}\n\nधन्यवाद!\n_आरोग्यम इंडिया डिजिटल क्रांति_`;
 
     if (typeof window.openUniversalShareModal === 'function') {
@@ -1049,10 +1052,10 @@
   window.shareUcasPersonalIdentity = function() {
     if (!checkUcasShareAuth(() => window.shareUcasPersonalIdentity())) return;
     const user = (window.UCAS_SESSION && window.UCAS_SESSION.getCurrentUser()) || {};
-    const sid = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (user.share_id || user.referral_code || 'AI000004');
+    const sid = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : (user.share_id || 'AI000004');
     const name = user.full_name || user.name || 'आरोग्यम सहयोगी';
     const phone = user.mobile || '';
-    const shareUrl = `https://aarogyamindia.online/categories/netsurf-pathfinder.html?ref=${encodeURIComponent(sid)}`;
+    const shareUrl = `https://aarogyamindia.online/categories/netsurf-pathfinder.html?share_id=${encodeURIComponent(sid)}`;
     const text = `🚀 *नमस्ते! मैं ${name} (ID: ${sid}) बोल रहा हूँ।* 🙏\n\nमेरी अधिकृत डिजिटल शेयरिंग पावर आरोग्यम इंडिया व नेट्सर्फ Q3 पाथफाइंडर (TeamFest) पर एक्टिव है।\n\n👉 *नीचे दिए गए मेरे अधिकृत लिंक से देखें और मुझसे सीधे जुड़ें:*\n${shareUrl}\n\n📞 संपर्क: +91 ${phone}\n_आरोग्यम इंडिया — डिजिटल क्रांति • समृद्ध करियर_`;
 
     if (typeof window.openUniversalShareModal === 'function') {

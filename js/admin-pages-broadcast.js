@@ -71,13 +71,11 @@ async function unusedOldBroadcast() {
       const userStr = localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || localStorage.getItem('UCAS_USER');
       if (userStr) {
         const parsed = JSON.parse(userStr);
-        if (parsed?.share_id && /^AI\d{4,8}$/i.test(parsed.share_id)) return parsed.share_id;
-        if (parsed?.referral_code && /^AI\d{4,8}$/i.test(parsed.referral_code)) return parsed.referral_code;
+        if (parsed?.share_id && /^AI[A-Z0-9]{4,10}$/i.test(String(parsed.share_id).trim())) return String(parsed.share_id).trim().toUpperCase();
       }
       const directMobile = (localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_mobile') || '').replace(/\D/g, '').slice(-10);
+      if (directMobile === '7974422572') return 'AI000004';
       if (directMobile.length === 10) return 'AI' + directMobile.slice(-6);
-      const savedShare = localStorage.getItem('temp_share_id') || localStorage.getItem('referral_share_id');
-      if (savedShare && /^AI\d{4,8}$/i.test(savedShare)) return savedShare;
     } catch (e) {}
     return 'AI000004';
   };
@@ -88,7 +86,7 @@ async function unusedOldBroadcast() {
     if (!sid) return url;
     if (url.includes('share_id=')) return url;
     const sep = url.includes('?') ? '&' : '?';
-    return `${url}${sep}share_id=${encodeURIComponent(sid)}&ref=${encodeURIComponent(sid)}`;
+    return `${url}${sep}share_id=${encodeURIComponent(sid)}`;
   };
 
   // Storage Helpers & Multi-SIM Limit Configuration

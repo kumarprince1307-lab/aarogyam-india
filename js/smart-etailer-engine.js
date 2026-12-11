@@ -414,7 +414,7 @@
       const u = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || '{}');
       if (u.mobile || u.phone) vault.user_mobile = u.mobile || u.phone;
       if (u.full_name || u.name) vault.distributor_name = u.full_name || u.name;
-      if (u.share_id || u.referral_code) vault.share_id = u.share_id || u.referral_code;
+      if (u.share_id) vault.share_id = u.share_id;
     } catch (e) { }
 
     try {
@@ -987,11 +987,11 @@
     try {
       const u = new URL(base, origin || 'http://localhost');
       u.searchParams.set('share_id', shareId);
-      u.searchParams.set('ref', shareId);
+      u.searchParams.delete('ref');
       if (vault.user_mobile) u.searchParams.set('phone', vault.user_mobile);
       return u.toString();
     } catch (e) {
-      return base + `?share_id=${shareId}&ref=${shareId}`;
+      return base + `?share_id=${encodeURIComponent(shareId)}`;
     }
   }
 
@@ -3212,8 +3212,13 @@
     try {
       const isUuid = (str) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ''));
       let validProfileId = (myProfileId && isUuid(myProfileId)) ? myProfileId : null;
-      if (!validProfileId) {
-        validProfileId = (myMob === '7049294111') ? '8be4dbb6-2078-4ddd-955c-bc2e557557c7' : '52ef705c-bb45-4137-bee4-a3f8df73b676';
+      if (!validProfileId && myMob === '7974422572') {
+        validProfileId = '52ef705c-bb45-4137-bee4-a3f8df73b676';
+      } else if (!validProfileId && myMob === '7049294111') {
+        validProfileId = '8be4dbb6-2078-4ddd-955c-bc2e557557c7';
+      }
+      if (myMob !== '7974422572' && validProfileId === '52ef705c-bb45-4137-bee4-a3f8df73b676') {
+        validProfileId = null;
       }
 
       const occupationLabel = currentEntityType === 'team'
@@ -3843,7 +3848,7 @@
     const sMob = getUserMobile();
     const sName = getUserDisplayName();
     const shareId = getAppUserShareId();
-    const link = 'https://aarogyamindia.online/?ref=' + encodeURIComponent(shareId);
+    const link = 'https://aarogyamindia.online/?share_id=' + encodeURIComponent(shareId);
     let msg = `नमस्ते ${e.name} जी! आरोग्यम इंडिया से संपर्क करने हेतु धन्यवाद।
 ${link}
 — ${sName}`;
@@ -6045,7 +6050,7 @@ ${link}
     const sName = getUserDisplayName();
     const shareId = getAppUserShareId();
     const token = generateKhataShareToken(e);
-    const khataLink = `https://aarogyamindia.online/pages/smart-etailer.html?share_id=${encodeURIComponent(shareId)}&ref=${encodeURIComponent(shareId)}&kdata=${token}`;
+    const khataLink = `https://aarogyamindia.online/pages/smart-etailer.html?share_id=${encodeURIComponent(shareId)}&kdata=${token}`;
 
     const amt = Math.abs(Number(e.due_amount) || 0);
     const bill = e.bill_details || e.need || 'सामान व उत्पाद का हिसाब';
@@ -6353,8 +6358,13 @@ ${link}
 
     const isUuid = (str) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ''));
     let validProfileId = (myProfileId && isUuid(myProfileId)) ? myProfileId : null;
-    if (!validProfileId) {
-      validProfileId = (myMob === '7049294111') ? '8be4dbb6-2078-4ddd-955c-bc2e557557c7' : '52ef705c-bb45-4137-bee4-a3f8df73b676';
+    if (!validProfileId && myMob === '7974422572') {
+      validProfileId = '52ef705c-bb45-4137-bee4-a3f8df73b676';
+    } else if (!validProfileId && myMob === '7049294111') {
+      validProfileId = '8be4dbb6-2078-4ddd-955c-bc2e557557c7';
+    }
+    if (myMob !== '7974422572' && validProfileId === '52ef705c-bb45-4137-bee4-a3f8df73b676') {
+      validProfileId = null;
     }
 
     // Auto-Categorization as requested by user:
@@ -8016,7 +8026,7 @@ ${link}
     updateSuggestedItemImageBar(item);
     const baseItemUrl = item.link || 'https://aarogyamindia.online';
     const linkSep = baseItemUrl.includes('?') ? '&' : '?';
-    const prodLink = baseItemUrl + linkSep + 'ref=' + encodeURIComponent(shareId) + '&share_id=' + encodeURIComponent(shareId);
+    const prodLink = baseItemUrl + linkSep + 'share_id=' + encodeURIComponent(shareId);
 
     // Custom Message Mode: only when 'custom_msg' selected (uses chosen saved message from #hubSubItemSelect or active editor)
     const customBox = document.getElementById('hubCustomMsgBox');
@@ -8028,7 +8038,7 @@ ${link}
     if (mainSubj === 'custom_msg' || isCustomBoxOpen || window.hubCustomMessageLocked) {
       const savedMsgs = getSavedCustomMessages();
       const matchedSaved = savedMsgs.find(m => m.id === subItemId) || savedMsgs[0] || null;
-      const defaultHomeLink = 'https://aarogyamindia.online?ref=' + shareId + '&share_id=' + shareId;
+      const defaultHomeLink = 'https://aarogyamindia.online/?share_id=' + encodeURIComponent(shareId);
       const linkInputVal = (document.getElementById('hubCustomMsgLinkInput')?.value || '').trim();
       const finalLink = linkInputVal || defaultHomeLink;
       const senderLine = sMob ? `— ${sName || 'आरोग्यम साथी'} (${sMob})` : `— ${sName || 'आरोग्यम साथी'}`;
@@ -8418,8 +8428,10 @@ ${link}
           try {
             const u = JSON.parse(val);
             if (u.share_id) return u.share_id;
-            if (u.referral_code) return u.referral_code;
-            if (u.mobile) return 'AI' + String(u.mobile).replace(/\D/g, '').slice(-6);
+            if (u.mobile) {
+              const cleanM = String(u.mobile).replace(/\D/g, '').slice(-10);
+              return cleanM === '7974422572' ? 'AI000004' : ('AI' + cleanM.slice(-6));
+            }
           } catch (_) { }
         }
       }
@@ -8434,14 +8446,17 @@ ${link}
       if (mob === '7049294111') return '8be4dbb6-2078-4ddd-955c-bc2e557557c7';
       if (mob === '7974422572') return '52ef705c-bb45-4137-bee4-a3f8df73b676';
 
+      const ADMIN_MASTER_UUID = '52ef705c-bb45-4137-bee4-a3f8df73b676';
+      const isUuid = (val) => Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val).trim()));
+
       const userKeys = ['AI_PROFILE', 'AI_USER', 'UCAS_USER', 'aarogyam_user_profile', 'aarogyam_auth_user'];
       for (const k of userKeys) {
         const val = localStorage.getItem(k);
         if (val) {
           try {
             const u = JSON.parse(val);
-            if (u && u.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(u.id)) {
-              return u.id;
+            if (u && isUuid(u.id) && String(u.id).toLowerCase() !== ADMIN_MASTER_UUID) {
+              return String(u.id).trim();
             }
           } catch (_) { }
         }
@@ -8449,13 +8464,13 @@ ${link}
       const idKeys = ['profile_id', 'user_id', 'aim_user_id', 'aarogyam_profile_id'];
       for (const k of idKeys) {
         const val = localStorage.getItem(k);
-        if (val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val)) {
-          return val;
+        if (val && isUuid(val) && String(val).trim().toLowerCase() !== ADMIN_MASTER_UUID) {
+          return String(val).trim();
         }
       }
-      return (mob === '7049294111') ? '8be4dbb6-2078-4ddd-955c-bc2e557557c7' : '52ef705c-bb45-4137-bee4-a3f8df73b676';
+      return '';
     } catch (_) { }
-    return '52ef705c-bb45-4137-bee4-a3f8df73b676';
+    return '';
   }
 
   // Accordion Step Toggler
@@ -10195,7 +10210,7 @@ ${link}
     const previewEl = document.getElementById('hubMessagePreviewText');
     const msg = previewEl ? previewEl.value : 'आरोग्यम मेरी डायरी';
     const shareId = getAppUserShareId();
-    const refUrl = `https://aarogyamindia.online/?ref=${encodeURIComponent(shareId)}&share_id=${encodeURIComponent(shareId)}`;
+    const refUrl = `https://aarogyamindia.online/?share_id=${encodeURIComponent(shareId)}`;
 
     // NOTE: XP is NOT awarded on simple share; only on actual referral registration (+15 XP) and purchase (+25 XP)
     const currentPts = Number(localStorage.getItem(getScopedDiaryKey('AI_DIARY_USER_POINTS')) || '15');
@@ -10477,25 +10492,31 @@ ${link}
     }
   }
 
-  // Real-Time 2-Way Sync from Supabase public.surveys into Local Diary (Rule XXIX: Zero Data Loss & Worldwide Multi-Device Sync)
+  // Real-Time 2-Way Sync from Supabase public.surveys into Local Diary (Strict Per-User Isolation — Zero Admin Leak)
   async function loadCloudSurveysIntoDiary() {
     try {
+      if (window.__AI_MYTEAM_FAKE_SESSION_BLOCKED) return;
       const myMob = getUserMobile();
       try { if (myMob) sessionStorage.removeItem('AI_KB_SYNC_TS_' + myMob); } catch (_) { }
-      if (!myMob) return;
+      if (!myMob || myMob.length !== 10) return;
 
+      const isAdminMob = (myMob === '7974422572' || myMob === '7049294111');
+      const ADMIN_MASTER_UUID = '52ef705c-bb45-4137-bee4-a3f8df73b676';
       const myShareId = getAppUserShareId();
       const myProfileId = getAppUserProfileId();
 
+      // Without a real Supabase profile UUID (non-admin), NEVER query shared profile_id or AI000004!
       const orConditions = [
         `category_answers->>created_by_mobile.eq.${myMob}`,
         `category_answers->>distributor_mobile.eq.${myMob}`
       ];
-      if (myShareId) {
+      if (myShareId && (myMob === '7974422572' || myShareId.toUpperCase() !== 'AI000004')) {
         orConditions.push(`category_answers->>referred_by.eq.${myShareId}`);
       }
       if (myProfileId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(myProfileId)) {
-        orConditions.push(`profile_id.eq.${myProfileId}`);
+        if (myMob === '7974422572' || myProfileId.toLowerCase() !== ADMIN_MASTER_UUID) {
+          orConditions.push(`profile_id.eq.${myProfileId}`);
+        }
       }
 
       let surveysData = null;
@@ -10542,6 +10563,15 @@ ${link}
           const sMob = sanitize10DigitMobile(s.mobile || '');
           if (!sMob || sMob === myMob) return;
           const ans = s.category_answers || {};
+          const ownerCreated = sanitize10DigitMobile(ans.created_by_mobile || '');
+          const ownerDist = sanitize10DigitMobile(ans.distributor_mobile || '');
+
+          // Strict Ownership Filter: Never allow admin (7974422572) or another user's survey into this user's diary
+          if (!isAdminMob) {
+            if ((ownerCreated && ownerCreated !== myMob) || (ownerDist && ownerDist !== myMob)) return;
+            if (String(s.profile_id || '').toLowerCase() === ADMIN_MASTER_UUID && ownerCreated !== myMob && ownerDist !== myMob) return;
+            if (String(ans.referred_by || '').toUpperCase() === 'AI000004' && ownerCreated !== myMob && ownerDist !== myMob) return;
+          }
 
           const cloudItem = {
             id: s.id || ('surv_' + sMob),
@@ -13046,7 +13076,7 @@ ${link}
     shareTrainingWhatsApp: function (title, summary, lessonId) {
       const id = lessonId || currentPlayingLessonId || 'al_company_profile';
       const baseUrl = getPublicShareBaseUrl();
-      const shareUrl = `${baseUrl}?audio=${encodeURIComponent(id)}&ref=${encodeURIComponent(vault.share_id || 'AI000004')}`;
+      const shareUrl = `${baseUrl}?audio=${encodeURIComponent(id)}&share_id=${encodeURIComponent(vault.share_id || 'AI000004')}`;
       const msg = `🎧 *आरोग्यम लीडरशिप मास्टरक्लास*\n\n📌 *${title || 'आरोग्यम मास्टरक्लास'}*\n\n${summary || ''}\n\n👉 *यहाँ क्लिक करके सीधे फ्री ऑडियो सुनें:*\n${shareUrl}`;
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
     },
@@ -13054,7 +13084,7 @@ ${link}
     shareTrainingNative: function (title, summary, lessonId) {
       const id = lessonId || currentPlayingLessonId || 'al_company_profile';
       const baseUrl = getPublicShareBaseUrl();
-      const shareUrl = `${baseUrl}?audio=${encodeURIComponent(id)}&ref=${encodeURIComponent(vault.share_id || 'AI000004')}`;
+      const shareUrl = `${baseUrl}?audio=${encodeURIComponent(id)}&share_id=${encodeURIComponent(vault.share_id || 'AI000004')}`;
       const msg = `🎧 *आरोग्यम लीडरशिप मास्टरक्लास*\n\n📌 *${title || 'आरोग्यम मास्टरक्लास'}*\n\n${summary || ''}\n\n👉 *यहाँ क्लिक करके सीधे फ्री ऑडियो सुनें:*\n${shareUrl}`;
       if (navigator.share) {
         navigator.share({
@@ -13335,6 +13365,138 @@ ${link}
         }
       }
     } catch (_) { }
+
+    // Strict Per-User Data Isolation & Fake-ID Self-Healing Guard on My Team Startup
+    const isProfileVerified = await (async function verifyMyTeamRealProfileAndPurgeLeaks() {
+      try {
+        const mob = getUserMobile();
+        if (!mob || mob.length !== 10) return true;
+
+        const isAdminMob = (mob === '7974422572' || mob === '7049294111');
+        const ADMIN_MASTER_UUID = '52ef705c-bb45-4137-bee4-a3f8df73b676';
+        const isUuid = (val) => Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val).trim()));
+
+        // 1. Purge any previously leaked admin (7974422572) or foreign-owner rows from non-admin local diary
+        if (!isAdminMob) {
+          try {
+            const localEntries = getLocalDiaryEntries();
+            if (Array.isArray(localEntries) && localEntries.length > 0) {
+              const cleaned = localEntries.filter(e => {
+                if (!e || typeof e !== 'object') return false;
+                const dMob = sanitize10DigitMobile(e.distributor_mobile || '');
+                if (dMob === '7974422572') return false;
+                if (dMob && dMob !== mob) return false;
+                if (String(e.referred_by || '').toUpperCase() === 'AI000004' && e.source === 'smart_diary' && dMob !== mob) return false;
+                return true;
+              });
+              if (cleaned.length !== localEntries.length) {
+                localStorage.setItem(getDiaryStorageKey(), JSON.stringify(cleaned));
+                localStorage.removeItem('AI_CLOUD_SURVEYS_CACHE');
+                sessionStorage.removeItem('AI_SURVEYS_HYDRATED_' + mob);
+                console.warn(`[MyTeam Isolation] Purged ${localEntries.length - cleaned.length} leaked admin/foreign diary entries for ${mob}`);
+              }
+            }
+            const cachedRefRaw = localStorage.getItem('AI_DIRECT_REFERRALS_CACHE');
+            if (cachedRefRaw && cachedRefRaw.includes('7974422572')) {
+              localStorage.removeItem('AI_DIRECT_REFERRALS_CACHE');
+            }
+          } catch (_) {}
+        }
+
+        // 2. Check if stored user profile has a real Supabase UUID (not a fake 'AI_...' local ID)
+        let hasFakeOrMissingUuid = false;
+        const realUuid = getAppUserProfileId();
+        if (!realUuid || !isUuid(realUuid) || (!isAdminMob && realUuid.toLowerCase() === ADMIN_MASTER_UUID)) {
+          hasFakeOrMissingUuid = true;
+        } else {
+          try {
+            const uRaw = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || '{}');
+            if (uRaw && typeof uRaw.id === 'string' && uRaw.id.startsWith('AI_')) {
+              hasFakeOrMissingUuid = true;
+            }
+          } catch (_) {}
+        }
+
+        if (!hasFakeOrMissingUuid) return true;
+
+        // 3. Verify directly against Supabase profiles table
+        if (typeof fetch !== 'function' || typeof SUPABASE_URL === 'undefined') return true;
+        const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 6000) : null;
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?mobile=eq.${encodeURIComponent(mob)}&select=*&order=is_active.desc,created_at.desc&limit=1`, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: ctrl ? ctrl.signal : undefined,
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+        });
+        if (timer) clearTimeout(timer);
+        if (!res.ok) return true;
+
+        const rows = await res.json();
+        const realProfile = Array.isArray(rows) && rows[0] && isUuid(rows[0].id) ? rows[0] : null;
+
+        if (realProfile) {
+          try {
+            localStorage.setItem('AI_USER', JSON.stringify(realProfile));
+            localStorage.setItem('AI_PROFILE', JSON.stringify(realProfile));
+            localStorage.setItem('UCAS_USER', JSON.stringify(realProfile));
+            if (realProfile.share_id) {
+              localStorage.setItem('user_share_id', realProfile.share_id);
+              localStorage.setItem('aarogyam_user_share_id', realProfile.share_id);
+            }
+            if (realProfile.full_name) {
+              localStorage.setItem('aim_user_name', realProfile.full_name);
+              localStorage.setItem('user_name', realProfile.full_name);
+              localStorage.setItem('aarogyam_user_name', realProfile.full_name);
+            }
+            const sess = JSON.parse(localStorage.getItem('AI_SESSION') || '{}');
+            sess.userId = realProfile.id;
+            sess.user_id = realProfile.id;
+            sess.mobile = mob;
+            sess.share_id = realProfile.share_id || '';
+            sess.active = true;
+            localStorage.setItem('AI_SESSION', JSON.stringify(sess));
+          } catch (_) {}
+          return true;
+        }
+
+        // 4. FAKE LOCAL LOGIN CONFIRMED (0 rows in Supabase profiles): Wipe fake auth & force real registration!
+        window.__AI_MYTEAM_FAKE_SESSION_BLOCKED = true;
+        try {
+          [
+            'AI_USER', 'AI_PROFILE', 'UCAS_USER', 'AI_SESSION',
+            'aim_user_mobile', 'user_phone', 'aarogyam_user_phone', 'SAKHI_USER_PHONE',
+            'aarogyam_user_registered', 'user_share_id', 'aarogyam_user_share_id',
+            'AI_DIRECT_REFERRALS_CACHE', 'AI_CLOUD_SURVEYS_CACHE'
+          ].forEach(k => localStorage.removeItem(k));
+          sessionStorage.removeItem('AI_SURVEYS_HYDRATED_' + mob);
+          sessionStorage.removeItem('AI_CLOUD_HYDRATED_' + mob);
+        } catch (_) {}
+
+        if (typeof window.openGuestLoginModal === 'function') {
+          window.openGuestLoginModal(() => {
+            window.__AI_MYTEAM_FAKE_SESSION_BLOCKED = false;
+            window.location.reload();
+          }, {
+            force: true,
+            compulsory: true,
+            prefillMobile: mob,
+            source: 'MyTeamVerification',
+            title: '🔒 प्रोफाइल सत्यापन आवश्यक',
+            subtitle: 'आपका खाता सर्वर पर पंजीकृत नहीं मिला। कृपया अपना सही मोबाइल नंबर और नाम डालकर पंजीकरण पूरा करें।'
+          });
+        } else {
+          alert('⚠️ आपका खाता सर्वर पर पंजीकृत नहीं है। कृपया पहले सही मोबाइल नंबर और नाम से रजिस्टर करें।');
+          window.location.href = '/registration.html?mobile=' + encodeURIComponent(mob);
+        }
+        return false;
+      } catch (e) {
+        console.warn('MyTeam profile verification notice:', e);
+        return true;
+      }
+    })();
+    if (!isProfileVerified) return;
+
     // Initialize Smart Business Diary Components
     cleanupAutoInjectedDiaryEntries();
     updateDiaryHeroLevel();
@@ -13389,12 +13551,6 @@ ${link}
       const params = new URLSearchParams(window.location.search);
       const tab = params.get('tab');
       const audioParam = params.get('audio');
-      const refParam = params.get('ref');
-
-      if (refParam && !vault.share_id) {
-        vault.share_id = refParam;
-        saveLocalVault();
-      }
 
       if (audioParam) {
         switchTab('tab-training');

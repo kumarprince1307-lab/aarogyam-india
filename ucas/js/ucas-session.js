@@ -37,7 +37,6 @@
   function getShareId() {
     const user = getCurrentUser();
     if (user && user.share_id) return user.share_id;
-    if (user && user.referral_code) return user.referral_code;
     if (window.universalShareEngine && typeof window.universalShareEngine.getShareId === 'function') {
       return window.universalShareEngine.getShareId();
     }
@@ -65,7 +64,7 @@
       const session = sessionStr ? JSON.parse(sessionStr) : {};
       session.user_id = userObj.id;
       session.mobile = userObj.mobile;
-      if (userObj.referral_code) session.share_id = userObj.referral_code;
+      if (userObj.share_id) session.share_id = userObj.share_id;
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     } catch (e) {
       console.warn('Session sync note:', e);

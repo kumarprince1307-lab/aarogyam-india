@@ -830,7 +830,7 @@ module.exports = async function handler(req, res) {
       const finalDesc = bundleData.og_description;
       const finalOgImage = bundleData.og_image;
       const destUrl = queryShareId 
-        ? `${bundleData.destUrl}&ref=${encodeURIComponent(queryShareId)}` 
+        ? `${bundleData.destUrl}&share_id=${encodeURIComponent(queryShareId)}` 
         : bundleData.destUrl;
 
       const userAgent = req.headers['user-agent'] || '';

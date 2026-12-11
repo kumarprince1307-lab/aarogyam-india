@@ -281,7 +281,7 @@ function registerPublicServiceWorker() {
       }
     });
 
-    window.addEventListener('load', () => {
+    const registerSw = () => {
       navigator.serviceWorker.register('/sw.js', { scope: '/' })
         .then((reg) => {
           console.log('✅ [Public PWA] Service Worker registered, scope:', reg.scope);
@@ -303,20 +303,27 @@ function registerPublicServiceWorker() {
         .catch((err) => {
           console.warn('⚠️ [Public PWA] Service Worker registration failed:', err);
         });
-    });
+    };
+    registerSw();
   }
 }
 
 function initInstallPromptCapture() {
+  if (window.__AI_PWA_PROMPT) {
+    deferredPrompt = window.__AI_PWA_PROMPT;
+  }
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
+    window.__AI_PWA_PROMPT = e;
     console.log('📱 [Public PWA] Native install prompt captured');
     updateAllInstallButtons();
+    try { window.dispatchEvent(new CustomEvent('ai:pwa-prompt-ready')); } catch (_) {}
   });
 
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
+    window.__AI_PWA_PROMPT = null;
     isStandalone = true;
     try { localStorage.setItem('AI_PWA_INSTALLED', 'true'); } catch(e) {}
     console.log('🎉 [Public PWA] Aarogyam India App was successfully installed!');
@@ -472,22 +479,30 @@ function updateAllInstallButtons() {
 async function handleInstallClick(e) {
   if (e) e.preventDefault();
 
+  if (typeof window.triggerPwaInstall === 'function') {
+    return window.triggerPwaInstall();
+  }
+
   if (isStandalone) {
-    // Already in standalone
     alert('Aarogyam India App पहले से आपके डिवाइस में स्थापित (Installed) है।');
     return;
   }
 
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
+  const activePrompt = window.__AI_PWA_PROMPT || deferredPrompt;
+  if (activePrompt) {
+    activePrompt.prompt();
+    const { outcome } = await activePrompt.userChoice;
     console.log(`[Public PWA] Install prompt outcome: ${outcome}`);
     deferredPrompt = null;
+    window.__AI_PWA_PROMPT = null;
     updateAllInstallButtons();
   } else {
-    // Show instruction for iOS Safari / older browsers
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-    if (isIOS) {
+    const ua = navigator.userAgent || '';
+    const isInApp = /FBAN|FBAV|Instagram/i.test(ua);
+    const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+    if (isInApp) {
+      alert('📲 Facebook / Instagram ऐप में सीधा इंस्टॉल नहीं होता। ऊपर 3 डॉट्स (⋮) से "Open in Chrome" चुनें, फिर 1 क्लिक में इंस्टॉल करें!');
+    } else if (isIOS) {
       alert('iPhone/iPad पर इंस्टॉल करने के लिए:\n1. नीचे Share बटन (⬆) दबाएँ।\n2. "Add to Home Screen" (+) चुनें।');
     } else {
       alert('Aarogyam India App इंस्टॉल करने के लिए अपने ब्राउज़र मेनू (⋮) में जाकर "Install App" या "Add to Home Screen" चुनें।');

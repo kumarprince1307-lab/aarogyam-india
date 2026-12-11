@@ -744,3 +744,35 @@
 5. **GA4 Multi-Visit ग्राफ़, असीमित डेटा, 85% Egress बचत व User Details लिंक (`js/admin-pages-ai-brain.js`, `admin/user-details.html`, `js/admin-pages-user-details.js`):** `30 Min / Today / 7 Days / All Time` के हर विज़िट स्लॉट (`last_read_at`, `created_at`, `updated_at`) पर बार खड़ी होती है; `fetchAllSupabaseRows()` से 300/500/1000 की सभी सीमाएँ हटाई गईं, `share_logs` `count=exact` (`limit=1`) से ~85% Admin Egress कम किया गया, और यूज़र क्लिक से सीधे `/admin/user-details.html` खुलता है।
 6. **AarogyamTube (`tube.html`) AI Brain वीडियो सीक्वेंसिंग:** `sortVideosByPriority()` और `getCloudBrain()` एकीकरण से पिन/ऑर्डर-प्रायोरिटी वीडियो शीर्ष पर रहते हुए सभी `normal` वीडियो **Title (+15) > Subject/Description/Tags (+8) > Category (+6)** और `top_topics` स्कोर के आधार पर हिंदी/अंग्रेज़ी में स्वतः क्रमबद्ध होते हैं।
 
+---
+
+## XXXVIII. नेट्सर्फ डायनामिक PDF कैटलॉग, बेस-हिंदी ऑटो-अनुवाद व पोस्टर संविधान (`categories/netsurf-products.html`, `js/netsurf-products-catalog.js`)
+
+*यह नियम 11 दिसंबर 2026 को पूर्ण अंतिम किया गया स्थायी संविधान है — भविष्य में कैटलॉग व PDF बिल्डर में कोई भी बदलाव करते समय इन नियमों का 100% पालन अनिवार्य है:*
+
+1. **Product Master Single Source of Truth (डायनामिक उत्पाद, शून्य हार्डकोड प्रोडक्ट कॉपी):**
+   * PDF कैटलॉग के सभी उत्पाद कार्ड सीधे `data/netsurf-products-master.json` और `data/netsurf-products-i18n.json` से लाइव रेंडर होते हैं। भविष्य में Product Master में कोई भी उत्पाद जोड़ने, संपादित करने, फोटो बदलने या डुप्लिकेट हटाने पर PDF स्वतः अपडेट होगा; उत्पाद सूची या डुप्लिकेट प्रोडक्ट JS में हार्डकोड नहीं किए जाएंगे।
+   * प्रत्येक कैटेगरी (कृषि `agri`, पशु `cattle`, स्वास्थ्य `health`, सौंदर्य `herbs_more`, होम केयर `clean_more`) सख्ती से अपने-अपने सेक्शन में ही छपती है — एक पृष्ठ पर 6 कार्ड (2×3 ग्रिड) से ज़्यादा कभी मिक्स नहीं होंगे।
+
+2. **सही पेज क्रम (Arrangement) व शून्य डुप्लिकेट डमी फ़िलर नियम:**
+   * **`all` (सम्पूर्ण कैटलॉग) क्रम:** `Page 1: Master Front Cover` -> प्रत्येक श्रेणी के लिए क्रमशः `[Category Poster Cover] + [Category Product Pages]` -> सभी उत्पादों के बाद `4-Shelf Visual Showcase Poster (cover-showcase-v2.jpg)` ब्रिज के रूप में -> `Business Plan Cover` + `4-Page Business Plan` -> `Technical Guide Cover` + `4-Page Digital Guide` -> `Common Executive Back Cover (cover-back-3d.jpg + QR + Share ID)`।
+   * **एकल श्रेणी (Single Category) क्रम:** केवल चुनी गई श्रेणी का Cover + उसके उत्पाद + (वैकल्पिक होने पर Plan व Guide) + Common Back Cover।
+   * **आंशिक अंतिम पेज (Partial Last Page `< 6` उत्पाद):** कभी भी नकली दोहराए जाने वाले `DSIR / डिलीवरी / 24×7` फ़िलर कार्ड (Dummy Clones) नहीं लगाए जाएंगे। केवल असली उत्पाद कार्ड ही दिखेंगे; यदि किसी श्रेणी के अंतिम पेज पर `≤ 4` उत्पाद हों तो केवल **1 एकल चौड़ा Category Summary & Direct Order Banner** (`.pdf-partial-banner`) नीचे दिखेगा, और `5` उत्पाद होने पर केवल 5 असली कार्ड।
+
+3. **बेस-हिंदी प्रथम व 100% डायनामिक ऑटो-अनुवाद (Cover Poster Images को छोड़कर):**
+   * सभी टेक्स्ट कंटेंट (प्रोडक्ट कार्ड, हेडर/फ़ुटर, 4-पेज प्लान, 4-पेज डिजिटल गाइड, बैक कवर स्ट्रिप) की आधार भाषा **शुद्ध हिंदी (`hi`)** रहती है।
+   * जब यूज़र `catalogLang` (`en, pa, gu, mr, ta, te, bn`) चुनता है, तो `autoTranslatePdfContent()` (`localStorage` कैश `aim_pdf_tr_v1_*` + क्लाइंट अनुवाद) PDF कैप्चर से ठीक पहले बचे हुए सभी देवनागरी टेक्स्ट को चयनित भाषा में डायनामिक अनुवाद कर देता है (ताकि नए जोड़े गए Product Master उत्पाद व सभी प्लान/गाइड पेज 100% अनुवादित हों)।
+   * **संरक्षित तत्व (`data-no-translate="1"`):** कवर पोस्टर इमेज (`.pdf-poster-stage`), डिस्ट्रीब्यूटर नाम, मोबाइल नंबर (`+91 ...`), `Share ID`, पर्सनल स्टोर URL, कीमतें (`₹`), `<code>` ब्लॉक तथा `AAROGYAM INDIA` / `NETSURF DIRECT` ब्रांड नाम कभी अनुवाद नहीं होंगे।
+
+4. **9 कस्टम 3D पोस्टर फ़्रेमिंग व कॉमन बैक कवर:**
+   * सभी 9 पोस्टर (`images/banners/catalog-3d/cover-master-v2.jpg`, `cover-agri-v2.jpg`, `cover-cattle-v2.jpg`, `cover-health-v2.jpg`, `cover-herbs-v2.jpg`, `cover-clean-v2.jpg`, `cover-showcase-v2.jpg`, `cover-plan-v2.jpg`, `cover-aarogyam-guide-v2.jpg`) बिना क्रॉप हुए `object-fit: contain` व सॉफ्ट ब्लर बैकग्राउंड ऑरा (`.pdf-poster-stage`) में दिखेंगे; उनके ऊपर कोई टेक्स्ट/बैज नहीं होगा बल्कि नीचे कॉम्पैक्ट Presenter Plaque बार रहेगा।
+   * कॉमन बैक कवर (`cover-back-3d.jpg`) पर डिस्ट्रीब्यूटर का नाम, नंबर, यूनिक `Share ID`, स्थानीय QR कोड (`qrcode-generator`), 6 डिजिटल सेवाएँ और कानूनी अस्वीकरण अनिवार्य है।
+
+5. **नेटसर्फ बिज़नेस प्लान व फैमिली प्रोटेक्शन अनिवार्य नियम:**
+   * **पारिवारिक सुरक्षा (Family Protection Shield) में कोई निश्चित रुपये राशि (₹3,00,000 / ₹5,00,000 आदि) कभी नहीं लिखी जाएगी।** केवल *नॉमिनी सुविधा, मेडिक्लेम सुविधा, दुर्घटना एवं प्राकृतिक मृत्यु सुरक्षा* लिखी जाएगी और स्पष्ट नोट रहेगा कि यह डिस्ट्रीब्यूटर के लेवल व आय पर आधारित है — सटीक जानकारी व बदलते नियमों हेतु अपने *Business Consultant* से संपर्क करें।
+   * **4 क्वार्टरली प्लान कॉलआउट:** एक वित्तीय वर्ष (FY) में **4 क्वार्टरली प्लान (Q1, Q2, Q3, Q4)** हर तिमाही कंपनी द्वारा अपडेट किए जाते हैं — वर्तमान तिमाही प्लान हेतु *Business Consultant* से संपर्क का निर्देश अनिवार्य है।
+
+6. **शून्य अतिरिक्त Supabase Egress व लो-मेमोरी डायरेक्ट PDF डाउनलोड:**
+   * कैटलॉग व PDF पूरी तरह स्टैटिक JSON/पोस्टर व क्लाइंट-साइड रेंडरिंग (`scale: 1.55`, JPEG `0.78`, `MEDIUM` कम्प्रेशन व तत्काल कैनवास मेमोरी रिलीज़ `canvas.width = 0`) पर चलता है जिससे **Supabase Egress 0% बढ़ता है** और मोबाइल ब्राउज़र में बिना प्रिंट-डायलाग अटके कम साइज़ का हाई-क्वालिटी PDF सीधे डाउनलोड होता है।
+
+

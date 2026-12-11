@@ -53,7 +53,7 @@
           const uplineId = refFromUrl.trim().toUpperCase();
           const activeDb = window.supabaseClient || window.db || (window.supabase && typeof window.supabase.createClient === 'function' ? window.supabase.createClient('https://qjhjrzsnrtahmhswxyvb.supabase.co', 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU') : null);
           if (activeDb) {
-            const { data: prof } = await activeDb.from('profiles').select('full_name, mobile').or(`share_id.eq.${uplineId},referral_code.eq.${uplineId}`).limit(1).maybeSingle();
+            const { data: prof } = await activeDb.from('profiles').select('full_name, mobile').ilike('share_id', uplineId).order('is_active', { ascending: false }).order('created_at', { ascending: true }).limit(1).maybeSingle();
             if (prof && prof.mobile) {
               const mob = String(prof.mobile).replace(/\D/g, '').slice(-10);
               if (mob.length === 10) {
@@ -117,7 +117,7 @@
               if (upProf && upProf.mobile) sponsorProf = upProf;
             }
             if (!sponsorProf && myProf.referral_code && myProf.referral_code.toUpperCase() !== 'AI000004') {
-              const { data: upProf } = await db.from('profiles').select('id, full_name, mobile').or(`share_id.eq.${myProf.referral_code},referral_code.eq.${myProf.referral_code}`).limit(1).maybeSingle();
+              const { data: upProf } = await db.from('profiles').select('id, full_name, mobile').ilike('share_id', myProf.referral_code).order('is_active', { ascending: false }).order('created_at', { ascending: true }).limit(1).maybeSingle();
               if (upProf && upProf.mobile) sponsorProf = upProf;
             }
             if (!sponsorProf && myProf.referral_mobile) {
@@ -149,7 +149,7 @@
                 }
               }
               if (!sponsorProf && myProf.referral_code && myProf.referral_code.toUpperCase() !== 'AI000004') {
-                const upRes = await fetch(`https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?or=(share_id.eq.${encodeURIComponent(myProf.referral_code)},referral_code.eq.${encodeURIComponent(myProf.referral_code)})&select=full_name,mobile&limit=1`, {
+                const upRes = await fetch(`https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?share_id=ilike.${encodeURIComponent(myProf.referral_code)}&select=full_name,mobile&order=is_active.desc,created_at.asc&limit=1`, {
                   headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
                 });
                 if (upRes.ok) {

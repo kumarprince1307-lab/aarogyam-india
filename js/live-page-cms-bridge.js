@@ -907,8 +907,8 @@
         ? window.getUnifiedShareId()
         : (localStorage.getItem('aarogyam_ref') || 'AI000004');
       const shareUrl = item.isMaster
-        ? `https://aarogyamindia.online/api/share?type=product&id=${encodeURIComponent(item.id)}&ref=${encodeURIComponent(shareId)}`
-        : `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(shareId)}`;
+        ? `https://aarogyamindia.online/api/share?type=product&id=${encodeURIComponent(item.id)}&share_id=${encodeURIComponent(shareId)}`
+        : `${window.location.origin}${window.location.pathname}?share_id=${encodeURIComponent(shareId)}`;
       const priceLine = (item.offerPrice || item.mrp) > 0
         ? `💰 *ऑफर रेट: ₹${item.offerPrice || item.mrp}*${item.mrp > item.offerPrice && item.discount > 0 ? ` ~~₹${item.mrp}~~ (${item.discount}% छूट)` : ''}`
         : '';
@@ -1776,13 +1776,13 @@
     if (!shareId && window.V1_SESSION && typeof window.V1_SESSION.getUserShareId === 'function') {
       try { shareId = window.V1_SESSION.getUserShareId(); } catch (e) {}
     }
-    if (!shareId) shareId = localStorage.getItem('user_share_id') || 'AI000072';
+    if (!shareId) shareId = localStorage.getItem('user_share_id') || 'AI000004';
 
     const pageTitle = (document.title || 'आरोग्यम स्वास्थ्य हब').split('|')[0].trim();
     const cleanCardTitle = (cardTitle || pageTitle).trim();
     const cleanSummary = cardSummary ? `\n• मुख्य लक्षण / विवरण: ${cardSummary.replace(/<[^>]+>/g, '').trim()}` : '';
     const currentUrl = window.location.href.split('?')[0];
-    const shareLink = `${currentUrl}?ref=${encodeURIComponent(shareId)}`;
+    const shareLink = `${currentUrl}?share_id=${encodeURIComponent(shareId)}`;
 
     // 4. Construct Complete Structured WhatsApp Message
     const waMessage = 

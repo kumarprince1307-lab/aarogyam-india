@@ -12,10 +12,10 @@
   // Extract or preserve referrer code from URL or storage
   function getReferrerId() {
     const params = new URLSearchParams(window.location.search);
-    let ref = params.get('ref') || params.get('r') || params.get('aff');
+    let ref = params.get('share_id') || params.get('share_token') || params.get('ref') || params.get('r') || params.get('aff');
     if (ref) {
-      localStorage.setItem('AOI_REFERRER_ID', ref.trim());
-      return ref.trim();
+      localStorage.setItem('AOI_REFERRER_ID', ref.trim().toUpperCase());
+      return ref.trim().toUpperCase();
     }
     return localStorage.getItem('AOI_REFERRER_ID') || '';
   }
@@ -30,10 +30,10 @@
         : JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || '{}');
       if (u) {
         if (u.share_id && !/^\d{10}$/.test(u.share_id)) ref = u.share_id;
-        else if (u.referral_code && !/^\d{10}$/.test(u.referral_code)) ref = u.referral_code;
         else if (u.mobile) {
           const cleanM = String(u.mobile).replace(/\D/g, '').slice(-10);
-          if (cleanM.length === 10) ref = 'AI' + cleanM.slice(-6);
+          if (cleanM === '7974422572') ref = 'AI000004';
+          else if (cleanM.length === 10) ref = 'AI' + cleanM.slice(-6);
         }
       }
     } catch (e) { }
@@ -103,15 +103,22 @@
     return `https://wa.me/${DEFAULT_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
   }
 
-  // Build a Shareable Referral Link for any page or custom path
+  // Build a Shareable Referral Link for any page or custom path (Universal Single share_id)
   function buildShareableUrl(customPath = '') {
-    let url = customPath ? (customPath.startsWith('http') ? customPath : (window.location.origin + (customPath.startsWith('/') ? customPath : '/' + customPath))) : window.location.href;
-    const cleanUrl = url.split('?')[0];
+    let rawUrl = customPath ? (customPath.startsWith('http') ? customPath : (window.location.origin + (customPath.startsWith('/') ? customPath : '/' + customPath))) : window.location.href;
     const myRef = getCurrentUserRefId();
-    if (myRef) {
-      return `${cleanUrl}?ref=${encodeURIComponent(myRef)}&share_id=${encodeURIComponent(myRef)}`;
+    try {
+      const u = new URL(rawUrl, window.location.origin || 'https://aarogyamindia.online');
+      u.searchParams.delete('ref');
+      u.searchParams.delete('from');
+      if (myRef) {
+        u.searchParams.set('share_id', myRef);
+      }
+      return u.toString();
+    } catch (_) {
+      const cleanUrl = rawUrl.split('?')[0];
+      return myRef ? `${cleanUrl}?share_id=${encodeURIComponent(myRef)}` : cleanUrl;
     }
-    return cleanUrl;
   }
 
   // Universal Share Trigger (Modal or Native WebShare)

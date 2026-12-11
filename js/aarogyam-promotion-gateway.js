@@ -332,12 +332,12 @@
                 if (u && (u.id || u.mobile)) {
                     isRegistered = true;
                     fullName = u.full_name || u.name || fullName;
-                    shareId = u.share_id || u.referral_code || null;
+                    shareId = u.share_id || null;
                     mobile = u.mobile || u.phone || '';
                 }
 
                 if (!shareId) {
-                    shareId = localStorage.getItem('user_share_id') || localStorage.getItem('user_referral_code') || null;
+                    shareId = localStorage.getItem('user_share_id') || localStorage.getItem('aim_user_share_id') || localStorage.getItem('aarogyam_user_share_id') || null;
                 }
                 if (!mobile) {
                     mobile = localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_mobile') || '';
@@ -479,6 +479,7 @@
                 try {
                     const urlObj = new URL(shareTarget, origin);
                     urlObj.searchParams.set('share_id', user.shareId);
+                    urlObj.searchParams.delete('ref');
                     urlObj.searchParams.delete('from');
                     urlObj.searchParams.delete('name');
                     urlObj.searchParams.delete('promo');

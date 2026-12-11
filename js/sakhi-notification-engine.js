@@ -79,10 +79,16 @@
     try {
       const result = await Notification.requestPermission();
       localStorage.setItem(STORAGE_KEY_PERMISSION, result);
+      if (typeof window.syncAllNotificationUIs === 'function') {
+        window.syncAllNotificationUIs();
+      }
 
       if (result === 'granted') {
-        // Sync permission to Supabase profiles or sakhi_user_insights
+        // Sync permission + Web Push VAPID subscription to Supabase profiles
         await syncPermissionToCloud('granted');
+        if (typeof window.syncUserPushAndPwaStatus === 'function') {
+          window.syncUserPushAndPwaStatus('granted', true);
+        }
 
         if (typeof window.showToast === 'function') {
           window.showToast('✅ सखी नोटिफिकेशन सफलतापूर्वक चालू हो गया है!', 'success');
