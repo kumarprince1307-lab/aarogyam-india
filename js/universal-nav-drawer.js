@@ -532,6 +532,52 @@
     } catch (e) { }
   };
 
+  // Dynamic WhatsApp Status-Safe Top-Link Message Formatter (Max 680 chars, URL always at Top, zero hardcoding)
+  window.formatTopLinkShareMessage = function (title, bodyText, shareUrl, maxChars) {
+    const limit = typeof maxChars === 'number' && maxChars > 200 ? maxChars : 680;
+    const cleanTitle = String(title || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    const cleanUrl = String(shareUrl || '').trim();
+    let body = String(bodyText || '').replace(/<[^>]+>/g, '').replace(/\r\n/g, '\n').trim();
+
+    if (cleanUrl) {
+      body = body.replace(/\{url\}|\{link\}/gi, '').trim();
+      try {
+        const parsedTarget = new URL(cleanUrl, window.location.origin || 'https://aarogyamindia.online');
+        const targetPath = parsedTarget.pathname;
+        body = body.replace(/(https?:\/\/(?:www\.)?aarogyamindia\.(?:online|org)[^\s"'<>]*)/gi, (mUrl) => {
+          try {
+            const p = new URL(mUrl);
+            if (p.pathname === targetPath || mUrl === cleanUrl) return '';
+          } catch (_) {}
+          return mUrl;
+        });
+      } catch (_) {}
+    }
+
+    body = body.replace(/\n{3,}/g, '\n\n').replace(/👉\s*([^\n]*?:\s*)?$/gm, '').trim();
+    if (cleanTitle && body.toLowerCase().startsWith(cleanTitle.toLowerCase())) {
+      body = body.slice(cleanTitle.length).replace(/^[\s:\-–—|*•\n]+/, '').trim();
+    }
+
+    const headerParts = [];
+    if (cleanTitle) headerParts.push(`*${cleanTitle}*`);
+    if (cleanUrl) headerParts.push(`👉 ${cleanUrl}`);
+    const topBlock = headerParts.join('\n');
+
+    if (!body) return topBlock.slice(0, limit);
+    const full = topBlock ? `${topBlock}\n\n${body}` : body;
+    if (full.length <= limit) return full;
+
+    const avail = limit - (topBlock ? topBlock.length + 2 : 0) - 1;
+    if (avail <= 20) return topBlock.slice(0, limit);
+    let cut = body.slice(0, avail);
+    const lastBreak = Math.max(cut.lastIndexOf('\n'), cut.lastIndexOf('।'), cut.lastIndexOf('. '), cut.lastIndexOf(' '));
+    if (lastBreak > Math.floor(avail * 0.55)) {
+      cut = cut.slice(0, lastBreak).trim();
+    }
+    return topBlock ? `${topBlock}\n\n${cut}…` : `${cut}…`;
+  };
+
   window.openUniversalShareModal = function (optionsOrTitle, text, url, image) {
     let title = '';
     let targetUrl = '';
@@ -589,29 +635,25 @@
       }
     }
 
-    // 2. If card-specific, video-specific or disease-specific text was passed, use it directly!
+    // 2. If card-specific, video-specific or disease-specific text was passed, format with Top-Link + <= 680 chars!
     if (!fullShareText) {
+      let rawBody = '';
       if (customText && customText.length > 5) {
-        // 🔒 AUTO-INJECT ATTRIBUTION: Replace {url} or bare internal domain links with referralUrl
-        let processed = customText.replace(/\{url\}|\{link\}/gi, referralUrl);
+        rawBody = customText.replace(/\{url\}|\{link\}/gi, referralUrl);
         const domainRegex = /(https?:\/\/(?:www\.)?aarogyamindia\.(?:online|org)[^\s"'>]*)/gi;
-        if (domainRegex.test(processed)) {
-          processed = processed.replace(domainRegex, (matchedUrl) => {
+        if (domainRegex.test(rawBody)) {
+          rawBody = rawBody.replace(domainRegex, (matchedUrl) => {
             return window.generateReferralShareUrl ? window.generateReferralShareUrl(matchedUrl) : matchedUrl;
           });
         }
-        if (processed.includes('http')) {
-          fullShareText = processed;
-        } else {
-          fullShareText = `${processed}\n\n👉 यहाँ से पूरा विवरण देखें:\n${referralUrl}`;
-        }
-      } else if (curPath.includes('weather')) {
-        fullShareText = `⛅ *आरोग्यम लाइव कृषि मौसम व वैज्ञानिक स्प्रे एडवाइजरी*\n\n👉 अपने क्षेत्र का 7-दिवसीय मौसम, सटीक वर्षा रडार व स्प्रे निर्णय मीटर अभी देखें:\n${referralUrl}\n\n_Aarogyam India — किसानों की सुरक्षा व आत्मनिर्भरता का डिजिटल मंच_`;
-      } else if (curPath.includes('mandi')) {
-        fullShareText = `📊 *आरोग्यम लाइव दैनिक मंडी भाव बुलेटिन*\n\n👉 अपने नजदीकी मंडी का आज का ताज़ा भाव, आवक व बाजार स्थिति अभी देखें:\n${referralUrl}\n\n_Aarogyam India — आधुनिक खेती, पारदर्शी बाजार_`;
       } else {
-        fullShareText = `🌾 *${title}*\n\nखेती की सम्पूर्ण ई-बुक्स, 50+ फसल सुरक्षा गाइड, लाइव मंडी भाव व 24×7 AI डॉक्टर समाधान!\n👉 मेरे रेफरल लिंक से अभी देखें:\n${referralUrl}`;
+        const activeCms = window.AAROGYAM_ACTIVE_PAGE_CMS;
+        const metaDesc = document.querySelector('meta[property="og:description"]')?.getAttribute('content') || document.querySelector('meta[name="description"]')?.getAttribute('content') || '';
+        rawBody = (activeCms && (activeCms.share_message || activeCms.og_description)) || metaDesc;
       }
+      fullShareText = window.formatTopLinkShareMessage(title, rawBody, referralUrl, 680);
+    } else if (fullShareText.length > 680) {
+      fullShareText = window.formatTopLinkShareMessage(title, fullShareText, referralUrl, 680);
     }
 
     let overlay = document.getElementById('ai-share-drawer-overlay');
@@ -761,9 +803,9 @@
     }
 
     const referralUrl = window.generateReferralShareUrl(targetUrl);
-    let finalMsg = text;
-    if (!finalMsg.includes('http')) {
-      finalMsg = `${finalMsg ? finalMsg + '\n\n' : ''}👉 पूरा विवरण यहाँ देखें:\n${referralUrl}`;
+    let finalMsg = text || '';
+    if (!finalMsg.includes('http') || finalMsg.length > 680) {
+      finalMsg = window.formatTopLinkShareMessage(document.title || '', finalMsg, referralUrl, 680);
     }
 
     window.recordModalShareEvent('whatsapp_direct', referralUrl, 'WhatsApp Direct Share');

@@ -242,98 +242,98 @@ const SITE_PAGES_FALLBACK_MAP = {
     destUrl: 'https://aarogyamindia.online/health/sexual-wellness.html',
     og_title: 'Aarogyam India | पौरुष शक्ति व यौन स्वास्थ्य | वैज्ञानिक व प्राकृतिक समाधान',
     og_description: '“ED, शीघ्रपतन, लो टेस्टोस्टेरोन और स्पर्म काउंट की कमी का सच। भ्रामक विज्ञापनों से बचें, प्राकृतिक व वैज्ञानिक समाधान अपनाएं।”',
-    og_image: 'https://aarogyamindia.online/images/banners/og_image-ed-677895-iqr6.webp'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-1003986653-805990-pn8x.webp'
   },
   'sexual-wellness': {
     id: 'page_health_sexual_wellness',
     destUrl: 'https://aarogyamindia.online/health/sexual-wellness.html',
     og_title: 'Aarogyam India | पौरुष शक्ति व यौन स्वास्थ्य | वैज्ञानिक व प्राकृतिक समाधान',
     og_description: '“ED, शीघ्रपतन, लो टेस्टोस्टेरोन और स्पर्म काउंट की कमी का सच। भ्रामक विज्ञापनों से बचें, प्राकृतिक व वैज्ञानिक समाधान अपनाएं।”',
-    og_image: 'https://aarogyamindia.online/images/banners/og_image-ed-677895-iqr6.webp'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-1003986653-805990-pn8x.webp'
   },
   'health-kids-care': {
     id: 'page_health_kids_care',
     destUrl: 'https://aarogyamindia.online/health/kids-care.html',
     og_title: 'बच्चों का संपूर्ण शारीरिक व मानसिक विकास गाइड | Aarogyam India',
     og_description: 'बच्चों की लंबाई, वजन, रोग प्रतिरोधक क्षमता व याददाश्त बढ़ाने के प्राकृतिक पोषण उपाय।',
-    og_image: 'https://aarogyamindia.online/images/banners/health-kids-care.jpg'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-1003971766-968513-z3nu.webp'
   },
   'kids-care': {
     id: 'page_health_kids_care',
     destUrl: 'https://aarogyamindia.online/health/kids-care.html',
     og_title: 'बच्चों का संपूर्ण शारीरिक व मानसिक विकास गाइड | Aarogyam India',
     og_description: 'बच्चों की लंबाई, वजन, रोग प्रतिरोधक क्षमता व याददाश्त बढ़ाने के प्राकृतिक पोषण उपाय।',
-    og_image: 'https://aarogyamindia.online/images/banners/health-kids-care.jpg'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-1003971766-968513-z3nu.webp'
   },
   'health-home-care': {
     id: 'page_health_home_care',
     destUrl: 'https://aarogyamindia.online/health/home-care.html',
     og_title: 'केमिकल-मुक्त सुरक्षित व स्वच्छ घर समाधान | Aarogyam India',
     og_description: 'फलों-सब्जियों से कीटनाशक हटाने व बायो-एंजाइम क्लीनिंग के 100% प्राकृतिक समाधान।',
-    og_image: 'https://aarogyamindia.online/images/banners/health-home-care.jpg'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-1003972043-948932-x0p4.webp'
   },
   'home-care': {
     id: 'page_health_home_care',
     destUrl: 'https://aarogyamindia.online/health/home-care.html',
     og_title: 'केमिकल-मुक्त सुरक्षित व स्वच्छ घर समाधान | Aarogyam India',
     og_description: 'फलों-सब्जियों से कीटनाशक हटाने व बायो-एंजाइम क्लीनिंग के 100% प्राकृतिक समाधान।',
-    og_image: 'https://aarogyamindia.online/images/banners/health-home-care.jpg'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-1003972043-948932-x0p4.webp'
   },
   'health-dental-care': {
     id: 'page_health_dental_care',
     destUrl: 'https://aarogyamindia.online/health/dental-care.html',
     og_title: '🦷 क्या आपका टूथपेस्ट आपके दांतों को धीरे-धीरे सड़ा रहा है? फ्लोराइड का कड़वा सच',
     og_description: 'मार्केट के केमिकल टूथपेस्ट, पायरिया, मुंह के छाले और दांतों में झनझनाहट (Sensitivity) का स्थायी आयुर्वेदिक समाधान व दंत पोषण गाइड।',
-    og_image: 'https://aarogyamindia.online/images/banners/health-banner.jpeg'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-dental-paste-051239-w9ca.webp'
   },
   'dental-care': {
     id: 'page_health_dental_care',
     destUrl: 'https://aarogyamindia.online/health/dental-care.html',
     og_title: '🦷 क्या आपका टूथपेस्ट आपके दांतों को धीरे-धीरे सड़ा रहा है? फ्लोराइड का कड़वा सच',
     og_description: 'मार्केट के केमिकल टूथपेस्ट, पायरिया, मुंह के छाले और दांतों में झनझनाहट (Sensitivity) का स्थायी आयुर्वेदिक समाधान व दंत पोषण गाइड।',
-    og_image: 'https://aarogyamindia.online/images/banners/health-banner.jpeg'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-dental-paste-051239-w9ca.webp'
   },
   'health-liver-care': {
     id: 'page_health_liver_care',
     destUrl: 'https://aarogyamindia.online/health/liver-care.html',
     og_title: '🫀 क्या आपका लिवर धीरे-धीरे फेल हो रहा है? फैटी लिवर और सिरोसिस का कड़वा सच',
     og_description: 'भारत में हर 3 में से 1 व्यक्ति फैटी लिवर का शिकार! लिवर सिरोसिस, पीलिया, पेट में भारीपन व थकान का संपूर्ण आयुर्वेदिक डिटॉक्स व डाइट चार्ट।',
-    og_image: 'https://aarogyamindia.online/images/banners/og_image-health-og-676433-sb3k.webp'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-liver-22-786237-tcz2.webp'
   },
   'liver-care': {
     id: 'page_health_liver_care',
     destUrl: 'https://aarogyamindia.online/health/liver-care.html',
     og_title: '🫀 क्या आपका लिवर धीरे-धीरे फेल हो रहा है? फैटी लिवर और सिरोसिस का कड़वा सच',
     og_description: 'भारत में हर 3 में से 1 व्यक्ति फैटी लिवर का शिकार! लिवर सिरोसिस, पीलिया, पेट में भारीपन व थकान का संपूर्ण आयुर्वेदिक डिटॉक्स व डाइट चार्ट।',
-    og_image: 'https://aarogyamindia.online/images/banners/og_image-health-og-676433-sb3k.webp'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-liver-22-786237-tcz2.webp'
   },
   'health-thyroid-care': {
     id: 'page_health_thyroid_care',
     destUrl: 'https://aarogyamindia.online/health/thyroid-care.html',
     og_title: '🦋 क्या गोली खाने के बाद भी थायरॉइड ठीक नहीं हो रहा? लिवर-थायरॉइड का अनदेखा सच',
     og_description: 'शरीर में 80% T4 को सक्रिय T3 में बदलने का काम लिवर करता है! थायरॉइड, अचानक वजन बढ़ना, बाल झड़ना व थकान का संपूर्ण आयुर्वेदिक व वैज्ञानिक डाइट चार्ट।',
-    og_image: 'https://aarogyamindia.online/images/banners/health_card-2-585308-wpfz.webp'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-db52865a-a474-403d-a-435457-np7g.webp'
   },
   'thyroid-care': {
     id: 'page_health_thyroid_care',
     destUrl: 'https://aarogyamindia.online/health/thyroid-care.html',
     og_title: '🦋 क्या गोली खाने के बाद भी थायरॉइड ठीक नहीं हो रहा? लिवर-थायरॉइड का अनदेखा सच',
     og_description: 'शरीर में 80% T4 को सक्रिय T3 में बदलने का काम लिवर करता है! थायरॉइड, अचानक वजन बढ़ना, बाल झड़ना व थकान का संपूर्ण आयुर्वेदिक व वैज्ञानिक डाइट चार्ट।',
-    og_image: 'https://aarogyamindia.online/images/banners/health_card-2-585308-wpfz.webp'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-db52865a-a474-403d-a-435457-np7g.webp'
   },
   'health-heart-care': {
     id: 'page_health_heart_care',
     destUrl: 'https://aarogyamindia.online/health/heart-care.html',
     og_title: '❤️ क्या आपकी धमनियां धीरे-धीरे ब्लॉक हो रही हैं? भारत में कम उम्र में हार्ट अटैक का खौफनाक सच',
     og_description: '25 से 45 साल में अचानक हार्ट अटैक क्यों? रेस्टिंग हार्ट रेट (RHR), सीने में भारीपन, सांस फूलने के लक्षण और धमनियों की प्राकृतिक सफाई की संपूर्ण आयुर्वेदिक गाइड।',
-    og_image: 'https://aarogyamindia.online/images/banners/health-banner.jpeg'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-1003973288-480877-98a4.webp'
   },
   'heart-care': {
     id: 'page_health_heart_care',
     destUrl: 'https://aarogyamindia.online/health/heart-care.html',
     og_title: '❤️ क्या आपकी धमनियां धीरे-धीरे ब्लॉक हो रही हैं? भारत में कम उम्र में हार्ट अटैक का खौफनाक सच',
     og_description: '25 से 45 साल में अचानक हार्ट अटैक क्यों? रेस्टिंग हार्ट रेट (RHR), सीने में भारीपन, सांस फूलने के लक्षण और धमनियों की प्राकृतिक सफाई की संपूर्ण आयुर्वेदिक गाइड।',
-    og_image: 'https://aarogyamindia.online/images/banners/health-banner.jpeg'
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-1003973288-480877-98a4.webp'
   },
   'krishi-panchang': {
     id: 'page_krishi_panchang',
@@ -885,13 +885,35 @@ module.exports = async function handler(req, res) {
 
   // 0. Check if request is for a Site Page (Homepage, Pashu-Palan, Netsurf, Health, etc.)
   if (queryPage) {
-    let pageData = getSitePageData(queryPage) || SITE_PAGES_FALLBACK_MAP['index'];
+    const cleanQPage = queryPage.replace(/^\/+|\/+$/g, '').toLowerCase();
+    let pageData = getSitePageData(cleanQPage);
+    if (!pageData && cleanQPage) {
+      const candidateRel = cleanQPage.endsWith('.html') ? cleanQPage : `${cleanQPage}.html`;
+      if (fs.existsSync(path.join(process.cwd(), candidateRel))) {
+        pageData = {
+          destUrl: `${HOST_ORIGIN}/${candidateRel}`,
+          og_title: queryTitle || 'Aarogyam India',
+          og_description: queryDesc || 'Aarogyam India - भारत का सम्पूर्ण डिजिटल मंच।',
+          og_image: DEFAULT_FALLBACK_IMAGE
+        };
+      }
+    }
+    if (!pageData) pageData = SITE_PAGES_FALLBACK_MAP['index'];
     if (pageData) {
       const finalTitle = pageData.og_title;
       const finalDesc = pageData.og_description;
       const finalOgImage = pageData.og_image;
-      const destUrl = pageData.destUrl;
-      const canonicalShareUrl = `${HOST_ORIGIN}/api/share?page=${encodeURIComponent(queryPage)}`;
+      let destUrl = pageData.destUrl;
+      if (queryShareId) {
+        destUrl += (destUrl.includes('?') ? '&' : '?') + `share_id=${encodeURIComponent(queryShareId)}`;
+      }
+      const canonicalShareUrl = `${HOST_ORIGIN}/api/share?page=${encodeURIComponent(queryPage)}${queryShareId ? '&share_id=' + encodeURIComponent(queryShareId) : ''}`;
+
+      const userAgent = String(req.headers['user-agent'] || '');
+      if (!isBotScraper(userAgent) && !query.debug) {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        return res.redirect(302, destUrl);
+      }
 
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       const isWebp = finalOgImage.toLowerCase().endsWith('.webp');

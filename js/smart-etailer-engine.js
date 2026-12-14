@@ -7459,9 +7459,9 @@ ${link}
         if (catBuckets.clean_more.length) hubCatalogData.home_care = catBuckets.clean_more;
       }
 
-      // 2. Promotion Pages from site-pages-config.json
+      // 2. Promotion Pages from site-pages-config.json (Dynamic SSOT - zero hardcoding)
       if (pagesJson && Array.isArray(pagesJson.sitePages)) {
-        const healthP = [], agriP = [], pashuP = [], netsurfP = [];
+        const healthP = [], agriP = [], pashuP = [], netsurfP = [], webPagesP = [];
         const seenUrls = new Set();
         pagesJson.sitePages.forEach(pg => {
           if (!pg || !pg.url || pg.status === 'disabled') return;
@@ -7479,6 +7479,7 @@ ${link}
             benefit: desc ? (desc.slice(0, 140) + (desc.length > 140 ? '…' : '')) : getCategoryEmojiHook('health_promo', cleanName),
             image: pg.og_image || ''
           };
+          webPagesP.push({ ...entry });
           if (cat === 'Healthcare Sub-page' || u === '/categories/health.html') {
             entry.benefit = desc || getCategoryEmojiHook('health_promo', cleanName);
             healthP.push(entry);
@@ -7497,6 +7498,7 @@ ${link}
         if (agriP.length) hubCatalogData.agri_promo = agriP;
         if (pashuP.length) hubCatalogData.pashu_promo = pashuP;
         if (netsurfP.length) hubCatalogData.netsurf_promo = netsurfP;
+        if (webPagesP.length) hubCatalogData.web_pages = webPagesP;
       }
 
       // 3. eBooks from data/books.json
@@ -8101,131 +8103,109 @@ ${link}
           msg = 'नमस्ते ' + target.name + ' जी! आरोग्यम बहीखाता व कृषि समाधान देखें: ' + prodLink + ' - ' + sName;
         }
       } else {
-        // Culturally Tailored WhatsApp Messages
+        // Culturally Tailored WhatsApp Messages (Link ALWAYS near Top + <= 680 chars Status-safe)
         if (mainSubj === 'beauty_care') {
-          // Woman-to-Woman Beauty & Skincare Message
-          msg = '🌸 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-            'क्या आप भी प्राकृतिक, केमिकल-मुक्त और सुरक्षित सौंदर्य समाधान चाहती हैं?\n\n' +
+          msg = '🌸 *नमस्ते ' + target.name + ' जी!* 🙏\n' +
             '👉 *' + (item.title || 'हर्ब्स & मोर पर्सनल केयर') + '*\n' +
-            '✨ *फायदे:* ' + (item.benefit || 'त्वचा और बालों को दे 100% प्राकृतिक निखार।') + '\n\n' +
-            'पूरी जानकारी, उपयोग विधि व ऑर्डर करने के लिए नीचे लिंक देखें:\n' +
-            prodLink + '\n\n' +
-            'सुंदर दिखें, सुरक्षित रहें! 💖 — *' + sName + '* (' + sMob + ')';
+            '🔗 ' + prodLink + '\n\n' +
+            '✨ *फायदे:* ' + (item.benefit || 'त्वचा और बालों को दे 100% प्राकृतिक निखार।') + '\n' +
+            '💖 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'health_wellness') {
-          // Health, Immunity & Disease Care Message
-          msg = '🩺 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-            'आपके और आपके परिवार के उत्तम स्वास्थ्य हेतु प्रमाणित आयुर्वेदिक पोषण समाधान:\n\n' +
-            '👉 *' + (item.title || 'नेचुरामोरे हेल्थ केयर') + '*\n' +
-            '🌿 *मुख्य लाभ:* ' + (item.benefit || 'रोगों से बचाव, संपूर्ण पोषण व प्राकृतिक राहत।') + '\n\n' +
-            'विस्तृत जानकारी व डॉक्टरों की सलाह देखने हेतु लिंक पर क्लिक करें:\n' +
-            prodLink + '\n\n' +
-            'स्वस्थ रहें, दीर्घायु बनें! 🌿 — *' + sName + '* (' + sMob + ')';
+          msg = '🩺 *नमस्ते ' + target.name + ' जी!* 🙏\n' +
+            '👉 *' + (item.title || 'नेचुरामोर हेल्थ केयर') + '*\n' +
+            '🔗 ' + prodLink + '\n\n' +
+            '🌿 *मुख्य लाभ:* ' + (item.benefit || 'रोगों से बचाव, संपूर्ण पोषण व प्राकृतिक राहत।') + '\n' +
+            '🌿 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'pashupalan') {
-          // Cattle, Milk & Fat Booster Message
-          msg = '🐄 *राम राम ' + target.name + ' जी!* 🙏\n\n' +
-            'क्या आप अपनी गाय-भैंस का दूध 1 से 2 लीटर और फैट बढ़ाना चाहते हैं?\n\n' +
+          msg = '🐄 *राम राम ' + target.name + ' जी!* 🙏\n' +
             '👉 *' + (item.title || 'Pet-Vet CFC Plus') + '*\n' +
-            '🥛 *फायदा:* ' + (item.benefit || 'दूध में बढ़ोत्तरी, फैट वृद्धि और पशु की तंदुरुस्ती।') + '\n\n' +
-            'पशुपालकों के वास्तविक परिणाम देखने हेतु नीचे लिंक देखें:\n' +
-            prodLink + '\n\n' +
-            'सफेद क्रांति, खुशहाल किसान! 🥛 — *' + sName + '* (' + sMob + ')';
+            '🔗 ' + prodLink + '\n\n' +
+            '🥛 *फायदा:* ' + (item.benefit || 'दूध में बढ़ोत्तरी, फैट वृद्धि और पशु की तंदुरुस्ती।') + '\n' +
+            '🥛 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'crop_doctor') {
-          // Farming & Organic Biofit Message
-          msg = '🌾 *राम राम ' + target.name + ' जी!* 🙏\n\n' +
-            'आपकी फसल की सुरक्षा, अधिक फुटाव और पैदावार बढ़ाने हेतु प्रमाणित जैविक समाधान:\n\n' +
+          msg = '🌾 *राम राम ' + target.name + ' जी!* 🙏\n' +
             '👉 *' + (item.title || 'बायोफिट जैविक उत्पाद') + '*\n' +
-            '🌱 *फायदा:* ' + (item.benefit || 'लागत कम करे और पैदावार में 25-40% बढ़ोत्तरी दे।') + '\n\n' +
-            'उपयोग विधि व किसान परिणाम देखने हेतु नीचे लिंक पर क्लिक करें:\n' +
-            prodLink + '\n\n' +
-            'जैविक खेती, समृद्ध किसान! 🌾 — *' + sName + '* (' + sMob + ')';
+            '🔗 ' + prodLink + '\n\n' +
+            '🌱 *फायदा:* ' + (item.benefit || 'लागत कम करे और पैदावार में 25-40% बढ़ोत्तरी दे।') + '\n' +
+            '🌾 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'home_care') {
-          msg = '🏡 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-            'अपने घर व परिवार को रखें केमिकल-मुक्त, स्वच्छ और सुरक्षित:\n\n' +
+          msg = '🏡 *नमस्ते ' + target.name + ' जी!* 🙏\n' +
             '👉 *' + (item.title || 'Clean & More Home Care') + '*\n' +
-            '✨ *मुख्य लाभ:* ' + (item.benefit || 'सुरक्षित, खुशबूदार और प्रभावी घरेलू सफाई उत्पाद।') + '\n\n' +
-            'पूरी जानकारी व ऑर्डर करने हेतु नीचे लिंक देखें:\n' +
-            prodLink + '\n\n' +
-            'स्वच्छ घर, स्वस्थ परिवार! 🌿 — *' + sName + '* (' + sMob + ')';
+            '🔗 ' + prodLink + '\n\n' +
+            '✨ *मुख्य लाभ:* ' + (item.benefit || 'सुरक्षित, खुशबूदार और प्रभावी घरेलू सफाई उत्पाद।') + '\n' +
+            '🌿 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'health_promo') {
-          msg = '🩺 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-            'आज ही अपने व अपनों के बेहतर स्वास्थ्य की ओर एक समझदार कदम बढ़ाएं:\n\n' +
+          msg = '🩺 *नमस्ते ' + target.name + ' जी!* 🙏\n' +
             '👉 *' + (item.title || 'आरोग्यम स्वास्थ्य समाधान') + '*\n' +
-            '🌿 *खास जानकारी:* ' + (item.benefit || 'प्राकृतिक व आयुर्वेदिक पोषण द्वारा रोग-मुक्त जीवनशैली।') + '\n\n' +
-            'संपूर्ण जानकारी, परामर्श व विशेषज्ञ सलाह देखने हेतु लिंक खोलें:\n' +
-            prodLink + '\n\n' +
-            'पहला सुख निरोगी काया! 💚 — *' + sName + '* (' + sMob + ')';
+            '🔗 ' + prodLink + '\n\n' +
+            '🌿 *खास जानकारी:* ' + (item.benefit || 'प्राकृतिक व आयुर्वेदिक पोषण द्वारा रोग-मुक्त जीवनशैली।') + '\n' +
+            '💚 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'agri_promo') {
-          msg = '🌾 *राम राम ' + target.name + ' जी!* 🙏\n\n' +
-            'कम खेती खर्च और ज़्यादा मुनाफ़े का प्रमाणित जैविक मार्गदर्शन:\n\n' +
+          msg = '🌾 *राम राम ' + target.name + ' जी!* 🙏\n' +
             '👉 *' + (item.title || 'उन्नत कृषि हब') + '*\n' +
-            '🌱 *किसान लाभ:* ' + (item.benefit || 'फसल सुरक्षा, फुटाव व 25-40% अधिक उत्पादन की वैज्ञानिक विधि।') + '\n\n' +
-            'संपूर्ण कृषि गाइड देखने के लिए नीचे लिंक पर क्लिक करें:\n' +
-            prodLink + '\n\n' +
-            'समृद्ध किसान, खुशहाल भारत! 🌾 — *' + sName + '* (' + sMob + ')';
+            '🔗 ' + prodLink + '\n\n' +
+            '🌱 *किसान लाभ:* ' + (item.benefit || 'फसल सुरक्षा, फुटाव व अधिक उत्पादन की वैज्ञानिक विधि।') + '\n' +
+            '🌾 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'pashu_promo') {
-          msg = '🥛 *राम राम ' + target.name + ' जी!* 🙏\n\n' +
-            'पशुपालन, डेयरी और मत्स्य पालन से हर महीने पक्की कमाई बढ़ाएं:\n\n' +
+          msg = '🥛 *राम राम ' + target.name + ' जी!* 🙏\n' +
             '👉 *' + (item.title || 'उन्नत पशुपालन हब') + '*\n' +
-            '🐄 *विशेष लाभ:* ' + (item.benefit || 'दूध-फैट वृद्धि, पशु स्वास्थ्य व मुनाफ़े की संपूर्ण जानकारी।') + '\n\n' +
-            'पूरी जानकारी व सफल किसानों के अनुभव देखने हेतु लिंक खोलें:\n' +
-            prodLink + '\n\n' +
-            'श्वेत क्रांति की ओर कदम! 🥛 — *' + sName + '* (' + sMob + ')';
+            '🔗 ' + prodLink + '\n\n' +
+            '🐄 *विशेष लाभ:* ' + (item.benefit || 'दूध-फैट वृद्धि, पशु स्वास्थ्य व मुनाफ़े की संपूर्ण जानकारी।') + '\n' +
+            '🥛 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'netsurf_promo') {
-          msg = '🚀 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-            'अपने वर्तमान काम के साथ-साथ पार्ट-टाइम में एक सुरक्षित व सम्मानजनक आय बनाने का सुनहरा अवसर:\n\n' +
+          msg = '🚀 *नमस्ते ' + target.name + ' जी!* 🙏\n' +
             '👉 *' + (item.title || 'नेटसर्फ डिजिटल अवसर') + '*\n' +
-            '💼 *मुख्य आकर्षण:* ' + (item.benefit || '100% प्रोडक्ट-आधारित बिज़नेस, बिना रिस्क व पूरा डिजिटल सपोर्ट।') + '\n\n' +
-            'पूरी जानकारी व प्लान देखने के लिए नीचे लिंक पर क्लिक करें:\n' +
-            prodLink + '\n\n' +
-            'आइए साथ मिलकर आगे बढ़ें! 🤝 — *' + sName + '* (' + sMob + ')';
+            '🔗 ' + prodLink + '\n\n' +
+            '💼 *मुख्य आकर्षण:* ' + (item.benefit || '100% प्रोडक्ट-आधारित बिज़नेस, बिना रिस्क व पूरा डिजिटल सपोर्ट।') + '\n' +
+            '🤝 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'tube_videos') {
-          msg = '🎥 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-            'आरोग्यम भारत का यह महत्वपूर्ण वीडियो अवश्य देखें:\n\n' +
+          msg = '🎥 *नमस्ते ' + target.name + ' जी!* 🙏\n' +
             '👉 *' + (item.fullTitle || item.title || 'सफल किसान वीडियो') + '*\n' +
-            '✨ *मुख्य आकर्षण:* ' + (item.benefit || 'किसानों व ग्राहकों के वास्तविक परिणाम।') + '\n\n' +
-            'वीडियो देखने हेतु लिंक पर क्लिक करें:\n' +
-            (item.link || prodLink) + '\n\n' +
-            'धन्यवाद! — *' + sName + '* (' + sMob + ')';
+            '🔗 ' + (item.link || prodLink) + '\n\n' +
+            '✨ *मुख्य आकर्षण:* ' + (item.benefit || 'किसानों व ग्राहकों के वास्तविक परिणाम।') + '\n' +
+            '— *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'web_pages') {
-          msg = '🌐 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-            'आरोग्यम भारत के इस महत्वपूर्ण डिजिटल पोर्टल पर पधारें:\n\n' +
+          msg = '🌐 *नमस्ते ' + target.name + ' जी!* 🙏\n' +
             '👉 *' + (item.title || 'आरोग्यम वेब पोर्टल') + '*\n' +
-            '✨ *सुविधा:* ' + (item.benefit || '100% मुफ़्त व उपयोगी डिजिटल सेवा।') + '\n\n' +
-            'सीधे पोर्टल खोलने हेतु नीचे लिंक पर क्लिक करें:\n' +
-            prodLink + '\n\n' +
-            'आरोग्यम भारत — आपकी अपनी डिजिटल सेवा! 🌿 — *' + sName + '* (' + sMob + ')';
+            '🔗 ' + prodLink + '\n\n' +
+            '✨ *सुविधा:* ' + (item.benefit || '100% मुफ़्त व उपयोगी डिजिटल सेवा।') + '\n' +
+            '🌿 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'ebooks_guides') {
-          msg = '📚 *नमस्ते ' + target.name + ' जी!* 🙏\n\n' +
-            'आरोग्यम भारत डिजिटल ई-लाइब्रेरी से आपके लिए विशेष ई-बुक मार्गदर्शिका:\n\n' +
+          msg = '📚 *नमस्ते ' + target.name + ' जी!* 🙏\n' +
             '👉 *' + (item.title || 'डिजिटल ई-बुक गाइड') + '*\n' +
-            '✨ *मुख्य लाभ:* ' + (item.benefit || 'विस्तृत जानकारी व व्यावहारिक समाधान।') + '\n\n' +
-            'ई-बुक पढ़ने व डाउनलोड करने हेतु नीचे लिंक देखें:\n' +
-            prodLink + '\n\n' +
-            'ज्ञान बढ़ाएं, प्रगति पाएं! 📖 — *' + sName + '* (' + sMob + ')';
+            '🔗 ' + prodLink + '\n\n' +
+            '✨ *मुख्य लाभ:* ' + (item.benefit || 'विस्तृत जानकारी व व्यावहारिक समाधान।') + '\n' +
+            '📖 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'suvichar') {
-          const greetingHeader = '🙏 *नमस्ते ' + (target.name || 'साथी') + ' जी!*\n\n';
+          const greetingHeader = '🙏 *नमस्ते ' + (target.name || 'साथी') + ' जी!*\n';
           if (item.hook || item.shayari) {
             msg = greetingHeader +
-              (item.title ? '*' + item.title + '*\n\n' : '') +
+              (item.title ? '*' + item.title + '*\n' : '') +
+              '🔗 ' + prodLink + '\n\n' +
               (item.hook ? item.hook + '\n\n' : '') +
               (item.shayari ? '✨ _"' + item.shayari + '"_\n\n' : '') +
-              (item.cta ? item.cta + '\n' : '') +
-              prodLink + '\n\n— *' + sName + '* (' + sMob + ')';
+              '— *' + sName + '* (' + sMob + ')';
           } else {
             msg = greetingHeader +
-              (item.text || 'आरोग्यम भारत में आपका स्वागत है!') + '\n\n' +
-              'अधिक जानकारी: ' + prodLink + '\n\n— *' + sName + '* (' + sMob + ')';
+              '🔗 ' + prodLink + '\n\n' +
+              (item.text || 'आरोग्यम भारत में आपका स्वागत है!') + '\n\n— *' + sName + '* (' + sMob + ')';
           }
         } else {
-          msg = '🙏 *नमस्ते ' + (target.name || 'साथी') + ' जी!*\n\n' +
-            (item.text || 'आरोग्यम भारत में आपका स्वागत है!') + '\n\n' +
-            'अधिक जानकारी: ' + prodLink + '\n\n— *' + sName + '* (' + sMob + ')';
+          msg = '🙏 *नमस्ते ' + (target.name || 'साथी') + ' जी!*\n' +
+            '🔗 ' + prodLink + '\n\n' +
+            (item.text || 'आरोग्यम भारत में आपका स्वागत है!') + '\n\n— *' + sName + '* (' + sMob + ')';
         }
       }
     }
 
     if (hubAttachedImageFile) {
       msg = stripPersonalGreetingForImageShare(msg, target);
+    }
+    if (currentAutomationMode === 'whatsapp' && msg.length > 680) {
+      let cut = msg.slice(0, 678);
+      const lastBr = Math.max(cut.lastIndexOf('\n'), cut.lastIndexOf('।'), cut.lastIndexOf(' '));
+      if (lastBr > 420) cut = cut.slice(0, lastBr).trim();
+      msg = cut + '…';
     }
     previewEl.value = msg;
   }
@@ -10210,7 +10190,33 @@ ${link}
     const previewEl = document.getElementById('hubMessagePreviewText');
     const msg = previewEl ? previewEl.value : 'आरोग्यम मेरी डायरी';
     const shareId = getAppUserShareId();
-    const refUrl = `https://aarogyamindia.online/?share_id=${encodeURIComponent(shareId)}`;
+
+    const mainSubj = document.getElementById('hubMainSubjectSelect')?.value || '';
+    const subItemId = document.getElementById('hubSubItemSelect')?.value || '';
+    const items = hubCatalogData[mainSubj] || [];
+    const matchedItem = items.find(i => i.id === subItemId) || null;
+    const msgUrlMatch = msg ? msg.match(/https?:\/\/[^\s"'<>]+/i) : null;
+    const activeItem = matchedItem || (!msgUrlMatch ? (items[0] || null) : null);
+
+    let refUrl = '';
+    if (mainSubj === 'custom_msg') {
+      const customLink = (document.getElementById('hubCustomMsgLinkInput')?.value || '').trim();
+      if (customLink) {
+        const sep = customLink.includes('?') ? '&' : '?';
+        refUrl = customLink.includes('share_id=') ? customLink : `${customLink}${sep}share_id=${encodeURIComponent(shareId)}`;
+      }
+    } else if (activeItem && activeItem.link) {
+      const sep = activeItem.link.includes('?') ? '&' : '?';
+      refUrl = activeItem.link.includes('share_id=') ? activeItem.link : `${activeItem.link}${sep}share_id=${encodeURIComponent(shareId)}`;
+    }
+    if (!refUrl && msgUrlMatch && msgUrlMatch[0]) {
+      refUrl = msgUrlMatch[0];
+    }
+    if (!refUrl) {
+      refUrl = `https://aarogyamindia.online/?share_id=${encodeURIComponent(shareId)}`;
+    }
+
+    const modalTitle = (activeItem && activeItem.title) ? activeItem.title : 'आरोग्यम मेरी डायरी — किसान व टीम डिजिटल असिस्टेंट';
 
     // NOTE: XP is NOT awarded on simple share; only on actual referral registration (+15 XP) and purchase (+25 XP)
     const currentPts = Number(localStorage.getItem(getScopedDiaryKey('AI_DIARY_USER_POINTS')) || '15');
@@ -10218,13 +10224,14 @@ ${link}
 
     if (typeof window.openUniversalShareModal === 'function') {
       window.openUniversalShareModal({
-        title: 'आरोग्यम मेरी डायरी — किसान व टीम डिजिटल असिस्टेंट',
+        title: modalTitle,
         text: msg,
-        url: refUrl
+        url: refUrl,
+        image: (activeItem && activeItem.image) ? activeItem.image : undefined
       });
     } else if (typeof window.triggerUniversalShare === 'function') {
       window.triggerUniversalShare({
-        title: 'आरोग्यम मेरी डायरी',
+        title: modalTitle,
         text: msg,
         url: refUrl
       });

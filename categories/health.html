@@ -1102,23 +1102,27 @@
       };
 
       window.shareHealthPage = function() {
-        const shareId = window.V1_SESSION?.getUserShareId?.() || 'AI000004';
-        const user = window.V1_SESSION?.getCurrentUser?.();
-        const userName = user?.full_name || user?.name || 'आरोग्यम साथी';
-
-        const origin = window.location.origin;
+        const shareId = window.V1_SESSION?.getUserShareId?.() || (typeof window.getUserShareId === 'function' ? window.getUserShareId() : 'AI000004');
+        const origin = window.location.origin || 'https://aarogyamindia.online';
         const shareUrl = `${origin}/categories/health.html?share_id=${encodeURIComponent(shareId)}`;
-        const shareText = `🌿 *AAROGYAM INDIA — सम्पूर्ण स्वास्थ्य व प्राकृतिक वेलनेस गाइड* 🩺\n━━━━━━━━━━━━━━━━━━━━\n✨ 16+ प्रमुख स्वास्थ्य एवं जीवनशैली श्रेणियों में वैज्ञानिक प्राकृतिक परामर्श, आहार चार्ट व रोग मुक्ति मार्गदर्शन!\n\n👇 *स्वास्थ्य परामर्श व सम्पूर्ण गाइड यहाँ देखें:*\n${shareUrl}\n\n👤 *सत्यापित सहयोगी:* ${userName} (ID: ${shareId})`;
+        const cms = window.AAROGYAM_ACTIVE_PAGE_CMS || {};
+        const title = cms.og_title || document.querySelector('meta[property="og:title"]')?.getAttribute('content') || document.title || 'Aarogyam India';
+        const text = cms.share_message || cms.og_description || document.querySelector('meta[property="og:description"]')?.getAttribute('content') || '';
+
+        if (typeof window.openUniversalShareModal === 'function') {
+          window.openUniversalShareModal({ title, text, url: shareUrl });
+          return;
+        }
+        const finalMsg = typeof window.formatTopLinkShareMessage === 'function'
+          ? window.formatTopLinkShareMessage(title, text, shareUrl, 680)
+          : `*${title}*\n👉 ${shareUrl}${text ? '\n\n' + text : ''}`.slice(0, 680);
 
         if (navigator.share) {
-          navigator.share({
-            title: 'Aarogyam India - सम्पूर्ण डिजिटल स्वास्थ्य गाइड',
-            text: shareText
-          }).catch(() => {
-            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+          navigator.share({ title, text: finalMsg, url: shareUrl }).catch(() => {
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(finalMsg)}`, '_blank');
           });
         } else {
-          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(finalMsg)}`, '_blank');
         }
       };
 

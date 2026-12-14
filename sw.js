@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v238.0';
+const STATIC_CACHE = 'aarogyam-public-static-v239.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v186.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v187.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -284,7 +284,9 @@ self.addEventListener('fetch', (event) => {
       url.pathname.includes('recent-purchase-toast.js') ||
       url.pathname.includes('aarogyam-telemetry.js') ||
       url.pathname.includes('ai-user-intent-brain.js') ||
-      url.pathname.includes('store-shelves-config.json')
+      url.pathname.includes('store-shelves-config.json') ||
+      url.pathname.includes('viral-share-engine.js') ||
+      url.pathname.includes('site-pages-config.json')
     ) {
       event.respondWith(
         fetch(request, { cache: 'no-cache' })

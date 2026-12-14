@@ -141,10 +141,10 @@
     const ogDesc = document.querySelector('meta[property="og:description"]')?.getAttribute('content');
 
     let title = options.title || ogTitle || document.title || 'Aarogyam India';
-    let text = options.text || ogDesc || 'Aarogyam India - सम्पूर्ण किसान व डिजिटल ज्ञान मंच:';
+    let text = options.text || ogDesc || '';
     const shareUrl = buildShareableUrl(options.url || '');
 
-    // Pull CMS custom share message and OG title (Single Source of Truth)
+    // Pull CMS custom share message and OG title (Single Source of Truth - zero hardcode)
     const activeCms = window.AAROGYAM_ACTIVE_PAGE_CMS;
     const usePageCms = options.usePageCms === true;
     if (activeCms) {
@@ -173,7 +173,7 @@
     let processedText = (text || '')
       .replace(/\{title\}/g, title || '')
       .replace(/\{description\}|\{desc\}/g, cmsDescription)
-      .replace(/\{url\}|\{link\}/gi, shareUrl);
+      .replace(/\{url\}|\{link\}/gi, '');
 
     // 🔒 SMART ATTRIBUTION INJECTION: If any bare internal domain URLs exist without ref/share_id, auto-inject
     const domainRegex = /(https?:\/\/(?:www\.)?aarogyamindia\.(?:online|org)[^\s"'>]*)/gi;
@@ -184,12 +184,16 @@
     }
 
     const cleanTitle = (title || 'Aarogyam India').replace(/<[^>]+>/g, '').trim();
-    let cleanText = processedText.replace(/<[^>]+>/g, '').trim();
-    const isAgri = window.location.pathname.includes('agriculture') || window.location.pathname.includes('crop');
-    const headerPrefix = isAgri ? '🌾' : '✨';
-    const fullShareMessage = (cleanText && cleanText.includes('http'))
-      ? cleanText
-      : `${headerPrefix} *${cleanTitle}*\n\n${cleanText ? cleanText + '\n\n' : ''}👉 सम्पूर्ण विवरण व समाधान यहाँ देखें:\n${shareUrl}`;
+    const cleanText = processedText.replace(/<[^>]+>/g, '').trim();
+    const fullShareMessage = (typeof window.formatTopLinkShareMessage === 'function')
+      ? window.formatTopLinkShareMessage(cleanTitle, cleanText, shareUrl, 680)
+      : (() => {
+          const top = `*${cleanTitle}*\n👉 ${shareUrl}`;
+          if (!cleanText) return top;
+          const avail = 680 - top.length - 3;
+          const body = cleanText.length <= avail ? cleanText : cleanText.slice(0, Math.max(40, avail)).trim() + '…';
+          return `${top}\n\n${body}`;
+        })();
 
     // Delegate to unified 5-card modal from screenshot if universal drawer is loaded
     if (typeof window.openUniversalShareModal === 'function') {
@@ -515,7 +519,34 @@
   window.getPersonalizedWhatsAppUrl = buildPersonalizedWhatsAppUrl;
   window.triggerShare = triggerShare;
   window.triggerUniversalShare = triggerShare;
-  window.triggerUniversalPageShare = triggerShare;
+  window.triggerUniversalPageShare = function (options) {
+    if (!options || typeof options !== 'object') {
+      const p = (window.location.pathname || '').toLowerCase();
+      if (p.includes('weather') && typeof window.shareWeatherWhatsApp === 'function') {
+        window.shareWeatherWhatsApp();
+        return;
+      }
+      if (p.includes('mandi') && typeof window.shareMandiWhatsApp === 'function') {
+        window.shareMandiWhatsApp();
+        return;
+      }
+      if (p.includes('panchang') && typeof window.sharePanchangWhatsApp === 'function') {
+        window.sharePanchangWhatsApp();
+        return;
+      }
+      if (p.includes('tube')) {
+        const params = new URLSearchParams(window.location.search);
+        const vidParam = params.get('vid') || params.get('v') || params.get('video') || '';
+        if (vidParam) {
+          const shareId = getCurrentUserRefId();
+          const cleanShareUrl = `${window.location.origin}/share/video/${encodeURIComponent(vidParam)}/${encodeURIComponent(shareId)}`;
+          triggerShare({ title: document.title, url: cleanShareUrl });
+          return;
+        }
+      }
+    }
+    triggerShare(options || {});
+  };
   window.triggerViralPageShare = triggerShare;
   window.triggerBookShare = (title, url) => triggerShare({ title, url });
   window.triggerKpiNativeShare = function (event, title, text, targetUrl) {
