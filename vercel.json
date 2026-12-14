@@ -30,7 +30,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*([gG]ooglebot|[bB]ingbot|[gG]oogle-[sS]tructured).*"
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
         },
         {
           "type": "query",
@@ -38,6 +38,527 @@
         }
       ],
       "destination": "/api/share?type=product&id=:prod"
+    },
+    {
+      "source": "/bundle.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        },
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/api/share?bundle=:id"
+    },
+    {
+      "source": "/bundle.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        },
+        {
+          "type": "query",
+          "key": "bundle"
+        }
+      ],
+      "destination": "/api/share?bundle=:bundle"
+    },
+    {
+      "source": "/bundle.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        },
+        {
+          "type": "query",
+          "key": "slug"
+        }
+      ],
+      "destination": "/api/share?bundle=:slug"
+    },
+    {
+      "source": "/bundle.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?bundle=default"
+    },
+    {
+      "source": "/bundle",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        },
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/api/share?bundle=:id"
+    },
+    {
+      "source": "/bundle",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?bundle=default"
+    },
+    {
+      "source": "/ebooks/book-landing.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        },
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/api/share?id=:id"
+    },
+    {
+      "source": "/ebooks/book-landing.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        },
+        {
+          "type": "query",
+          "key": "book"
+        }
+      ],
+      "destination": "/api/share?id=:book"
+    },
+    {
+      "source": "/ebooks/book-landing",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        },
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/api/share?id=:id"
+    },
+    {
+      "source": "/ebooks/kharif-master-guide-2026.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?id=BK001"
+    },
+    {
+      "source": "/ebooks/kheti-dr.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?id=BK002"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=index"
+    },
+    {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=index"
+    },
+    {
+      "source": "/index",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=index"
+    },
+    {
+      "source": "/pashu-palan.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=pashu-palan"
+    },
+    {
+      "source": "/pashu-palan",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=pashu-palan"
+    },
+    {
+      "source": "/categories/netsurf.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=netsurf"
+    },
+    {
+      "source": "/categories/netsurf",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=netsurf"
+    },
+    {
+      "source": "/categories/netsurf-products.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=netsurf-products"
+    },
+    {
+      "source": "/categories/netsurf-products",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=netsurf-products"
+    },
+    {
+      "source": "/categories/health.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=health"
+    },
+    {
+      "source": "/categories/health",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=health"
+    },
+    {
+      "source": "/health/:slug.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=health-:slug"
+    },
+    {
+      "source": "/health/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=health-:slug"
+    },
+    {
+      "source": "/tube.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        },
+        {
+          "type": "query",
+          "key": "vid"
+        }
+      ],
+      "destination": "/api/share?type=video&vid=:vid"
+    },
+    {
+      "source": "/tube.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        },
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "destination": "/api/share?type=video&v=:v"
+    },
+    {
+      "source": "/tube.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        },
+        {
+          "type": "query",
+          "key": "yt"
+        }
+      ],
+      "destination": "/api/share?type=video&yt=:yt"
+    },
+    {
+      "source": "/tube.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        },
+        {
+          "type": "query",
+          "key": "video"
+        }
+      ],
+      "destination": "/api/share?type=video&video=:video"
+    },
+    {
+      "source": "/tube.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=tube"
+    },
+    {
+      "source": "/tube",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        },
+        {
+          "type": "query",
+          "key": "vid"
+        }
+      ],
+      "destination": "/api/share?type=video&vid=:vid"
+    },
+    {
+      "source": "/tube",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=tube"
+    },
+    {
+      "source": "/pashu-palan/:slug.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=:slug"
+    },
+    {
+      "source": "/pashu-palan/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=:slug"
+    },
+    {
+      "source": "/agriculture/:slug.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=:slug"
+    },
+    {
+      "source": "/agriculture/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=:slug"
+    },
+    {
+      "source": "/categories/netsurf-pathfinder.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=netsurf-pathfinder"
+    },
+    {
+      "source": "/categories/netsurf-pathfinder",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=netsurf-pathfinder"
+    },
+    {
+      "source": "/krishi-panchang.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=krishi-panchang"
+    },
+    {
+      "source": "/krishi-panchang",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=krishi-panchang"
+    },
+    {
+      "source": "/mandi.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=mandi"
+    },
+    {
+      "source": "/mandi",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=mandi"
+    },
+    {
+      "source": "/weather.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=weather"
+    },
+    {
+      "source": "/weather",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot|[sS]kype[uU]ri[pP]review|[aA]pplebot).*"
+        }
+      ],
+      "destination": "/api/share?page=weather"
     }
   ],
   "headers": [
@@ -187,442 +708,6 @@
       "source": "/health.html",
       "destination": "/categories/health.html",
       "permanent": true
-    },
-    {
-      "source": "/bundle.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "id"
-        }
-      ],
-      "destination": "/api/share?bundle=:id",
-      "permanent": false
-    },
-    {
-      "source": "/bundle.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "bundle"
-        }
-      ],
-      "destination": "/api/share?bundle=:bundle",
-      "permanent": false
-    },
-    {
-      "source": "/bundle.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "slug"
-        }
-      ],
-      "destination": "/api/share?bundle=:slug",
-      "permanent": false
-    },
-    {
-      "source": "/bundle.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?bundle=default",
-      "permanent": false
-    },
-    {
-      "source": "/bundle",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "id"
-        }
-      ],
-      "destination": "/api/share?bundle=:id",
-      "permanent": false
-    },
-    {
-      "source": "/bundle",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?bundle=default",
-      "permanent": false
-    },
-    {
-      "source": "/ebooks/book-landing.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "id"
-        }
-      ],
-      "destination": "/api/share?id=:id",
-      "permanent": false
-    },
-    {
-      "source": "/ebooks/book-landing.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "book"
-        }
-      ],
-      "destination": "/api/share?id=:book",
-      "permanent": false
-    },
-    {
-      "source": "/ebooks/book-landing",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "id"
-        }
-      ],
-      "destination": "/api/share?id=:id",
-      "permanent": false
-    },
-    {
-      "source": "/ebooks/kharif-master-guide-2026.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?id=BK001",
-      "permanent": false
-    },
-    {
-      "source": "/ebooks/kheti-dr.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?id=BK002",
-      "permanent": false
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=index",
-      "permanent": false
-    },
-    {
-      "source": "/index.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=index",
-      "permanent": false
-    },
-    {
-      "source": "/index",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=index",
-      "permanent": false
-    },
-    {
-      "source": "/pashu-palan.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=pashu-palan",
-      "permanent": false
-    },
-    {
-      "source": "/pashu-palan",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=pashu-palan",
-      "permanent": false
-    },
-    {
-      "source": "/categories/netsurf.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=netsurf",
-      "permanent": false
-    },
-    {
-      "source": "/categories/netsurf",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=netsurf",
-      "permanent": false
-    },
-    {
-      "source": "/categories/netsurf-products.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "prod"
-        }
-      ],
-      "destination": "/api/share?type=product&id=:prod",
-      "permanent": false
-    },
-    {
-      "source": "/categories/netsurf-products.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=netsurf-products",
-      "permanent": false
-    },
-    {
-      "source": "/categories/netsurf-products",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=netsurf-products",
-      "permanent": false
-    },
-    {
-      "source": "/categories/health.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=health",
-      "permanent": false
-    },
-    {
-      "source": "/categories/health",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=health",
-      "permanent": false
-    },
-    {
-      "source": "/health/:slug.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=health-:slug",
-      "permanent": false
-    },
-    {
-      "source": "/health/:slug",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=health-:slug",
-      "permanent": false
-    },
-    {
-      "source": "/tube.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "vid"
-        }
-      ],
-      "destination": "/api/share?type=video&vid=:vid",
-      "permanent": false
-    },
-    {
-      "source": "/tube.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "v"
-        }
-      ],
-      "destination": "/api/share?type=video&v=:v",
-      "permanent": false
-    },
-    {
-      "source": "/tube.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "yt"
-        }
-      ],
-      "destination": "/api/share?type=video&yt=:yt",
-      "permanent": false
-    },
-    {
-      "source": "/tube.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "video"
-        }
-      ],
-      "destination": "/api/share?type=video&video=:video",
-      "permanent": false
-    },
-    {
-      "source": "/tube.html",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=tube",
-      "permanent": false
-    },
-    {
-      "source": "/tube",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        },
-        {
-          "type": "query",
-          "key": "vid"
-        }
-      ],
-      "destination": "/api/share?type=video&vid=:vid",
-      "permanent": false
-    },
-    {
-      "source": "/tube",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*([fF]acebook|[fF]acebot|[tT]witterbot|[wW]hats[aA]pp|[tT]elegram[bB]ot|[lL]inked[iI]n[bB]ot|[pP]interest|[sS]lackbot|[dD]iscordbot).*"
-        }
-      ],
-      "destination": "/api/share?page=tube",
-      "permanent": false
     }
   ]
 }

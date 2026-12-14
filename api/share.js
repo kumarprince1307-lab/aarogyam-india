@@ -112,18 +112,18 @@ function getBookBundleData(targetKey) {
 
 const SITE_PAGES_FALLBACK_MAP = {
   'index': {
-    id: 'page_home',
+    id: 'page_index',
     destUrl: 'https://aarogyamindia.online/index.html',
-    og_title: '🏠 मुख्य पृष्ठ (Home Page) | Aarogyam India',
-    og_description: 'Aarogyam India - भारत का सम्पूर्ण डिजिटल मंच। कृषि ई-बुक्स, फसल सुरक्षा, मौसम, मंडी भाव, स्वास्थ्य परामर्श, पशु पालन, और Netsurf डायरेक्ट बिज़नेस ग्रोथ।',
-    og_image: 'https://aarogyamindia.online/images/banners/og_image-bk015-sec_audio-ba-436589-2buf.webp'
+    og_title: '🌱 Aarogyam India | खेती, पशु, स्वास्थ्य और बिजनेस का डिजिटल साथी 🚀',
+    og_description: 'Aarogyam India एक आधुनिक डिजिटल प्लेटफॉर्म है जहाँ पाएं खेती और पशुपालन की जानकारी, स्वास्थ्य एवं फिटनेस गाइड, उपयोगी eBooks, Aarogyam Sakhi AI, Digital Diary और Free Digital Marketing Tools।',
+    og_image: 'https://aarogyamindia.online/images/banners/aarogyam-home-og.jpg'
   },
   'home': {
-    id: 'page_home',
+    id: 'page_index',
     destUrl: 'https://aarogyamindia.online/index.html',
-    og_title: '🏠 मुख्य पृष्ठ (Home Page) | Aarogyam India',
-    og_description: 'Aarogyam India - भारत का सम्पूर्ण डिजिटल मंच। कृषि ई-बुक्स, फसल सुरक्षा, मौसम, मंडी भाव, स्वास्थ्य परामर्श, पशु पालन, और Netsurf डायरेक्ट बिज़नेस ग्रोथ।',
-    og_image: 'https://aarogyamindia.online/images/banners/og_image-bk015-sec_audio-ba-436589-2buf.webp'
+    og_title: '🌱 Aarogyam India | खेती, पशु, स्वास्थ्य और बिजनेस का डिजिटल साथी 🚀',
+    og_description: 'Aarogyam India एक आधुनिक डिजिटल प्लेटफॉर्म है जहाँ पाएं खेती और पशुपालन की जानकारी, स्वास्थ्य एवं फिटनेस गाइड, उपयोगी eBooks, Aarogyam Sakhi AI, Digital Diary और Free Digital Marketing Tools।',
+    og_image: 'https://aarogyamindia.online/images/banners/aarogyam-home-og.jpg'
   },
   'pashu-palan': {
     id: 'page_pashu_palan',
@@ -400,25 +400,31 @@ function getSitePageData(pageTarget) {
       const json = readJsonSafely(p);
       if (json) {
         const list = json.sitePages || [];
-        const found = list.find(item => {
+        const stripped = target.replace(/^(?:health|agri|pashu)-/, '');
+        const isHomeTarget = target === 'index' || target === 'home';
+        const candidates = list.filter(item => {
           const pid = (item.id || '').toLowerCase();
           const pslug = (item.slug || '').toLowerCase();
           const purl = (item.url || '').toLowerCase();
           return (
-            (target === 'index' && (pid === 'page_home' || pslug === 'home' || purl.endsWith('/index.html'))) ||
+            (isHomeTarget && (pid === 'page_index' || pid === 'page_home' || pslug === 'index' || pslug === 'home' || purl.endsWith('/index.html'))) ||
             pid === target ||
             pslug === target ||
+            pslug === stripped ||
             purl === target ||
             pid === `page_${target.replace(/-/g, '_')}` ||
-            pslug === target.replace('health-', '') ||
+            pid === `page_${stripped.replace(/-/g, '_')}` ||
             purl.endsWith(target) ||
             purl.endsWith(`${target}.html`) ||
             purl.endsWith(`/${target}`) ||
-            purl.endsWith(`/${target}.html`)
+            purl.endsWith(`/${target}.html`) ||
+            purl.endsWith(`/${stripped}`) ||
+            purl.endsWith(`/${stripped}.html`)
           );
         });
+        const found = candidates.find(item => (item.og_title || '').trim() && (item.og_description || '').trim() && (item.og_image || '').trim()) || candidates[0];
         if (found && (found.og_image || found.og_title)) {
-          let ogImg = found.og_image || '/images/banners/og_image-bk015-sec_audio-ba-436589-2buf.webp';
+          let ogImg = found.og_image || DEFAULT_FALLBACK_IMAGE;
           if (ogImg && !ogImg.startsWith('http')) {
             ogImg = `${HOST_ORIGIN}${ogImg.startsWith('/') ? '' : '/'}${ogImg}`;
           }
@@ -444,7 +450,7 @@ function getSitePageData(pageTarget) {
   if (SITE_PAGES_FALLBACK_MAP[target]) {
     return SITE_PAGES_FALLBACK_MAP[target];
   }
-  const strippedTarget = target.replace(/^health-/, '');
+  const strippedTarget = target.replace(/^(?:health|agri|pashu)-/, '');
   if (SITE_PAGES_FALLBACK_MAP[strippedTarget]) {
     return SITE_PAGES_FALLBACK_MAP[strippedTarget];
   }
@@ -916,8 +922,17 @@ module.exports = async function handler(req, res) {
       }
 
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      const isWebp = finalOgImage.toLowerCase().endsWith('.webp');
-      const isPng = finalOgImage.toLowerCase().endsWith('.png');
+      res.setHeader('Vary', 'User-Agent');
+      let resolvedOgImage = finalOgImage;
+      if (resolvedOgImage.toLowerCase().endsWith('.webp') && resolvedOgImage.startsWith(HOST_ORIGIN + '/')) {
+        const relPath = resolvedOgImage.slice(HOST_ORIGIN.length).replace(/\.webp$/i, '.jpg').replace(/^\/+/, '');
+        const diskJpg = path.join(process.cwd(), relPath);
+        if (fs.existsSync(diskJpg)) {
+          resolvedOgImage = resolvedOgImage.replace(/\.webp$/i, '.jpg');
+        }
+      }
+      const isWebp = resolvedOgImage.toLowerCase().endsWith('.webp');
+      const isPng = resolvedOgImage.toLowerCase().endsWith('.png');
       const imgMime = isWebp ? 'image/webp' : (isPng ? 'image/png' : 'image/jpeg');
 
       const html = `<!DOCTYPE html>
@@ -926,30 +941,33 @@ module.exports = async function handler(req, res) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(finalTitle)}</title>
+  <meta name="description" content="${escapeHtml(finalDesc)}">
 
   <!-- Open Graph / WhatsApp & Facebook Crawlers -->
+  <meta property="fb:app_id" content="966242223397117">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Aarogyam India">
   <meta property="og:title" content="${escapeHtml(finalTitle)}">
   <meta property="og:description" content="${escapeHtml(finalDesc)}">
-  <meta property="og:image" content="${escapeHtml(finalOgImage)}">
-  <meta property="og:image:secure_url" content="${escapeHtml(finalOgImage)}">
+  <meta property="og:image" content="${escapeHtml(resolvedOgImage)}">
+  <meta property="og:image:url" content="${escapeHtml(resolvedOgImage)}">
+  <meta property="og:image:secure_url" content="${escapeHtml(resolvedOgImage)}">
   <meta property="og:image:type" content="${imgMime}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="${escapeHtml(finalTitle)}">
-  <meta property="og:url" content="${escapeHtml(canonicalShareUrl)}">
-  <link rel="image_src" href="${escapeHtml(finalOgImage)}">
+  <meta property="og:url" content="${escapeHtml(destUrl)}">
+  <link rel="image_src" href="${escapeHtml(resolvedOgImage)}">
 
   <!-- Twitter Card Tags -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AarogyamIndia">
   <meta name="twitter:title" content="${escapeHtml(finalTitle)}">
   <meta name="twitter:description" content="${escapeHtml(finalDesc)}">
-  <meta name="twitter:image" content="${escapeHtml(finalOgImage)}">
-  <link rel="canonical" href="${escapeHtml(canonicalShareUrl)}">
+  <meta name="twitter:image" content="${escapeHtml(resolvedOgImage)}">
+  <link rel="canonical" href="${escapeHtml(destUrl)}">
 
-  <!-- Instant Redirection for human visitors -->
+  <!-- Instant Redirection for human visitors (No meta-refresh inside noscript so crawlers stay on OG page) -->
   <script>
     (function() {
       try {
@@ -957,9 +975,6 @@ module.exports = async function handler(req, res) {
       } catch (e) {}
     })();
   </script>
-  <noscript>
-    <meta http-equiv="refresh" content="0;url=${escapeHtml(destUrl)}">
-  </noscript>
 </head>
 <body style="margin:0;padding:0;background:#0f172a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;">
   <div style="background:#1e293b;max-width:440px;width:90%;margin:20px auto;padding:28px 20px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.5);text-align:center;border:1px solid #334155;">
@@ -1069,7 +1084,7 @@ module.exports = async function handler(req, res) {
   <meta name="twitter:image" content="${escapeHtml(primaryOgImage)}">
   <link rel="canonical" href="${escapeHtml(canonicalShareUrl)}">
 
-  <!-- Instant Client-Side Redirection for human visitors -->
+  <!-- Instant Client-Side Redirection for human visitors (No meta-refresh inside noscript so crawlers stay on OG page) -->
   <script>
     (function() {
       try {
@@ -1077,9 +1092,6 @@ module.exports = async function handler(req, res) {
       } catch (e) {}
     })();
   </script>
-  <noscript>
-    <meta http-equiv="refresh" content="0;url=${escapeHtml(destUrl)}">
-  </noscript>
 </head>
 <body style="margin:0;padding:0;background:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;">
   <div style="background:#FFFFFF;max-width:440px;width:90%;margin:20px auto;padding:28px 20px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.08);text-align:center;border:1px solid #E2E8F0;">
@@ -1444,7 +1456,7 @@ module.exports = async function handler(req, res) {
   <meta name="twitter:image" content="${escapeHtml(finalOgImage)}">
   <link rel="canonical" href="${escapeHtml(canonicalShareUrl)}">
 
-  <!-- Instant Client-Side Redirection for human visitors -->
+  <!-- Instant Client-Side Redirection for human visitors (No meta-refresh inside noscript so crawlers stay on OG page) -->
   <script>
     (function() {
       try {
@@ -1452,9 +1464,6 @@ module.exports = async function handler(req, res) {
       } catch (e) {}
     })();
   </script>
-  <noscript>
-    <meta http-equiv="refresh" content="0;url=${escapeHtml(destinationLandingUrl)}">
-  </noscript>
 </head>
 <body style="margin:0;padding:0;background:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;">
   <div style="background:#FFFFFF;max-width:440px;width:90%;margin:20px auto;padding:28px 20px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.08);text-align:center;border:1px solid #E2E8F0;">
