@@ -29,12 +29,18 @@
   let allDescendantsTargetCycle = '';
   let allDescendantsTargetsMap = new Map();
   const autoExpandedCycles = new Set();
-  let activeTreeViewMode = 'tree'; // 'tree' | 'binary_tree' | 'binary' | 'levels'
+  let activeTreeViewMode = (() => {
+    try {
+      const p = new URLSearchParams(window.location.search).get('panel');
+      if (p === 'binary' || p === 'binary_tree') return 'binary_tree';
+    } catch (_) { }
+    return 'tree';
+  })(); // 'tree' | 'binary_tree' | 'binary' | 'levels'
   let focusBreadcrumb = []; // [{ mobile, name, cid }] for MLM drill-down focus
   let selectedLevelTab = 1;
   let treePage = 1;
   const TREE_PAGE_SIZE = 10;
-  let acOpenStrips = new Set(); // Compact accordion strips (all collapsed by default -> Zero Confusion!)
+  let acOpenStrips = new Set(['tree']); // Show Panel 1 (Tree & Binary Tree) open by default, 2-6 neatly collapsed!
   let activeFyQuarter = ''; // Q1 | Q2 | Q3 | Q4
   let slotPreviewTimer = null;
 
@@ -90,7 +96,13 @@
       const body = document.getElementById('acStripBody_' + k);
       const btn = document.getElementById('acStripBtn_' + k);
       const arrow = document.getElementById('acStripArrow_' + k);
-      if (body) body.style.display = openNow ? 'block' : 'none';
+      if (body) {
+        body.style.display = openNow ? 'block' : 'none';
+        if (openNow && (k === 'tree' || k === 'reports') && !latestSnapshot && !body.innerHTML.trim()) {
+          body.innerHTML = `<div style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;padding:16px;text-align:center;font-size:0.84rem;color:#334155;">⏳ क्लाउड से टीम व Binary Tree डेटा लोड हो रहा है...</div>`;
+          refreshCloudRadarUI(false);
+        }
+      }
       if (btn) btn.classList.toggle('is-active', openNow);
       if (arrow) arrow.textContent = openNow ? '▲ बंद करें' : '▼ खोलें';
     });
@@ -2711,18 +2723,38 @@
   }
 
   // -------------------------------------------------------------
-  // 8. AUTO-INIT ON MYTEAM PAGES
+  // 8. AUTO-INIT ON MYTEAM PAGES (Works both during & after DOMContentLoaded)
   // -------------------------------------------------------------
-  document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => {
+  function bootTeamNetworkEngine() {
+    const runInit = () => {
       if (document.getElementById('tnCloudRadarDashboardMount')) {
+        // Ensure initial active strip ('tree') matches DOM display cleanly
+        const treeBody = document.getElementById('acStripBody_tree');
+        const treeBtn = document.getElementById('acStripBtn_tree');
+        if (treeBody && acOpenStrips.has('tree')) {
+          treeBody.style.display = 'block';
+          if (treeBtn) treeBtn.classList.add('is-active');
+        }
         refreshCloudRadarUI(false);
+        // Retry once cleanly in case session/profile finishes hydrating late on mobile PWA
+        setTimeout(() => {
+          if (!latestSnapshot && getUserMobile().length === 10) {
+            refreshCloudRadarUI(false);
+          }
+        }, 1600);
       }
       if (document.getElementById('tabPanelTeamEntry')) {
         hydrateSelfTeamDefaultsOnForm();
       }
-    }, 600);
-  });
+    };
+    setTimeout(runInit, 250);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootTeamNetworkEngine);
+  } else {
+    bootTeamNetworkEngine();
+  }
 
   window.AarogyamTeamNetwork = {
     switchEntryPageTab,

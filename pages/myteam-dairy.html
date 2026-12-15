@@ -341,7 +341,7 @@
 
       <!-- UNIFIED 6-BUTTON STRIP DOCK (CLEAN ORDER 1 TO 6 — CLICK ANY TO OPEN ONE PANEL AT A TIME) -->
       <div id="acUnifiedStripDock">
-        <button type="button" id="acStripBtn_tree" class="ac-strip-btn" style="border-left-color:#7e22ce !important;"
+        <button type="button" id="acStripBtn_tree" class="ac-strip-btn is-active" style="border-left-color:#7e22ce !important;"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.toggleAcSectionStrip('tree')">
           <div style="font-size:0.84rem;font-weight:900;">1. 🌳 टीम व Binary Tree</div>
           <div id="acStripSub_tree" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">Path Tracker व 5-रंग घड़ी</div>
@@ -378,8 +378,8 @@
         </button>
       </div>
 
-      <!-- PANEL 1: TEAM NETWORK & BINARY TREE VIEW -->
-      <div id="acStripBody_tree" style="display:none;margin-bottom:14px;"></div>
+      <!-- PANEL 1: TEAM NETWORK & BINARY TREE VIEW (OPEN BY DEFAULT SO BINARY BUTTON ALWAYS SHOWS) -->
+      <div id="acStripBody_tree" style="display:block;margin-bottom:14px;"></div>
 
       <!-- PANEL 2: TEAM 1/2, POWER CARRY-FORWARD, FY CYCLES, G1 & TURNOVER -->
       <div id="acStripBody_reports" style="display:none;margin-bottom:14px;"></div>
@@ -1012,7 +1012,7 @@
   <script src="/js/universal-nav-drawer.js?v=20261203_v706_drawer_backup"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
   <script src="/js/smart-etailer-engine.js?v=20261215_v102_team_network"></script>
-  <script src="/js/team-network-engine.js?v=20261215_v7"></script>
+  <script src="/js/team-network-engine.js?v=20261215_v8"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->
