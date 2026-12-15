@@ -17,7 +17,7 @@
 import './supabase.js'; // CRITICAL: Initialize Supabase client globally
 import { renderHeader } from './admin-components-header.js';
 import { renderSidebar } from './admin-components-sidebar.js?v=20261215_v46_team_network';
-import { initRouter } from './admin-router.js?v=20261215_v53_team_network';
+import { initRouter } from './admin-router.js?v=20261215_v54_tree_restructure';
 import { initAdminPwa } from './admin-pwa.js';
 
 export function initAdminLayout(pageTitle = 'Admin Panel', pageDescription = '') {

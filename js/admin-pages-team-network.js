@@ -1,6 +1,6 @@
 /* Admin Panel: Dedicated Team Entry, Universal Network Tree, Reassign & Target Freeze/Unfreeze (Manas XXXIX) */
 
-import { initAdminLayout } from './admin-main.js?v=20261215_v46';
+import { initAdminLayout } from './admin-main.js?v=20261215_v54';
 
 const SUPABASE_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
@@ -153,6 +153,7 @@ export async function initTeamNetwork() {
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <input type="text" id="admTnCycleInput" value="${escHtml(cycleKey)}" style="background:#1e293b;border:1.5px solid #475569;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800;width:115px;">
             <button type="button" id="btnAdmTnRefresh" style="background:#16a34a;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:900;cursor:pointer;">🔄 Refresh Live Network</button>
+            <button type="button" id="btnAdmTnRebuildChains" style="background:#7c3aed;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:900;cursor:pointer;">🔧 Repair Chains</button>
             <button type="button" id="btnAdmTnExportExcel" style="background:#f59e0b;color:#000;border:none;padding:9px 14px;border-radius:8px;font-weight:900;cursor:pointer;">📊 Admin Excel (.xlsx)</button>
           </div>
         </div>
@@ -230,6 +231,70 @@ export async function initTeamNetwork() {
         </form>
       </div>
 
+      <!-- Tree Restructure Card (Insert In Between / Cascade Move) -->
+      <div class="admin-card" style="background:#111827;border:2px solid #8b5cf6;border-radius:14px;padding:14px 16px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;cursor:pointer;" id="admRestructureToggleBar">
+          <div>
+            <h3 style="margin:0;font-size:1.02rem;font-weight:900;color:#c4b5fd;">🔀 ट्री री-स्ट्रक्चर सिस्टम (दो लोगों के बीच ID फँसाएँ / प्लेसमेंट बदलें)</h3>
+            <div style="font-size:0.75rem;color:#94a3b8;margin-top:2px;">Parent ➔ Child के ठीक बीच में कोई नई या मौजूदा ID जोड़ें — नीचे की पूरी टीम व टारगेट अपने-आप जुड़ जाएँगे।</div>
+          </div>
+          <button type="button" id="btnToggleAdmRestructure" style="background:#6d28d9;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:900;font-size:0.82rem;cursor:pointer;">🪜 खोलें / बंद करें</button>
+        </div>
+
+        <div id="admRestructureBody" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid #334155;">
+          <form id="admInsertBetweenForm">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;">
+              <div>
+                <label style="display:block;font-size:0.76rem;color:#cbd5e1;font-weight:800;margin-bottom:4px;">1️⃣ ऊपर वाला Parent चुनें *</label>
+                <select id="admInsParentSelect" required style="width:100%;background:#1e293b;border:1.5px solid #6d28d9;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;"></select>
+              </div>
+              <div>
+                <label style="display:block;font-size:0.76rem;color:#cbd5e1;font-weight:800;margin-bottom:4px;">2️⃣ मौजूदा Child (जिसके ऊपर बीच में डालना है) *</label>
+                <select id="admInsChildSelect" required style="width:100%;background:#1e293b;border:1.5px solid #6d28d9;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;"></select>
+              </div>
+              <div>
+                <label style="display:block;font-size:0.76rem;color:#cbd5e1;font-weight:800;margin-bottom:4px;">3️⃣ बीच वाली ID चुनें (या नीचे नई भरें)</label>
+                <select id="admInsExistingMiddleSelect" style="width:100%;background:#1e293b;border:1.5px solid #38bdf8;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;">
+                  <option value="">➕ बिल्कुल नई Middle ID नीचे टाइप करें</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px;">
+              <div>
+                <label style="display:block;font-size:0.74rem;color:#94a3b8;font-weight:800;margin-bottom:4px;">Middle नाम *</label>
+                <input type="text" id="admInsMidName" required placeholder="बीच वाली ID का नाम" style="width:100%;background:#1e293b;border:1px solid #475569;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;">
+              </div>
+              <div>
+                <label style="display:block;font-size:0.74rem;color:#94a3b8;font-weight:800;margin-bottom:4px;">Middle मोबाइल (10 अंक) *</label>
+                <input type="tel" id="admInsMidMobile" required maxlength="10" placeholder="98260xxxxx" style="width:100%;background:#1e293b;border:1px solid #475569;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;">
+              </div>
+              <div>
+                <label style="display:block;font-size:0.74rem;color:#94a3b8;font-weight:800;margin-bottom:4px;">Middle Netsurf ID *</label>
+                <input type="text" id="admInsMidCid" required placeholder="उदा. PAKU1665" style="width:100%;background:#1e293b;border:1px solid #475569;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;">
+              </div>
+              <div>
+                <label style="display:block;font-size:0.74rem;color:#94a3b8;font-weight:800;margin-bottom:4px;">Middle के नीचे Child की लेग</label>
+                <select id="admInsChildLegSelect" style="width:100%;background:#1e293b;border:1px solid #475569;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;">
+                  <option value="team_1">💪 Team 1 (Power)</option>
+                  <option value="team_2">⚡ Team 2 (Working)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:#e2e8f0;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="admInsUpdateG1">
+                <span>Child का G1 Sponsor भी बदलकर Middle ID कर दें</span>
+              </label>
+              <button type="submit" id="btnAdmInsertBetween" style="background:#7c3aed;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:900;font-size:0.90rem;cursor:pointer;">
+                🪜 बीच में ID सेट करें (Cascade Re-Link)
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
       <!-- Universal Network Directory & Freeze/Unfreeze/Reassign Table -->
       <div class="admin-card" style="background:#111827;border:2px solid #334155;border-radius:14px;padding:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
@@ -297,6 +362,7 @@ export async function initTeamNetwork() {
     (cachedState.targets || []).forEach(t => tMap.set(t.member_mobile, t));
 
     const nodes = cachedState.nodes;
+    refreshRestructureDropdowns(nodes);
     let frozenCount = 0, t1Sum = 0, t2Sum = 0, g1Sum = 0;
     nodes.forEach(n => {
       const t = tMap.get(n.member_mobile) || {};
@@ -420,17 +486,61 @@ export async function initTeamNetwork() {
     });
   }
 
+  function formatRestructureSqlError(err) {
+    const msg = String(err?.message || err || '');
+    if (msg.includes('404') || msg.includes('PGRST202') || msg.includes('Could not find the function')) {
+      return '⚠️ नया Tree Restructure SQL अभी Supabase में नहीं चला है। कृपया Supabase SQL Editor में database/23_admin_tree_restructure.sql रन करें।\n\nविवरण: ' + msg;
+    }
+    return '⚠️ त्रुटि: ' + msg;
+  }
+
+  function refreshRestructureDropdowns(nodes) {
+    const pSel = document.getElementById('admInsParentSelect');
+    const cSel = document.getElementById('admInsChildSelect');
+    const mSel = document.getElementById('admInsExistingMiddleSelect');
+    if (!pSel || !cSel || !mSel || !Array.isArray(nodes)) return;
+
+    const prevParent = pSel.value;
+    const parentsWithKids = nodes.filter(n => nodes.some(k => k.upline_mobile === n.member_mobile));
+    pSel.innerHTML = parentsWithKids.length
+      ? parentsWithKids.map(n => `<option value="${escHtml(n.member_mobile)}">${escHtml(n.member_name)} (${escHtml(n.company_distributor_id || n.member_mobile)})</option>`).join('')
+      : `<option value="">पहले कम-से-कम 1 डाउनलाइन जोड़ें</option>`;
+    if (prevParent && parentsWithKids.some(x => x.member_mobile === prevParent)) {
+      pSel.value = prevParent;
+    }
+
+    const updateChildren = () => {
+      const pm = pSel.value;
+      const kids = nodes.filter(k => k.upline_mobile === pm);
+      cSel.innerHTML = kids.length
+        ? kids.map(k => `<option value="${escHtml(k.member_mobile)}">${k.team_side === 'team_2' ? '⚡ Team 2' : '💪 Team 1'}: ${escHtml(k.member_name)} (${escHtml(k.company_distributor_id || k.member_mobile)})</option>`).join('')
+        : `<option value="">कोई डायरेक्ट Child नहीं</option>`;
+    };
+    updateChildren();
+    pSel.onchange = updateChildren;
+
+    const prevMid = mSel.value;
+    mSel.innerHTML = `<option value="">➕ बिल्कुल नई Middle ID नीचे टाइप करें</option>` +
+      nodes
+        .filter(n => String(n.upline_mobile || '').toUpperCase() !== 'ROOT')
+        .map(n => `<option value="${escHtml(n.member_mobile)}">${escHtml(n.member_name)} (${escHtml(n.company_distributor_id || n.member_mobile)} • ${escHtml(n.member_mobile)})</option>`)
+        .join('');
+    if (prevMid) mSel.value = prevMid;
+  }
+
   function openAdminEditModal(node, targetRow) {
     const modal = document.getElementById('admTnActionModal');
     const body = document.getElementById('admTnActionModalBody');
     if (!modal || !body) return;
+    const directChildren = (cachedState?.nodes || []).filter(x => x.upline_mobile === node.member_mobile);
+    const isRootNode = String(node.upline_mobile || '').toUpperCase() === 'ROOT';
     body.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;margin-bottom:12px;">
         <strong style="font-size:1.02rem;">⚙️ Admin Edit: ${escHtml(node.member_name)} (${escHtml(node.member_mobile)})</strong>
         <button type="button" id="btnCloseAdmModal" style="background:#dc2626;color:#fff;border:none;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
       </div>
       <div style="background:#1e293b;padding:12px;border-radius:10px;margin-bottom:12px;">
-        <div style="font-weight:900;color:#38bdf8;margin-bottom:8px;">1️⃣ प्लेसमेंट व स्पॉन्सर बदलें (Reassign)</div>
+        <div style="font-weight:900;color:#38bdf8;margin-bottom:8px;">1️⃣ प्लेसमेंट व स्पॉन्सर बदलें (Cascade Reassign)</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
           <div>
             <label style="font-size:0.72rem;color:#94a3b8;">नया Upline मोबाइल:</label>
@@ -452,10 +562,14 @@ export async function initTeamNetwork() {
             <input type="text" id="admEditNetsurfId" value="${escHtml(node.company_distributor_id)}" style="width:100%;background:#0f172a;border:1px solid #475569;color:#fff;padding:7px;border-radius:6px;box-sizing:border-box;">
           </div>
         </div>
+        <label style="display:flex;align-items:center;gap:7px;font-size:0.76rem;color:#cbd5e1;margin-bottom:9px;cursor:pointer;">
+          <input type="checkbox" id="admEditAllowSwap">
+          <span>🔄 यदि नई लेग पर पहले से कोई हो तो दोनों को आपस में Swap करें</span>
+        </label>
         <button type="button" id="btnSaveAdmReassign" style="width:100%;background:#2563eb;color:#fff;border:none;padding:9px;border-radius:7px;font-weight:900;cursor:pointer;">💾 प्लेसमेंट अपडेट करें</button>
       </div>
 
-      <div style="background:#1e293b;padding:12px;border-radius:10px;">
+      <div style="background:#1e293b;padding:12px;border-radius:10px;margin-bottom:12px;">
         <div style="font-weight:900;color:#4ade80;margin-bottom:8px;">2️⃣ Admin टारगेट व अचीवमेंट सेट करें (${escHtml(cachedState?.cycleKey || cycleKey)})</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
           <div>
@@ -472,24 +586,72 @@ export async function initTeamNetwork() {
           <button type="button" id="btnSaveAdmFreeze" style="flex:1;background:#dc2626;color:#fff;border:none;padding:9px;border-radius:7px;font-weight:900;cursor:pointer;">🔒 Save &amp; Freeze</button>
         </div>
       </div>
+
+      <div style="background:#1e293b;padding:12px;border-radius:10px;border:1px solid #7f1d1d;">
+        <div style="font-weight:900;color:#fca5a5;margin-bottom:6px;">3️⃣ ट्री से हटाएँ / Collapse (Profile सुरक्षित रहेगी)</div>
+        ${isRootNode
+          ? `<div style="font-size:0.76rem;color:#94a3b8;">🔒 मुख्य ROOT ID को ट्री से नहीं हटाया जा सकता।</div>`
+          : directChildren.length === 0
+            ? `<button type="button" id="btnAdmRemoveLeafNode" style="width:100%;background:#991b1b;color:#fff;border:none;padding:9px;border-radius:7px;font-weight:900;cursor:pointer;">🗑️ नेटवर्क ट्री से हटाएँ (0 डाउनलाइन)</button>`
+            : directChildren.length === 1
+              ? `<button type="button" id="btnAdmCollapseSingleNode" style="width:100%;background:#b45309;color:#fff;border:none;padding:9px;border-radius:7px;font-weight:900;cursor:pointer;">🔼 इसे हटाकर ${escHtml(directChildren[0].member_name)} को सीधे ऊपर शिफ़्ट करें</button>`
+              : `<div style="font-size:0.76rem;color:#fbbf24;">⚠️ इसके नीचे ${directChildren.length} डायरेक्ट लेग जुड़े हैं। पहले कम-से-कम 1 लेग को Reassign करें।</div>`
+        }
+      </div>
     `;
     modal.style.display = 'flex';
     document.getElementById('btnCloseAdmModal')?.addEventListener('click', () => { modal.style.display = 'none'; });
 
     document.getElementById('btnSaveAdmReassign')?.addEventListener('click', async () => {
-      const res = await callRpc('fn_admin_reassign_node', {
+      const upVal = cleanMob10(document.getElementById('admEditUplineMob')?.value) || (document.getElementById('admEditUplineMob')?.value || '').trim().toUpperCase();
+      const g1Val = cleanMob10(document.getElementById('admEditG1Mob')?.value) || (document.getElementById('admEditG1Mob')?.value || '').trim().toUpperCase();
+      const payload = {
         p_member_mobile: node.member_mobile,
-        p_new_upline_mobile: cleanMob10(document.getElementById('admEditUplineMob')?.value),
+        p_new_upline_mobile: upVal,
         p_new_team_side: document.getElementById('admEditTeamSide')?.value || 'team_1',
-        p_new_gen1_sponsor_mobile: cleanMob10(document.getElementById('admEditG1Mob')?.value),
+        p_new_gen1_sponsor_mobile: g1Val,
         p_new_company_id: (document.getElementById('admEditNetsurfId')?.value || '').trim().toUpperCase(),
-        p_cycle_key: cachedState?.cycleKey || cycleKey
-      });
+        p_cycle_key: cachedState?.cycleKey || cycleKey,
+        p_allow_swap: Boolean(document.getElementById('admEditAllowSwap')?.checked)
+      };
+      let res;
+      try {
+        res = await callRpc('fn_admin_reassign_node', payload);
+      } catch (err) {
+        if (!payload.p_allow_swap && String(err?.message || '').includes('fn_admin_reassign_node')) {
+          delete payload.p_allow_swap;
+          res = await callRpc('fn_admin_reassign_node', payload);
+        } else {
+          return alert(formatRestructureSqlError(err));
+        }
+      }
       if (!res || res.ok === false) return alert('⚠️ ' + (res?.message || 'त्रुटि'));
       modal.style.display = 'none';
-      alert('✅ प्लेसमेंट व रोलअप सफलतापूर्वक अपडेट हो गया!');
+      alert(res.status === 'swapped' ? '🔄 दोनों सदस्यों की जगह आपस में बदल दी गई व पूरी चेन अपडेट हो गई!' : '✅ प्लेसमेंट व पूरी डाउनलाइन चेन सफलतापूर्वक अपडेट हो गई!');
       await refreshFromCloud();
     });
+
+    const handleRemoveNode = async (mode) => {
+      const confirmMsg = mode === 'promote_single'
+        ? `क्या आप वाकई "${node.member_name}" को ट्री से हटाकर उनके नीचे वाले सदस्य को सीधे ऊपर जोड़ना चाहते हैं?`
+        : `क्या आप वाकई "${node.member_name}" (${node.member_mobile}) को नेटवर्क ट्री से हटाना चाहते हैं? (Profile सुरक्षित रहेगी)`;
+      if (!confirm(confirmMsg)) return;
+      try {
+        const res = await callRpc('fn_admin_remove_tree_node', {
+          p_member_mobile: node.member_mobile,
+          p_child_mode: mode,
+          p_cycle_key: cachedState?.cycleKey || cycleKey
+        });
+        if (!res || res.ok === false) return alert('⚠️ ' + (res?.message || 'हटाने में त्रुटि'));
+        modal.style.display = 'none';
+        alert('✅ सदस्य नेटवर्क ट्री से हटा दिया गया और पूरी चेन अपडेट हो गई!');
+        await refreshFromCloud();
+      } catch (err) {
+        alert(formatRestructureSqlError(err));
+      }
+    };
+    document.getElementById('btnAdmRemoveLeafNode')?.addEventListener('click', () => handleRemoveNode('block'));
+    document.getElementById('btnAdmCollapseSingleNode')?.addEventListener('click', () => handleRemoveNode('promote_single'));
 
     const saveAdmTarget = async (freezeFlag) => {
       const res = await callRpc('fn_upsert_cycle_target_and_rollup', {
@@ -647,6 +809,84 @@ export async function initTeamNetwork() {
       window.XLSX.writeFile(wb, `Aarogyam_Admin_Network_${cachedState.cycleKey || cycleKey}.xlsx`);
     } catch (_) {
       alert('Excel लाइब्रेरी लोड नहीं हो सकी। इंटरनेट जांचें।');
+    }
+  });
+
+  // Restructure Handlers (Toggle, Existing Fill, Insert Between & Chain Rebuild)
+  document.getElementById('admRestructureToggleBar')?.addEventListener('click', () => {
+    const body = document.getElementById('admRestructureBody');
+    if (body) body.style.display = body.style.display === 'none' ? 'block' : 'none';
+  });
+
+  document.getElementById('admInsExistingMiddleSelect')?.addEventListener('change', (e) => {
+    const mob = e.target.value;
+    const found = (cachedState?.nodes || []).find(n => n.member_mobile === mob);
+    if (found) {
+      document.getElementById('admInsMidName').value = found.member_name || '';
+      document.getElementById('admInsMidMobile').value = found.member_mobile || '';
+      document.getElementById('admInsMidCid').value = found.company_distributor_id || '';
+    } else {
+      document.getElementById('admInsMidName').value = '';
+      document.getElementById('admInsMidMobile').value = '';
+      document.getElementById('admInsMidCid').value = '';
+    }
+  });
+
+  document.getElementById('admInsertBetweenForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pMob = cleanMob10(document.getElementById('admInsParentSelect')?.value);
+    const cMob = cleanMob10(document.getElementById('admInsChildSelect')?.value);
+    const mName = (document.getElementById('admInsMidName')?.value || '').trim();
+    const mMob = cleanMob10(document.getElementById('admInsMidMobile')?.value);
+    const mCid = (document.getElementById('admInsMidCid')?.value || '').trim().toUpperCase();
+    const cSide = document.getElementById('admInsChildLegSelect')?.value || 'team_1';
+    const updG1 = Boolean(document.getElementById('admInsUpdateG1')?.checked);
+
+    if (pMob.length !== 10 || cMob.length !== 10 || mMob.length !== 10 || !mName || !mCid) {
+      return alert('कृपया Parent, Child और Middle ID के नाम, 10-अंकीय मोबाइल और Netsurf ID भरें।');
+    }
+    const btn = document.getElementById('btnAdmInsertBetween');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ ट्री अपडेट हो रहा है...'; }
+    try {
+      const existsInTree = (cachedState?.nodes || []).some(n => n.member_mobile === mMob);
+      const prof = existsInTree ? null : await ensureAdminProfileForMember({ name: mName, mobile: mMob, place: '', sponsorMobile: pMob });
+      const res = await callRpc('fn_admin_insert_between_node', {
+        p_parent_mobile: pMob,
+        p_existing_child_mobile: cMob,
+        p_middle_mobile: mMob,
+        p_middle_name: prof?.full_name || mName,
+        p_middle_company_id: mCid,
+        p_middle_profile_id: prof?.id || null,
+        p_middle_share_id: prof?.share_id || '',
+        p_child_under_middle_side: cSide,
+        p_update_child_g1_to_middle: updG1,
+        p_actor_mobile: getAdminActorMobile(),
+        p_cycle_key: (document.getElementById('admTnCycleInput')?.value || cycleKey).trim()
+      });
+      if (!res || res.ok === false) return alert('⚠️ ' + (res?.message || 'बीच में ID जोड़ने में समस्या।'));
+      e.target.reset();
+      alert(`✅ ${mName} (${mCid}) को ${pMob} और ${cMob} के बीच सफलतापूर्वक सेट कर दिया गया!`);
+      await refreshFromCloud();
+    } catch (err) {
+      alert(formatRestructureSqlError(err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '🪜 बीच में ID सेट करें (Cascade Re-Link)'; }
+    }
+  });
+
+  document.getElementById('btnAdmTnRebuildChains')?.addEventListener('click', async () => {
+    const btn = document.getElementById('btnAdmTnRebuildChains');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ रीबिल्ड...'; }
+    try {
+      const res = await callRpc('fn_admin_rebuild_all_chains', {
+        p_cycle_key: (document.getElementById('admTnCycleInput')?.value || cycleKey).trim()
+      });
+      alert(`✅ कुल ${res?.rebuilt_nodes ?? 0} नेटवर्क नोड्स की पूरी चेन व रोलअप रीबिल्ड हो गए!`);
+      await refreshFromCloud();
+    } catch (err) {
+      alert(formatRestructureSqlError(err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '🔧 Repair Chains'; }
     }
   });
 
