@@ -46,6 +46,7 @@ const MENU = [
     { label: '📑 संपूर्ण कैटलॉग (Products Catalog)', href: 'page-editor.html?page=page_netsurf_products', route: 'page-editor?page=page_netsurf_products' }
   ] },
   { label: '📖 मेरी डायरी (My Diary)', icon: '📖', href: 'smart-etailer.html', route: 'smart-etailer' },
+  { label: '🌳 Team Entry & Network Lock', icon: '🌳', href: 'team-network.html', route: 'team-network' },
   { label: 'Products (उत्पाद)', icon: '🛍️', children: [ 
     { label: 'Product Landing Pages', href: 'product-landing-pages.html', route: 'product-landing-pages' }, 
     { label: '📁 Categories (श्रेणियां)', href: 'product-landing-pages.html#categories', route: 'product-landing-pages' }, 

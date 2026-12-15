@@ -39,6 +39,7 @@ const ROUTES = {
   'landing-page-control': () => import('./admin-pages-landing-page-control.js?v=2.0').then(m => m.initLandingPageControl()),
   'admin-app': () => import('./admin-pages-admin-app.js').then(m => m.initAdminApp()),
   'smart-etailer': () => import('./admin-pages-smart-etailer.js?v=20261203_v43').then(m => m.initSmartEtailerAdmin()),
+  'team-network': () => import('./admin-pages-team-network.js?v=20261215_v1').then(m => m.initTeamNetwork()),
   'sakhi-ai-hub': () => import('./admin-pages-sakhi-ai-hub.js?v=20261115_v83_user_credit_live').then(m => m.initSakhiAiHub()),
   'ai-brain': () => {
     const content = document.getElementById('page-content');
@@ -144,6 +145,8 @@ const ROUTE_ALIASES = {
   'aarogyamtube-studio': 'tube-studio',
   'youtube-studio': 'tube-studio',
   'tube-analytics': 'tube-studio',
+  'team-entry': 'team-network',
+  'network-tree': 'team-network',
   'help': 'support'
 };
 

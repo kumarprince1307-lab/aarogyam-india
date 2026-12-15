@@ -38,7 +38,7 @@
   --border-card: #334155;
 
   --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.5);
-  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* -------------------------------------------------------------------------
@@ -3819,4 +3819,311 @@ button[onclick*="openTutorialModal"] * {
 #diaryContactPickerModal > div {
   max-width: 520px !important;
   width: 95% !important;
+}
+
+/* ==========================================================================
+   My Team 5-Page Quick Navigation Grid (Desktop 5-col / Mobile 2x2 Grid)
+   ========================================================================== */
+#myTeamQuickNavGrid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+  gap: 12px !important;
+  margin-bottom: 18px !important;
+}
+
+#myTeamQuickNavGrid > a.myteam-quick-card {
+  cursor: pointer !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  text-decoration: none !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+  user-select: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  box-sizing: border-box !important;
+}
+
+#myTeamQuickNavGrid > a.myteam-quick-card * {
+  pointer-events: none !important;
+}
+
+#myTeamQuickNavGrid > a.myteam-quick-card:hover {
+  transform: translateY(-2px);
+}
+
+#myTeamQuickNavGrid > a.myteam-quick-card:active {
+  transform: scale(0.97) !important;
+}
+
+@media (max-width: 768px) {
+  #myTeamQuickNavGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  #myTeamQuickNavGrid > a.myteam-quick-card {
+    padding: 12px 10px !important;
+    min-height: 128px !important;
+  }
+
+  #myTeamQuickNavGrid > a.myteam-quick-card:nth-child(5):last-child {
+    grid-column: 1 / -1 !important;
+    min-height: auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+  }
+
+  #myTeamQuickNavGrid > a.myteam-quick-card:nth-child(5):last-child > div:last-child {
+    margin-top: 0 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    padding: 8px 12px !important;
+  }
+}
+
+/* ==========================================================================
+   AC Radar 6-Button Strip Dock & Mobile-Clean Binary Tree Grids
+   ========================================================================== */
+#acUnifiedStripDock {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-bottom: 12px !important;
+}
+
+@media (min-width: 640px) {
+  #acUnifiedStripDock {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+.ac-strip-btn {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-left-width: 5px !important;
+  border-radius: 11px !important;
+  padding: 10px 11px !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease !important;
+  box-sizing: border-box !important;
+}
+
+.ac-strip-btn:active {
+  transform: scale(0.98) !important;
+}
+
+.ac-strip-btn.is-active {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25) !important;
+}
+
+.ac-strip-btn.is-active .ac-strip-sub {
+  color: #93c5fd !important;
+}
+
+.tn-mode-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+
+@media (min-width: 520px) {
+  .tn-mode-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+.tn-grand-grid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 5px !important;
+}
+
+@media (min-width: 460px) {
+  .tn-grand-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+/* ==========================================================================
+   MANAS RULE XL: UNIVERSAL SHARP DEVANAGARI, ANTI-BLUR, ANTI-OVERLAP
+   & CROSS-BROWSER (FACEBOOK WEBVIEW / MOBILE / TABLET / DESKTOP) SYSTEM
+   Applies uniformly across ALL 5 My Team Pages
+   ========================================================================== */
+html,
+body.light-theme {
+  max-width: 100% !important;
+  overflow-x: clip !important;
+  font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  text-rendering: optimizeLegibility !important;
+  -webkit-text-size-adjust: 100% !important;
+  font-synthesis-weight: none !important;
+}
+
+body.light-theme {
+  padding-bottom: calc(135px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Exclude FontAwesome icons from font override; sharpen every Hindi label/button */
+body.light-theme *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not([class*="fa-"]) {
+  font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  text-shadow: none !important;
+}
+
+/* Replace smudged 900 faux-bold strokes with crisp 600/700/800 Devanagari weights */
+body.light-theme button,
+body.light-theme .kb-chip-btn,
+body.light-theme .kb-back-btn,
+body.light-theme .myteam-quick-card,
+body.light-theme .ac-strip-btn,
+body.light-theme label,
+body.light-theme input,
+body.light-theme select,
+body.light-theme textarea,
+body.light-theme #kbCustomerList *,
+body.light-theme #kbCustomerLedgerModal *,
+body.light-theme #kbAddPartyModal *,
+body.light-theme #kbAddTxModal *,
+body.light-theme #kbPublicPassbookModal * {
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+body.light-theme h1,
+body.light-theme h2,
+body.light-theme h3,
+body.light-theme #kbSummaryCredit,
+body.light-theme #kbSummaryDebit,
+body.light-theme #kbLedgerNetBalance,
+body.light-theme #acRadarTotalDueAmount {
+  font-weight: 800 !important;
+}
+
+/* Zero Floating Overlaps on My Team Workspace Pages (Links live cleanly in Drawer & Nav Grid) */
+.universal-sticky-dock-bar,
+#universal-sticky-dock-bar,
+#sakhiFloatingPill,
+.sakhi-floating-pill,
+.sakhi-fab {
+  display: none !important;
+}
+
+/* Reposition Bahi Khata Floating Add Button cleanly bottom-right above footer dock */
+.kb-fab-btn,
+#kbMainFabBtn {
+  left: auto !important;
+  right: 14px !important;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 11px 18px !important;
+  font-size: 0.90rem !important;
+  font-weight: 700 !important;
+  z-index: 99990 !important;
+  box-shadow: 0 6px 18px rgba(190, 18, 60, 0.38) !important;
+}
+
+/* Eliminate giant empty white boxes & clipped horizontal chip rows */
+#kbCustomerList {
+  min-height: 0 !important;
+}
+
+#kbCustomerList:empty,
+#entryPageContactsContainer:empty,
+#diaryFollowupList:empty,
+#tnCloudRadarDashboardMount:empty {
+  display: none !important;
+}
+
+#kbFilterChipsRow {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  gap: 6px !important;
+}
+
+.home-ticker-flex {
+  min-width: 0 !important;
+}
+
+.ticker-marquee-scroll {
+  width: max-content !important;
+  font-size: 0.76rem !important;
+  font-weight: 600 !important;
+}
+
+/* Cross-Browser Responsive Containers: Mobile (320+), FB WebView, Tablet (640+), Desktop (1024+) */
+main.container {
+  width: 100% !important;
+  max-width: 820px !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+@media (min-width: 1024px) {
+  main.container {
+    max-width: 920px !important;
+  }
+}
+
+.smart-form-card,
+.kb-summary-grid,
+.container > section {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Clean Single-Line Sticky Top Header on 320px Phones & Facebook In-App WebView */
+@media (max-width: 480px) {
+  header.header .container {
+    padding: 7px 10px !important;
+    gap: 6px !important;
+  }
+  header.header .kb-back-btn,
+  header.header .btn-royal-blue-sm {
+    padding: 5px 9px !important;
+    font-size: 0.74rem !important;
+    white-space: nowrap !important;
+  }
+  header.header .kb-back-btn + span {
+    padding: 4px 8px !important;
+    font-size: 0.74rem !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Safe Dynamic Viewport Modals (prevents bottom cutoff in Facebook / Instagram In-App Browser) */
+.game-modal-overlay {
+  padding: 8px !important;
+  box-sizing: border-box !important;
+}
+
+.game-modal-overlay > div {
+  max-width: min(520px, calc(100vw - 16px)) !important;
+  height: auto !important;
+  max-height: 88vh !important;
+  max-height: 88dvh !important;
+  box-sizing: border-box !important;
+}
+
+/* Clean Customer Ledger 2-Row Header Polish */
+#kbCustomerLedgerModal #kbLedgerHeaderName {
+  display: block !important;
+  max-width: 175px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }

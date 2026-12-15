@@ -650,8 +650,12 @@
                   .maybeSingle();
 
                 if (survLead) {
-                  if (survLead.referred_by && (!sponsorShareId || sponsorShareId === 'AI000004')) {
-                    sponsorShareId = survLead.referred_by;
+                  const survRefCode = survLead.referred_by || (survLead.category_answers && survLead.category_answers.referred_by) || '';
+                  if (survRefCode && (!sponsorShareId || sponsorShareId === 'AI000004')) {
+                    sponsorShareId = survRefCode;
+                  }
+                  if (!sponsorProfileId && survLead.profile_id) {
+                    sponsorProfileId = survLead.profile_id;
                   }
                   if (!officialName && survLead.name) {
                     officialName = survLead.name;

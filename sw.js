@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v240.0';
+const STATIC_CACHE = 'aarogyam-public-static-v256.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v188.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v204.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -65,6 +65,8 @@ const PRECACHE_SHELL = [
   '/js/global-guest-modal.js',
   '/js/team-security-guard.js',
   '/js/smart-etailer-engine.js',
+  '/js/khatabook-pro-engine.js',
+  '/js/team-network-engine.js',
   '/js/myteam-tour.js',
   '/js/universal-walkthrough-tour.js',
   '/js/audio-greeting-engine.js',
@@ -250,6 +252,8 @@ self.addEventListener('fetch', (event) => {
     if (
       isLiveEdit ||
       url.pathname.includes('smart-etailer-engine.js') ||
+      url.pathname.includes('khatabook-pro-engine.js') ||
+      url.pathname.includes('team-network-engine.js') ||
       url.pathname.includes('myteam-tour.js') ||
       url.pathname.includes('team-security-guard.js') ||
       url.pathname.includes('session.js') ||

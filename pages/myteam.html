@@ -12,7 +12,7 @@
   </script>
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <meta name="theme-color" content="#0052cc">
 
@@ -74,13 +74,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Outfit:wght@600;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
 
   <!-- Universal Nav Drawer CSS & Home Revamp CSS -->
   <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261123_v703_final">
   <link rel="stylesheet" href="/css/home-revamp.css?v=20261125_v210">
-  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261123_v57_all_497_directs">
+  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261215_v105_universal_sharp">
   <script src="/js/team-security-guard.js?v=20261204_v82_universal_admin_bypass"></script>
 
   <script>
@@ -176,18 +176,34 @@
   <main class="container" style="max-width:700px; margin:0 auto; padding:12px 14px;">
 
     <section class="smart-form-card" id="myTeamFormCard">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <div>
           <h2
-            style="margin:0; font-size:1.25rem; font-weight:900; color:#0f172a; display:flex; align-items:center; gap:8px;">
-            <span>✍️</span> <span>Team Entry (सरल किसान व टीम एंट्री)</span>
+            style="margin:0; font-size:1.22rem; font-weight:900; color:#0f172a; display:flex; align-items:center; gap:8px;">
+            <span>✍️</span> <span>Team &amp; Survey Entry (सरल एंट्री)</span>
           </h2>
-          <p style="margin:4px 0 0 0; font-size:0.82rem; color:#475569; font-weight:600;">
-            30 सेकंड में नई प्रविष्टि दर्ज करें — हिसाब व WhatsApp फॉलो-अप स्वतः तैयार होगा
+          <p style="margin:4px 0 0 0; font-size:0.80rem; color:#475569; font-weight:600;">
+            ग्राहक/किसान के लिए Survey चुनें या पावर/वर्किंग/जनरेशन टीम जोड़ने के लिए Team Entry चुनें
           </p>
         </div>
       </div>
 
+      <!-- 2 CLEAR TOP TABS: SURVEY/CONSUMER VS TEAM ENTRY (MANAS XXXIX) -->
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button type="button" id="btnMainTabSurvey"
+          onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.switchEntryPageTab('survey')"
+          style="flex:1;padding:12px 10px;border-radius:10px;font-weight:900;font-size:0.94rem;cursor:pointer;background:#16a34a;color:#ffffff;border:2px solid #14532d;box-shadow:0 3px 10px rgba(22,163,74,0.28);">
+          🌾 1. Survey / Consumer
+        </button>
+        <button type="button" id="btnMainTabTeam"
+          onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.switchEntryPageTab('team')"
+          style="flex:1;padding:12px 10px;border-radius:10px;font-weight:900;font-size:0.94rem;cursor:pointer;background:#f8fafc;color:#0f172a;border:2px solid #cbd5e1;">
+          🤝 2. Team Entry (नेटवर्क)
+        </button>
+      </div>
+
+      <!-- TAB 1: CONSUMER / KISAN / AUTOSHIP SURVEY FORM -->
+      <div id="tabPanelSurveyEntry">
       <form id="smartDiaryForm" onsubmit="window.AarogyamETailer.handleDiaryFormSubmit(event)">
 
         <!-- 1. Entity Type Toggle (Consumer/Kisan, Team, Autoship) -->
@@ -421,6 +437,127 @@
           🔒 100% सुरक्षित • ऑफलाइन सपोर्टेड • स्वतः सिंक
         </div>
       </form>
+      </div>
+
+      <!-- TAB 2: UNIVERSAL TEAM ENTRY & PLACEMENT FORM (MANAS XXXIX) -->
+      <div id="tabPanelTeamEntry" style="display:none;">
+        <div style="background:#eff6ff;border:1.5px solid #3b82f6;border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+          <label style="display:block;font-size:0.84rem;font-weight:900;color:#1e3a8a;margin-bottom:5px;">
+            🔍 पहले से जुड़े साथी को खोजें (नाम / 10-अंकीय मोबाइल / Netsurf ID / Share ID):
+          </label>
+          <input type="text" id="tnSearchInput" class="game-input"
+            placeholder="उदा. 9826012345 या NS12345 या नाम लिखें..."
+            oninput="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.handleTeamLookupInput(this.value)"
+            style="width:100%;margin:0;">
+          <div id="tnLookupResultsBox" style="display:none;margin-top:8px;"></div>
+        </div>
+
+        <form id="teamNetworkEntryForm" onsubmit="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.handleTeamNetworkFormSubmit(event)">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;">
+            <div>
+              <label for="tnMemberName">👤 साथी का पूरा नाम *</label>
+              <input type="text" id="tnMemberName" class="game-input" placeholder="उदा. रमेश पाटीदार" required style="width:100%;margin:0;">
+            </div>
+            <div>
+              <label for="tnMemberMobile">📱 10-अंकीय मोबाइल नंबर *</label>
+              <input type="tel" id="tnMemberMobile" class="game-input" placeholder="उदा. 9826012345" maxlength="16" required
+                oninput="window.AarogyamETailer && window.AarogyamETailer.handleMobileInputSanitize(this)"
+                style="width:100%;margin:0;">
+            </div>
+            <div>
+              <label for="tnMemberNetsurfId">💼 साथी की Netsurf / कंपनी ID *</label>
+              <input type="text" id="tnMemberNetsurfId" class="game-input" placeholder="अनिवार्य (उदा. 167046)" required style="width:100%;margin:0;">
+            </div>
+            <div>
+              <label for="tnMemberPlace">📍 गाँव / शहर</label>
+              <input type="text" id="tnMemberPlace" class="game-input" placeholder="उदा. इंदौर / सागर" style="width:100%;margin:0;">
+            </div>
+          </div>
+
+          <!-- Placement & Generation Segment -->
+          <div style="background:#f8fafc;border:2px solid #0052cc;border-radius:12px;padding:12px;margin-bottom:12px;">
+            <div style="font-size:0.90rem;font-weight:900;color:#1e3a8a;margin-bottom:10px;">
+              🌳 नेटवर्क प्लेसमेंट व टीम श्रेणी (Power / Working / Generation):
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <label for="tnPlacementParentSelect">👆 किसके नीचे जोड़ना है (Placement Upline):</label>
+              <select id="tnPlacementParentSelect" class="game-input"
+                onchange="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.handlePlacementParentChange(this)"
+                style="width:100%;margin:0;">
+                <option value="">👑 मेरे Direct नीचे</option>
+              </select>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px;">
+              <div>
+                <label for="tnUplineMobile">📱 Upline मोबाइल नंबर *</label>
+                <input type="tel" id="tnUplineMobile" class="game-input" required maxlength="10"
+                  oninput="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.checkPlacementSlotPreview()" style="width:100%;margin:0;">
+              </div>
+              <div>
+                <label for="tnUplineNetsurfId">🆔 Upline Netsurf ID *</label>
+                <input type="text" id="tnUplineNetsurfId" class="game-input" placeholder="उदा. 167001" required style="width:100%;margin:0;">
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px;">
+              <div>
+                <label for="tnTeamSide">⚡ टीम लेग चुनें *</label>
+                <select id="tnTeamSide" class="game-input"
+                  onchange="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.checkPlacementSlotPreview()" style="width:100%;margin:0;">
+                  <option value="team_1">💪 Team 1 (Power Team)</option>
+                  <option value="team_2">⚡ Team 2 (Working Team)</option>
+                </select>
+              </div>
+              <div>
+                <label for="tnTeamCategory">🏷️ टीम श्रेणी चुनें *</label>
+                <select id="tnTeamCategory" class="game-input" style="width:100%;margin:0;">
+                  <option value="cabinet">👑 Cabinet (कोर लीडर)</option>
+                  <option value="normal" selected>🤝 Normal Team</option>
+                  <option value="generation">🌱 Generation Team</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="tnSlotPreviewBanner" style="display:none;border:1.5px solid #16a34a;background:#f0fdf4;color:#14532d;border-radius:8px;padding:8px 10px;font-size:0.78rem;font-weight:800;margin-bottom:10px;"></div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:4px;">
+              <div>
+                <label for="tnGen1SponsorMobile">🌱 Generation 1 Sponsor मोबाइल</label>
+                <input type="tel" id="tnGen1SponsorMobile" class="game-input" maxlength="10" placeholder="G1 स्पॉन्सर मोबाइल" style="width:100%;margin:0;">
+              </div>
+              <div>
+                <label for="tnGen1NetsurfId">🆔 G1 Sponsor Netsurf ID</label>
+                <input type="text" id="tnGen1NetsurfId" class="game-input" placeholder="G1 की Netsurf ID" style="width:100%;margin:0;">
+              </div>
+            </div>
+            <div style="font-size:0.72rem;color:#1e40af;font-weight:700;margin-bottom:10px;">ℹ️ नियम: G1 स्पॉन्सर केवल आपकी अपलाइन चेन में से हो सकता है (Cross-Line या Downline G1 अनुमत नहीं है)।</div>
+
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:0.82rem;font-weight:800;">
+              <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+                <input type="checkbox" id="tnIsCabinetCheck"> 👑 Cabinet में भी शामिल करें
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+                <input type="checkbox" id="tnIsGenCheck" checked> 🌱 Generation में जोड़ें
+              </label>
+            </div>
+
+            <div>
+              <label for="tnInitialTarget">🎯 प्रारंभिक साइकिल टारगेट (₹ — वैकल्पिक):</label>
+              <input type="number" id="tnInitialTarget" class="game-input" min="0" step="500" placeholder="उदा. 10000" style="width:100%;margin:0;">
+            </div>
+          </div>
+
+          <button type="submit" id="btnSubmitTeamNetwork"
+            style="width:100%;padding:14px;font-size:1.05rem;font-weight:900;background:#0052cc;color:#ffffff;border:none;border-radius:10px;cursor:pointer;box-shadow:0 4px 14px rgba(0,82,204,0.35);">
+            🚀 टीम नेटवर्क व प्रोफ़ाइल में जोड़ें
+          </button>
+          <div style="text-align:center;margin-top:8px;font-size:0.75rem;color:#475569;font-weight:700;">
+            🔒 नया साथी जुड़ते ही उसकी आधिकारिक Profile + Share ID बनेगी और रेफरल में भी जुड़ेगी। पहले से जुड़ा नेटवर्क नहीं बदलेगा।
+          </div>
+        </form>
+      </div>
     </section>
 
     <!-- Live Saved Contacts Section (Searchable, Paginated 10/page, Edit & Delete) -->
@@ -1107,7 +1244,8 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261203_v706_drawer_backup"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261203_v98_btn_rename"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261215_v102_team_network"></script>
+  <script src="/js/team-network-engine.js?v=20261215_v7"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Unified Call Remark & Reminder Modal (High-Contrast Bold Black UI) -->

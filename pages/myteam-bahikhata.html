@@ -12,7 +12,7 @@
   </script>
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <meta name="theme-color" content="#b91c1c">
 
@@ -29,10 +29,10 @@
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://aarogyamindia.online/pages/myteam-bahikhata.html">
-  <meta property="og:title" content="📕 आरोग्यम डिजिटल बहीखाता — हिसाब पक्का • व्यापार सच्चा">
+  <meta property="og:title" content="📕 आरोग्यम डिजिटल बहीखाता — प्रोडक्ट बिल, प्रस्ताव व पासबुक">
   <meta property="og:description"
-    content="100% मुफ़्त डिजिटल बहीखाता: ग्राहकों की उधारी-जमा का हिसाब रखें, 1-क्लिक डिजिटल पासबुक शेयर करें और समय पर तकादा भेजें।">
-  <meta property="og:image" content="https://aarogyamindia.online/images/og/myteam-bahikhata-og.jpg">
+    content="अपना डिजिटल प्रोडक्ट प्रस्ताव, बिल, उपयोग की विधि और ऑनलाइन पासबुक एक क्लिक में देखें — Aarogyam India।">
+  <meta property="og:image" content="https://aarogyamindia.online/images/og/bahi-khata-welcome.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Aarogyam India Digital Bahi Khata">
@@ -40,10 +40,10 @@
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://aarogyamindia.online/pages/myteam-bahikhata.html">
-  <meta name="twitter:title" content="आरोग्यम बहीखाता — डिजिटल खाता-बुक">
+  <meta name="twitter:title" content="आरोग्यम बहीखाता — डिजिटल बिल, प्रस्ताव व पासबुक">
   <meta name="twitter:description"
-    content="100% मुफ़्त डिजिटल बहीखाता: उधारी-जमा हिसाब, ग्राहक लेज़र पासबुक और व्हाट्सऐप रिमाइंडर।">
-  <meta name="twitter:image" content="https://aarogyamindia.online/images/og/myteam-bahikhata-og.jpg">
+    content="अपना डिजिटल प्रोडक्ट प्रस्ताव, बिल और ऑनलाइन ग्राहक पासबुक देखें।">
+  <meta name="twitter:image" content="https://aarogyamindia.online/images/og/bahi-khata-welcome.jpg">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="/images/logo/fevicon.png">
@@ -73,13 +73,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Outfit:wght@600;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
 
   <!-- Universal Nav Drawer CSS & Home Revamp CSS -->
   <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261123_v703_final">
   <link rel="stylesheet" href="/css/home-revamp.css?v=20261125_v210">
-  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261123_v57_all_497_directs">
+  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261215_v105_universal_sharp">
   <script src="/js/team-security-guard.js?v=20261204_v82_universal_admin_bypass"></script>
 
   <script>
@@ -200,36 +200,47 @@
       <!-- Search & Filter Controls -->
       <div
         style="background:#ffffff; border-radius:12px; border:1px solid #e2e8f0; padding:12px; margin-bottom:12px; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
-        <div style="position:relative; margin-bottom:10px;">
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
           <input type="text" id="kbCustomerSearchInput" placeholder="🔍 ग्राहक का नाम या मोबाइल नंबर से खोजें..."
             oninput="window.AarogyamETailer.filterKhatabookList(this.value)"
-            style="width:100%; padding:10px 14px; background:#f8fafc; color:#0f172a; font-weight:800; font-size:0.92rem; border:1.5px solid #cbd5e1; border-radius:8px; outline:none; box-sizing:border-box;">
+            style="flex:1; min-width:0; padding:10px 14px; background:#f8fafc; color:#0f172a; font-weight:700; font-size:0.92rem; border:1.5px solid #cbd5e1; border-radius:8px; outline:none; box-sizing:border-box;">
+          <button type="button"
+            onclick="window.AarogyamKbPro ? window.AarogyamKbPro.loadKbEntriesFromSupabase(true) : (window.AarogyamETailer && window.AarogyamETailer.loadKbEntriesFromSupabase(true))"
+            style="padding:10px 12px; background:#eff6ff; color:#1d4ed8; border:1.5px solid #bfdbfe; border-radius:8px; font-size:0.78rem; font-weight:800; cursor:pointer; white-space:nowrap; flex-shrink:0;"
+            title="लाइव डेटा सिंक करें">🔄 सिंक</button>
         </div>
 
-        <!-- Filter Chips Row -->
+        <!-- Filter Chips Row + Sync Badge -->
         <div id="kbFilterChipsRow"
-          style="display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch;">
+          style="display:flex; gap:6px; overflow-x:auto; align-items:center; padding-bottom:4px; -webkit-overflow-scrolling:touch;">
           <button type="button" class="kb-chip-btn active" data-filter="all"
             onclick="window.AarogyamETailer.setKhatabookQuickFilter('all')"
-            style="padding:6px 14px; border-radius:20px; font-size:0.78rem; font-weight:900; cursor:pointer; border:1.5px solid #dc2626; background:#dc2626 !important; color:#ffffff !important; white-space:nowrap;">
+            style="padding:6px 14px; border-radius:20px; font-size:0.78rem; font-weight:800; cursor:pointer; border:1.5px solid #dc2626; background:#dc2626; color:#ffffff; white-space:nowrap;">
             👥 सभी ग्राहक
           </button>
           <button type="button" class="kb-chip-btn" data-filter="dues"
             onclick="window.AarogyamETailer.setKhatabookQuickFilter('dues')"
-            style="padding:6px 14px; border-radius:20px; font-size:0.78rem; font-weight:900; cursor:pointer; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; white-space:nowrap;">
+            style="padding:6px 14px; border-radius:20px; font-size:0.78rem; font-weight:800; cursor:pointer; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; white-space:nowrap;">
             🔴 बाकी उधारी
           </button>
           <button type="button" class="kb-chip-btn" data-filter="advance"
             onclick="window.AarogyamETailer.setKhatabookQuickFilter('advance')"
-            style="padding:6px 14px; border-radius:20px; font-size:0.78rem; font-weight:900; cursor:pointer; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; white-space:nowrap;">
+            style="padding:6px 14px; border-radius:20px; font-size:0.78rem; font-weight:800; cursor:pointer; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; white-space:nowrap;">
             🟢 जमा / एडवांस
           </button>
+          <button type="button" class="kb-chip-btn" data-filter="pending"
+            onclick="window.AarogyamETailer.setKhatabookQuickFilter('pending')"
+            style="padding:6px 14px; border-radius:20px; font-size:0.78rem; font-weight:800; cursor:pointer; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; white-space:nowrap;">
+            🟠 प्रस्तावित<span id="kbPendingFilterCount"></span>
+          </button>
+          <span id="kbSyncStatusChip"
+            style="margin-left:auto; font-size:0.70rem; font-weight:700; color:#475569; white-space:nowrap; padding-left:6px;">⚡ त्वरित लोड</span>
         </div>
       </div>
 
       <!-- Customer Cards List (Rendered dynamically by JS) -->
       <div id="kbCustomerList"
-        style="background:#ffffff; border-radius:12px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.04); min-height:140px; margin-bottom:20px;">
+        style="background:#ffffff; border-radius:12px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.04); margin-bottom:20px;">
         <!-- Populated dynamically via smart-etailer-engine.js?v=20261203_v94_restored_engine -->
       </div>
 
@@ -429,49 +440,51 @@
       onclick="if(event.target === this) { this.style.display='none'; }"
       style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:2000000000; align-items:center; justify-content:center; padding:12px;">
       <div
-        style="max-width:540px; width:100%; height:92vh; background:#ffffff; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 16px 40px rgba(0,0,0,0.4); font-family:inherit;">
+        style="max-width:540px; width:100%; height:88dvh; max-height:88dvh; background:#ffffff; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 16px 40px rgba(0,0,0,0.4); font-family:inherit;">
 
-        <!-- Top Royal Blue Header -->
-        <div
-          style="background:#0052cc; color:#ffffff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <button type="button" onclick="window.AarogyamETailer.closeCustomerLedgerModal()"
-              style="background:none; border:none; color:#ffffff; font-size:1.3rem; cursor:pointer; padding:0; display:flex; align-items:center;">←</button>
-            <div id="kbLedgerHeaderAvatar" class="kb-avatar-circle"
-              style="background:#ffffff; color:#0052cc; width:38px; height:38px; font-size:0.95rem;">
-              A
-            </div>
-            <div>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <strong id="kbLedgerHeaderName"
-                  style="font-size:1.05rem; color:#ffffff; font-weight:900;">Aarogyam</strong>
-                <span id="kbLedgerHeaderBadge"
-                  style="background:rgba(255,255,255,0.25); color:#ffffff; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:4px;">ग्राहक</span>
+        <!-- Top Royal Blue Header (Clean 2-Row KhataBook Layout) -->
+        <div style="background:#0052cc; color:#ffffff; padding:12px 14px; flex-shrink:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+              <button type="button" onclick="window.AarogyamETailer.closeCustomerLedgerModal()"
+                style="background:none; border:none; color:#ffffff; font-size:1.3rem; cursor:pointer; padding:0; display:flex; align-items:center; flex-shrink:0;">←</button>
+              <div id="kbLedgerHeaderAvatar" class="kb-avatar-circle"
+                style="background:#ffffff; color:#0052cc; width:36px; height:36px; font-size:0.92rem; flex-shrink:0;">
+                A
               </div>
-              <span id="kbLedgerHeaderSub" style="font-size:0.72rem; color:#bfdbfe;">सेटिंग्स देखें</span>
+              <div style="min-width:0; flex:1;">
+                <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                  <strong id="kbLedgerHeaderName"
+                    style="font-size:1.0rem; color:#ffffff; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Aarogyam</strong>
+                  <span id="kbLedgerHeaderBadge"
+                    style="background:rgba(255,255,255,0.22); color:#ffffff; font-size:0.66rem; font-weight:700; padding:2px 6px; border-radius:4px; flex-shrink:0;">ग्राहक</span>
+                </div>
+                <span id="kbLedgerHeaderSub" style="font-size:0.72rem; color:#dbeafe; font-weight:600; display:block;">सेटिंग्स देखें</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+              <button type="button" onclick="window.AarogyamETailer.callCurrentKbCustomer()"
+                style="background:rgba(255,255,255,0.22); border:none; color:#ffffff; width:34px; height:34px; border-radius:50%; font-size:0.95rem; cursor:pointer; display:flex; align-items:center; justify-content:center;"
+                title="कॉल करें">
+                📞
+              </button>
+              <button type="button"
+                onclick="document.getElementById('kbCustomerLedgerModal').style.display='none'; if(window.AarogyamETailer && window.AarogyamETailer.closeCustomerLedgerModal) window.AarogyamETailer.closeCustomerLedgerModal();"
+                ontouchend="document.getElementById('kbCustomerLedgerModal').style.display='none'; event.preventDefault();"
+                style="background:#dc2626 !important; border:none !important; color:#ffffff !important; font-size:1.1rem !important; font-weight:800 !important; width:34px !important; height:34px !important; border-radius:50% !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; line-height:1 !important; flex-shrink:0 !important;"
+                title="बंद करें (Close)">✕</button>
             </div>
           </div>
-          <button type="button"
-            onclick="document.getElementById('kbCustomerLedgerModal').style.display='none'; if(window.AarogyamETailer && window.AarogyamETailer.closeCustomerLedgerModal) window.AarogyamETailer.closeCustomerLedgerModal();"
-            ontouchend="document.getElementById('kbCustomerLedgerModal').style.display='none'; event.preventDefault();"
-            style="background:#dc2626 !important; border:none !important; color:#ffffff !important; font-size:1.3rem !important; font-weight:900 !important; width:38px !important; height:38px !important; border-radius:50% !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; line-height:1 !important; flex-shrink:0 !important; box-shadow:0 3px 10px rgba(220,38,38,0.5) !important;"
-            title="बंद करें (Close)">✕</button>
-
-          <div style="display:flex; align-items:center; gap:6px;">
+          <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.18);">
             <button type="button" onclick="window.AarogyamETailer.openEditPartyModal()"
-              style="background:rgba(255,255,255,0.2); border:none; color:#ffffff; padding:6px 10px; border-radius:6px; font-size:0.75rem; font-weight:900; cursor:pointer;"
+              style="background:#ffffff; border:none; color:#0052cc; padding:5px 11px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;"
               title="पार्टी एडिट करें">
               ✏️ एडिट
             </button>
             <button type="button" onclick="window.AarogyamETailer.deleteCurrentKbCustomer()"
-              style="background:rgba(239,68,68,0.3); border:1px solid rgba(239,68,68,0.6); color:#ffffff; padding:6px 10px; border-radius:6px; font-size:0.75rem; font-weight:900; cursor:pointer;"
+              style="background:#fee2e2; border:1px solid #fecaca; color:#b91c1c; padding:5px 11px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;"
               title="खाता डिलीट करें">
               🗑️ डिलीट
-            </button>
-            <button type="button" onclick="window.AarogyamETailer.callCurrentKbCustomer()"
-              style="background:rgba(255,255,255,0.2); border:none; color:#ffffff; width:34px; height:34px; border-radius:50%; font-size:1.0rem; cursor:pointer; display:flex; align-items:center; justify-content:center;"
-              title="कॉल करें">
-              📞
             </button>
           </div>
         </div>
@@ -532,93 +545,150 @@
 
 
     <!-- =============================================================
-       KHATABOOK PRO MODAL 3: लेन-देन एंट्री + इन-बिल्ट कैलकुलेटर
+       KHATABOOK PRO MODAL 3: लेन-देन एंट्री + प्रोडक्ट डिजिटल बिल + कैलकुलेटर
   ============================================================== -->
     <div class="game-modal-overlay" id="kbAddTxModal" onclick="if(event.target === this) { this.style.display='none'; }"
-      style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:2000000000; align-items:center; justify-content:center; padding:10px;">
+      style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:2000000000; align-items:center; justify-content:center; padding:10px; box-sizing:border-box;">
       <div
-        style="max-width:440px; width:100%; background:#ffffff; border-radius:16px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.4); font-family:inherit;">
+        style="max-width:460px; width:100%; max-height:88dvh; display:flex; flex-direction:column; background:#ffffff; border-radius:16px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.4); font-family:inherit;">
 
         <!-- Top Dynamic Header (Red for GAVE, Green for GOT) -->
         <div id="kbTxModalHeader"
-          style="background:#be123c; color:#ffffff; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-          <div style="display:flex; align-items:center; gap:10px;">
+          style="background:#be123c; color:#ffffff; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0;">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
             <button type="button"
               onclick="document.getElementById('kbAddTxModal').style.display='none'; if(window.AarogyamETailer && window.AarogyamETailer.closeAddTxModal) window.AarogyamETailer.closeAddTxModal();"
               ontouchend="document.getElementById('kbAddTxModal').style.display='none'; event.preventDefault();"
-              style="background:rgba(255,255,255,0.2); border:none; color:#ffffff; font-size:1.2rem; width:34px; height:34px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;">←</button>
-            <h3 id="kbTxModalTitle" style="margin:0; font-size:1.02rem; font-weight:900; color:#ffffff;">लेन-देन दर्ज
-              करें</h3>
+              style="background:rgba(255,255,255,0.2); border:none; color:#ffffff; font-size:1.2rem; width:34px; height:34px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">←</button>
+            <h3 id="kbTxModalTitle" style="margin:0; font-size:1.0rem; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">लेन-देन दर्ज करें</h3>
           </div>
           <button type="button"
             onclick="document.getElementById('kbAddTxModal').style.display='none'; if(window.AarogyamETailer && window.AarogyamETailer.closeAddTxModal) window.AarogyamETailer.closeAddTxModal();"
             ontouchend="document.getElementById('kbAddTxModal').style.display='none'; event.preventDefault();"
-            style="background:#dc2626 !important; border:none !important; color:#ffffff !important; font-size:1.25rem !important; font-weight:900 !important; width:36px !important; height:36px !important; border-radius:50% !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; line-height:1 !important; flex-shrink:0 !important; box-shadow:0 3px 10px rgba(220,38,38,0.5) !important;"
+            style="background:#dc2626 !important; border:none !important; color:#ffffff !important; font-size:1.2rem !important; font-weight:800 !important; width:36px !important; height:36px !important; border-radius:50% !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; line-height:1 !important; flex-shrink:0 !important; box-shadow:0 3px 10px rgba(220,38,38,0.5) !important;"
             title="बंद करें (Close)">✕</button>
         </div>
 
-        <!-- Form Inputs & Keypad -->
-        <div style="padding:14px 16px;">
+        <!-- Scrollable Form Body -->
+        <div style="padding:14px 16px; flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;">
 
-          <!-- Large Amount Box -->
-          <div
-            style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px 14px; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
-            <span style="font-size:1.8rem; font-weight:900; color:#0f172a;">₹</span>
-            <input type="text" id="kbTxAmountInput" value="500" readonly
-              style="font-size:1.8rem; font-weight:900; color:#0f172a; border:none; background:transparent; width:100%; outline:none;">
-          </div>
-
-          <!-- Details Input -->
-          <div style="margin-bottom:10px;">
-            <input type="text" id="kbTxDetailsInput" placeholder="डिटेल्स भरें (आइटम, बिल नं., मात्रा, आदि)"
-              style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.88rem; box-sizing:border-box; outline:none; background:#ffffff; color:#0f172a;">
-          </div>
-
-          <!-- Date & Due Date Row -->
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-            <div>
-              <label
-                style="font-size:0.72rem; color:#64748b; display:block; margin-bottom:3px; font-weight:700;">तारीख</label>
-              <input type="date" id="kbTxDateInput"
-                style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.84rem; box-sizing:border-box; outline:none; background:#ffffff; color:#0f172a;">
+          <!-- Large Editable Amount Box + Live Math Preview -->
+          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px 14px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:1.7rem; font-weight:800; color:#0f172a;">₹</span>
+              <input type="text" id="kbTxAmountInput" value="0" inputmode="decimal"
+                oninput="window.AarogyamKbPro && window.AarogyamKbPro.handleDirectAmountInput(this.value)"
+                placeholder="राशि या जोड़ लिखें (उदा. 2000-20%)"
+                style="font-size:1.65rem; font-weight:800; color:#0f172a; border:none; background:transparent; width:100%; outline:none;">
             </div>
-            <div>
-              <label style="font-size:0.72rem; color:#64748b; display:block; margin-bottom:3px; font-weight:700;">वादा
-                तारीख (वैकल्पिक)</label>
-              <input type="date" id="kbTxDueDateInput"
-                style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.84rem; box-sizing:border-box; outline:none; background:#ffffff; color:#0f172a;">
-            </div>
+            <div id="kbCalcLivePreview" style="display:none; font-size:0.78rem; font-weight:700; color:#2563eb; margin-top:4px; border-top:1px dashed #cbd5e1; padding-top:4px;"></div>
           </div>
 
-          <!-- Local Bill Attachment (Zero Server Load / Offline Local Storage) -->
-          <div style="background:#f1f5f9; border-radius:8px; padding:8px 10px; margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span style="font-size:0.76rem; font-weight:800; color:#334155;">📎 बिल जोड़ें (लोकल सुरक्षित):</span>
-              <div style="display:flex; gap:6px;">
-                <button type="button" onclick="document.getElementById('kbTxLocalFileInput').click()"
-                  style="background:#ffffff; color:#2563eb; border:1px solid #bfdbfe; border-radius:6px; padding:3px 8px; font-size:0.74rem; font-weight:800; cursor:pointer;">
-                  📷 फोटो / PDF
-                </button>
+          <!-- Digital Product Master Bill Toggle Button -->
+          <div style="margin-bottom:8px;">
+            <button type="button" onclick="window.AarogyamKbPro && window.AarogyamKbPro.toggleBillBuilderPanel()"
+              style="width:100%; display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:#eff6ff; color:#1d4ed8; border:1.5px solid #93c5fd; border-radius:9px; font-size:0.86rem; font-weight:800; cursor:pointer;">
+              <span>➕ Add Product</span>
+              <span style="font-size:0.74rem; color:#2563eb;">▼</span>
+            </button>
+          </div>
+
+          <!-- Collapsible Digital Product Master Bill Builder -->
+          <div id="kbBillBuilderPanel" style="display:none; background:#f8fafc; border:1.5px solid #93c5fd; border-radius:10px; padding:10px; margin-bottom:10px;">
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
+              <input type="text" id="kbProductSearchInput" placeholder="🔍 Search Netsurf Product (e.g. Biofit, Naturamore)..."
+                oninput="window.AarogyamKbPro && window.AarogyamKbPro.renderProductPickerList(this.value)"
+                style="flex:1; min-width:0; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.80rem; background:#ffffff; color:#0f172a; outline:none;">
+            </div>
+            <!-- Category Wise Filter Tabs -->
+            <div id="kbProductCategoryTabs" style="display:flex; gap:5px; overflow-x:auto; padding-bottom:4px; margin-bottom:6px; -webkit-overflow-scrolling:touch;"></div>
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
+              <span style="font-size:0.72rem; font-weight:700; color:#334155;">छूट (Discount %):</span>
+              <button type="button" onclick="window.AarogyamKbPro.applyGlobalBillDiscount(0)" style="padding:3px 8px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:0.72rem; font-weight:700; cursor:pointer;">0%</button>
+              <button type="button" onclick="window.AarogyamKbPro.applyGlobalBillDiscount(10)" style="padding:3px 8px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:0.72rem; font-weight:700; cursor:pointer;">10%</button>
+              <button type="button" onclick="window.AarogyamKbPro.applyGlobalBillDiscount(15)" style="padding:3px 8px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:0.72rem; font-weight:700; cursor:pointer;">15%</button>
+              <button type="button" onclick="window.AarogyamKbPro.applyGlobalBillDiscount(20)" style="padding:3px 8px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-size:0.72rem; font-weight:700; cursor:pointer;">20%</button>
+              <input type="number" id="kbBillGlobalDiscInput" min="0" max="100" value="0"
+                onchange="window.AarogyamKbPro.applyGlobalBillDiscount(this.value)"
+                style="width:48px; padding:3px 4px; border:1px solid #93c5fd; border-radius:6px; text-align:center; font-size:0.74rem; font-weight:700;" title="Custom Disc %">
+            </div>
+            <div id="kbProductPickerResults" style="max-height:220px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:8px; background:#ffffff;"></div>
+            <!-- Custom Item Quick Row -->
+            <div style="display:flex; gap:4px; align-items:center; margin-bottom:8px;">
+              <input type="text" id="kbCustomProdName" placeholder="अन्य उत्पाद (English Name)" style="flex:2; min-width:0; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.76rem; background:#ffffff;">
+              <input type="number" id="kbCustomProdMrp" placeholder="MRP ₹" style="width:66px; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.76rem; background:#ffffff;">
+              <input type="number" id="kbCustomProdQty" value="1" min="1" placeholder="Qty" style="width:44px; padding:6px 4px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.76rem; background:#ffffff; text-align:center;">
+              <button type="button" onclick="window.AarogyamKbPro.addCustomProductToBill()" style="padding:6px 9px; background:#0f172a; color:#ffffff; border:none; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer; white-space:nowrap;">+ अन्य</button>
+            </div>
+            <!-- Delivery / Packing Charge Row -->
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:7px 9px; margin-bottom:8px;">
+              <span style="font-size:0.74rem; font-weight:800; color:#0f172a;">🚚 डिलीवरी चार्ज (₹):</span>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <button type="button" onclick="window.AarogyamKbPro.setBillDeliveryCharge(0)" style="padding:3px 7px; border-radius:5px; border:1px solid #cbd5e1; background:#f8fafc; font-size:0.70rem; font-weight:700; cursor:pointer;">Free</button>
+                <button type="button" onclick="window.AarogyamKbPro.setBillDeliveryCharge(50)" style="padding:3px 7px; border-radius:5px; border:1px solid #cbd5e1; background:#f8fafc; font-size:0.70rem; font-weight:700; cursor:pointer;">₹50</button>
+                <button type="button" onclick="window.AarogyamKbPro.setBillDeliveryCharge(100)" style="padding:3px 7px; border-radius:5px; border:1px solid #cbd5e1; background:#f8fafc; font-size:0.70rem; font-weight:700; cursor:pointer;">₹100</button>
+                <input type="number" id="kbBillDeliveryInput" min="0" value="0" placeholder="0"
+                  oninput="window.AarogyamKbPro && window.AarogyamKbPro.syncBillTotalsToTxForm()"
+                  style="width:58px; padding:4px 6px; border:1px solid #93c5fd; border-radius:6px; text-align:center; font-size:0.76rem; font-weight:800;">
               </div>
             </div>
-            <input type="file" id="kbTxLocalFileInput" accept="image/*,.pdf" style="display:none;"
-              onchange="window.AarogyamETailer.handleKbLocalAttachment(this)">
-            <div id="kbTxAttachmentPreview" style="font-size:0.72rem; color:#64748b; font-style:italic;">
-              कोई बिल संलग्न नहीं है (डिवाइस में ही सुरक्षित रहेगा)
+            <!-- Selected Cart Items -->
+            <div id="kbBillCartMount"></div>
+          </div>
+
+          <!-- Partial / Full Payment Split Section (For GAVE Entries) -->
+          <div id="kbPaidNowSection" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:8px 10px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
+              <label for="kbTxPaidNowInput" style="font-size:0.76rem; font-weight:800; color:#0f172a;">💵 Paid Now (अभी प्राप्त ₹):</label>
+              <button type="button" onclick="window.AarogyamKbPro && window.AarogyamKbPro.fillFullPaidNow()"
+                style="padding:3px 9px; background:#16a34a; color:#ffffff; border:none; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">पूरा प्राप्त</button>
+            </div>
+            <input type="number" id="kbTxPaidNowInput" min="0" placeholder="0"
+              oninput="window.AarogyamKbPro && window.AarogyamKbPro.updatePartialPaymentPreview(this.value)"
+              style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.86rem; font-weight:700; background:#ffffff; color:#0f172a; box-sizing:border-box;">
+            <div id="kbBillSplitPreview" style="display:none; padding:6px 9px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.73rem; line-height:1.35; margin-top:6px;"></div>
+          </div>
+
+          <!-- Add Description / Remark Input -->
+          <div style="margin-bottom:8px;">
+            <input type="text" id="kbTxDetailsInput" placeholder="📝 Add Description / Remark (अलग से विवरण लिखें)"
+              oninput="this.dataset.autoBill='0'"
+              style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.86rem; box-sizing:border-box; outline:none; background:#ffffff; color:#0f172a;">
+          </div>
+
+          <!-- Date, Due Date & Clean Photo/PDF Row -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.70rem; color:#64748b; display:block; margin-bottom:2px; font-weight:700;">तारीख</label>
+              <input type="date" id="kbTxDateInput"
+                style="width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.82rem; box-sizing:border-box; outline:none; background:#ffffff; color:#0f172a;">
+            </div>
+            <div>
+              <label style="font-size:0.70rem; color:#64748b; display:block; margin-bottom:2px; font-weight:700;">वादा तारीख (वैकल्पिक)</label>
+              <input type="date" id="kbTxDueDateInput"
+                style="width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.82rem; box-sizing:border-box; outline:none; background:#ffffff; color:#0f172a;">
             </div>
           </div>
 
-          <!-- Big Save Button -->
-          <button type="button" id="kbBtnSaveTx" onclick="window.AarogyamETailer.saveKbTransaction()"
-            style="width:100%; padding:12px; background:#be123c; color:#ffffff; border:none; border-radius:8px; font-size:1.0rem; font-weight:900; cursor:pointer; margin-bottom:12px; box-shadow:0 3px 12px rgba(190,18,60,0.35);">
-            सेव करें
-          </button>
+          <!-- Compact Photo / PDF Attachment Button -->
+          <div style="margin-bottom:10px;">
+            <button type="button" onclick="document.getElementById('kbTxLocalFileInput').click()"
+              style="width:100%; padding:8px 10px; background:#f8fafc; color:#2563eb; border:1px dashed #93c5fd; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+              <span>📷</span> <span>Photo / PDF Add Kare</span>
+            </button>
+            <input type="file" id="kbTxLocalFileInput" accept="image/*,.pdf" style="display:none;"
+              onchange="window.AarogyamETailer.handleKbLocalAttachment(this)">
+            <div id="kbTxAttachmentPreview" style="font-size:0.72rem; color:#15803d; margin-top:4px;"></div>
+          </div>
 
-          <!-- In-Built Smart Calculator Keypad -->
+          <!-- Hidden legacy save ref kept safely for bridge compatibility -->
+          <button type="button" id="kbBtnSaveTx" style="display:none;" onclick="window.AarogyamKbPro.saveKbTransaction('confirmed')"></button>
+
+          <!-- In-Built Smart Calculator Keypad (Includes % + Live Math) -->
           <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; user-select:none;">
             <div class="kb-calc-btn action" onclick="window.AarogyamETailer.kbCalcPress('C')">C</div>
+            <div class="kb-calc-btn action" onclick="window.AarogyamETailer.kbCalcPress('%')">%</div>
             <div class="kb-calc-btn action" onclick="window.AarogyamETailer.kbCalcPress('M+')">M+</div>
-            <div class="kb-calc-btn action" onclick="window.AarogyamETailer.kbCalcPress('M-')">M-</div>
             <div class="kb-calc-btn action" onclick="window.AarogyamETailer.kbCalcPress('DEL')">⌫</div>
 
             <div class="kb-calc-btn" onclick="window.AarogyamETailer.kbCalcPress('7')">7</div>
@@ -644,6 +714,18 @@
           </div>
 
         </div>
+
+        <!-- Sticky Bottom 2-Button Action Footer (Always Visible — No Scrolling Needed) -->
+        <div style="padding:10px 14px; background:#ffffff; border-top:1.5px solid #cbd5e1; display:grid; grid-template-columns:1fr 1fr; gap:8px; flex-shrink:0;">
+          <button type="button" id="kbBtnSaveConfirmedFooter" onclick="window.AarogyamKbPro.saveKbTransaction('confirmed')"
+            style="padding:11px 8px; background:#be123c; color:#ffffff; border:none; border-radius:9px; font-size:0.86rem; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(190,18,60,0.28);">
+            📕 Add Bahi Khata
+          </button>
+          <button type="button" id="kbBtnSaveProposalFooter" onclick="window.AarogyamKbPro.saveKbTransaction('pending_approval')"
+            style="padding:11px 8px; background:#d97706; color:#ffffff; border:none; border-radius:9px; font-size:0.86rem; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(217,119,6,0.28);">
+            📩 Add Proposal
+          </button>
+        </div>
       </div>
     </div>
 
@@ -654,7 +736,7 @@
     <div class="game-modal-overlay" id="kbPublicPassbookModal"
       style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:1000000; align-items:center; justify-content:center; padding:8px; box-sizing:border-box;">
       <div
-        style="max-width:480px; width:100%; height:94vh; max-height:880px; background:#ffffff; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 16px 40px rgba(0,0,0,0.45); font-family:inherit; box-sizing:border-box; margin:auto;">
+        style="max-width:480px; width:100%; height:90dvh; max-height:88dvh; background:#ffffff; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 16px 40px rgba(0,0,0,0.45); font-family:inherit; box-sizing:border-box; margin:auto;">
 
         <!-- 1. Top Bar (Clean Bahi Khata & Call Support) -->
         <div
@@ -714,6 +796,9 @@
             <span style="font-size:1.6rem; flex-shrink:0;">📖</span>
           </div>
 
+          <!-- Featured Proposal / Digital Bill Highlight Card (Clickable Products + Legal Note + Advisor Info) -->
+          <div id="kbPassbookFeaturedBillSlot" style="margin-bottom:14px;"></div>
+
           <!-- 3. Transaction History Title & Date Range -->
           <div style="margin-bottom:10px;">
             <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:#111827; letter-spacing:-0.2px;">Transaction
@@ -747,8 +832,8 @@
           </div>
 
           <!-- 5. Exact 4-Column Khatabook Grid Table -->
-          <div style="border:1px solid #e5e7eb; border-radius:6px; overflow:hidden; margin-bottom:16px; width:100%;">
-            <table style="width:100%; border-collapse:collapse; font-size:0.84rem; table-layout:fixed;">
+          <div style="border:1px solid #e5e7eb; border-radius:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:16px; width:100%;">
+            <table style="width:100%; min-width:300px; border-collapse:collapse; font-size:0.84rem; table-layout:fixed;">
               <thead>
                 <tr style="background:#f9fafb;">
                   <th
@@ -1338,7 +1423,9 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261203_v706_drawer_backup"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261203_v98_btn_rename"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261215_v102_team_network"></script>
+  <script src="/js/khatabook-pro-engine.js?v=20261215_v7"></script>
+  <script src="/js/team-network-engine.js?v=20261215_v7"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->

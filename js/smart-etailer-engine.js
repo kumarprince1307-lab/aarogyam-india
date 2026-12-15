@@ -3527,7 +3527,7 @@
 
     if (cats.length > 0) {
       const typeFilters = cats.filter(c => ['customer', 'team', 'autoship', 'prospect', 'joined', 'active', 'core'].includes(c));
-      const statusFilters = cats.filter(c => ['pending', 'done'].includes(c));
+      const statusFilters = cats.filter(c => ['pending', 'done', 'no_target', 'target_pending'].includes(c));
       const dueFilters = cats.filter(c => c === 'dues');
       const sourceFilters = cats.filter(c => ['phonebook', 'company', 'netsurf', 'your_company', 'aarogyam_active', 'aarogyam_inactive'].includes(c));
       const customFilters = cats.filter(c => c.startsWith('custom_') || customList.includes(c));
@@ -3548,11 +3548,13 @@
           if (!matchType) return false;
         }
 
-        // Status matching (if pending or done is selected)
+        // Status matching (if pending, done, no_target, or target_pending is selected)
         if (statusFilters.length > 0) {
           const matchStatus = statusFilters.some(s => {
             if (s === 'pending') return !e.followup_done;
             if (s === 'done') return !!e.followup_done;
+            if (s === 'no_target') return !(Number(e.target_amount) > 0);
+            if (s === 'target_pending') return (Number(e.target_amount) > 0) && ((Number(e.achieved_amount) || 0) < Number(e.target_amount));
             return false;
           });
           if (!matchStatus) return false;
@@ -4343,15 +4345,33 @@ ${link}
     const modal = document.getElementById('radarTargetModal');
     if (!modal) return;
     const t = getRadarTargets();
+    const cloudSnap = window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getLatestSnapshot === 'function'
+      ? window.AarogyamTeamNetwork.getLatestSnapshot() : null;
+    const isFrozen = Boolean(cloudSnap && cloudSnap.self_target && cloudSnap.self_target.is_frozen);
+    const frozenMinTarget = isFrozen ? Math.max(Number(cloudSnap.self_target.self_target) || 0, Number(t.salesTarget) || 0) : 0;
+
     if (document.getElementById('radarStartDate')) document.getElementById('radarStartDate').value = t.startDate || '';
     if (document.getElementById('radarEndDate')) document.getElementById('radarEndDate').value = t.endDate || '';
-    if (document.getElementById('radarSalesTarget')) document.getElementById('radarSalesTarget').value = t.salesTarget || 200000;
+    if (document.getElementById('radarSalesTarget')) {
+      document.getElementById('radarSalesTarget').value = Math.max(Number(t.salesTarget) || 200000, frozenMinTarget);
+      document.getElementById('radarSalesTarget').setAttribute('data-frozen-min', String(frozenMinTarget));
+    }
     if (document.getElementById('radarSalesAchieved')) document.getElementById('radarSalesAchieved').value = t.salesAchieved || '';
     if (document.getElementById('radarTeamTarget')) document.getElementById('radarTeamTarget').value = t.teamTarget || 10;
     if (document.getElementById('radarCallTarget')) document.getElementById('radarCallTarget').value = t.callTarget || 100;
     if (document.getElementById('radarWaTarget')) document.getElementById('radarWaTarget').value = t.waTarget || 50;
     if (document.getElementById('radarSmsTarget')) document.getElementById('radarSmsTarget').value = t.smsTarget || 20;
     if (document.getElementById('radarKhataTarget')) document.getElementById('radarKhataTarget').value = t.khataTarget || 25000;
+    const freezeNote = document.getElementById('radarFreezeStatusNote');
+    const freezeChk = document.getElementById('radarConfirmFreezeCheck');
+    if (freezeNote) {
+      freezeNote.style.display = isFrozen ? 'block' : 'none';
+      freezeNote.textContent = `🔒 आपका लक्ष्य (₹${frozenMinTarget.toLocaleString('hi-IN')}) फ़्रीज़ है — आप केवल बढ़ा सकते हैं, कम नहीं कर सकते। Unfreeze केवल Admin कर सकते हैं।`;
+    }
+    if (freezeChk) {
+      freezeChk.checked = isFrozen;
+      freezeChk.disabled = isFrozen;
+    }
     modal.style.removeProperty('display');
     modal.style.setProperty('display', 'flex', 'important');
   }
@@ -4370,10 +4390,17 @@ ${link}
       const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
       return (!isNaN(n) && n > 0) ? n : def;
     };
+    const targetInput = document.getElementById('radarSalesTarget');
+    const frozenMin = Number(targetInput?.getAttribute('data-frozen-min') || 0) || 0;
+    const enteredTarget = cleanNum(targetInput?.value, 200000);
+    if (frozenMin > 0 && enteredTarget < frozenMin) {
+      alert(`🔒 आपका टारगेट ₹${frozenMin.toLocaleString('hi-IN')} पर फ़्रीज़ है! आप इसे कम नहीं कर सकते, केवल बढ़ा सकते हैं (Unfreeze केवल Admin कर सकते हैं)।`);
+      return;
+    }
     const updated = {
       startDate: document.getElementById('radarStartDate')?.value || '',
       endDate: document.getElementById('radarEndDate')?.value || '',
-      salesTarget: cleanNum(document.getElementById('radarSalesTarget')?.value, 200000),
+      salesTarget: enteredTarget,
       salesAchieved: cleanNum(document.getElementById('radarSalesAchieved')?.value, 0),
       teamTarget: cleanNum(document.getElementById('radarTeamTarget')?.value, 10),
       callTarget: cleanNum(document.getElementById('radarCallTarget')?.value, 100),
@@ -4382,6 +4409,10 @@ ${link}
       khataTarget: cleanNum(document.getElementById('radarKhataTarget')?.value, 25000)
     };
     saveRadarTargets(updated);
+    const confirmFreeze = Boolean(document.getElementById('radarConfirmFreezeCheck')?.checked);
+    if (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.syncOwnTargetToCloud === 'function') {
+      window.AarogyamTeamNetwork.syncOwnTargetToCloud(updated, confirmFreeze).catch(() => { });
+    }
     closeRadarTargetModal();
   }
 
@@ -4966,24 +4997,40 @@ ${link}
         const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
         return (!isNaN(n) && n > 0) ? n : def;
       };
-      const masterTarget = cleanNum(radarTargets.salesTarget, 200000);
+      const cloudSnap = window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getLatestSnapshot === 'function'
+        ? window.AarogyamTeamNetwork.getLatestSnapshot() : null;
+      const cloudTargetObj = (cloudSnap && cloudSnap.self_target) || {};
+      const cloudEffectiveTarget = Number(cloudTargetObj.effective_total_target) || 0;
+      const cloudDownlineTarget = Number(cloudTargetObj.downline_target_sum) || 0;
+      const cloudTeamAchieved = Number(cloudTargetObj.team_achieved_sum) || 0;
+
+      const hasManualTarget = Boolean(radarTargets && radarTargets.updatedAt && Number(radarTargets.salesTarget) > 0);
+      const localMasterVal = hasManualTarget ? cleanNum(radarTargets.salesTarget, 0) : 0;
+      const masterTarget = (localMasterVal > 0 || cloudEffectiveTarget > 0)
+        ? Math.max(localMasterVal, cloudEffectiveTarget)
+        : 200000;
       const manualAchieved = cleanNum(radarTargets.salesAchieved, 0);
 
-      // Contact deals & orders from diary
-      const contactAchieved = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
+      // Contact deals & orders from diary (strictly exclude side-diary entries to prevent double-counting)
+      const activeDiaryEntries = entries.filter(e => !e.is_side_diary);
+      const contactAchieved = activeDiaryEntries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
 
       // Autoship sales volume for current month
-      const autoshipItems = entries.filter(e => e.type === 'autoship' || e.is_autoship);
+      const autoshipItems = activeDiaryEntries.filter(e => e.type === 'autoship' || e.is_autoship);
       const autoshipCount = autoshipItems.length;
       const autoshipAchieved = autoshipItems.reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
 
       // Total core sales achievement (STRICTLY EXCLUDING KHATABOOK DUES RECOVERY)
-      const totalAchieved = manualAchieved + contactAchieved + autoshipAchieved;
+      const totalAchieved = manualAchieved + Math.max(contactAchieved + autoshipAchieved, cloudTeamAchieved);
       const overallPct = masterTarget > 0 ? Math.round((totalAchieved / masterTarget) * 100) : 0;
 
-      const allocatedTarget = entries.reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
-      const allocatedContactCount = entries.filter(e => Number(e.target_amount) > 0).length;
-      const perContactLiveSum = entries.reduce((acc, e) => acc + Math.max(Number(e.target_amount) || 0, Number(e.achieved_amount) || 0), 0);
+      const localAllocatedTarget = activeDiaryEntries.reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
+      const allocatedTarget = Math.max(localAllocatedTarget, cloudDownlineTarget);
+      const allocatedContactCount = Math.max(
+        activeDiaryEntries.filter(e => Number(e.target_amount) > 0).length,
+        Array.isArray(cloudSnap?.direct_children) ? cloudSnap.direct_children.filter(c => Number(c.effective_total_target) > 0).length : 0
+      );
+      const perContactLiveSum = activeDiaryEntries.reduce((acc, e) => acc + Math.max(Number(e.target_amount) || 0, Number(e.achieved_amount) || 0), 0);
       const liveTeamProgress = Math.max(allocatedTarget, totalAchieved, perContactLiveSum);
       const unallocatedGap = Math.max(0, masterTarget - liveTeamProgress);
       const remainingSalesGap = Math.max(0, masterTarget - totalAchieved);
@@ -5318,22 +5365,27 @@ ${link}
 
     if (!box) return;
 
-    // Live Consumer + Auto Shipping targets from diary (for Retail Week auto-fill option)
-    const consumerAutoshipTarget = entries
+    // Live Consumer + Auto Shipping targets from diary (for Retail Week auto-fill option, excluding side-diary)
+    const activeDiaryCalc = entries.filter(e => !e.is_side_diary);
+    const consumerAutoshipTarget = activeDiaryCalc
       .filter(e => e.type === 'customer' || e.type === 'autoship' || e.is_autoship)
       .reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
 
-    // Working Team (WT) automatically pulls total achieved turnover from AC Radar/Diary
+    // Working Team (WT) automatically pulls total achieved turnover from AC Radar/Diary + Cloud Team 2
     const radarTargets = getRadarTargets();
     const cleanNum = (val, def = 0) => {
       const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
       return (!isNaN(n) && n > 0) ? n : def;
     };
     const manualAch = cleanNum(radarTargets.salesAchieved, 0);
-    const contactAch = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
-    const autoAch = entries.filter(e => e.type === 'autoship' || e.is_autoship)
+    const contactAch = activeDiaryCalc.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
+    const autoAch = activeDiaryCalc.filter(e => e.type === 'autoship' || e.is_autoship)
       .reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
-    const workingTeamAutoAmt = manualAch + contactAch + autoAch;
+    const cloudSnapCalc = window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getLatestSnapshot === 'function'
+      ? window.AarogyamTeamNetwork.getLatestSnapshot() : null;
+    const cloudStCalc = (cloudSnapCalc && cloudSnapCalc.self_target) || {};
+    const cloudWtAch = Number(cloudStCalc.team2_achieved) || Number(cloudStCalc.team_achieved_sum) || 0;
+    const workingTeamAutoAmt = Math.max(manualAch + contactAch + autoAch, cloudWtAch);
 
     // Field expenses & extra field income from Cashflow
     const cfList = (typeof getLocalCashflow === 'function') ? getLocalCashflow() : [];
@@ -5349,6 +5401,12 @@ ${link}
     });
 
     const calcState = getIncomeCalcState(consumerAutoshipTarget);
+    if (!(Number(calcState.powerTeam) > 0) && Number(cloudStCalc.team1_achieved) > 0) {
+      calcState.powerTeam = Number(cloudStCalc.team1_achieved);
+    }
+    if (!(Number(calcState.genBiz) > 0) && (Number(cloudStCalc.gen_team_achieved) > 0 || Number(cloudStCalc.gen1_business_achieved) > 0)) {
+      calcState.genBiz = Math.max(Number(cloudStCalc.gen_team_achieved) || 0, Number(cloudStCalc.gen1_business_achieved) || 0);
+    }
     const metrics = computeNetsurfIncomeMetrics(calcState, workingTeamAutoAmt, allTotalExp, allTotalFieldIncome);
 
     // Avoid rebuilding input DOM if user is currently typing inside an input/select (allow button clicks like + Week / Remove)
@@ -8849,6 +8907,12 @@ ${link}
         saveLocalDiaryEntries(entries);
         syncDiaryToVaultAsync(entries);
         incrementTodayActionCount('call');
+        if (entry.type === 'team' && !entry.is_side_diary && window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.syncMemberRemarkToCloud === 'function') {
+          window.AarogyamTeamNetwork.syncMemberRemarkToCloud(entry.mobile, targetAmt, achievedAmt, targetStartDate, targetEndDate).catch(() => { });
+        }
+        if (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.syncOwnTargetToCloud === 'function') {
+          window.AarogyamTeamNetwork.syncOwnTargetToCloud(getRadarTargets(), false).catch(() => { });
+        }
       }
     } catch (err) {
       console.warn('saveCallRemark notice:', err);
@@ -10412,7 +10476,10 @@ ${link}
   }
 
   // Bidirectional Cloud Fetch: Load entries where user is Distributor OR Customer
-  async function loadKbEntriesFromSupabase() {
+  async function loadKbEntriesFromSupabase(forceCloud) {
+    if (window.AarogyamKbPro && typeof window.AarogyamKbPro.loadKbEntriesFromSupabase === 'function') {
+      return window.AarogyamKbPro.loadKbEntriesFromSupabase(forceCloud);
+    }
     const sbUrl = "https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/khatabook_entries";
     const sbKey = "sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU";
 
@@ -10504,7 +10571,6 @@ ${link}
     try {
       if (window.__AI_MYTEAM_FAKE_SESSION_BLOCKED) return;
       const myMob = getUserMobile();
-      try { if (myMob) sessionStorage.removeItem('AI_KB_SYNC_TS_' + myMob); } catch (_) { }
       if (!myMob || myMob.length !== 10) return;
 
       const isAdminMob = (myMob === '7974422572' || myMob === '7049294111');
@@ -10788,6 +10854,9 @@ ${link}
 
   // Render Khatabook Pro Main Dashboard View
   function renderKhatabookPro() {
+    if (window.AarogyamKbPro && typeof window.AarogyamKbPro.renderKhatabookPro === 'function') {
+      return window.AarogyamKbPro.renderKhatabookPro();
+    }
     const listEl = document.getElementById('kbCustomerList');
     const creditEl = document.getElementById('kbSummaryCredit');
     const debitEl = document.getElementById('kbSummaryDebit');
@@ -11135,6 +11204,9 @@ ${link}
 
   // Open Customer Detail / Ledger Passbook Modal
   function openCustomerLedger(mobile) {
+    if (window.AarogyamKbPro && typeof window.AarogyamKbPro.openCustomerLedger === 'function') {
+      return window.AarogyamKbPro.openCustomerLedger(mobile);
+    }
     const allEntries = getKbEntries();
     const customerEntries = allEntries.filter(e => e.customer_mobile === mobile);
     if (customerEntries.length === 0) return;
@@ -11262,6 +11334,9 @@ ${link}
 
   // Open Add Transaction Screen with Calculator
   function openAddTxModal(mode) {
+    if (window.AarogyamKbPro && typeof window.AarogyamKbPro.openAddTxModal === 'function') {
+      return window.AarogyamKbPro.openAddTxModal(mode);
+    }
     if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
       if (typeof window.openGuestLoginModal === 'function') {
         window.openGuestLoginModal(() => openAddTxModal(mode), { reason: 'लेन-देन (जमा / उधारी) जोड़ने के लिए कृपया अपना नाम व मोबाइल नंबर दर्ज करें।' });
@@ -11309,20 +11384,29 @@ ${link}
 
   // In-Built Smart Calculator Keypad Handler
   function kbCalcPress(key) {
+    if (window.AarogyamKbPro && typeof window.AarogyamKbPro.kbCalcPress === 'function') {
+      return window.AarogyamKbPro.kbCalcPress(key);
+    }
     const amtInput = document.getElementById('kbTxAmountInput');
     if (!amtInput) return;
+
+    const evalSafe = (expr) => {
+      const cleaned = String(expr || '0').replace(/[^0-9+\-*/.]/g, '').replace(/[+\-*/.]+$/, '');
+      return cleaned ? Number(Function('"use strict";return (' + cleaned + ')')()) || 0 : 0;
+    };
 
     if (key === 'C') {
       kbCalcExpr = '0';
     } else if (key === 'DEL') {
       kbCalcExpr = kbCalcExpr.length > 1 ? kbCalcExpr.slice(0, -1) : '0';
     } else if (key === 'M+') {
-      try { kbCalcMemory += eval(kbCalcExpr.replace(/[^0-9+\-*/.]/g, '')) || 0; } catch (_) { }
+      try { kbCalcMemory += evalSafe(kbCalcExpr); } catch (_) { }
     } else if (key === 'M-') {
-      try { kbCalcMemory -= eval(kbCalcExpr.replace(/[^0-9+\-*/.]/g, '')) || 0; } catch (_) { }
+      try { kbCalcMemory -= evalSafe(kbCalcExpr); } catch (_) { }
     } else if (key === '=') {
       try {
-        kbCalcExpr = String(Math.round(res * 100) / 100);
+        const evaluated = evalSafe(kbCalcExpr);
+        kbCalcExpr = String(Math.round(evaluated * 100) / 100);
       } catch (_) { }
     } else {
       if (kbCalcExpr === '0' && key !== '.') {
@@ -11387,6 +11471,9 @@ ${link}
 
   // Save Transaction
   function saveKbTransaction() {
+    if (window.AarogyamKbPro && typeof window.AarogyamKbPro.saveKbTransaction === 'function') {
+      return window.AarogyamKbPro.saveKbTransaction();
+    }
     if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
       if (typeof window.openGuestLoginModal === 'function') {
         window.openGuestLoginModal(() => saveKbTransaction(), { reason: 'लेन-देन सेव करने के लिए कृपया अपना नाम व मोबाइल नंबर दर्ज करें।' });
@@ -11490,6 +11577,9 @@ ${link}
   }
 
   function sendKbWhatsAppReminderForCustomer(mobile, recentTx) {
+    if (window.AarogyamKbPro && typeof window.AarogyamKbPro.sendKbWhatsAppReminderForCustomer === 'function') {
+      return window.AarogyamKbPro.sendKbWhatsAppReminderForCustomer(mobile, recentTx);
+    }
     const allEntries = getKbEntries();
     const customerEntries = allEntries.filter(e => e.customer_mobile === mobile);
     if (customerEntries.length === 0) return;
@@ -11669,6 +11759,9 @@ ${link}
 
   function renderPassbookModalWithEntries(entries) {
     if (!entries || entries.length === 0) return;
+    if (window.AarogyamKbPro && typeof window.AarogyamKbPro.renderPassbookModalWithEntries === 'function') {
+      return window.AarogyamKbPro.renderPassbookModalWithEntries(entries);
+    }
     const first = entries[0];
     const distNameEl = document.getElementById('kbPassbookDistributorName');
     const distDetEl = document.getElementById('kbPassbookDistributorDetails');
@@ -12312,6 +12405,18 @@ ${link}
     whatsappPassbookSupport: whatsappPassbookSupport,
     downloadPassbookPdf: downloadPassbookPdf,
     openCashbookModal: openCashbookModal,
+    _kbGetEntries: getKbEntries,
+    _kbSaveEntries: saveKbEntries,
+    _kbGetActiveCustomer: () => activeKbCustomer,
+    _kbSetActiveCustomer: (c) => { activeKbCustomer = c; },
+    _kbGetActiveTxMode: () => activeKbTxMode,
+    _kbSetActiveTxMode: (m) => { activeKbTxMode = m; },
+    _kbGetUserMobile: getUserMobile,
+    _kbGetUserName: getUserDisplayName,
+    _kbGetShareId: getAppUserShareId,
+    _kbGenCode: generateShortCode,
+    _kbGenUUID: generateKbUUID,
+    _kbShowToast: showToast,
 
     handleVcfFileImport: handleVcfFileImport,
     render8LevelLockGrid: render8LevelLockGrid,
@@ -13340,6 +13445,11 @@ ${link}
   // -------------------------------------------------------------
   async function initEngine() {
     loadLocalVault();
+    try {
+      if (document.getElementById('kbCustomerList') || document.getElementById('tab-diary-ledger')) {
+        renderKhatabookPro();
+      }
+    } catch (_) { }
     // Comprehensive Auto-Purge of Legacy Test / Dummy Seeds across ALL localStorage keys
     try {
       for (let i = localStorage.length - 1; i >= 0; i--) {

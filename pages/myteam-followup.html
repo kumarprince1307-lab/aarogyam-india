@@ -11,7 +11,7 @@
     gtag('config', 'G-2BWPJVQWPK');
   </script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <meta name="theme-color" content="#15803d">
 
@@ -71,13 +71,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Outfit:wght@600;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
 
   <!-- Universal Nav Drawer CSS & Home Revamp CSS -->
   <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261123_v703_final">
   <link rel="stylesheet" href="/css/home-revamp.css?v=20261125_v210">
-  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261123_v57_all_497_directs">
+  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261215_v105_universal_sharp">
   <script src="/js/team-security-guard.js?v=20261204_v82_universal_admin_bypass"></script>
 
   <script>
@@ -554,6 +554,8 @@
               <option value="active">3️⃣ सक्रिय फील्ड साथी</option>
               <option value="core">4️⃣ कोर लीडर (Core)</option>
               <option value="dues">💳 बकाया / उधारी वाले (Dues)</option>
+              <option value="no_target">🎯 बिना टारगेट वाले (Target Not Set)</option>
+              <option value="target_pending">⏳ लक्ष्य अधूरा वाले (Target Unachieved)</option>
             </select>
           </div>
 
@@ -605,6 +607,16 @@
               data-color="#c2410c" data-border="#fdba74"
               style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#fff7ed; color:#c2410c; border:1.5px solid #fdba74; cursor:pointer;">🎁
               ऑटो कंज्यूमर</button>
+            <button type="button" class="fu-quick-pill" data-filter="no_target"
+              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('no_target')" data-bg="#fef2f2"
+              data-color="#b91c1c" data-border="#fca5a5"
+              style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#fef2f2; color:#b91c1c; border:1.5px solid #fca5a5; cursor:pointer;">🎯
+              बिना टारगेट</button>
+            <button type="button" class="fu-quick-pill" data-filter="target_pending"
+              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('target_pending')" data-bg="#fffbeb"
+              data-color="#92400e" data-border="#fcd34d"
+              style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#fffbeb; color:#92400e; border:1.5px solid #fcd34d; cursor:pointer;">⏳
+              लक्ष्य अधूरा</button>
           </div>
           <!-- Hidden fallback elements for full backward compatibility -->
           <input type="hidden" id="fuFilterSubject" value="all">
@@ -1236,7 +1248,8 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261203_v706_drawer_backup"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261204_v99_dynamic_catalog"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261215_v102_team_network"></script>
+  <script src="/js/team-network-engine.js?v=20261215_v7"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->
