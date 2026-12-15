@@ -3150,11 +3150,16 @@
     const foundSub = subItems.find(i => i.id === subItemId) || subItems[0] || {};
     const netsurfIdVal = (document.getElementById('diaryInputNetsurfId')?.value || '').trim();
     const customFilterVal = (document.getElementById('diaryEntryCustomFilter')?.value || '').trim();
+    const retailTargetInputEl = document.getElementById('diaryConsumerRetailTarget');
+    const retailTargetEntered = Math.max(0, Number(String(retailTargetInputEl?.value || '').replace(/[^0-9.]/g, '')) || 0);
 
     // 1. Get entries and check if already exists to prevent duplicate entries
     const entries = getLocalDiaryEntries();
     const existingIdx = entries.findIndex(x => sanitize10DigitMobile(x.mobile) === mobile);
     const isUpdate = (existingIdx !== -1);
+    const resolvedTargetAmount = retailTargetEntered > 0
+      ? retailTargetEntered
+      : (isUpdate ? (Number(entries[existingIdx]?.target_amount) || 0) : 0);
 
     const teamAiId = (finalType === 'team')
       ? ((isUpdate && entries[existingIdx]?.aarogyam_id) || ('AI' + mobile.slice(-6)))
@@ -3171,6 +3176,8 @@
       aiid: teamAiId,
       netsurf_id: netsurfIdVal,
       need: finalNeed,
+      target_amount: resolvedTargetAmount,
+      target_category: finalType === 'team' ? 'team_prospect' : 'consumer_retail',
       custom_filter: customFilterVal || (finalType === 'team' ? (netsurfIdVal ? 'company' : 'aarogyam_active') : ''),
       sub_item_id: subItemId,
       sub_item_title: foundSub.title || currentDiarySubItemTitle || '',
@@ -3249,9 +3256,15 @@
           crop_name: cropNameVal,
           crop_problem: cropProblemVal,
           netsurf_id: netsurfIdVal,
+          retail_target: finalType !== 'team' ? resolvedTargetAmount : 0,
           timestamp: new Date().toISOString()
         }
       };
+
+      if (retailTargetInputEl) retailTargetInputEl.value = '';
+      if (finalType !== 'team' && retailTargetEntered > 0 && window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.syncOwnTargetToCloud === 'function') {
+        setTimeout(() => { window.AarogyamTeamNetwork.syncOwnTargetToCloud(getRadarTargets(), false).catch(() => { }); }, 350);
+      }
 
       // Method 1: SDK client insert
       if (window.supabase && typeof window.supabase.createClient === 'function') {
@@ -4295,13 +4308,13 @@ ${link}
       const def = {
         startDate: `${yr}-${mo}-01`,
         endDate: `${yr}-${mo}-${String(lastDay).padStart(2, '0')}`,
-        salesTarget: 200000,
+        salesTarget: 0,
         salesAchieved: 0,
-        teamTarget: 10,
-        callTarget: 100,
-        waTarget: 50,
-        smsTarget: 20,
-        khataTarget: 25000
+        teamTarget: 0,
+        callTarget: 0,
+        waTarget: 0,
+        smsTarget: 0,
+        khataTarget: 0
       };
       const scopedKey = getScopedDiaryKey('SMART_ETAILER_RADAR_TARGETS');
       let saved = JSON.parse(localStorage.getItem(scopedKey) || 'null');
@@ -4316,13 +4329,13 @@ ${link}
       return {
         startDate: '',
         endDate: '',
-        salesTarget: 200000,
+        salesTarget: 0,
         salesAchieved: 0,
-        teamTarget: 10,
-        callTarget: 100,
-        waTarget: 50,
-        smsTarget: 20,
-        khataTarget: 25000
+        teamTarget: 0,
+        callTarget: 0,
+        waTarget: 0,
+        smsTarget: 0,
+        khataTarget: 0
       };
     }
   }
@@ -4353,15 +4366,16 @@ ${link}
     if (document.getElementById('radarStartDate')) document.getElementById('radarStartDate').value = t.startDate || '';
     if (document.getElementById('radarEndDate')) document.getElementById('radarEndDate').value = t.endDate || '';
     if (document.getElementById('radarSalesTarget')) {
-      document.getElementById('radarSalesTarget').value = Math.max(Number(t.salesTarget) || 200000, frozenMinTarget);
+      const targetVal = Math.max(Number(t.salesTarget) || 0, frozenMinTarget);
+      document.getElementById('radarSalesTarget').value = targetVal > 0 ? targetVal : '';
       document.getElementById('radarSalesTarget').setAttribute('data-frozen-min', String(frozenMinTarget));
     }
     if (document.getElementById('radarSalesAchieved')) document.getElementById('radarSalesAchieved').value = t.salesAchieved || '';
-    if (document.getElementById('radarTeamTarget')) document.getElementById('radarTeamTarget').value = t.teamTarget || 10;
-    if (document.getElementById('radarCallTarget')) document.getElementById('radarCallTarget').value = t.callTarget || 100;
-    if (document.getElementById('radarWaTarget')) document.getElementById('radarWaTarget').value = t.waTarget || 50;
-    if (document.getElementById('radarSmsTarget')) document.getElementById('radarSmsTarget').value = t.smsTarget || 20;
-    if (document.getElementById('radarKhataTarget')) document.getElementById('radarKhataTarget').value = t.khataTarget || 25000;
+    if (document.getElementById('radarTeamTarget')) document.getElementById('radarTeamTarget').value = t.teamTarget || '';
+    if (document.getElementById('radarCallTarget')) document.getElementById('radarCallTarget').value = t.callTarget || '';
+    if (document.getElementById('radarWaTarget')) document.getElementById('radarWaTarget').value = t.waTarget || '';
+    if (document.getElementById('radarSmsTarget')) document.getElementById('radarSmsTarget').value = t.smsTarget || '';
+    if (document.getElementById('radarKhataTarget')) document.getElementById('radarKhataTarget').value = t.khataTarget || '';
     const freezeNote = document.getElementById('radarFreezeStatusNote');
     const freezeChk = document.getElementById('radarConfirmFreezeCheck');
     if (freezeNote) {
@@ -4392,7 +4406,7 @@ ${link}
     };
     const targetInput = document.getElementById('radarSalesTarget');
     const frozenMin = Number(targetInput?.getAttribute('data-frozen-min') || 0) || 0;
-    const enteredTarget = cleanNum(targetInput?.value, 200000);
+    const enteredTarget = cleanNum(targetInput?.value, 0);
     if (frozenMin > 0 && enteredTarget < frozenMin) {
       alert(`🔒 आपका टारगेट ₹${frozenMin.toLocaleString('hi-IN')} पर फ़्रीज़ है! आप इसे कम नहीं कर सकते, केवल बढ़ा सकते हैं (Unfreeze केवल Admin कर सकते हैं)।`);
       return;
@@ -4402,11 +4416,11 @@ ${link}
       endDate: document.getElementById('radarEndDate')?.value || '',
       salesTarget: enteredTarget,
       salesAchieved: cleanNum(document.getElementById('radarSalesAchieved')?.value, 0),
-      teamTarget: cleanNum(document.getElementById('radarTeamTarget')?.value, 10),
-      callTarget: cleanNum(document.getElementById('radarCallTarget')?.value, 100),
-      waTarget: cleanNum(document.getElementById('radarWaTarget')?.value, 50),
-      smsTarget: cleanNum(document.getElementById('radarSmsTarget')?.value, 20),
-      khataTarget: cleanNum(document.getElementById('radarKhataTarget')?.value, 25000)
+      teamTarget: cleanNum(document.getElementById('radarTeamTarget')?.value, 0),
+      callTarget: cleanNum(document.getElementById('radarCallTarget')?.value, 0),
+      waTarget: cleanNum(document.getElementById('radarWaTarget')?.value, 0),
+      smsTarget: cleanNum(document.getElementById('radarSmsTarget')?.value, 0),
+      khataTarget: cleanNum(document.getElementById('radarKhataTarget')?.value, 0)
     };
     saveRadarTargets(updated);
     const confirmFreeze = Boolean(document.getElementById('radarConfirmFreezeCheck')?.checked);
@@ -5008,7 +5022,7 @@ ${link}
       const localMasterVal = hasManualTarget ? cleanNum(radarTargets.salesTarget, 0) : 0;
       const masterTarget = (localMasterVal > 0 || cloudEffectiveTarget > 0)
         ? Math.max(localMasterVal, cloudEffectiveTarget)
-        : 200000;
+        : 0;
       const manualAchieved = cleanNum(radarTargets.salesAchieved, 0);
 
       // Contact deals & orders from diary (strictly exclude side-diary entries to prevent double-counting)
@@ -5126,10 +5140,14 @@ ${link}
       const todayWa = (counts.date === todayKey) ? Number(counts.wa || 0) : 0;
       const teamJoins = joinedCount + activeCount;
 
-      const teamPct = Math.min(200, Math.round((teamJoins / (cleanNum(radarTargets.teamTarget, 10) || 1)) * 100));
-      const callPct = Math.min(200, Math.round((todayCalls / (cleanNum(radarTargets.callTarget, 100) || 1)) * 100));
-      const waPct = Math.min(200, Math.round((todayWa / (cleanNum(radarTargets.waTarget, 50) || 1)) * 100));
-      const khataPct = Math.min(200, Math.round((totalKbGot / (cleanNum(radarTargets.khataTarget, 25000) || 1)) * 100));
+      const tTeam = cleanNum(radarTargets.teamTarget, 0);
+      const tCall = cleanNum(radarTargets.callTarget, 0);
+      const tWa = cleanNum(radarTargets.waTarget, 0);
+      const tKhata = cleanNum(radarTargets.khataTarget, 0);
+      const teamPct = tTeam > 0 ? Math.min(200, Math.round((teamJoins / tTeam) * 100)) : 0;
+      const callPct = tCall > 0 ? Math.min(200, Math.round((todayCalls / tCall) * 100)) : 0;
+      const waPct = tWa > 0 ? Math.min(200, Math.round((todayWa / tWa) * 100)) : 0;
+      const khataPct = tKhata > 0 ? Math.min(200, Math.round((totalKbGot / tKhata) * 100)) : 0;
 
       const formatTargetK = (amt) => {
         const n = Number(amt) || 0;
@@ -8106,17 +8124,33 @@ ${link}
         ? customInputVal
         : (matchedSaved && matchedSaved.text ? matchedSaved.text : (customInputVal || 'आपकी फसल की सुरक्षा, अधिक फुटाव और पैदावार बढ़ाने हेतु प्रमाणित जैविक समाधान:'));
 
-      if (coreText.includes('{name}') || coreText.includes('{link}')) {
-        // Template support if user typed custom placeholders
+      const tgtNum = Number(target.target_amount) || 0;
+      const achNum = Number(target.achieved_amount) || 0;
+      const remNum = Math.max(0, tgtNum - achNum);
+      const lastRemTxt = (Array.isArray(target.activity_log) && target.activity_log[0]?.remark) ? String(target.activity_log[0].remark) : '';
+      const roleSummary = tgtNum > 0
+        ? (target.type === 'team'
+          ? `\n🎯 आपका टीम टारगेट: ₹${tgtNum.toLocaleString('hi-IN')} | अचीव: ₹${achNum.toLocaleString('hi-IN')} | बाकी: ₹${remNum.toLocaleString('hi-IN')}`
+          : `\n🛍️ आपका रीटेल लक्ष्य: ₹${tgtNum.toLocaleString('hi-IN')} | प्राप्त: ₹${achNum.toLocaleString('hi-IN')} | बाकी: ₹${remNum.toLocaleString('hi-IN')}`)
+        : '';
+      const remarkNote = lastRemTxt ? `\n📝 पिछली चर्चा: ${lastRemTxt}` : '';
+
+      if (coreText.includes('{name}') || coreText.includes('{link}') || coreText.includes('{target}')) {
+        // Template support with per-person individualized target/achieved/remark replacement
         msg = coreText
           .replace(/\{name\}/g, target.name || 'किसान साथी')
           .replace(/\{mobile\}/g, target.mobile || '')
+          .replace(/\{target\}/g, '₹' + tgtNum.toLocaleString('hi-IN'))
+          .replace(/\{achieved\}/g, '₹' + achNum.toLocaleString('hi-IN'))
+          .replace(/\{remaining\}/g, '₹' + remNum.toLocaleString('hi-IN'))
+          .replace(/\{remark\}/g, lastRemTxt || '')
+          .replace(/\{need\}/g, target.need || '')
           .replace(/\{link\}/g, finalLink)
           .replace(/\{sender_name\}/g, sName || 'आरोग्यम साथी')
           .replace(/\{sender_mobile\}/g, sMob || '');
       } else {
-        // Clean simple format: greeting at top, fixed homepage referral link and sender at bottom
-        msg = `नमस्ते ${target.name || 'किसान साथी'} जी! 🙏\n${coreText}\n\n${finalLink}\n\n${senderLine}`;
+        // Clean individualized format: different greeting, target/retail status & remark per user
+        msg = `नमस्ते ${target.name || 'किसान साथी'} जी! 🙏\n${coreText}${roleSummary}${remarkNote}\n\n${finalLink}\n\n${senderLine}`;
       }
     } else if (mainSubj === 'company_plan' || mainSubj === 'business_plan') {
       if (subItemId === 'cp_appeal') {
@@ -12276,7 +12310,7 @@ ${link}
       const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
       return (!isNaN(n) && n > 0) ? n : def;
     };
-    const masterTarget = cleanNum(radarTargets.salesTarget, 200000);
+    const masterTarget = cleanNum(radarTargets.salesTarget, 0);
     const contactAchieved = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
     const manualAchieved = cleanNum(radarTargets.salesAchieved, 0);
     const autoshipItems = entries.filter(e => e.type === 'autoship' || e.is_autoship);

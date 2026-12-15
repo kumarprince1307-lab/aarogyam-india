@@ -43,6 +43,12 @@
   let acOpenStrips = new Set(['tree']); // Show Panel 1 (Tree & Binary Tree) open by default, 2-6 neatly collapsed!
   let activeFyQuarter = ''; // Q1 | Q2 | Q3 | Q4
   let slotPreviewTimer = null;
+  let acQueueOpen = false;
+  let acQueueMode = 'whatsapp'; // 'whatsapp' | 'sms'
+  let acQueueFilter = 'no_target'; // 'no_target' | 'pending' | 'team_all' | 'survey_retail'
+  let acQueueIdx = 0;
+  let acQueueSentCount = 0;
+  let acQueueCustomNote = '';
 
   // 5-Color Node Status Helper (Red / Orange / Blue / Green / Black) + Mini SVG Watch Ring
   function getNodeStatusMeta(n) {
@@ -1098,9 +1104,11 @@
           <strong style="font-size:0.92rem;color:#0f172a;">🌳 टीम नेटवर्क स्ट्रक्चर (L1: ${children.length} • 👑 ${cabinetMembers.length})</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             ${activeTreeViewMode === 'tree' && children.some(c => Number(c.direct_children_count) > 0) ? `<button type="button" onclick="window.AarogyamTeamNetwork.toggleExpandAllLevel2()" style="background:#0052cc;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:0.74rem;cursor:pointer;">🌳 सभी L2 खोलें/बंद करें</button>` : ''}
-            <button type="button" onclick="window.location.href='/pages/myteam-followup.html'" style="background:#25d366;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:900;font-size:0.74rem;cursor:pointer;">📢 All Team Message</button>
+            <button type="button" onclick="window.AarogyamTeamNetwork.toggleAcQueuePanel()" style="background:${acQueueOpen ? '#6d28d9' : '#16a34a'};color:#fff;border:none;padding:6px 11px;border-radius:8px;font-weight:900;font-size:0.74rem;cursor:pointer;">⚡ कतार रिमाइंडर (Next ➔ Next)</button>
+            <button type="button" onclick="window.location.href='/pages/myteam-followup.html'" style="background:#0f172a;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:0.74rem;cursor:pointer;">📢 Followup Hub</button>
           </div>
         </div>
+        <div id="acQueueReminderMount" style="display:${acQueueOpen ? 'block' : 'none'};margin-bottom:10px;"></div>
 
         <!-- 4 MLM View Mode Tabs (Responsive 2x2 mobile / 4-col desktop) -->
         <div class="tn-mode-tabs" style="margin-bottom:8px;background:#f1f5f9;padding:4px;border-radius:10px;border:1.5px solid #cbd5e1;">
@@ -1225,6 +1233,7 @@
     renderG1Table(g1List);
     renderTurnoverTable(children);
     autoExpandLevel2IfSmall(children);
+    if (acQueueOpen) renderAcQueuePanel();
   }
 
   async function autoExpandLevel2IfSmall(children) {
@@ -2517,6 +2526,253 @@
     toast('🔒 आपका टारगेट Confirm व Freeze हो गया!', 'success');
   }
 
+  function getAcQueueItems() {
+    const items = [];
+    const seen = new Set();
+    const myMob = getUserMobile();
+    const teamCandidates = [];
+    if (latestSnapshot && Array.isArray(latestSnapshot.direct_children)) {
+      teamCandidates.push(...latestSnapshot.direct_children);
+    }
+    treeCacheByParent.forEach(arr => {
+      if (Array.isArray(arr)) teamCandidates.push(...arr);
+    });
+    if (Array.isArray(allDescendantsCache)) {
+      teamCandidates.push(...allDescendantsCache);
+    }
+    teamCandidates.forEach(m => {
+      const mob = cleanMob10(m.member_mobile);
+      if (mob.length !== 10 || mob === myMob || seen.has('T_' + mob)) return;
+      seen.add('T_' + mob);
+      const tgt = Number(m.effective_total_target) || 0;
+      const prop = Number(m.assigned_by_upline_target) || 0;
+      const ach = (Number(m.self_achieved) || 0) + (Number(m.consumer_achieved) || 0) + (Number(m.team_achieved_sum) || 0);
+      items.push({
+        kind: 'team',
+        mobile: mob,
+        name: m.member_name || ('साथी ' + mob.slice(-4)),
+        cid: m.company_distributor_id || '',
+        side: m.team_side === 'team_2' ? 'Team 2 (Working)' : 'Team 1 (Power)',
+        target: tgt || prop,
+        realTarget: tgt,
+        proposedTarget: prop,
+        achieved: ach,
+        remaining: Math.max(0, (tgt || prop) - ach),
+        need: 'Team Business',
+        lastRemark: ''
+      });
+    });
+
+    const diaryEntries = getDiaryEntriesLocal().filter(e => !e.is_side_diary);
+    diaryEntries.forEach(d => {
+      const mob = cleanMob10(d.mobile);
+      if (mob.length !== 10 || mob === myMob) return;
+      if (d.type === 'team') return; // Joined/prospect team stays separate from Consumer Retail survey
+      if (seen.has('S_' + mob)) return;
+      seen.add('S_' + mob);
+      const tgt = Number(d.target_amount) || 0;
+      const ach = Number(d.achieved_amount) || 0;
+      const logs = Array.isArray(d.activity_log) ? d.activity_log : [];
+      items.push({
+        kind: 'survey',
+        mobile: mob,
+        name: d.name || ('ग्राहक ' + mob.slice(-4)),
+        cid: '',
+        side: d.is_autoship ? 'Auto Consumer (AC)' : 'Consumer Retail',
+        target: tgt,
+        realTarget: tgt,
+        proposedTarget: 0,
+        achieved: ach,
+        remaining: Math.max(0, tgt - ach),
+        need: d.sub_item_title || d.need || 'जैविक उत्पाद / रीटेल',
+        lastRemark: (logs[0] && logs[0].remark) ? String(logs[0].remark) : ''
+      });
+    });
+
+    if (acQueueFilter === 'no_target') {
+      return items.filter(x => x.target <= 0);
+    }
+    if (acQueueFilter === 'pending') {
+      return items.filter(x => x.target > 0 && x.achieved < x.target);
+    }
+    if (acQueueFilter === 'survey_retail') {
+      return items.filter(x => x.kind === 'survey');
+    }
+    return items.filter(x => x.kind === 'team');
+  }
+
+  function buildAcQueuePersonalMessage(item, mode, extraNote) {
+    const leaderName = getUserDisplayName();
+    const leaderMob = getUserMobile();
+    const shareId = getUserShareId();
+    const note = String(extraNote || '').trim();
+    const firstNm = item.name || 'साथी';
+
+    if (mode === 'sms') {
+      if (item.kind === 'survey') {
+        const tgtPart = item.target > 0
+          ? `Retail Target Rs.${item.target}, Achieved Rs.${item.achieved}, Baki Rs.${item.remaining}.`
+          : `Kripya apna ${item.need} order/retail update batayein.`;
+        return `Namaste ${firstNm} ji! ${tgtPart}${note ? ' ' + note : ''} - ${leaderName} (${leaderMob})`;
+      }
+      const teamPart = item.target > 0
+        ? `Team Target Rs.${item.target}, Achieved Rs.${item.achieved}, Baki Rs.${item.remaining}.`
+        : `Kripya is cycle ka apna target Confirm karein.`;
+      return `Namaste ${firstNm} ji (${item.cid || 'Team'})! ${teamPart}${note ? ' ' + note : ''} - ${leaderName}`;
+    }
+
+    if (item.kind === 'survey') {
+      const link = shareId ? `https://aarogyamindia.online/?share_id=${encodeURIComponent(shareId)}` : 'https://aarogyamindia.online';
+      const retailLine = item.target > 0
+        ? `\n• 🛍️ रीटेल टारगेट: *₹${item.target.toLocaleString('hi-IN')}*\n• 🏆 अब तक प्राप्त: *₹${item.achieved.toLocaleString('hi-IN')}*\n• ⏳ बाकी: *₹${item.remaining.toLocaleString('hi-IN')}*`
+        : `\n• 🌾 विषय/उत्पाद: *${item.need}*`;
+      const remLine = item.lastRemark ? `\n• 📝 पिछली चर्चा: ${item.lastRemark}` : '';
+      const noteLine = note ? `\n• 💬 विशेष संदेश: ${note}` : '';
+      return `🙏 *नमस्ते ${firstNm} जी!*\nआरोग्यम इंडिया के साथ आपके *Consumer Retail / उत्पाद* संबंधी विवरण:${retailLine}${remLine}${noteLine}\n\n👉 उत्पाद देखने के लिए लिंक: ${link}\n— *${leaderName}* (${leaderMob})`;
+    }
+
+    const propLine = item.proposedTarget > item.realTarget ? `\n• 📩 अपलाइन प्रस्तावित लक्ष्य: *₹${item.proposedTarget.toLocaleString('hi-IN')}*` : '';
+    const statLine = item.target > 0
+      ? `\n• 🎯 टीम टारगेट (${item.side}): *₹${item.target.toLocaleString('hi-IN')}*\n• 🏆 अब तक अचीव्ड: *₹${item.achieved.toLocaleString('hi-IN')}*\n• ⏳ बाकी: *₹${item.remaining.toLocaleString('hi-IN')}*`
+      : `\n• ⚠️ अभी आपका *${item.side}* लक्ष्य सेट होना बाकी है।`;
+    const noteLine = note ? `\n• 💬 विशेष रिमार्क: ${note}` : '';
+    return `🙏 *नमस्ते ${firstNm} जी!*\n\n*Netsurf (${item.cid || 'Team'})* वर्तमान साइकिल अपडेट:${propLine}${statLine}${noteLine}\n\nकृपया My Team Dairy में अपना लक्ष्य सेट कर Confirm करें! 💪\n— *${leaderName}* (${leaderMob})`;
+  }
+
+  function toggleAcQueuePanel(forceOpen) {
+    acQueueOpen = typeof forceOpen === 'boolean' ? forceOpen : !acQueueOpen;
+    const mount = document.getElementById('acQueueReminderMount');
+    if (mount) mount.style.display = acQueueOpen ? 'block' : 'none';
+    if (acQueueOpen) renderAcQueuePanel();
+  }
+
+  function renderAcQueuePanel() {
+    const mount = document.getElementById('acQueueReminderMount');
+    if (!mount) return;
+    mount.style.display = acQueueOpen ? 'block' : 'none';
+    if (!acQueueOpen) return;
+
+    const list = getAcQueueItems();
+    const total = list.length;
+    if (acQueueIdx >= total) acQueueIdx = Math.max(0, total - 1);
+    const active = list[acQueueIdx] || null;
+    const msgText = active ? buildAcQueuePersonalMessage(active, acQueueMode, acQueueCustomNote) : '';
+
+    mount.innerHTML = `
+      <div style="background:#f8fafc;border:2px solid #6d28d9;border-radius:12px;padding:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <strong style="font-size:0.86rem;color:#4c1d95;">⚡ 1-टैप कतार रिमाइंडर (हर व्यक्ति को अलग व्यक्तिगत संदेश)</strong>
+          <div style="display:flex;gap:5px;">
+            <button type="button" onclick="window.AarogyamTeamNetwork.setAcQueueMode('whatsapp')"
+              style="padding:5px 10px;border-radius:7px;font-size:0.74rem;font-weight:900;cursor:pointer;border:none;background:${acQueueMode === 'whatsapp' ? '#16a34a' : '#e2e8f0'};color:${acQueueMode === 'whatsapp' ? '#fff' : '#0f172a'};">
+              🟢 WhatsApp कतार
+            </button>
+            <button type="button" onclick="window.AarogyamTeamNetwork.setAcQueueMode('sms')"
+              style="padding:5px 10px;border-radius:7px;font-size:0.74rem;font-weight:900;cursor:pointer;border:none;background:${acQueueMode === 'sms' ? '#0284c7' : '#e2e8f0'};color:${acQueueMode === 'sms' ? '#fff' : '#0f172a'};">
+              🔵 Text (SMS) कतार
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+          ${[
+            ['no_target', '🔴 टारगेट बाकी'],
+            ['pending', '🟠 अधूरा लक्ष्य'],
+            ['team_all', '🌳 पूरी टीम'],
+            ['survey_retail', '🛍️ सर्वे ग्राहक (Retail)']
+          ].map(([k, lbl]) => `
+            <button type="button" onclick="window.AarogyamTeamNetwork.setAcQueueFilter('${k}')"
+              style="padding:4px 9px;border-radius:14px;font-size:0.72rem;font-weight:900;cursor:pointer;border:1.5px solid ${acQueueFilter === k ? '#4c1d95' : '#cbd5e1'};background:${acQueueFilter === k ? '#4c1d95' : '#fff'};color:${acQueueFilter === k ? '#fff' : '#0f172a'};">
+              ${lbl}
+            </button>
+          `).join('')}
+        </div>
+
+        <input type="text" id="acQueueNoteInput" value="${escHtml(acQueueCustomNote)}" placeholder="✍️ वैकल्पिक रिमार्क/नोट (सबके व्यक्तिगत संदेश में स्वतः जुड़ेगा)..."
+          oninput="window.AarogyamTeamNetwork.updateAcQueueNote(this.value)"
+          style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:0.78rem;margin-bottom:8px;box-sizing:border-box;">
+
+        ${!active ? `
+          <div style="background:#fff;border:1px dashed #cbd5e1;border-radius:8px;padding:12px;text-align:center;font-size:0.78rem;color:#64748b;">
+            इस फ़िल्टर में कोई नंबर नहीं मिला। ऊपर दूसरा फ़िल्टर चुनें।
+          </div>
+        ` : `
+          <div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:9px;padding:9px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <div>
+                <span style="background:${active.kind === 'survey' ? '#dcfce7' : '#dbeafe'};color:${active.kind === 'survey' ? '#14532d' : '#1e3a8a'};padding:2px 7px;border-radius:6px;font-size:0.68rem;font-weight:900;">
+                  ${active.kind === 'survey' ? '🛍️ Survey Retail' : '🌳 ' + escHtml(active.cid || 'Team')}
+                </span>
+                <strong style="font-size:0.90rem;color:#0f172a;margin-left:4px;">${escHtml(active.name)}</strong>
+                <span style="font-size:0.76rem;color:#0284c7;font-weight:800;">(${escHtml(active.mobile)})</span>
+              </div>
+              <span style="font-size:0.74rem;font-weight:900;color:#4c1d95;">
+                कतार: ${acQueueIdx + 1} / ${total} • ✅ भेजे: ${acQueueSentCount}
+              </span>
+            </div>
+            <div style="font-size:0.73rem;color:#334155;font-weight:800;margin-bottom:6px;">
+              🎯 ₹${active.target.toLocaleString('hi-IN')} • 🏆 ₹${active.achieved.toLocaleString('hi-IN')} • ⏳ बाकी: ₹${active.remaining.toLocaleString('hi-IN')}
+            </div>
+            <textarea id="acQueueMsgPreview" rows="4" style="width:100%;padding:8px;border:1.5px solid #94a3b8;border-radius:8px;font-size:0.78rem;font-family:inherit;line-height:1.4;box-sizing:border-box;">${escHtml(msgText)}</textarea>
+            <div style="display:grid;grid-template-columns:1fr 1fr auto auto;gap:6px;margin-top:8px;">
+              <button type="button" onclick="window.AarogyamTeamNetwork.sendAcQueueCurrent('whatsapp')"
+                style="background:#16a34a;color:#fff;border:none;padding:9px 8px;border-radius:8px;font-weight:900;font-size:0.78rem;cursor:pointer;">
+                🟢 WA &amp; Next ➔
+              </button>
+              <button type="button" onclick="window.AarogyamTeamNetwork.sendAcQueueCurrent('sms')"
+                style="background:#0284c7;color:#fff;border:none;padding:9px 8px;border-radius:8px;font-weight:900;font-size:0.78rem;cursor:pointer;">
+                🔵 SMS &amp; Next ➔
+              </button>
+              <button type="button" onclick="window.AarogyamTeamNetwork.skipAcQueueNext()"
+                style="background:#e2e8f0;color:#0f172a;border:none;padding:9px 10px;border-radius:8px;font-weight:900;font-size:0.78rem;cursor:pointer;">
+                ⏭️ Skip
+              </button>
+              <button type="button" onclick="window.AarogyamTeamNetwork.resetAcQueue()"
+                style="background:#fff;color:#475569;border:1.5px solid #cbd5e1;padding:9px 10px;border-radius:8px;font-weight:900;font-size:0.76rem;cursor:pointer;">
+                🔄
+              </button>
+            </div>
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  function sendAcQueueCurrent(channelOverride) {
+    const list = getAcQueueItems();
+    const active = list[acQueueIdx];
+    if (!active) return;
+    const ch = channelOverride || acQueueMode;
+    const txtEl = document.getElementById('acQueueMsgPreview');
+    const finalMsg = (txtEl && txtEl.value.trim()) ? txtEl.value.trim() : buildAcQueuePersonalMessage(active, ch, acQueueCustomNote);
+    if (ch === 'sms') {
+      window.open(`sms:+91${active.mobile}?body=${encodeURIComponent(finalMsg)}`, '_blank');
+    } else {
+      window.open(`https://wa.me/91${active.mobile}?text=${encodeURIComponent(finalMsg)}`, '_blank');
+    }
+    acQueueSentCount++;
+    if (acQueueIdx + 1 < list.length) {
+      acQueueIdx++;
+      toast(`✅ ${active.name} को भेजा — अब अगला नंबर तैयार!`, 'success');
+    } else {
+      toast(`🎉 कतार के सभी ${list.length} नंबर पूरे हो गए!`, 'success');
+    }
+    renderAcQueuePanel();
+  }
+
+  function skipAcQueueNext() {
+    const list = getAcQueueItems();
+    if (list.length === 0) return;
+    acQueueIdx = (acQueueIdx + 1 < list.length) ? acQueueIdx + 1 : 0;
+    renderAcQueuePanel();
+  }
+
+  function resetAcQueue() {
+    acQueueIdx = 0;
+    acQueueSentCount = 0;
+    renderAcQueuePanel();
+  }
+
   function sendMemberTargetWhatsApp(mob) {
     const m = findMemberInLoadedState(mob);
     if (!m) return;
@@ -2793,6 +3049,19 @@
     openMemberDetailModal,
     saveMemberTargetFromModal,
     sendMemberTargetWhatsApp,
+    toggleAcQueuePanel,
+    setAcQueueMode: (m) => { acQueueMode = (m === 'sms' ? 'sms' : 'whatsapp'); renderAcQueuePanel(); },
+    setAcQueueFilter: (f) => { acQueueFilter = f || 'no_target'; acQueueIdx = 0; renderAcQueuePanel(); },
+    updateAcQueueNote: (val) => {
+      acQueueCustomNote = val || '';
+      const list = getAcQueueItems();
+      const active = list[acQueueIdx];
+      const txtEl = document.getElementById('acQueueMsgPreview');
+      if (active && txtEl) txtEl.value = buildAcQueuePersonalMessage(active, acQueueMode, acQueueCustomNote);
+    },
+    sendAcQueueCurrent,
+    skipAcQueueNext,
+    resetAcQueue,
     openTeamSideListModal,
     filterSideModalList,
     downloadTeamExcelWorkbook,

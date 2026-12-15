@@ -12,7 +12,7 @@ const ROUTES = {
   'user-details': () => import('./admin-pages-user-details.js?v=27.5').then(m => m.initUserDetails()),
   'user-permissions': () => import('./admin-pages-user-permissions.js').then(m => m.initUserPermissions()),
   'all-phonebook': () => import('./admin-pages-phonebook.js').then(m => m.initAllPhonebook()),
-  'all-surveys': () => import('./admin-pages-surveys.js?v=20261203_v44').then(m => m.initAllSurveys()),
+  'all-surveys': () => import('./admin-pages-surveys.js?v=20261215_v55').then(m => m.initAllSurveys()),
   'all-landing-pages': () => import('./admin-pages-landing-pages.js?v=31.4').then(m => m.initAllLandingPages()),
   'book-landing-pages': () => import('./admin-pages-book-landing.js?v=46.0_sync_fixed').then(m => m.initBookLandingPages()),
   'book-bundles': () => import('./admin-pages-book-bundle.js?v=20261108_v31_autopick').then(m => (m.renderBookBundlesPage ? m.renderBookBundlesPage() : m.initBookBundles())),

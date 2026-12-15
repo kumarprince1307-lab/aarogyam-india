@@ -1269,7 +1269,9 @@ export async function initSmartEtailerAdmin(initialTargetTab = null) {
         const u = ensureUser(rv.user_mobile, rv.distributor_name, rv.share_id);
         if (!u) return;
         const rt = (rv.dsr_counters_json && rv.dsr_counters_json.radarTargets) || (rv.myteam_state_json && rv.myteam_state_json.radarTargets) || {};
-        u.universalTarget = Number(rt.salesTarget) || Number(rv.fortnight_turnover) || u.universalTarget;
+        const mSales = Number(rt.salesTarget) || 0;
+        const hasRealM = mSales > 0 && !(mSales === 200000 && !rt.updatedAt);
+        u.universalTarget = hasRealM ? mSales : (Number(rv.fortnight_turnover) || u.universalTarget);
         u.personalAchieved = Math.max(u.personalAchieved, Number(rt.salesAchieved) || 0);
         if (rv.myteam_state_json && Number(rv.myteam_state_json.userPoints) > 0) u.points = Number(rv.myteam_state_json.userPoints);
         if (rv.last_synced_at) u.lastSyncedAt = rv.last_synced_at;
