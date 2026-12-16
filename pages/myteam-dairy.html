@@ -213,10 +213,16 @@
               <span>🎯</span> <span>AC Radar - Target Meter</span>
             </h3>
           </div>
-          <button type="button" id="btnOpenMonthlyTargetModal" onclick="window.AarogyamETailer.openRadarTargetModal()"
-            style="background:#0f172a; color:#ffffff; font-weight:900; font-size:0.82rem; padding:7px 14px; border-radius:8px; border:2px solid #000000; cursor:pointer; box-shadow:0 2px 6px rgba(15,23,42,0.25); display:inline-flex; align-items:center; gap:4px;">
-            <span>⚙️</span> <span>मासिक लक्ष्य सेट करें</span>
-          </button>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnOpenMyAccountModal" onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.openMyAccountModal()"
+              style="background:#047857; color:#ffffff; font-weight:800; font-size:0.82rem; padding:7px 12px; border-radius:8px; border:1.5px solid #064e3b; cursor:pointer; box-shadow:0 2px 6px rgba(4,120,87,0.28); display:inline-flex; align-items:center; gap:5px;">
+              <span>💼</span> <span>My Account</span>
+            </button>
+            <button type="button" id="btnOpenMonthlyTargetModal" onclick="window.AarogyamETailer.openRadarTargetModal()"
+              style="background:#0f172a; color:#ffffff; font-weight:900; font-size:0.80rem; padding:7px 12px; border-radius:8px; border:2px solid #000000; cursor:pointer; box-shadow:0 2px 6px rgba(15,23,42,0.25); display:inline-flex; align-items:center; gap:4px;">
+              <span>⚙️</span> <span>मासिक लक्ष्य सेट करें</span>
+            </button>
+          </div>
         </div>
 
         <!-- Netsurf-Style Live Cycle Countdown Banner (Synced with Admin Closing Dates) -->
@@ -290,6 +296,33 @@
               </div>
             </div>
 
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:9px; padding:8px;">
+              <div>
+                <label style="display:block; font-size:0.80rem; font-weight:900; color:#15803d; margin-bottom:4px;">🛍️ Consumer / Retail लक्ष्य (₹):</label>
+                <input type="text" inputmode="numeric" id="radarRetailTarget" placeholder="उदा. 10000"
+                  oninput="window.AarogyamETailer && window.AarogyamETailer.recalcRadarMasterTargetPreview && window.AarogyamETailer.recalcRadarMasterTargetPreview()"
+                  style="width:100%; padding:8px 10px; border:1.5px solid #16a34a; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; font-size:0.95rem; color:#15803d;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.80rem; font-weight:900; color:#047857; margin-bottom:4px;">🏆 Retail अचीव्ड (₹):</label>
+                <input type="text" inputmode="numeric" id="radarRetailAchieved" placeholder="उदा. 4000"
+                  style="width:100%; padding:8px 10px; border:1.5px solid #059669; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; font-size:0.95rem; color:#047857;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.78rem; font-weight:900; color:#1d4ed8; margin-bottom:4px;">🌱 G1 लक्ष्य योजना (₹):</label>
+                <input type="text" inputmode="numeric" id="radarG1Target" placeholder="लाइव G1 टारगेट"
+                  style="width:100%; padding:8px 10px; border:1.5px solid #2563eb; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; font-size:0.92rem; color:#1d4ed8;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.78rem; font-weight:900; color:#0e7490; margin-bottom:4px;">⚡ Team 2 (Working) ₹:</label>
+                <input type="text" inputmode="numeric" id="radarTeam2PlanTarget" readonly placeholder="टीम से स्वतः"
+                  style="width:100%; padding:8px 10px; border:1.5px solid #0891b2; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; font-size:0.92rem; color:#0e7490; background:#ecfeff;">
+              </div>
+              <div id="radarPowerLegPlanNote" style="grid-column:1/-1; font-size:0.70rem; font-weight:800; color:#166534;">
+                ℹ️ Retail आपके कंज्यूमर/G1 में जुड़ेगा और मुख्य Watch केवल Retail + Self + Team 2 (Working) से चलेगी।
+              </div>
+            </div>
+
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
               <div>
                 <label style="display:block; font-size:0.82rem; font-weight:900; color:#0f172a; margin-bottom:4px;">👥
@@ -343,20 +376,20 @@
       <div id="acUnifiedStripDock">
         <button type="button" id="acStripBtn_tree" class="ac-strip-btn is-active" style="border-left-color:#7e22ce !important;"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.toggleAcSectionStrip('tree')">
-          <div style="font-size:0.84rem;font-weight:900;">1. 🌳 टीम व Binary Tree</div>
-          <div id="acStripSub_tree" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">Path Tracker व 5-रंग घड़ी</div>
+          <div style="font-size:0.84rem;font-weight:900;">1. 🌳 Team Tree</div>
+          <div id="acStripSub_tree" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">Binary, Generation &amp; FY</div>
         </button>
 
         <button type="button" id="acStripBtn_reports" class="ac-strip-btn" style="border-left-color:#1d4ed8 !important;"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.toggleAcSectionStrip('reports')">
-          <div style="font-size:0.84rem;font-weight:900;">2. 📊 T1/T2, CF व FY</div>
-          <div id="acStripSub_reports" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">G1, Turnover व Power CF</div>
+          <div style="font-size:0.84rem;font-weight:900;">2. 📊 Team Turnover</div>
+          <div id="acStripSub_reports" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">T1 • T2 • G1 • Retail</div>
         </button>
 
-        <button type="button" id="acStripBtn_retail" class="ac-strip-btn" style="border-left-color:#15803d !important;"
+        <button type="button" id="acStripBtn_retail" class="ac-strip-btn is-active" style="border-left-color:#15803d !important;"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.toggleAcSectionStrip('retail')">
-          <div style="font-size:0.84rem;font-weight:900;">3. 💰 Retail (5–15%) आय</div>
-          <div id="acStripSub_retail" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">साप्ताहिक इनकम कैलकुलेटर</div>
+          <div style="font-size:0.84rem;font-weight:900;">3. 💰 इनकम कैलकुलेटर</div>
+          <div id="acStripSub_retail" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">Retail 5–15% • G1 • Team</div>
         </button>
 
         <button type="button" id="acStripBtn_autoship" class="ac-strip-btn" style="border-left-color:#9333ea !important;"
@@ -384,8 +417,8 @@
       <!-- PANEL 2: TEAM 1/2, POWER CARRY-FORWARD, FY CYCLES, G1 & TURNOVER -->
       <div id="acStripBody_reports" style="display:none;margin-bottom:14px;"></div>
 
-      <!-- PANEL 3: WEEKLY RETAIL (5%-15%) & INCOME PROJECTION CALCULATOR -->
-      <div id="acStripBody_retail" style="display:none;margin-bottom:14px;">
+      <!-- PANEL 3: UNIFIED NETSURF INCOME CALCULATOR (OPEN BY DEFAULT) -->
+      <div id="acStripBody_retail" style="display:block;margin-bottom:14px;">
         <!-- Growth Projection Container -->
         <div id="diaryGrowthProjectionBox"></div>
       </div>
@@ -1011,8 +1044,8 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261203_v706_drawer_backup"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261215_v103"></script>
-  <script src="/js/team-network-engine.js?v=20261216_v10"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261216_v26"></script>
+  <script src="/js/team-network-engine.js?v=20261216_v26"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->
@@ -1178,6 +1211,18 @@
             / क्लोज़ राशि (₹):</label>
           <input type="number" id="callRemarkAchievedAmount" placeholder="₹ 0" min="0" step="100"
             style="width:100%; padding:8px 10px; border:2px solid #000000; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; color:#0284c7; font-size:0.95rem;">
+        </div>
+      </div>
+      <div id="callRemarkRetailRow" style="display:none; margin-bottom:10px; grid-template-columns:1fr 1fr; gap:10px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; padding:8px;">
+        <div>
+          <label style="display:block; font-size:0.78rem; font-weight:900; color:#15803d; margin-bottom:4px;">🛍️ Retail टारगेट (G1 में) ₹:</label>
+          <input type="number" id="callRemarkRetailTargetAmount" placeholder="₹ 0" min="0" step="100"
+            style="width:100%; padding:7px 9px; border:1.5px solid #16a34a; border-radius:7px; font-weight:900; box-sizing:border-box; outline:none; color:#15803d; font-size:0.92rem;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.78rem; font-weight:900; color:#047857; margin-bottom:4px;">🏆 Retail अचीव्ड (₹):</label>
+          <input type="number" id="callRemarkRetailAchievedAmount" placeholder="₹ 0" min="0" step="100"
+            style="width:100%; padding:7px 9px; border:1.5px solid #059669; border-radius:7px; font-weight:900; box-sizing:border-box; outline:none; color:#047857; font-size:0.92rem;">
         </div>
       </div>
       <div style="margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">

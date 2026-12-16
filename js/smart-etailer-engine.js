@@ -2332,6 +2332,7 @@
       hiddenContacts: safeParse(getScopedDiaryKey('AI_HIDDEN_CONTACTS'), []),
       todayCounts: safeParse(getScopedDiaryKey('AI_DIARY_TODAY_COUNTS'), {}),
       userPoints: Number(localStorage.getItem(getScopedDiaryKey('AI_DIARY_USER_POINTS')) || '0') || 0,
+      myAccountPrevIncome: Number(localStorage.getItem(getScopedDiaryKey('AI_MY_ACCOUNT_PREV')) || '0') || 0,
       ownerMobile: mob || '',
       savedAt: new Date().toISOString()
     };
@@ -2362,6 +2363,10 @@
     }
     if (Number(stateObj.userPoints) > 0 && !localStorage.getItem(`AI_DIARY_USER_POINTS_${mob}`)) {
       localStorage.setItem(`AI_DIARY_USER_POINTS_${mob}`, String(stateObj.userPoints));
+      restoredAny = true;
+    }
+    if (Number(stateObj.myAccountPrevIncome) > 0 && !localStorage.getItem(`AI_MY_ACCOUNT_PREV_${mob}`)) {
+      localStorage.setItem(`AI_MY_ACCOUNT_PREV_${mob}`, String(stateObj.myAccountPrevIncome));
       restoredAny = true;
     }
     if (stateObj.radarTargets && typeof stateObj.radarTargets === 'object') {
@@ -3353,6 +3358,9 @@
     if (typeof renderTodoPlanner === 'function') renderTodoPlanner();
     if (typeof updateDiaryHeroLevel === 'function') updateDiaryHeroLevel();
     if (typeof updateHubQueueProgressUI === 'function') updateHubQueueProgressUI();
+    if (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.syncOwnTargetToCloud === 'function') {
+      window.AarogyamTeamNetwork.syncOwnTargetToCloud(getRadarTargets(), false).catch(() => { });
+    }
 
     if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.checkFirstTimeOptInPrompt === 'function') {
       setTimeout(() => {
@@ -3539,18 +3547,19 @@
     }
 
     if (cats.length > 0) {
-      const typeFilters = cats.filter(c => ['customer', 'team', 'autoship', 'prospect', 'joined', 'active', 'core'].includes(c));
+      const typeFilters = cats.filter(c => ['customer', 'team', 'autoship', 'prospect', 'joined', 'active', 'core', 'new_probable_team'].includes(c));
+      const catNeedFilters = cats.filter(c => ['crop_doctor', 'pashupalan', 'health_wellness', 'beauty_care'].includes(c));
       const statusFilters = cats.filter(c => ['pending', 'done', 'no_target', 'target_pending'].includes(c));
       const dueFilters = cats.filter(c => c === 'dues');
       const sourceFilters = cats.filter(c => ['phonebook', 'company', 'netsurf', 'your_company', 'aarogyam_active', 'aarogyam_inactive'].includes(c));
       const customFilters = cats.filter(c => c.startsWith('custom_') || customList.includes(c));
 
       entries = entries.filter(e => {
-        // Type matching (if any type filter is selected)
         if (typeFilters.length > 0) {
           const matchType = typeFilters.some(t => {
             if (t === 'customer') return e.type === 'customer';
             if (t === 'team') return e.type === 'team';
+            if (t === 'new_probable_team') return e.custom_filter === 'new_probable_team' || String(e.need || '').toLowerCase().includes('बिज़नेस') || String(e.need || '').toLowerCase().includes('probable') || (e.type === 'team' && !e.is_network_member);
             if (t === 'autoship') return e.type === 'autoship' || e.is_autoship;
             if (t === 'prospect') return e.type === 'team' && (e.team_status === 'prospect' || !e.team_status);
             if (t === 'joined') return e.type === 'team' && e.team_status === 'joined';
@@ -3559,6 +3568,17 @@
             return false;
           });
           if (!matchType) return false;
+        }
+        if (catNeedFilters.length > 0) {
+          const n = String(e.need || '').toLowerCase();
+          const matchNeed = catNeedFilters.some(cf => {
+            if (cf === 'crop_doctor') return n.includes('crop') || n.includes('कृषि') || n.includes('agri') || n.includes('biofit');
+            if (cf === 'pashupalan') return n.includes('pashu') || n.includes('पशु') || n.includes('cfc');
+            if (cf === 'health_wellness') return n.includes('health') || n.includes('स्वास्थ्य') || n.includes('naturamore');
+            if (cf === 'beauty_care') return n.includes('beauty') || n.includes('सौंदर्य') || n.includes('herbs');
+            return false;
+          });
+          if (!matchNeed) return false;
         }
 
         // Status matching (if pending, done, no_target, or target_pending is selected)
@@ -4187,16 +4207,227 @@ ${link}
     `;
   }
 
+  let followupSourceMode = 'diary'; // 'diary' | 'network'
+  let networkFollowupScope = 'all';
+  let networkFollowupMsgMode = 'reminder'; // 'reminder' | 'general'
+  let cachedNetworkFollowupList = [];
+
+  function populateNetworkScopeDropdown(list) {
+    const sel = document.getElementById('fuNetworkScopeSelect');
+    if (!sel) return;
+    const prevVal = sel.value || networkFollowupScope || 'all';
+    const baseOpts = `
+      <option value="all">🌟 पूरी नेटवर्क टीम (All Network • ${list.length})</option>
+      <option value="g1">🌱 केवल Direct G1 (${list.filter(x => x.is_g1).length})</option>
+      <option value="team_1">💪 केवल Team 1 (Power • ${list.filter(x => x.root_side === 'team_1').length})</option>
+      <option value="team_2">⚡ केवल Team 2 (Weaker • ${list.filter(x => x.root_side === 'team_2').length})</option>
+      <option value="no_target">🔴 बिना टारगेट वाले (${list.filter(x => !(Number(x.target_amount) > 0)).length})</option>
+      <option value="target_pending">⏳ टारगेट अधूरा वाले (${list.filter(x => Number(x.target_amount) > Number(x.achieved_amount)).length})</option>
+    `;
+    const leaders = list.filter(x => x.is_cabinet || x.depth <= 2).slice(0, 20);
+    const leaderOpts = leaders.length > 0 ? `<optgroup label="👥 लीडर-वाइज़ टीम चुनें">${leaders.map(l => `
+      <option value="leader:${l.mobile}:all">👤 ${l.name} (${l.cid || l.mobile}) — पूरी टीम</option>
+      <option value="leader:${l.mobile}:team_1">💪 ${l.name} — Team 1 (Power)</option>
+      <option value="leader:${l.mobile}:team_2">⚡ ${l.name} — Team 2 (Weaker)</option>
+    `).join('')}</optgroup>` : '';
+    sel.innerHTML = baseOpts + leaderOpts;
+    if (Array.from(sel.options).some(o => o.value === prevVal)) sel.value = prevVal;
+
+    const strip = document.getElementById('fuNetworkControlsStrip');
+    if (strip) {
+      let summaryEl = document.getElementById('fuRetailG1SummaryBar');
+      if (!summaryEl) {
+        summaryEl = document.createElement('div');
+        summaryEl.id = 'fuRetailG1SummaryBar';
+        summaryEl.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;';
+        strip.appendChild(summaryEl);
+      }
+      const u = getUnifiedRadarMetrics(getLocalDiaryEntries());
+      summaryEl.innerHTML = `
+        <div style="background:#f0fdf4;border:1.5px solid #16a34a;border-radius:8px;padding:7px 9px;color:#0f172a;font-size:0.75rem;font-weight:800;">
+          <div style="color:#15803d;font-weight:900;">🛍️ Retail (Consumer)</div>
+          <div>🎯 ₹${u.retailTarget.toLocaleString('hi-IN')} • 🏆 ₹${u.retailAchieved.toLocaleString('hi-IN')}</div>
+        </div>
+        <div style="background:#eff6ff;border:1.5px solid #2563eb;border-radius:8px;padding:7px 9px;color:#0f172a;font-size:0.75rem;font-weight:800;">
+          <div style="color:#1d4ed8;font-weight:900;">🌱 G1 बिज़नेस</div>
+          <div>🎯 ₹${u.g1Target.toLocaleString('hi-IN')} • 🏆 ₹${u.g1Achieved.toLocaleString('hi-IN')}</div>
+        </div>
+      `;
+    }
+  }
+
+  function getFilteredNetworkFollowupEntries() {
+    const scope = String(networkFollowupScope || 'all');
+    const list = Array.isArray(cachedNetworkFollowupList) ? cachedNetworkFollowupList : [];
+    if (scope === 'g1') return list.filter(x => x.is_g1);
+    if (scope === 'team_1') return list.filter(x => x.root_side === 'team_1');
+    if (scope === 'team_2') return list.filter(x => x.root_side === 'team_2');
+    if (scope === 'no_target') return list.filter(x => !(Number(x.target_amount) > 0));
+    if (scope === 'target_pending') return list.filter(x => Number(x.target_amount) > Number(x.achieved_amount));
+    if (scope.startsWith('leader:')) {
+      const parts = scope.split(':');
+      const lMob = parts[1];
+      const leg = parts[2] || 'all';
+      return list.filter(x => {
+        if (x.mobile === lMob && leg === 'all') return true;
+        const chain = Array.isArray(x.upline_chain) ? x.upline_chain : [];
+        const hit = chain.find(c => sanitize10DigitMobile(c && c.mobile) === lMob);
+        if (!hit) return false;
+        if (leg === 'all') return true;
+        return (hit.side || x.team_side) === leg;
+      });
+    }
+    return list;
+  }
+
+  async function setFollowupSourceMode(mode) {
+    followupSourceMode = mode === 'network' ? 'network' : 'diary';
+    const bD = document.getElementById('btnFuSourceDiary');
+    const bN = document.getElementById('btnFuSourceNetwork');
+    const netStrip = document.getElementById('fuNetworkControlsStrip');
+    const diaryWrap = document.getElementById('fuDiaryFiltersWrap');
+    const diaryDateBar = document.getElementById('fuDiaryDateBar');
+    if (bD && bN) {
+      if (followupSourceMode === 'diary') {
+        bD.style.cssText = 'padding:10px 8px; border-radius:8px; font-weight:900; font-size:0.88rem; cursor:pointer; background:#16a34a; color:#ffffff; border:none;';
+        bN.style.cssText = 'padding:10px 8px; border-radius:8px; font-weight:900; font-size:0.88rem; cursor:pointer; background:#1e293b; color:#cbd5e1; border:1px solid #475569;';
+      } else {
+        bN.style.cssText = 'padding:10px 8px; border-radius:8px; font-weight:900; font-size:0.88rem; cursor:pointer; background:#0284c7; color:#ffffff; border:none;';
+        bD.style.cssText = 'padding:10px 8px; border-radius:8px; font-weight:900; font-size:0.88rem; cursor:pointer; background:#1e293b; color:#cbd5e1; border:1px solid #475569;';
+      }
+    }
+    if (netStrip) netStrip.style.display = followupSourceMode === 'network' ? 'block' : 'none';
+    if (diaryWrap) diaryWrap.style.display = followupSourceMode === 'diary' ? 'block' : 'none';
+    if (diaryDateBar) diaryDateBar.style.display = followupSourceMode === 'diary' ? 'flex' : 'none';
+
+    selectedContactIds.clear();
+    hubCurrentQueueIndex = 0;
+    hubSentCount = 0;
+    lastAlignedTargetId = null;
+    followupCurrentPage = 1;
+    updateQueueBadge();
+
+    if (followupSourceMode === 'network' && cachedNetworkFollowupList.length === 0 && window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getNetworkMembersForFollowupAndTodo === 'function') {
+      const wrap = document.getElementById('diaryFollowupList');
+      if (wrap) wrap.innerHTML = '<div style="text-align:center; padding:22px; background:#0f172a; color:#93c5fd; border-radius:10px; font-weight:800;">⏳ लाइव नेटवर्क टीम लोड हो रही है...</div>';
+      try {
+        cachedNetworkFollowupList = await window.AarogyamTeamNetwork.getNetworkMembersForFollowupAndTodo(false);
+        populateNetworkScopeDropdown(cachedNetworkFollowupList);
+      } catch (_) { cachedNetworkFollowupList = []; }
+    } else if (followupSourceMode === 'network') {
+      populateNetworkScopeDropdown(cachedNetworkFollowupList);
+    }
+    renderDiaryFollowups();
+    updateHubQueueProgressUI();
+  }
+
+  function handleNetworkScopeChange(val) {
+    networkFollowupScope = val || 'all';
+    selectedContactIds.clear();
+    hubCurrentQueueIndex = 0;
+    lastAlignedTargetId = null;
+    followupCurrentPage = 1;
+    updateQueueBadge();
+    renderDiaryFollowups();
+    updateHubQueueProgressUI();
+  }
+
+  function setNetworkMessageMode(mode) {
+    networkFollowupMsgMode = mode === 'general' ? 'general' : 'reminder';
+    const bR = document.getElementById('btnFuNetMsgReminder');
+    const bG = document.getElementById('btnFuNetMsgGeneral');
+    if (bR && bG) {
+      if (networkFollowupMsgMode === 'reminder') {
+        bR.style.cssText = 'background:#16a34a; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:0.76rem; font-weight:900; cursor:pointer;';
+        bG.style.cssText = 'background:#334155; color:#cbd5e1; border:1px solid #64748b; padding:5px 10px; border-radius:6px; font-size:0.76rem; font-weight:900; cursor:pointer;';
+      } else {
+        bG.style.cssText = 'background:#2563eb; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:0.76rem; font-weight:900; cursor:pointer;';
+        bR.style.cssText = 'background:#334155; color:#cbd5e1; border:1px solid #64748b; padding:5px 10px; border-radius:6px; font-size:0.76rem; font-weight:900; cursor:pointer;';
+      }
+    }
+    updateHubPreviewText();
+  }
+
   function renderDiaryFollowups() {
     const wrap = document.getElementById('diaryFollowupList');
     if (!wrap) return;
 
+    if (followupSourceMode === 'network') {
+      const netEntries = getFilteredNetworkFollowupEntries();
+      const totalFiltered = netEntries.length;
+      const totalPages = Math.ceil(totalFiltered / followupPageSize) || 1;
+      if (followupCurrentPage > totalPages) followupCurrentPage = totalPages;
+      if (followupCurrentPage < 1) followupCurrentPage = 1;
+      if (totalFiltered === 0) {
+        wrap.innerHTML = '<div style="text-align:center; padding:24px; color:#475569; font-size:0.92rem; font-weight:800; background:#f8fafc; border:2px dashed #94a3b8; border-radius:10px;">🌳 इस नेटवर्क फ़िल्टर में कोई टीम साथी नहीं मिला।</div>';
+        renderFollowupPagination(0, 1, 1);
+        return;
+      }
+      const startIdx = (followupCurrentPage - 1) * followupPageSize;
+      const paged = netEntries.slice(startIdx, startIdx + followupPageSize);
+      wrap.innerHTML = paged.map(e => {
+        const isSelected = selectedContactIds.has(e.id);
+        const legBadge = e.root_side === 'team_2'
+          ? '<span style="background:#dbeafe;color:#1e40af;font-size:0.70rem;padding:2px 7px;border-radius:6px;font-weight:900;">⚡ Team 2</span>'
+          : '<span style="background:#fef3c7;color:#92400e;font-size:0.70rem;padding:2px 7px;border-radius:6px;font-weight:900;">💪 Team 1</span>';
+        const logs = Array.isArray(e.activity_log) ? e.activity_log : [];
+        const lastLog = logs[0] || null;
+        return `
+          <div class="followup-item-card" style="background:#ffffff; border:2px solid #000000; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px; border-radius:10px; margin-bottom:8px;">
+            <div style="display:flex; align-items:flex-start; gap:10px; flex:1; min-width:220px;">
+              <input type="checkbox" class="diary-contact-checkbox" data-id="${e.id}" ${isSelected ? 'checked' : ''} onchange="window.AarogyamETailer.toggleContactSelect('${e.id}', this.checked)" style="width:20px; height:20px; cursor:pointer; margin-top:3px; accent-color:#0284c7;">
+              <div>
+                <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
+                  <span style="font-weight:900; font-size:1.0rem; color:#000000 !important;">${e.name}</span>
+                  ${legBadge}
+                  ${e.is_g1 ? '<span style="background:#dcfce7;color:#15803d;font-size:0.70rem;font-weight:900;padding:2px 7px;border-radius:6px;">🌱 Direct G1</span>' : ''}
+                  ${e.cid ? `<span style="background:#eff6ff;color:#1d4ed8;font-size:0.72rem;font-weight:900;padding:2px 8px;border-radius:6px;">💼 ${e.cid}</span>` : ''}
+                  ${e.is_frozen ? '<span style="background:#fef2f2;color:#b91c1c;font-size:0.70rem;font-weight:900;padding:2px 6px;border-radius:6px;">🔒 Frozen</span>' : ''}
+                </div>
+                <div style="font-size:0.78rem; color:#0f172a; font-weight:800;">
+                  📱 <span style="color:#0052cc;font-weight:900;">${e.mobile}</span> • L${e.depth} • 🎯 ₹${(e.target_amount || 0).toLocaleString('hi-IN')} • 🏆 ₹${(e.achieved_amount || 0).toLocaleString('hi-IN')}${e.retail_target > 0 ? ` • 🛍️ Retail ₹${e.retail_target.toLocaleString('hi-IN')}` : ''}
+                </div>
+                ${lastLog ? `<div style="font-size:0.74rem;color:#334155;font-weight:700;margin-top:4px;background:#f8fafc;padding:4px 8px;border-radius:6px;border-left:3px solid #0052cc;">📜 ${lastLog.remark || 'संपर्क अपडेट'}${e.next_followup_date ? ` • ⏰ अगली: ${e.next_followup_date}` : ''}</div>` : ''}
+              </div>
+            </div>
+            <div class="followup-action-btn-group" style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="admin-btn" style="background:#eff6ff; color:#0052cc; border:1.5px solid #93c5fd; padding:8px 11px; border-radius:8px; font-size:0.80rem; font-weight:900; cursor:pointer;"
+                onclick="window.AarogyamETailer.openContactHistoryModal('net_${e.mobile}', '${e.mobile}')">
+                📜 हिस्ट्री${logs.length > 0 ? ` (${logs.length})` : ''}
+              </button>
+              <button type="button" class="admin-btn" style="background:#16a34a; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:0.82rem; font-weight:900; cursor:pointer;"
+                onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.sendMemberTargetWhatsApp ? window.AarogyamTeamNetwork.sendMemberTargetWhatsApp('${e.mobile}') : window.open('https://wa.me/91${e.mobile}','_blank')">
+                💬 WhatsApp
+              </button>
+              <button type="button" class="admin-btn" style="background:#d97706; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:0.82rem; font-weight:900; cursor:pointer;"
+                onclick="window.AarogyamETailer.openCallQueue('net_${e.mobile}', '${e.mobile}')">
+                📞 कॉल/रिमार्क
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      renderFollowupPagination(totalFiltered, followupCurrentPage, totalPages);
+      return;
+    }
+
     // Ensure custom filters dropdown is populated
     try { populateCustomFilterDropdowns(); } catch (_) { }
 
-    // STRICT: Only load contacts saved in local diary (excluding hidden contacts)
+    // STRICT: Only load pure Consumer/Survey contacts (Joined Team members belong strictly in Network mode — zero split!)
     const hiddenSet = getHiddenMobilesSet();
-    let entries = getLocalDiaryEntries().filter(e => !hiddenSet.has(sanitize10DigitMobile(e.mobile || '')) && !hiddenSet.has(e.id));
+    const netMobSet = new Set(
+      ((window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getAllLoadedNetworkNodes === 'function')
+        ? window.AarogyamTeamNetwork.getAllLoadedNetworkNodes()
+        : []).map(n => sanitize10DigitMobile(n.member_mobile)).filter(m => m.length === 10)
+    );
+    let entries = getLocalDiaryEntries().filter(e => {
+      const m = sanitize10DigitMobile(e.mobile || '');
+      if (hiddenSet.has(m) || hiddenSet.has(e.id)) return false;
+      if (e.cross_line_locked === true && !(m.length === 10 && netMobSet.has(m))) return true; // Cross-line contacts stay in Side Diary purely for Follow-up (target locked)
+      if (e.is_network_member || e.is_side_diary || e.promoted_to_team || e.type === 'team' || (m.length === 10 && netMobSet.has(m))) return false;
+      return true;
+    });
     if (!entries || entries.length === 0) {
       wrap.innerHTML = '<div style="text-align:center; padding:25px; color:#475569; font-size:0.95rem; font-weight:800; background:#f8fafc; border:2px dashed #94a3b8; border-radius:10px;">📭 कोई डायरी फॉलो-अप प्रविष्टि उपलब्ध नहीं है। ऊपर "सरल एंट्री" से किसान या साथी जोड़ें!</div>';
       renderFollowupPagination(0, 1, 1);
@@ -4228,7 +4459,11 @@ ${link}
 
       // Determine badge
       let typeBadge = '';
-      if (e.type === 'customer') {
+      const cleanCardMob = sanitize10DigitMobile(e.mobile || '');
+      if (e.cross_line_locked && !(cleanCardMob.length === 10 && netMobSet.has(cleanCardMob))) {
+        const upLabel = String(e.locked_upline_name || e.locked_upline_cid || 'Cross-Line').replace(/[<>&"]/g, c => ({ '<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;' }[c]));
+        typeBadge = `<span style="background:#fff1f2 !important; color:#be123c !important; font-size:0.72rem !important; padding:3px 8px; border-radius:6px; font-weight:900 !important; border:1.5px solid #fda4af !important;">🔒 अन्य टीम (${upLabel}) • केवल फ़ॉलो-अप (टारगेट लॉक)</span>`;
+      } else if (e.type === 'customer') {
         typeBadge = '<span style="background:#f0fdf4 !important; color:#16a34a !important; font-size:0.72rem !important; padding:3px 8px; border-radius:6px; font-weight:900 !important; border:1.5px solid #16a34a !important;">🌾 किसान ग्राहक</span>';
       } else if (e.type === 'autoship' || e.is_autoship) {
         typeBadge = `<span style="background:#fef3c7 !important; color:#92400e !important; font-size:0.72rem !important; padding:3px 8px; border-radius:6px; font-weight:900 !important; border:1.5px solid #fde68a !important;">🎁 ऑटो कंज्यूमर (AC) (${e.autoship_month || 1}/6)</span>`;
@@ -4360,17 +4595,51 @@ ${link}
     const t = getRadarTargets();
     const cloudSnap = window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getLatestSnapshot === 'function'
       ? window.AarogyamTeamNetwork.getLatestSnapshot() : null;
-    const isFrozen = Boolean(cloudSnap && cloudSnap.self_target && cloudSnap.self_target.is_frozen);
-    const frozenMinTarget = isFrozen ? Math.max(Number(cloudSnap.self_target.self_target) || 0, Number(t.salesTarget) || 0) : 0;
+    const st = (cloudSnap && cloudSnap.self_target) || {};
+    const isFrozen = Boolean(st.is_frozen);
+    const meta = (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getActiveCycleMeta === 'function')
+      ? window.AarogyamTeamNetwork.getActiveCycleMeta()
+      : { startDate: '', endDate: '' };
+    const cloudWorkingT = (Number(st.self_target) || 0) + (Number(st.consumer_target) || 0) + (Number(st.team2_target) || 0);
+    const frozenMinTarget = isFrozen ? Math.max(cloudWorkingT, Number(t.salesTarget) || 0) : 0;
 
-    if (document.getElementById('radarStartDate')) document.getElementById('radarStartDate').value = t.startDate || '';
-    if (document.getElementById('radarEndDate')) document.getElementById('radarEndDate').value = t.endDate || '';
+    if (document.getElementById('radarStartDate')) document.getElementById('radarStartDate').value = t.startDate || meta.startDate || '';
+    if (document.getElementById('radarEndDate')) document.getElementById('radarEndDate').value = t.endDate || meta.endDate || '';
     if (document.getElementById('radarSalesTarget')) {
-      const targetVal = Math.max(Number(t.salesTarget) || 0, frozenMinTarget);
+      const targetVal = Math.max(cloudWorkingT, Number(t.salesTarget) || 0, frozenMinTarget);
       document.getElementById('radarSalesTarget').value = targetVal > 0 ? targetVal : '';
       document.getElementById('radarSalesTarget').setAttribute('data-frozen-min', String(frozenMinTarget));
     }
-    if (document.getElementById('radarSalesAchieved')) document.getElementById('radarSalesAchieved').value = t.salesAchieved || '';
+    if (document.getElementById('radarSalesAchieved')) {
+      const achVal = Number(st.self_achieved) || Number(t.salesAchieved) || 0;
+      document.getElementById('radarSalesAchieved').value = achVal > 0 ? achVal : '';
+    }
+    if (document.getElementById('radarRetailTarget')) {
+      const uRet = getUnifiedRadarMetrics(getLocalDiaryEntries());
+      const retT = Math.max(Number(st.consumer_target) || 0, Number(t.retailTarget) || 0, Number(uRet.retailTarget) || 0);
+      document.getElementById('radarRetailTarget').value = retT > 0 ? retT : '';
+    }
+    if (document.getElementById('radarRetailAchieved')) {
+      const uRet = getUnifiedRadarMetrics(getLocalDiaryEntries());
+      const retA = Math.max(Number(st.consumer_achieved) || 0, Number(t.retailAchieved) || 0, Number(uRet.retailAchieved) || 0);
+      document.getElementById('radarRetailAchieved').value = retA > 0 ? retA : '';
+    }
+    if (document.getElementById('radarG1Target')) {
+      const g1T = Math.max(Number(st.gen1_business_target) || 0, Number(t.g1Target) || 0);
+      document.getElementById('radarG1Target').value = g1T > 0 ? g1T : '';
+    }
+    if (document.getElementById('radarTeam2PlanTarget')) {
+      const t2Plan = Number(st.team2_target) || 0;
+      document.getElementById('radarTeam2PlanTarget').value = t2Plan > 0 ? t2Plan : '';
+    }
+    if (document.getElementById('radarPowerLegPlanNote')) {
+      const t1T = Number(st.team1_target) || 0;
+      const t1A = Number(st.team1_achieved) || 0;
+      document.getElementById('radarPowerLegPlanNote').innerHTML =
+        t1T > 0 || t1A > 0
+          ? `ℹ️ Retail आपके कंज्यूमर/G1 में जुड़ेगा और Watch केवल Retail + Self + Team 2 से चलेगी। <span style="color:#b45309;">(💪 Power Team 1: लक्ष्य ₹${t1T.toLocaleString('hi-IN')} • अचीव ₹${t1A.toLocaleString('hi-IN')} — अलग से)</span>`
+          : 'ℹ️ Retail आपके कंज्यूमर/G1 में जुड़ेगा और मुख्य Watch केवल Retail + Self + Team 2 (Working) से चलेगी।';
+    }
     if (document.getElementById('radarTeamTarget')) document.getElementById('radarTeamTarget').value = t.teamTarget || '';
     if (document.getElementById('radarCallTarget')) document.getElementById('radarCallTarget').value = t.callTarget || '';
     if (document.getElementById('radarWaTarget')) document.getElementById('radarWaTarget').value = t.waTarget || '';
@@ -4388,6 +4657,20 @@ ${link}
     }
     modal.style.removeProperty('display');
     modal.style.setProperty('display', 'flex', 'important');
+  }
+
+  function recalcRadarMasterTargetPreview() {
+    const cleanNum = (val) => Number(String(val || '').replace(/[^0-9.]/g, '')) || 0;
+    const retT = cleanNum(document.getElementById('radarRetailTarget')?.value);
+    const t2T = cleanNum(document.getElementById('radarTeam2PlanTarget')?.value);
+    const salesEl = document.getElementById('radarSalesTarget');
+    if (salesEl) {
+      const curSales = cleanNum(salesEl.value);
+      const minCombined = retT + t2T;
+      if (minCombined > curSales) {
+        salesEl.value = String(minCombined);
+      }
+    }
   }
 
   function closeRadarTargetModal() {
@@ -4416,6 +4699,9 @@ ${link}
       endDate: document.getElementById('radarEndDate')?.value || '',
       salesTarget: enteredTarget,
       salesAchieved: cleanNum(document.getElementById('radarSalesAchieved')?.value, 0),
+      retailTarget: cleanNum(document.getElementById('radarRetailTarget')?.value, 0),
+      retailAchieved: cleanNum(document.getElementById('radarRetailAchieved')?.value, 0),
+      g1Target: cleanNum(document.getElementById('radarG1Target')?.value, 0),
       teamTarget: cleanNum(document.getElementById('radarTeamTarget')?.value, 0),
       callTarget: cleanNum(document.getElementById('radarCallTarget')?.value, 0),
       waTarget: cleanNum(document.getElementById('radarWaTarget')?.value, 0),
@@ -4425,7 +4711,7 @@ ${link}
     saveRadarTargets(updated);
     const confirmFreeze = Boolean(document.getElementById('radarConfirmFreezeCheck')?.checked);
     if (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.syncOwnTargetToCloud === 'function') {
-      window.AarogyamTeamNetwork.syncOwnTargetToCloud(updated, confirmFreeze).catch(() => { });
+      window.AarogyamTeamNetwork.syncOwnTargetToCloud(updated, confirmFreeze, { fromMasterModal: true }).catch(() => { });
     }
     closeRadarTargetModal();
   }
@@ -4483,9 +4769,16 @@ ${link}
 
   function getEffectiveTargetDates(entry, radarTargets) {
     const rt = radarTargets || getRadarTargets();
+    const meta = (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getActiveCycleMeta === 'function')
+      ? window.AarogyamTeamNetwork.getActiveCycleMeta()
+      : { startDate: '', endDate: '' };
     const useCustom = Boolean(entry && entry.target_dates_custom);
-    const startDate = (useCustom && entry.target_start_date) ? entry.target_start_date : (rt.startDate || (entry && entry.target_start_date) || '');
-    const endDate = (useCustom && entry.target_end_date) ? entry.target_end_date : (rt.endDate || (entry && entry.target_end_date) || '');
+    const startDate = (useCustom && entry.target_start_date)
+      ? String(entry.target_start_date).split('T')[0]
+      : (rt.startDate || (entry && entry.target_start_date ? String(entry.target_start_date).split('T')[0] : '') || meta.startDate || '');
+    const endDate = (useCustom && entry.target_end_date)
+      ? String(entry.target_end_date).split('T')[0]
+      : (rt.endDate || (entry && entry.target_end_date ? String(entry.target_end_date).split('T')[0] : '') || meta.endDate || '');
     return { startDate, endDate };
   }
 
@@ -4533,10 +4826,13 @@ ${link}
     const cleanId = String(id || '').trim();
     const cleanMob = sanitize10DigitMobile(mobile || id || '');
     const entries = getLocalDiaryEntries();
-    const entry = entries.find(e =>
+    let entry = entries.find(e =>
       (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
       (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
     );
+    if (!entry && cleanMob.length === 10) {
+      entry = resolveNetworkMemberByMobile(cleanMob);
+    }
     if (!entry) {
       if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
       return;
@@ -4621,7 +4917,113 @@ ${link}
     container.style.display = 'block';
     const entries = getLocalDiaryEntries();
     const radarTargets = getRadarTargets();
-    const targetContacts = entries.filter(e => Number(e.target_amount) > 0);
+    const byMob = new Map();
+    const netMobSet = new Set(
+      ((window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getAllLoadedNetworkNodes === 'function')
+        ? window.AarogyamTeamNetwork.getAllLoadedNetworkNodes()
+        : []).map(n => sanitize10DigitMobile(n.member_mobile)).filter(m => m.length === 10)
+    );
+
+    // 1. Pull ALL Cloud Team Network targets (L1, L2, L3... Pavan/Rakesh/Sujit) universally
+    const cloudSnap = window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getLatestSnapshot === 'function'
+      ? window.AarogyamTeamNetwork.getLatestSnapshot() : null;
+    const loadedNodes = (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getAllLoadedNetworkNodes === 'function')
+      ? window.AarogyamTeamNetwork.getAllLoadedNetworkNodes()
+      : (Array.isArray(cloudSnap?.direct_children) ? cloudSnap.direct_children : []);
+    const netCache = Array.isArray(cachedNetworkFollowupList) ? cachedNetworkFollowupList : [];
+
+    // Trigger silent hydration of full L2/L3 tree into netCache if only L1 or empty
+    if (!renderAllocatedTargetsList._hydrating && netCache.length === 0 && window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getNetworkMembersForFollowupAndTodo === 'function') {
+      renderAllocatedTargetsList._hydrating = true;
+      window.AarogyamTeamNetwork.getNetworkMembersForFollowupAndTodo(false)
+        .then(list => {
+          if (Array.isArray(list)) cachedNetworkFollowupList = list;
+          if (isAllocatedTargetsListOpen) renderAllocatedTargetsList();
+        })
+        .catch(() => {})
+        .finally(() => { renderAllocatedTargetsList._hydrating = false; });
+    }
+
+    loadedNodes.forEach(c => {
+      const mMob = sanitize10DigitMobile(c.member_mobile);
+      const tAmt = Number(c.effective_total_target) || 0;
+      const pAmt = Number(c.assigned_by_upline_target) || 0;
+      const displayT = tAmt > 0 ? tAmt : pAmt;
+      const aAmt = (Number(c.self_achieved) || 0) + (Number(c.consumer_achieved) || 0) + (Number(c.team_achieved_sum) || 0);
+      const legSide = c._root_side || (c.team_side === 'team_2' ? 'team_2' : 'team_1');
+      if (mMob.length === 10 && (displayT > 0 || aAmt > 0)) {
+        byMob.set(mMob, {
+          id: 'net_' + mMob,
+          name: c.member_name || mMob,
+          mobile: mMob,
+          place: (c.company_distributor_id ? c.company_distributor_id + ' • ' : '') + (c._depth ? 'L' + c._depth : ''),
+          need: legSide === 'team_2' ? '⚡ Team 2 (Working / Watch में)' : '💪 Team 1 (Power / Watch से अलग)',
+          type: 'team',
+          is_network_member: true,
+          root_side: legSide,
+          target_amount: tAmt,
+          proposed_target: pAmt,
+          achieved_amount: aAmt,
+          target_start_date: c.target_start_date || '',
+          target_end_date: c.target_end_date || '',
+          activity_log: []
+        });
+      }
+    });
+    netCache.forEach(n => {
+      const mMob = sanitize10DigitMobile(n.mobile);
+      const nT = Number(n.target_amount) || 0;
+      const nP = Number(n.proposed_target) || 0;
+      const nA = Number(n.achieved_amount) || 0;
+      if (mMob.length === 10 && !byMob.has(mMob) && (nT > 0 || nP > 0 || nA > 0)) {
+        byMob.set(mMob, {
+          id: 'net_' + mMob,
+          name: n.name || mMob,
+          mobile: mMob,
+          place: (n.cid ? n.cid + ' • ' : '') + (n.depth ? 'L' + n.depth : ''),
+          need: n.root_side === 'team_2' ? '⚡ Team 2 (Working / Watch में)' : '💪 Team 1 (Power / Watch से अलग)',
+          type: 'team',
+          is_network_member: true,
+          root_side: n.root_side === 'team_2' ? 'team_2' : 'team_1',
+          target_amount: nT,
+          proposed_target: nP,
+          achieved_amount: nA,
+          activity_log: []
+        });
+      }
+    });
+
+    // 2. Merge local Diary Consumers strictly (NEVER double-count Team-promoted contacts!)
+    const consumerAllocRows = [];
+    entries.forEach(e => {
+      const mMob = sanitize10DigitMobile(e.mobile);
+      if (mMob && (byMob.has(mMob) || netMobSet.has(mMob))) {
+        const cur = byMob.get(mMob);
+        if (cur) cur.activity_log = Array.isArray(e.activity_log) ? e.activity_log : [];
+        return;
+      }
+      if (!e.is_side_diary && !e.is_network_member && e.type !== 'team' && Number(e.target_amount) > 0) {
+        byMob.set(mMob || String(e.id || Math.random()), e);
+        consumerAllocRows.push(e);
+      }
+    });
+    const unifiedAlloc = getUnifiedRadarMetrics(entries);
+    const consumerAllocatedSum = consumerAllocRows.reduce((s, r) => s + (Number(r.target_amount) || 0), 0);
+    const retailSummaryBanner = `
+      <div style="background:#f0fdf4;border:1.5px solid #16a34a;border-radius:10px;padding:9px 11px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+          <strong style="font-size:0.84rem;color:#14532d;">🛍️ Retail / Consumer आवंटन हिसाब (G1 में जाता है):</strong>
+          <span style="font-size:0.78rem;font-weight:900;color:#15803d;">${consumerAllocRows.length} कंज्यूमर/किसान</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:0.74rem;font-weight:800;text-align:center;">
+          <div style="background:#fff;border:1px solid #86efac;border-radius:7px;padding:5px;color:#15803d;">कुल Retail लक्ष्य<br><strong>₹${unifiedAlloc.retailTarget.toLocaleString('hi-IN')}</strong></div>
+          <div style="background:#fff;border:1px solid #93c5fd;border-radius:7px;padding:5px;color:#0052cc;">कंज्यूमर में बंटा<br><strong>₹${consumerAllocatedSum.toLocaleString('hi-IN')}</strong></div>
+          <div style="background:#fff;border:1px solid ${unifiedAlloc.retailUnallocated > 0 ? '#f59e0b' : '#16a34a'};border-radius:7px;padding:5px;color:${unifiedAlloc.retailUnallocated > 0 ? '#b45309' : '#15803d'};">आवंटन बाकी<br><strong>₹${unifiedAlloc.retailUnallocated.toLocaleString('hi-IN')}</strong></div>
+        </div>
+      </div>
+    `;
+
+    const targetContacts = Array.from(byMob.values());
 
     // Pin/Starred first, then highest target amount
     targetContacts.sort((a, b) => {
@@ -4636,8 +5038,8 @@ ${link}
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="font-size:1.25rem;">🎯</span>
           <div>
-            <h4 style="margin:0; font-size:1.0rem; font-weight:900; color:#1e3a8a;">संपर्कों पर आवंटित टारगेट सूची (${targetContacts.length})</h4>
-            <span style="font-size:0.74rem; color:#1d4ed8; font-weight:700;">सीधे कॉल, रिमार्क व WhatsApp फॉलो-अप करें</span>
+            <h4 style="margin:0; font-size:1.0rem; font-weight:900; color:#1e3a8a;">संपर्कों व टीम पर आवंटित टारगेट सूची (${targetContacts.length})</h4>
+            <span style="font-size:0.74rem; color:#1d4ed8; font-weight:700;">सीधे कॉल, टारगेट अपडेट व WhatsApp फॉलो-अप करें</span>
           </div>
         </div>
         <button type="button" onclick="window.AarogyamETailer.toggleAllocatedTargetsList()"
@@ -4648,7 +5050,7 @@ ${link}
     if (targetContacts.length === 0) {
       container.innerHTML = headerHtml + `
         <div style="text-align:center; padding:18px; background:#f8fafc; border:1.5px dashed #93c5fd; border-radius:12px; color:#1e3a8a; font-size:0.86rem; font-weight:800;">
-          📝 अभी किसी भी संपर्क पर टारगेट राशि आवंटित नहीं की गई है। किसी संपर्क के "📝 रिमार्क" मोडल में टारगेट राशि दर्ज करें!
+          📝 अभी किसी भी टीम साथी या ग्राहक पर टारगेट राशि आवंटित नहीं की गई है। नीचे Team Tree या फॉलो-अप से टारगेट सेट करें!
         </div>
       `;
       return;
@@ -4660,7 +5062,7 @@ ${link}
       const initial = (e.name || 'क').trim().charAt(0);
       const logs = Array.isArray(e.activity_log) ? e.activity_log : [];
       const lastLog = logs.length > 0 ? logs[0] : null;
-      const cleanNeed = formatNeedBadge(e.need);
+      const cleanNeed = e.is_network_member ? (e.need || '') : formatNeedBadge(e.need);
       const targetAmt = Number(e.target_amount) || 0;
       const achievedAmt = Number(e.achieved_amount) || 0;
       const remainingAmt = Math.max(0, targetAmt - achievedAmt);
@@ -4669,10 +5071,13 @@ ${link}
       const daysInfo = getTargetDaysRemainingInfo(effDates.endDate);
       const startFmt = formatHindiTargetDate(effDates.startDate);
       const endFmt = formatHindiTargetDate(effDates.endDate);
-      const periodLabel = (startFmt && endFmt) ? `${startFmt} से ${endFmt}` : (endFmt || startFmt || 'मासिक लक्ष्य');
+      const periodLabel = (startFmt && endFmt) ? `${startFmt} से ${endFmt}` : (endFmt || startFmt || 'साइकिल लक्ष्य');
+      const editAction = e.is_network_member
+        ? `if(window.AarogyamTeamNetwork){window.AarogyamTeamNetwork.openMemberDetailModal('${e.mobile || ''}');}else{window.AarogyamETailer.openCallRemarkModalForContact('${cId}','${e.mobile || ''}');}`
+        : `window.AarogyamETailer.openRemarkAndPlanModal('${cId}', '${e.mobile || ''}')`;
 
       return `
-        <div class="caller-contact-card" style="background:#ffffff; border:1.5px solid ${isStarred ? '#f59e0b' : '#cbd5e1'}; border-left:5px solid ${isStarred ? '#f59e0b' : '#0052cc'}; border-radius:14px; padding:12px 14px; box-shadow:0 3px 10px rgba(0,0,0,0.05); margin-bottom:10px;">
+        <div class="caller-contact-card" style="background:#ffffff; border:1.5px solid ${isStarred ? '#f59e0b' : '#cbd5e1'}; border-left:5px solid ${e.is_network_member ? '#7c3aed' : (isStarred ? '#f59e0b' : '#0052cc')}; border-radius:14px; padding:12px 14px; box-shadow:0 3px 10px rgba(0,0,0,0.05); margin-bottom:10px;">
           <div style="display:flex; align-items:flex-start; gap:12px; margin-bottom:8px;">
             <div style="width:44px; height:44px; border-radius:50%; background:${isStarred ? 'linear-gradient(135deg, #fef3c7, #fde047)' : 'linear-gradient(135deg, #eff6ff, #dbeafe)'}; color:${isStarred ? '#b45309' : '#1d4ed8'}; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.15rem; flex-shrink:0; border:1.5px solid ${isStarred ? '#f59e0b' : '#93c5fd'}; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
               ${isStarred ? '⭐' : initial}
@@ -4685,7 +5090,7 @@ ${link}
               </div>
               <div style="font-size:0.86rem; color:#334155; font-weight:800; margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <span style="white-space:nowrap; color:#0f172a; font-weight:900;">📞 +91 ${e.mobile}</span>
-                <span style="color:#64748b; font-weight:700;">• 📍 ${e.place || 'स्थानीय'}</span>
+                ${e.place ? `<span style="color:#64748b; font-weight:700;">• ${e.place}</span>` : ''}
                 ${cleanNeed ? `<span style="font-size:0.75rem; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; padding:2px 7px; border-radius:6px; font-weight:800;">${cleanNeed}</span>` : ''}
               </div>
             </div>
@@ -4716,11 +5121,11 @@ ${link}
               style="flex:1; min-width:74px; min-height:36px; background:#eff6ff; color:#0052cc; border:1.5px solid #bfdbfe; border-radius:8px; font-size:0.80rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;">
               <span>📜</span> <span>हिस्ट्री ${logs.length > 0 ? `(${logs.length})` : ''}</span>
             </button>
-            <button type="button" onclick="window.AarogyamETailer.openRemarkAndPlanModal('${cId}', '${e.mobile || ''}')"
+            <button type="button" onclick="${editAction}"
               style="flex:1; min-width:74px; min-height:36px; background:#f0fdf4; color:#15803d; border:1.5px solid #86efac; border-radius:8px; font-size:0.80rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;">
-              <span>📝</span> <span>रिमार्क</span>
+              <span>🎯</span> <span>टारगेट/रिमार्क</span>
             </button>
-            <button type="button" onclick="window.AarogyamETailer.shareTargetForContactOnWhatsApp('${cId}', '${e.mobile || ''}')"
+            <button type="button" onclick="${e.is_network_member ? `if(window.AarogyamTeamNetwork){window.AarogyamTeamNetwork.sendMemberTargetWhatsApp('${e.mobile || ''}');}else{window.AarogyamETailer.shareTargetForContactOnWhatsApp('${cId}', '${e.mobile || ''}');}` : `window.AarogyamETailer.shareTargetForContactOnWhatsApp('${cId}', '${e.mobile || ''}')`}"
               style="flex:1; min-width:74px; min-height:36px; background:#25d366; color:#ffffff; border:none; border-radius:8px; font-size:0.80rem; font-weight:900; display:flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;">
               <span>💬</span> <span>शेयर</span>
             </button>
@@ -4733,7 +5138,7 @@ ${link}
       `;
     }).join('');
 
-    container.innerHTML = headerHtml + cardsHtml;
+    container.innerHTML = headerHtml + retailSummaryBanner + cardsHtml;
   }
 
   // Growth & Closing Projection Engine (Speedometer Cockpit, KPI Boxes Themed & Bahi Khata Due)
@@ -4769,7 +5174,10 @@ ${link}
           weeks: weeks.slice(0, 4),
           genBiz: Number(raw.genBiz) || 0,
           powerTeam: Number(raw.powerTeam) || 0,
-          teamPct: [3, 4, 5].includes(Number(raw.teamPct)) ? Number(raw.teamPct) : 3
+          teamPct: [3, 4, 5].includes(Number(raw.teamPct)) ? Number(raw.teamPct) : 3,
+          manualWeeks: Boolean(raw.manualWeeks),
+          manualGen: Boolean(raw.manualGen),
+          manualPower: Boolean(raw.manualPower)
         };
       }
     } catch (_) { }
@@ -4778,7 +5186,10 @@ ${link}
       weeks: [Number(defaultConsumerTarget) || 0, 0, 0, 0],
       genBiz: 0,
       powerTeam: 0,
-      teamPct: 3
+      teamPct: 3,
+      manualWeeks: false,
+      manualGen: false,
+      manualPower: false
     };
   }
 
@@ -4809,11 +5220,15 @@ ${link}
     const wt = Math.max(0, Number(workingTeamAmt) || 0);
     const teamPct = [3, 4, 5].includes(Number(calcState.teamPct)) ? Number(calcState.teamPct) : 3;
     const matchedTurnover = (pt > 0 && wt > 0) ? Math.min(pt, wt) : 0;
+    const remainingPowerCF = Math.max(0, pt - wt);
     const teamCommission = Math.round(matchedTurnover * ((teamPct * 2) / 100));
 
-    const grossIncome = retailTotal + genIncome + teamCommission;
+    // Combined G1 + Team Commission silent net payout (0.86 factor applied silently without showing deduction %; Retail weekly profit NEVER merges into Cycle Payout!)
+    const combinedGenTeamGross = genIncome + teamCommission;
+    const netGenTeamPayout = Math.round(combinedGenTeamGross * 0.86);
+    const grossIncome = netGenTeamPayout;
     const finalIncome = grossIncome + (Number(totalExtraInc) || 0) - (Number(totalExp) || 0);
-    return { weeksCount, weekResults, retailTotal, genPct, genIncome, teamPct, matchedTurnover, teamCommission, grossIncome, finalIncome };
+    return { weeksCount, weekResults, retailTotal, genPct, genIncome, teamPct, matchedTurnover, remainingPowerCF, teamCommission, combinedGenTeamGross, netGenTeamPayout, grossIncome, finalIncome };
   }
 
   function syncIncomeCalcDOMMetrics(metrics, consumerTarget, workingTeamAutoAmt, allTotalExp, allTotalFieldIncome) {
@@ -4832,9 +5247,11 @@ ${link}
     setTxt('calcWorkingTeamVal', `₹${workingTeamAutoAmt.toLocaleString('hi-IN')}`);
     setTxt('calcTeamMatchMeta', `Team Commission (${metrics.teamPct}%×2 = ${metrics.teamPct * 2}%):`);
     setTxt('calcTeamOut', `₹${metrics.teamCommission.toLocaleString('hi-IN')}`);
-    setTxt('calcSumRetail', `+ ₹${metrics.retailTotal.toLocaleString('hi-IN')}`);
-    setTxt('calcSumGen', `+ ₹${metrics.genIncome.toLocaleString('hi-IN')}`);
-    setTxt('calcSumTeam', `+ ₹${metrics.teamCommission.toLocaleString('hi-IN')}`);
+    setTxt('calcMatchedOut', `₹${(metrics.matchedTurnover || 0).toLocaleString('hi-IN')}`);
+    setTxt('calcRemainingPowerOut', `₹${(metrics.remainingPowerCF || 0).toLocaleString('hi-IN')}`);
+    setTxt('calcSumRetail', `₹${metrics.retailTotal.toLocaleString('hi-IN')} (अलग साप्ताहिक)`);
+    setTxt('calcSumGenTeamNet', `+ ₹${(metrics.netGenTeamPayout || 0).toLocaleString('hi-IN')}`);
+    setTxt('calcSumRemPower', `₹${(metrics.remainingPowerCF || 0).toLocaleString('hi-IN')}`);
     setTxt('calcGrossOut', `₹${metrics.grossIncome.toLocaleString('hi-IN')}`);
     setTxt('calcSumExp', `- ₹${(Number(allTotalExp) || 0).toLocaleString('hi-IN')}`);
     setTxt('calcFinalOut', `₹${metrics.finalIncome.toLocaleString('hi-IN')}`);
@@ -4843,17 +5260,115 @@ ${link}
     if (noteEl && ptEl) noteEl.style.display = Number(ptEl.value) > 0 ? 'none' : 'block';
   }
 
+  function getUnifiedRadarMetrics(entriesList) {
+    const entries = Array.isArray(entriesList) ? entriesList : getLocalDiaryEntries();
+    const activeDiaryEntries = entries.filter(e => !e.is_side_diary);
+    const radarTargets = getRadarTargets();
+    const cleanNum = (val, def = 0) => {
+      const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
+      return (!isNaN(n) && n > 0) ? n : def;
+    };
+    const cloudSnap = window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getLatestSnapshot === 'function'
+      ? window.AarogyamTeamNetwork.getLatestSnapshot() : null;
+    const hasCloudNet = Boolean(cloudSnap && cloudSnap.self_node && cloudSnap.self_node.member_mobile);
+    const cloudTargetObj = (cloudSnap && cloudSnap.self_target) || {};
+    const cloudSelfT = Number(cloudTargetObj.self_target) || 0;
+    const cloudConsT = Number(cloudTargetObj.consumer_target) || 0;
+    const cloudT1Target = Number(cloudTargetObj.team1_target) || 0; // Power Leg (EXCLUDED from Watch)
+    const cloudT2Target = Number(cloudTargetObj.team2_target) || 0; // Working / Weaker Leg (INCLUDED in Watch)
+    const cloudDownlineTarget = Number(cloudTargetObj.downline_target_sum) || (cloudT1Target + cloudT2Target);
+    // MANAS RULE: AC Radar Watch ONLY counts Self + Consumer Retail + Working/Weaker Leg (Team 2) — NEVER Power Team 1!
+    const cloudWorkingTarget = cloudSelfT + cloudConsT + cloudT2Target;
+
+    const cloudSelfAch = Number(cloudTargetObj.self_achieved) || 0;
+    const cloudConsAch = Number(cloudTargetObj.consumer_achieved) || 0;
+    const cloudT1Ach = Number(cloudTargetObj.team1_achieved) || 0; // Power Leg (EXCLUDED from Watch Achieved)
+    const cloudT2Ach = Number(cloudTargetObj.team2_achieved) || 0; // Working / Weaker Leg (INCLUDED in Watch Achieved)
+    const cloudPowerCF = Number(cloudTargetObj.power_carry_forward) || 0;
+
+    const hasManualTarget = Boolean(radarTargets && radarTargets.updatedAt && Number(radarTargets.salesTarget) > 0);
+    const localMasterVal = hasManualTarget ? cleanNum(radarTargets.salesTarget, 0) : 0;
+    const netMobSet = new Set(
+      ((window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getAllLoadedNetworkNodes === 'function')
+        ? window.AarogyamTeamNetwork.getAllLoadedNetworkNodes()
+        : []).map(n => sanitize10DigitMobile(n.member_mobile)).filter(m => m.length === 10)
+    );
+    const localNonTeamEntries = activeDiaryEntries.filter(e => {
+      if (!e || e.is_side_diary || e.is_network_member || e.type === 'team') return false;
+      const em = sanitize10DigitMobile(e.mobile);
+      if (em.length === 10 && netMobSet.has(em)) return false; // Strict ZERO-LEAK: Team members NEVER double-count in Consumer Retail!
+      return true;
+    });
+    const localNonTeamAllocated = localNonTeamEntries.reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
+    const localNonTeamAchieved = localNonTeamEntries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
+    const consumerAutoshipTarget = localNonTeamAllocated;
+    const manualRetailTarget = cleanNum(radarTargets.retailTarget, 0);
+    const manualRetailAchieved = cleanNum(radarTargets.retailAchieved, 0);
+
+    const manualAchieved = cleanNum(radarTargets.salesAchieved, 0);
+    const autoshipItems = localNonTeamEntries.filter(e => e.type === 'autoship' || e.is_autoship);
+    const autoshipAchieved = autoshipItems.reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
+
+    const retailTarget = hasCloudNet
+      ? Math.max(cloudConsT, manualRetailTarget, localNonTeamAllocated)
+      : Math.max(manualRetailTarget, localNonTeamAllocated);
+    const retailAchieved = hasCloudNet
+      ? Math.max(cloudConsAch, manualRetailAchieved, localNonTeamAchieved)
+      : Math.max(manualRetailAchieved, localNonTeamAchieved);
+    const retailAllocated = localNonTeamAllocated;
+    const retailUnallocated = Math.max(0, retailTarget - retailAllocated);
+
+    const cloudWorkingMaster = cloudSelfT + retailTarget + cloudT2Target;
+    const masterTarget = hasCloudNet
+      ? Math.max(cloudWorkingMaster, localMasterVal)
+      : Math.max(localMasterVal, retailTarget);
+    // STRICT WATCH ACHIEVEMENT: Self + Consumer Retail + Working/Weaker Leg (Team 2) ONLY — ZERO Team 1 Power or Power CF!
+    const totalAchieved = hasCloudNet
+      ? (cloudSelfAch + retailAchieved + cloudT2Ach)
+      : (manualAchieved + retailAchieved + autoshipAchieved);
+    const allocatedTarget = hasCloudNet
+      ? (cloudT2Target + retailAllocated)
+      : localNonTeamAllocated;
+
+    const cloudWtAch = cloudT2Ach;
+    const cloudPowerTeam = cloudT1Ach + cloudPowerCF; // Used ONLY inside Income Calculator Power input
+    const cloudGenBiz = Math.max(Number(cloudTargetObj.gen_team_achieved) || 0, Number(cloudTargetObj.gen1_business_achieved) || 0);
+    const workingTeamAutoAmt = hasCloudNet ? cloudWtAch : (manualAchieved + retailAchieved);
+    const retailAutoCalcAmt = retailAchieved > 0 ? retailAchieved : retailTarget;
+    const g1Target = Number(cloudTargetObj.gen1_business_target) || 0;
+    const g1Achieved = Number(cloudTargetObj.gen1_business_achieved) || 0;
+
+    return {
+      radarTargets,
+      cloudSnap,
+      hasCloudNet,
+      cloudTargetObj,
+      masterTarget,
+      totalAchieved,
+      allocatedTarget,
+      consumerAutoshipTarget,
+      cloudPowerTeam,
+      cloudGenBiz,
+      workingTeamAutoAmt,
+      localNonTeamAllocated,
+      cloudDownlineTarget,
+      cloudT1Target,
+      cloudT1Ach,
+      cloudT2Target,
+      cloudT2Ach,
+      retailTarget,
+      retailAchieved,
+      retailAllocated,
+      retailUnallocated,
+      retailAutoCalcAmt,
+      g1Target,
+      g1Achieved
+    };
+  }
+
   function refreshIncomeCalculatorLive(rebuildDom) {
     const entries = getLocalDiaryEntries();
-    const consumerTarget = entries
-      .filter(e => e.type === 'customer' || e.type === 'autoship' || e.is_autoship)
-      .reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
-    const radarTargets = getRadarTargets();
-    const manualAch = Number(String(radarTargets.salesAchieved || '').replace(/[^0-9.]/g, '')) || 0;
-    const contactAch = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
-    const autoAch = entries.filter(e => e.type === 'autoship' || e.is_autoship)
-      .reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
-    const workingTeamAutoAmt = manualAch + contactAch + autoAch;
+    const u = getUnifiedRadarMetrics(entries);
 
     const cfList = (typeof getLocalCashflow === 'function') ? getLocalCashflow() : [];
     let allTotalExp = 0, allTotalFieldIncome = 0;
@@ -4864,21 +5379,38 @@ ${link}
       else allTotalFieldIncome += amt;
     });
 
-    const state = getIncomeCalcState(consumerTarget);
+    const state = getIncomeCalcState(u.retailAutoCalcAmt);
+    if (!state.manualWeeks) state.weeks[0] = u.retailAutoCalcAmt;
+    if (!state.manualPower) state.powerTeam = u.cloudPowerTeam;
+    if (!state.manualGen) state.genBiz = u.cloudGenBiz;
     if (rebuildDom) {
       renderGrowthProjection(true);
       return;
     }
-    const metrics = computeNetsurfIncomeMetrics(state, workingTeamAutoAmt, allTotalExp, allTotalFieldIncome);
-    syncIncomeCalcDOMMetrics(metrics, consumerTarget, workingTeamAutoAmt, allTotalExp, allTotalFieldIncome);
+    const metrics = computeNetsurfIncomeMetrics(state, u.workingTeamAutoAmt, allTotalExp, allTotalFieldIncome);
+    syncIncomeCalcDOMMetrics(metrics, u.retailAutoCalcAmt, u.workingTeamAutoAmt, allTotalExp, allTotalFieldIncome);
   }
 
   function updateRetailWeekValue(idx, val) {
     const cleanVal = Number(String(val ?? '').replace(/[^0-9.]/g, '')) || 0;
     const state = getIncomeCalcState(0);
     state.weeks[idx] = Math.max(0, cleanVal);
+    state.manualWeeks = true;
     saveIncomeCalcState(state);
     refreshIncomeCalculatorLive(false);
+  }
+
+  function resetIncomeCalcAutoSync() {
+    const u = getUnifiedRadarMetrics(getLocalDiaryEntries());
+    const state = getIncomeCalcState(u.retailAutoCalcAmt);
+    state.manualWeeks = false;
+    state.manualGen = false;
+    state.manualPower = false;
+    state.weeks[0] = u.retailAutoCalcAmt;
+    state.genBiz = u.cloudGenBiz;
+    state.powerTeam = u.cloudPowerTeam;
+    saveIncomeCalcState(state);
+    refreshIncomeCalculatorLive(true);
   }
 
   function addRetailCalcWeek() {
@@ -4917,6 +5449,7 @@ ${link}
   function updateGenBizValue(val) {
     const state = getIncomeCalcState(0);
     state.genBiz = Math.max(0, Number(val) || 0);
+    state.manualGen = true;
     saveIncomeCalcState(state);
     refreshIncomeCalculatorLive(false);
   }
@@ -4924,6 +5457,7 @@ ${link}
   function updatePowerTeamValue(val) {
     const state = getIncomeCalcState(0);
     state.powerTeam = Math.max(0, Number(val) || 0);
+    state.manualPower = true;
     saveIncomeCalcState(state);
     refreshIncomeCalculatorLive(false);
   }
@@ -5005,47 +5539,30 @@ ${link}
 
     // Render AC Radar Speedometer Dashboard & Target Gap Analysis
     const radarContainer = document.getElementById('acRadarSpeedometerContainer');
+    const unified = getUnifiedRadarMetrics(entries);
     if (radarContainer) {
-      const radarTargets = getRadarTargets();
+      const radarTargets = unified.radarTargets;
       const cleanNum = (val, def = 0) => {
         const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
         return (!isNaN(n) && n > 0) ? n : def;
       };
-      const cloudSnap = window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getLatestSnapshot === 'function'
-        ? window.AarogyamTeamNetwork.getLatestSnapshot() : null;
-      const cloudTargetObj = (cloudSnap && cloudSnap.self_target) || {};
-      const cloudEffectiveTarget = Number(cloudTargetObj.effective_total_target) || 0;
-      const cloudDownlineTarget = Number(cloudTargetObj.downline_target_sum) || 0;
-      const cloudTeamAchieved = Number(cloudTargetObj.team_achieved_sum) || 0;
-
-      const hasManualTarget = Boolean(radarTargets && radarTargets.updatedAt && Number(radarTargets.salesTarget) > 0);
-      const localMasterVal = hasManualTarget ? cleanNum(radarTargets.salesTarget, 0) : 0;
-      const masterTarget = (localMasterVal > 0 || cloudEffectiveTarget > 0)
-        ? Math.max(localMasterVal, cloudEffectiveTarget)
-        : 0;
-      const manualAchieved = cleanNum(radarTargets.salesAchieved, 0);
-
-      // Contact deals & orders from diary (strictly exclude side-diary entries to prevent double-counting)
-      const activeDiaryEntries = entries.filter(e => !e.is_side_diary);
-      const contactAchieved = activeDiaryEntries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
-
-      // Autoship sales volume for current month
-      const autoshipItems = activeDiaryEntries.filter(e => e.type === 'autoship' || e.is_autoship);
-      const autoshipCount = autoshipItems.length;
-      const autoshipAchieved = autoshipItems.reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
-
-      // Total core sales achievement (STRICTLY EXCLUDING KHATABOOK DUES RECOVERY)
-      const totalAchieved = manualAchieved + Math.max(contactAchieved + autoshipAchieved, cloudTeamAchieved);
+      const cloudSnap = unified.cloudSnap;
+      const hasCloudNet = unified.hasCloudNet;
+      const masterTarget = unified.masterTarget;
+      const totalAchieved = unified.totalAchieved;
       const overallPct = masterTarget > 0 ? Math.round((totalAchieved / masterTarget) * 100) : 0;
 
-      const localAllocatedTarget = activeDiaryEntries.reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
-      const allocatedTarget = Math.max(localAllocatedTarget, cloudDownlineTarget);
-      const allocatedContactCount = Math.max(
-        activeDiaryEntries.filter(e => Number(e.target_amount) > 0).length,
-        Array.isArray(cloudSnap?.direct_children) ? cloudSnap.direct_children.filter(c => Number(c.effective_total_target) > 0).length : 0
-      );
-      const perContactLiveSum = activeDiaryEntries.reduce((acc, e) => acc + Math.max(Number(e.target_amount) || 0, Number(e.achieved_amount) || 0), 0);
-      const liveTeamProgress = Math.max(allocatedTarget, totalAchieved, perContactLiveSum);
+      const activeDiaryEntries = entries.filter(e => !e.is_side_diary);
+      const allocatedTarget = unified.allocatedTarget;
+      const allNetNodes = (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getAllLoadedNetworkNodes === 'function')
+        ? window.AarogyamTeamNetwork.getAllLoadedNetworkNodes()
+        : (Array.isArray(cloudSnap?.direct_children) ? cloudSnap.direct_children : []);
+      const cloudDownlineCnt = allNetNodes.filter(c => Number(c.effective_total_target) > 0 || Number(c.assigned_by_upline_target) > 0).length;
+      const localNonTeamCnt = activeDiaryEntries.filter(e => e.type !== 'team' && !e.is_network_member && Number(e.target_amount) > 0).length;
+      const allocatedContactCount = hasCloudNet
+        ? (cloudDownlineCnt + localNonTeamCnt)
+        : activeDiaryEntries.filter(e => Number(e.target_amount) > 0).length;
+      const liveTeamProgress = Math.max(allocatedTarget, totalAchieved);
       const unallocatedGap = Math.max(0, masterTarget - liveTeamProgress);
       const remainingSalesGap = Math.max(0, masterTarget - totalAchieved);
 
@@ -5173,14 +5690,14 @@ ${link}
         </div>
 
         <!-- Dual Gauges Grid: Gauge 1 (Your Target) + Gauge 2 (Team Target: Xk = 0) -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:14px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap:12px; margin-bottom:14px;">
           <!-- Gauge 1: Your Target (Dark Black Prominent Card Header) -->
           <div id="acRadarSpeedometerCard" style="background:#ffffff; border:2.5px solid #000000; border-radius:14px; padding:14px 12px; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,0.10);">
-            <div style="background:#0f172a; color:#ffffff; border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:0.98rem; font-weight:900; letter-spacing:0.3px; box-shadow:0 3px 10px rgba(15,23,42,0.28);">
-              🎯 Your Target (${targetKLabel})
+            <div onclick="window.AarogyamETailer.openRadarTargetModal()" style="cursor:pointer; background:#0f172a; color:#ffffff; border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:0.96rem; font-weight:900; letter-spacing:0.2px; box-shadow:0 3px 10px rgba(15,23,42,0.28);" title="क्लिक कर मासिक लक्ष्य सेट/एडिट करें">
+              🎯 Your Target: ₹${masterTarget.toLocaleString('hi-IN')}
             </div>
-            <div style="max-width:250px; margin:0 auto; position:relative;">
-              <svg viewBox="0 0 240 140" style="width:100%; height:auto; overflow:visible;">
+            <div style="max-width:240px; margin:0 auto; position:relative;">
+              <svg width="240" height="135" viewBox="0 0 240 140" style="width:100%; max-width:240px; height:135px; display:block; margin:0 auto; overflow:visible;">
                 <path d="M 30 125 A 90 90 0 0 1 210 125" fill="none" stroke="#e2e8f0" stroke-width="16" stroke-linecap="round"/>
                 <path d="M 30 125 A 90 90 0 0 1 165 47" fill="none" stroke="#22c55e" stroke-width="16" stroke-linecap="round"/>
                 <path d="M 165 47 A 90 90 0 0 1 198 80" fill="none" stroke="#f97316" stroke-width="16"/>
@@ -5190,11 +5707,11 @@ ${link}
                 <circle cx="120" cy="125" r="10" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
               </svg>
             </div>
-            <div style="margin-top:-8px;">
+            <div style="margin-top:-4px;">
               <div onclick="window.AarogyamETailer.openAchievedBreakdownModal()"
                 style="cursor:pointer; display:inline-block; padding:7px 14px; border-radius:12px; background:#f8fafc; border:1.5px solid #0f172a;"
                 title="क्लिक करके देखें यह पैसा कहाँ से आया है">
-                <div style="font-size:1.55rem; font-weight:900; color:#0f172a; line-height:1.2;">
+                <div style="font-size:1.50rem; font-weight:900; color:#0f172a; line-height:1.2;">
                   ₹${totalAchieved.toLocaleString('hi-IN')}
                   <span style="font-size:0.95rem; font-weight:900; color:${zoneTextColor};">(${overallPct}%)</span>
                 </div>
@@ -5217,11 +5734,12 @@ ${link}
           <div id="acRadarTeamBalanceCard" onclick="window.AarogyamETailer.toggleAllocatedTargetsList()"
             style="background:#ffffff; border:2px solid #0052cc; border-radius:14px; padding:14px 12px; text-align:center; cursor:pointer; box-shadow:0 4px 14px rgba(0,82,204,0.08);"
             title="क्लिक करके नीचे देखें कि किस साथी ने कितना टारगेट दिया है">
-            <div style="background:#eff6ff; border:1.5px solid #93c5fd; color:#0f172a; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:0.92rem; font-weight:900;">
-              ⚡ Team Target <span style="color:#15803d; font-weight:900;">(${targetKLabel} = 0)</span>
+            <div style="background:#eff6ff; border:1.5px solid #93c5fd; color:#0f172a; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:0.90rem; font-weight:900;">
+              ⚡ Team Target (Working): ₹${allocatedTarget.toLocaleString('hi-IN')} <span style="color:#15803d; font-weight:900;">(${targetKLabel} = 0)</span>
+              ${unified.cloudT1Target > 0 || unified.cloudT1Ach > 0 ? `<div style="font-size:0.68rem;color:#92400e;font-weight:800;margin-top:2px;">💪 Power Team 1: ₹${(unified.cloudT1Target || unified.cloudT1Ach).toLocaleString('hi-IN')} (Watch से अलग)</div>` : ''}
             </div>
-            <div style="max-width:250px; margin:0 auto; position:relative;">
-              <svg viewBox="0 0 240 145" style="width:100%; height:auto; overflow:visible;">
+            <div style="max-width:240px; margin:0 auto; position:relative;">
+              <svg width="240" height="140" viewBox="0 0 240 145" style="width:100%; max-width:240px; height:140px; display:block; margin:0 auto; overflow:visible;">
                 <!-- Left Arc (-100% to -1%: RED = कम आवंटन) -->
                 <path d="M 30 125 A 90 90 0 0 1 120 35" fill="none" stroke="#ef4444" stroke-width="16" stroke-linecap="round"/>
                 <!-- Right Arc 1 (0 to +20%: GREEN = लक्ष्य पूरा) -->
@@ -5303,6 +5821,25 @@ ${link}
             <div style="font-size:1.15rem; font-weight:900; color:${remainingSalesGap > 0 ? '#ea580c' : '#16a34a'}; margin-top:2px;">₹${remainingSalesGap.toLocaleString('hi-IN')}</div>
             <div style="font-size:0.70rem; color:#475569; font-weight:700;">${remainingSalesGap > 0 ? 'लक्ष्य पूरा करने को बाकी' : 'शानदार उपलब्धि'}</div>
           </div>
+
+          <!-- Card 5: Retail Target & Achieved (Shows Allocation & Opens Consumer Breakdown) -->
+          <div onclick="window.AarogyamETailer.toggleAllocatedTargetsList()"
+            style="background:#f0fdf4; border:2px solid #16a34a; border-radius:10px; padding:10px; text-align:center; cursor:pointer;"
+            title="क्लिक कर देखें Retail टारगेट किस-किस कंज्यूमर में बंटा है">
+            <div style="font-size:0.74rem; color:#15803d; font-weight:800;">🛍️ Retail टारगेट 🔍</div>
+            <div style="font-size:1.12rem; font-weight:900; color:#15803d; margin-top:2px;">₹${unified.retailTarget.toLocaleString('hi-IN')}</div>
+            <div style="font-size:0.68rem; color:#0f172a; font-weight:800;">🏆 अचीव: ₹${unified.retailAchieved.toLocaleString('hi-IN')}</div>
+            <div style="font-size:0.64rem; color:#047857; font-weight:700;">आवंटित: ₹${(unified.retailAllocated || 0).toLocaleString('hi-IN')}</div>
+          </div>
+
+          <!-- Card 6: G1 Target & Achieved -->
+          <div onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.openGenerationTreeModal && window.AarogyamTeamNetwork.openGenerationTreeModal()"
+            style="background:#eff6ff; border:2px solid #2563eb; border-radius:10px; padding:10px; text-align:center; cursor:pointer;"
+            title="क्लिक कर Generation Tree में G1 देखें">
+            <div style="font-size:0.74rem; color:#1d4ed8; font-weight:800;">🌱 G1 टारगेट</div>
+            <div style="font-size:1.12rem; font-weight:900; color:#1d4ed8; margin-top:2px;">₹${unified.g1Target.toLocaleString('hi-IN')}</div>
+            <div style="font-size:0.72rem; color:#0f172a; font-weight:800;">🏆 अचीव: ₹${unified.g1Achieved.toLocaleString('hi-IN')}</div>
+          </div>
         </div>
 
         <!-- Target Progress & Allocation Status Banner -->
@@ -5317,64 +5854,86 @@ ${link}
           </span>
         </div>
 
-        <!-- 5 Sub-Meters Progress Grid -->
+        <!-- Sub-Meters Progress Grid (Mapped: Consumer/Retail, G1, Team 2 Working, Team 1 Power + Daily Activity) -->
         <div style="font-size:0.86rem; font-weight:900; color:#0f172a; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
-          <span>⚡ 5-बिंदु दैनिक व मासिक प्रोग्रेस सब-मीटर:</span>
+          <span>⚡ Consumer, G1 व Team प्रोग्रेस सब-मीटर (लाइव मैपिंग):</span>
         </div>
-        <div id="acRadarSubMetersGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px;">
-          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px;">
-            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:900; color:#0f172a; margin-bottom:4px;">
-              <span>💰 सेल्स</span>
+        <div id="acRadarSubMetersGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:9px; margin-bottom:14px;">
+          <div onclick="window.AarogyamETailer.toggleAllocatedTargetsList()" style="cursor:pointer; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:10px; padding:9px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:900; color:#15803d; margin-bottom:4px;">
+              <span>🛍️ Consumer/Retail</span>
+              <span>${unified.retailTarget > 0 ? Math.min(200, Math.round((unified.retailAchieved / unified.retailTarget) * 100)) : 0}%</span>
+            </div>
+            <div style="height:8px; background:#dcfce7; border-radius:4px; overflow:hidden;">
+              <div style="height:100%; width:${Math.min(100, unified.retailTarget > 0 ? Math.round((unified.retailAchieved / unified.retailTarget) * 100) : 0)}%; background:#16a34a;"></div>
+            </div>
+            <div style="font-size:0.70rem; color:#14532d; font-weight:800; margin-top:4px;">₹${unified.retailAchieved.toLocaleString('hi-IN')} / ₹${unified.retailTarget.toLocaleString('hi-IN')}</div>
+          </div>
+
+          <div onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.openGenerationTreeModal && window.AarogyamTeamNetwork.openGenerationTreeModal()" style="cursor:pointer; background:#eff6ff; border:1.5px solid #2563eb; border-radius:10px; padding:9px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:900; color:#1d4ed8; margin-bottom:4px;">
+              <span>🌱 G1 (Direct)</span>
+              <span>${unified.g1Target > 0 ? Math.min(200, Math.round((unified.g1Achieved / unified.g1Target) * 100)) : 0}%</span>
+            </div>
+            <div style="height:8px; background:#dbeafe; border-radius:4px; overflow:hidden;">
+              <div style="height:100%; width:${Math.min(100, unified.g1Target > 0 ? Math.round((unified.g1Achieved / unified.g1Target) * 100) : 0)}%; background:#2563eb;"></div>
+            </div>
+            <div style="font-size:0.70rem; color:#1e3a8a; font-weight:800; margin-top:4px;">₹${unified.g1Achieved.toLocaleString('hi-IN')} / ₹${unified.g1Target.toLocaleString('hi-IN')}</div>
+          </div>
+
+          <div onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.openTeamSideListModal && window.AarogyamTeamNetwork.openTeamSideListModal('team_2','target')" style="cursor:pointer; background:#ecfeff; border:1.5px solid #0891b2; border-radius:10px; padding:9px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:900; color:#0e7490; margin-bottom:4px;">
+              <span>⚡ Team 2 (Working)</span>
+              <span>${unified.cloudT2Target > 0 ? Math.min(200, Math.round((unified.cloudT2Ach / unified.cloudT2Target) * 100)) : 0}%</span>
+            </div>
+            <div style="height:8px; background:#cffafe; border-radius:4px; overflow:hidden;">
+              <div style="height:100%; width:${Math.min(100, unified.cloudT2Target > 0 ? Math.round((unified.cloudT2Ach / unified.cloudT2Target) * 100) : 0)}%; background:#0891b2;"></div>
+            </div>
+            <div style="font-size:0.70rem; color:#155e75; font-weight:800; margin-top:4px;">₹${unified.cloudT2Ach.toLocaleString('hi-IN')} / ₹${unified.cloudT2Target.toLocaleString('hi-IN')}</div>
+          </div>
+
+          <div onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.openTeamSideListModal && window.AarogyamTeamNetwork.openTeamSideListModal('team_1','target')" style="cursor:pointer; background:#fffbeb; border:1.5px solid #d97706; border-radius:10px; padding:9px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:900; color:#b45309; margin-bottom:4px;">
+              <span>💪 T1 (Power अलग)</span>
+              <span>${unified.cloudT1Target > 0 ? Math.min(200, Math.round((unified.cloudT1Ach / unified.cloudT1Target) * 100)) : 0}%</span>
+            </div>
+            <div style="height:8px; background:#fef3c7; border-radius:4px; overflow:hidden;">
+              <div style="height:100%; width:${Math.min(100, unified.cloudT1Target > 0 ? Math.round((unified.cloudT1Ach / unified.cloudT1Target) * 100) : 0)}%; background:#d97706;"></div>
+            </div>
+            <div style="font-size:0.70rem; color:#78350f; font-weight:800; margin-top:4px;">₹${unified.cloudT1Ach.toLocaleString('hi-IN')} / ₹${unified.cloudT1Target.toLocaleString('hi-IN')}</div>
+          </div>
+
+          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:900; color:#0f172a; margin-bottom:4px;">
+              <span>💰 कुल Watch</span>
               <span>${overallPct}%</span>
             </div>
             <div style="height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
-              <div style="height:100%; width:${Math.min(100, overallPct)}%; background:#16a34a; transition:width 0.8s ease;"></div>
+              <div style="height:100%; width:${Math.min(100, overallPct)}%; background:#0f172a;"></div>
             </div>
-            <div style="font-size:0.72rem; color:#475569; font-weight:800; margin-top:4px;">₹${totalAchieved.toLocaleString('hi-IN')} / ₹${masterTarget.toLocaleString('hi-IN')}</div>
+            <div style="font-size:0.70rem; color:#475569; font-weight:800; margin-top:4px;">₹${totalAchieved.toLocaleString('hi-IN')} / ₹${masterTarget.toLocaleString('hi-IN')}</div>
           </div>
 
-          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px;">
-            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:900; color:#0f172a; margin-bottom:4px;">
-              <span>👥 टीम</span>
-              <span>${teamPct}%</span>
+          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:900; color:#0f172a; margin-bottom:4px;">
+              <span>📞 आज कॉल / WA</span>
+              <span>${todayCalls} / ${todayWa}</span>
             </div>
             <div style="height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
-              <div style="height:100%; width:${Math.min(100, teamPct)}%; background:#0052cc; transition:width 0.8s ease;"></div>
+              <div style="height:100%; width:${Math.min(100, Math.round(((callPct + waPct) / 2)))}%; background:#16a34a;"></div>
             </div>
-            <div style="font-size:0.72rem; color:#475569; font-weight:800; margin-top:4px;">${teamJoins} / ${cleanNum(radarTargets.teamTarget, 10)} साथी</div>
+            <div style="font-size:0.70rem; color:#475569; font-weight:800; margin-top:4px;">${todayCalls} कॉल • ${todayWa} WA • ${teamJoins} टीम</div>
           </div>
 
-          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px;">
-            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:900; color:#0f172a; margin-bottom:4px;">
-              <span>📞 आज कॉल</span>
-              <span>${callPct}%</span>
-            </div>
-            <div style="height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
-              <div style="height:100%; width:${Math.min(100, callPct)}%; background:#d97706; transition:width 0.8s ease;"></div>
-            </div>
-            <div style="font-size:0.72rem; color:#475569; font-weight:800; margin-top:4px;">${todayCalls} / ${cleanNum(radarTargets.callTarget, 100)} कॉल</div>
-          </div>
-
-          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px;">
-            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:900; color:#0f172a; margin-bottom:4px;">
-              <span>💬 आज WA</span>
-              <span>${waPct}%</span>
-            </div>
-            <div style="height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
-              <div style="height:100%; width:${Math.min(100, waPct)}%; background:#25d366; transition:width 0.8s ease;"></div>
-            </div>
-            <div style="font-size:0.72rem; color:#475569; font-weight:800; margin-top:4px;">${todayWa} / ${cleanNum(radarTargets.waTarget, 50)} संदेश</div>
-          </div>
-
-          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px;">
-            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:900; color:#0f172a; margin-bottom:4px;">
+          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:9px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:900; color:#0f172a; margin-bottom:4px;">
               <span>💳 रिकवरी</span>
               <span>${khataPct}%</span>
             </div>
             <div style="height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
-              <div style="height:100%; width:${Math.min(100, khataPct)}%; background:#dc2626; transition:width 0.8s ease;"></div>
+              <div style="height:100%; width:${Math.min(100, khataPct)}%; background:#dc2626;"></div>
             </div>
-            <div style="font-size:0.72rem; color:#475569; font-weight:800; margin-top:4px;">₹${totalKbGot.toLocaleString('hi-IN')} / ₹${cleanNum(radarTargets.khataTarget, 25000).toLocaleString('hi-IN')}</div>
+            <div style="font-size:0.70rem; color:#475569; font-weight:800; margin-top:4px;">₹${totalKbGot.toLocaleString('hi-IN')} / ₹${cleanNum(radarTargets.khataTarget, 25000).toLocaleString('hi-IN')}</div>
           </div>
         </div>
       `;
@@ -5383,27 +5942,8 @@ ${link}
 
     if (!box) return;
 
-    // Live Consumer + Auto Shipping targets from diary (for Retail Week auto-fill option, excluding side-diary)
-    const activeDiaryCalc = entries.filter(e => !e.is_side_diary);
-    const consumerAutoshipTarget = activeDiaryCalc
-      .filter(e => e.type === 'customer' || e.type === 'autoship' || e.is_autoship)
-      .reduce((acc, e) => acc + (Number(e.target_amount) || 0), 0);
-
-    // Working Team (WT) automatically pulls total achieved turnover from AC Radar/Diary + Cloud Team 2
-    const radarTargets = getRadarTargets();
-    const cleanNum = (val, def = 0) => {
-      const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
-      return (!isNaN(n) && n > 0) ? n : def;
-    };
-    const manualAch = cleanNum(radarTargets.salesAchieved, 0);
-    const contactAch = activeDiaryCalc.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
-    const autoAch = activeDiaryCalc.filter(e => e.type === 'autoship' || e.is_autoship)
-      .reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
-    const cloudSnapCalc = window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getLatestSnapshot === 'function'
-      ? window.AarogyamTeamNetwork.getLatestSnapshot() : null;
-    const cloudStCalc = (cloudSnapCalc && cloudSnapCalc.self_target) || {};
-    const cloudWtAch = Number(cloudStCalc.team2_achieved) || Number(cloudStCalc.team_achieved_sum) || 0;
-    const workingTeamAutoAmt = Math.max(manualAch + contactAch + autoAch, cloudWtAch);
+    const consumerAutoshipTarget = unified.consumerAutoshipTarget;
+    const workingTeamAutoAmt = unified.workingTeamAutoAmt;
 
     // Field expenses & extra field income from Cashflow
     const cfList = (typeof getLocalCashflow === 'function') ? getLocalCashflow() : [];
@@ -5418,13 +5958,10 @@ ${link}
       else allTotalFieldIncome += amt;
     });
 
-    const calcState = getIncomeCalcState(consumerAutoshipTarget);
-    if (!(Number(calcState.powerTeam) > 0) && Number(cloudStCalc.team1_achieved) > 0) {
-      calcState.powerTeam = Number(cloudStCalc.team1_achieved);
-    }
-    if (!(Number(calcState.genBiz) > 0) && (Number(cloudStCalc.gen_team_achieved) > 0 || Number(cloudStCalc.gen1_business_achieved) > 0)) {
-      calcState.genBiz = Math.max(Number(cloudStCalc.gen_team_achieved) || 0, Number(cloudStCalc.gen1_business_achieved) || 0);
-    }
+    const calcState = getIncomeCalcState(unified.retailAutoCalcAmt);
+    if (!calcState.manualWeeks) calcState.weeks[0] = unified.retailAutoCalcAmt;
+    if (!calcState.manualPower) calcState.powerTeam = unified.cloudPowerTeam;
+    if (!calcState.manualGen) calcState.genBiz = unified.cloudGenBiz;
     const metrics = computeNetsurfIncomeMetrics(calcState, workingTeamAutoAmt, allTotalExp, allTotalFieldIncome);
 
     // Avoid rebuilding input DOM if user is currently typing inside an input/select (allow button clicks like + Week / Remove)
@@ -5468,9 +6005,14 @@ ${link}
           <div style="font-weight:900; font-size:1.04rem; display:flex; align-items:center; gap:7px;">
             <span>💼</span> <span>Your Netsurf Income Calculator</span>
           </div>
-          <span style="font-size:0.74rem; font-weight:900; background:#fde047; color:#0f172a; padding:3px 10px; border-radius:12px;">
-            Sat ➔ Fri Closing
-          </span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" onclick="window.AarogyamETailer.resetIncomeCalcAutoSync()"
+              style="background:#eff6ff; color:#1d4ed8; border:1.5px solid #3b82f6; border-radius:10px; padding:3px 9px; font-size:0.70rem; font-weight:900; cursor:pointer;"
+              title="Retail, Generation व Team डेटा को वापस लाइव ऑटो-सिंक करें">🔄 ऑटो सिंक</button>
+            <span style="font-size:0.74rem; font-weight:900; background:#fde047; color:#0f172a; padding:3px 10px; border-radius:12px;">
+              Sat ➔ Fri Closing
+            </span>
+          </div>
         </div>
 
         <!-- 1. RETAIL INCOME (Emerald Green Card) -->
@@ -5564,32 +6106,45 @@ ${link}
             💡 कृपया अपने Power Team (PT) बॉक्स में बिज़नेस दर्ज करें — तभी Team Commission की गणना होगी!
           </div>
 
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px; font-size:0.76rem; font-weight:900;">
+            <div style="background:#f5f3ff; border:1.5px solid #c4b5fd; border-radius:8px; padding:6px 9px; color:#5b21b6; display:flex; justify-content:space-between; align-items:center;">
+              <span>🤝 Matching:</span>
+              <strong id="calcMatchedOut">₹${(metrics.matchedTurnover || 0).toLocaleString('hi-IN')}</strong>
+            </div>
+            <div style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:8px; padding:6px 9px; color:#92400e; display:flex; justify-content:space-between; align-items:center;">
+              <span>⚡ बाकी Power CF:</span>
+              <strong id="calcRemainingPowerOut">₹${(metrics.remainingPowerCF || 0).toLocaleString('hi-IN')}</strong>
+            </div>
+          </div>
+
           <div style="display:flex; justify-content:space-between; align-items:center; background:#6d28d9; color:#ffffff; border-radius:9px; padding:9px 12px;">
             <span id="calcTeamMatchMeta" style="font-size:0.84rem; font-weight:900;">Team Commission (${calcState.teamPct}%×2 = ${Number(calcState.teamPct) * 2}%):</span>
             <strong id="calcTeamOut" style="font-size:1.15rem; font-weight:900; color:#fde047;">₹${metrics.teamCommission.toLocaleString('hi-IN')}</strong>
           </div>
         </div>
 
-        <!-- 4. FINAL GROSS & NET INCOME SUMMARY (Subtracting Expenses & Adding Extra Income) -->
+        <!-- 4. FINAL NET PAYOUT & MY ACCOUNT SUMMARY -->
         <div id="calcFinalCard" style="background:#0f172a; color:#ffffff; border-radius:12px; padding:14px;">
-          <div style="font-size:0.86rem; font-weight:900; color:#fde047; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.16); padding-bottom:6px;">
-            📊 GROSS &amp; YOUR FINAL INCOME
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.16); padding-bottom:6px; flex-wrap:wrap;">
+            <span style="font-size:0.86rem; font-weight:900; color:#fde047;">📊 अंतिम साइकिल पेआउट सारांश</span>
+            <button type="button" onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.openMyAccountModal()"
+              style="background:#10b981; color:#ffffff; border:none; border-radius:7px; padding:4px 10px; font-size:0.72rem; font-weight:900; cursor:pointer;">💼 My Account</button>
           </div>
           <div style="display:flex; flex-direction:column; gap:5px; font-size:0.84rem; font-weight:800;">
-            <div style="display:flex; justify-content:space-between;">
-              <span style="color:#cbd5e1;">• Retail Income:</span>
-              <span id="calcSumRetail" style="color:#4ade80;">+ ₹${metrics.retailTotal.toLocaleString('hi-IN')}</span>
+            <div style="display:flex; justify-content:space-between; background:rgba(22,163,74,0.16); padding:4px 8px; border-radius:6px; border:1px dashed rgba(74,222,128,0.4);">
+              <span style="color:#bbf7d0;">🛒 साप्ताहिक Retail लाभ (कुल आय में अलग):</span>
+              <span id="calcSumRetail" style="color:#4ade80;">₹${metrics.retailTotal.toLocaleString('hi-IN')} (अलग साप्ताहिक)</span>
             </div>
             <div style="display:flex; justify-content:space-between;">
-              <span style="color:#cbd5e1;">• Generation Income:</span>
-              <span id="calcSumGen" style="color:#60a5fa;">+ ₹${metrics.genIncome.toLocaleString('hi-IN')}</span>
+              <span style="color:#cbd5e1;">• G1 + Team नेट पेआउट (साइकिल क्लोज़िंग):</span>
+              <span id="calcSumGenTeamNet" style="color:#facc15;">+ ₹${(metrics.netGenTeamPayout || 0).toLocaleString('hi-IN')}</span>
             </div>
             <div style="display:flex; justify-content:space-between;">
-              <span style="color:#cbd5e1;">• Team Commission:</span>
-              <span id="calcSumTeam" style="color:#facc15;">+ ₹${metrics.teamCommission.toLocaleString('hi-IN')}</span>
+              <span style="color:#fde68a;">• बाकी Power Carry-Forward (अगला साइकिल):</span>
+              <span id="calcSumRemPower" style="color:#fde047;">₹${(metrics.remainingPowerCF || 0).toLocaleString('hi-IN')}</span>
             </div>
             <div style="display:flex; justify-content:space-between; border-top:1px dashed rgba(255,255,255,0.22); padding-top:5px; margin-top:3px; font-size:0.92rem; font-weight:900;">
-              <span>= Gross Income:</span>
+              <span>= कुल साइकिल पेआउट:</span>
               <span id="calcGrossOut">₹${metrics.grossIncome.toLocaleString('hi-IN')}</span>
             </div>
             <div style="display:flex; justify-content:space-between; color:#fca5a5;">
@@ -6256,8 +6811,13 @@ ${link}
       }).catch(() => { });
     }
 
-    // 2. Fetch User's Direct Referrals from Supabase (Local-First: strictly 0 phonebook egress)
+    // 2. Fetch User's Direct Referrals from Supabase (5-min session cache so opening picker is zero-egress)
     try {
+      const pickerSyncKey = 'AI_TEAM_PROFILES_SYNC_TS_' + (myMob || myShareId || 'anon');
+      const lastPickerSync = Number(sessionStorage.getItem(pickerSyncKey) || 0);
+      if (lastPickerSync && (Date.now() - lastPickerSync < 300000) && localStorage.getItem('AI_DIRECT_REFERRALS_CACHE') !== null) {
+        return;
+      }
       const isUuid = (str) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ''));
       const orFilters = [];
       if (/^[0-9]{10}$/.test(myMob)) orFilters.push(`referral_mobile.eq.${myMob}`);
@@ -6269,6 +6829,7 @@ ${link}
       if (orFilters.length > 0) {
         const filterStr = orFilters.join(',');
         const onProfilesLoaded = (data) => {
+          try { sessionStorage.setItem('AI_TEAM_PROFILES_SYNC_TS_' + (myMob || myShareId || 'anon'), String(Date.now())); } catch (_) { }
           if (data && data.length > 0) {
             localStorage.setItem('AI_DIRECT_REFERRALS_CACHE', JSON.stringify(data));
             const searchVal = document.getElementById('diaryPickerSearchInput')?.value || '';
@@ -7025,7 +7586,28 @@ ${link}
 
     // STRICT: Only show contacts actually saved in the local diary
     const hiddenSet = getHiddenMobilesSet();
-    const allItems = getLocalDiaryEntries().filter(e => !hiddenSet.has(sanitize10DigitMobile(e.mobile || '')));
+    const netMobSetList = new Set(
+      ((window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getAllLoadedNetworkNodes === 'function')
+        ? window.AarogyamTeamNetwork.getAllLoadedNetworkNodes()
+        : []).map(n => sanitize10DigitMobile(n.member_mobile)).filter(m => m.length === 10)
+    );
+    const dedupContactMap = new Map();
+    getLocalDiaryEntries().forEach(e => {
+      const m = sanitize10DigitMobile(e.mobile || '');
+      if (hiddenSet.has(m)) return;
+      const k = m.length === 10 ? m : String(e.id || Math.random());
+      if (!dedupContactMap.has(k)) {
+        const copy = Object.assign({}, e);
+        if (m.length === 10 && netMobSetList.has(m)) {
+          copy.is_network_member = true;
+          copy.type = 'team';
+          copy.promoted_to_team = true;
+          copy.cross_line_locked = false;
+        }
+        dedupContactMap.set(k, copy);
+      }
+    });
+    const allItems = Array.from(dedupContactMap.values());
     const q = entryPageSearchQuery;
 
     const filtered = allItems.filter(e => {
@@ -7060,10 +7642,19 @@ ${link}
     const pageItems = filtered.slice(startIndex, startIndex + pageSize);
 
     listWrap.innerHTML = pageItems.map((item, idx) => {
-      let typeLabel = '🌾 किसान ग्राहक';
+      let typeLabel = '🌾 Survey / Consumer';
       let typeBg = '#eff6ff';
-      let typeColor = '#2563eb';
-      if (item.source === 'khata') {
+      let typeColor = '#1d4ed8';
+      const safeUpLabel = String(item.locked_upline_name || item.locked_upline_cid || 'Cross-Line').replace(/[<>&"]/g, c => ({ '<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;' }[c]));
+      if (item.is_network_member || item.promoted_to_team) {
+        typeLabel = '🌳 मेरी टीम Network';
+        typeBg = '#ecfdf5';
+        typeColor = '#15803d';
+      } else if (item.cross_line_locked) {
+        typeLabel = `🔒 अन्य टीम (${safeUpLabel}) • केवल फ़ॉलो-अप`;
+        typeBg = '#fff1f2';
+        typeColor = '#be123c';
+      } else if (item.source === 'khata') {
         typeLabel = '📕 बहीखाता';
         typeBg = '#fef2f2';
         typeColor = '#dc2626';
@@ -7084,7 +7675,7 @@ ${link}
           <div style="flex:1; min-width:200px;">
             <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
               <strong style="font-size:1.02rem; color:#000000 !important; font-weight:900 !important; letter-spacing:-0.2px;">${startIndex + idx + 1}. ${item.name}</strong>
-              <span style="background:#ffffff !important; color:#000000 !important; font-size:0.74rem !important; font-weight:900 !important; padding:2px 8px; border-radius:6px; border:1.5px solid #000000 !important;">${typeLabel}</span>
+              <span style="background:${typeBg} !important; color:${typeColor} !important; font-size:0.74rem !important; font-weight:900 !important; padding:2px 8px; border-radius:6px; border:1.5px solid ${typeColor} !important;">${typeLabel}</span>
             </div>
             <div style="font-size:0.86rem; color:#000000 !important; font-weight:800 !important; line-height:1.4;">
               <span style="color:#000000 !important; font-weight:900 !important;">📞 +91 ${item.mobile}</span>
@@ -7137,7 +7728,13 @@ ${link}
     if (!contact) return;
     markContactSelected(mobile);
 
-    if (currentPickerTarget === 'kb_party') {
+    if (currentPickerTarget === 'team_tree') {
+      closeDiaryContactPicker();
+      if (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.openAddFromContactForTree === 'function') {
+        window.AarogyamTeamNetwork.openAddFromContactForTree(contact.name || '', contact.mobile || '');
+      }
+      return;
+    } else if (currentPickerTarget === 'kb_party') {
       if (document.getElementById('kbPartyName')) document.getElementById('kbPartyName').value = contact.name || '';
       if (document.getElementById('kbPartyMobile')) document.getElementById('kbPartyMobile').value = contact.mobile || '';
       if (document.getElementById('kbPartyPlace')) document.getElementById('kbPartyPlace').value = contact.place || '';
@@ -8026,13 +8623,33 @@ ${link}
     }
     updateHubQueueProgressUI();
     if (typeof showToast === 'function') {
-      showToast(clearSelection ? '🧹 कतार खाली व चयन रीसेट हो गया!' : '🔄 कतार रीसेट हो गई! आप नया संदेश भेज सकते हैं।', 'info');
+      showToast(clearSelection ? '🧹 फॉलो-अप लिस्ट व चयन रीसेट हो गया!' : '🔄 लिस्ट रीसेट हो गई! आप नया संदेश भेज सकते हैं।', 'info');
     }
   }
 
   function getHubQueueList() {
-    // STRICT: Only follow-up on diary-saved contacts
-    let entries = filterFollowupEntries(getLocalDiaryEntries());
+    if (followupSourceMode === 'network') {
+      const entries = getFilteredNetworkFollowupEntries();
+      if (selectedContactIds.size > 0) {
+        return entries.filter(e => selectedContactIds.has(e.id));
+      }
+      return entries;
+    }
+    // STRICT: Only follow-up on pure Consumer/Survey contacts (+ cross_line_locked Side Diary); promoted Team lives strictly in Network mode!
+    const qHiddenSet = getHiddenMobilesSet();
+    const qNetMobSet = new Set(
+      ((window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getAllLoadedNetworkNodes === 'function')
+        ? window.AarogyamTeamNetwork.getAllLoadedNetworkNodes()
+        : []).map(n => sanitize10DigitMobile(n.member_mobile)).filter(m => m.length === 10)
+    );
+    const diaryOnly = getLocalDiaryEntries().filter(e => {
+      const m = sanitize10DigitMobile(e.mobile || '');
+      if (qHiddenSet.has(m) || qHiddenSet.has(e.id)) return false;
+      if (e.cross_line_locked === true && !(m.length === 10 && qNetMobSet.has(m))) return true;
+      if (e.is_network_member || e.is_side_diary || e.promoted_to_team || e.type === 'team' || (m.length === 10 && qNetMobSet.has(m))) return false;
+      return true;
+    });
+    let entries = filterFollowupEntries(diaryOnly);
     if (selectedContactIds.size > 0) {
       return entries.filter(e => selectedContactIds.has(e.id));
     }
@@ -8099,6 +8716,31 @@ ${link}
     const sName = getUserDisplayName();
     const sMob = getUserMobile();
     const shareId = getAppUserShareId();
+
+    // Individualized Network Target Reminder Mode
+    if (followupSourceMode === 'network' && networkFollowupMsgMode === 'reminder') {
+      const tgt = Number(target.target_amount) || 0;
+      const ach = Number(target.achieved_amount) || 0;
+      const rem = Math.max(0, tgt - ach);
+      const cidLbl = target.cid ? ` (${target.cid})` : '';
+      const legLbl = target.root_side === 'team_2' ? 'Team 2 (Weaker)' : 'Team 1 (Power)';
+      const pwrAvail = Math.max(0, Number(target.total_power_available) || ((Number(target.power_cf) || 0) + (Number(target.team1_achieved) || 0)));
+      const powerHookLine = pwrAvail > 0
+        ? `\n🔥 *पावर टीम अवसर:* आपकी Power टीम में *₹${pwrAvail.toLocaleString('hi-IN')}* बिज़नेस है — इसको लैप्स (Lapse) न होने दें, Working टीम में मैच कर इसका पूरा कमीशन लें!`
+        : `\n💪 *पावर टीम बिज़नेस:* *₹0* (Team 1 व Team 2 दोनों में गति बढ़ाकर बड़ा साइकिल पेआउट पाएँ!)`;
+      const statusLine = tgt <= 0
+        ? `🔴 *टारगेट सेट बाकी:* आपका इस साइकिल का टारगेट अभी सेट नहीं है — कृपया *My Team Dairy* में टारगेट सेट करें!`
+        : rem > 0
+          ? `• 🎯 टारगेट: *₹${tgt.toLocaleString('hi-IN')}*\n• 🏆 अचीव: *₹${ach.toLocaleString('hi-IN')}*\n• ⏳ बाकी लक्ष्य: *₹${rem.toLocaleString('hi-IN')}*`
+          : `🎉 बधाई हो! आपका टारगेट *₹${tgt.toLocaleString('hi-IN')}* पूरा हो चुका है (अचीव: ₹${ach.toLocaleString('hi-IN')})!`;
+      const tMob = sanitize10DigitMobile(target.mobile || '');
+      const tCid = String(target.cid || '').trim().toUpperCase();
+      const treeLink = (tMob.length === 10 && tCid)
+        ? `https://aarogyamindia.online/pages/myteam-dairy.html?go=${encodeURIComponent(tCid)}.${tMob.slice(-4)}`
+        : `https://aarogyamindia.online/pages/myteam-dairy.html?share_id=${encodeURIComponent(shareId || '')}`;
+      previewEl.value = `🙏 *नमस्ते ${target.name || 'लीडर'} जी${cidLbl}!*\n\n📊 *आपका लाइव नेटसर्फ टीम अपडेट (${legLbl}):*\n${statusLine}${powerHookLine}\n\n👉 *अपना Binary Tree व टारगेट देखें:*\n${treeLink}\n\n— *${sName || 'आरोग्यम लीडर'}* (${sMob || ''})`;
+      return;
+    }
     const items = hubCatalogData[mainSubj] || [];
     const item = items.find(i => i.id === subItemId) || items[0] || {};
     updateSuggestedItemImageBar(item);
@@ -8128,9 +8770,11 @@ ${link}
       const achNum = Number(target.achieved_amount) || 0;
       const remNum = Math.max(0, tgtNum - achNum);
       const lastRemTxt = (Array.isArray(target.activity_log) && target.activity_log[0]?.remark) ? String(target.activity_log[0].remark) : '';
-      const roleSummary = tgtNum > 0
+      const customPowerAmt = Math.max(0, Number(target.total_power_available) || ((Number(target.power_cf) || 0) + (Number(target.team1_achieved) || 0)));
+      const customPowerPart = target.type === 'team' ? ` | 💪 पावर बिज़नेस: ₹${customPowerAmt.toLocaleString('hi-IN')}` : '';
+      const roleSummary = (tgtNum > 0 || target.type === 'team')
         ? (target.type === 'team'
-          ? `\n🎯 आपका टीम टारगेट: ₹${tgtNum.toLocaleString('hi-IN')} | अचीव: ₹${achNum.toLocaleString('hi-IN')} | बाकी: ₹${remNum.toLocaleString('hi-IN')}`
+          ? `\n🎯 आपका टीम टारगेट: ₹${tgtNum.toLocaleString('hi-IN')} | अचीव: ₹${achNum.toLocaleString('hi-IN')} | बाकी: ₹${remNum.toLocaleString('hi-IN')}${customPowerPart}`
           : `\n🛍️ आपका रीटेल लक्ष्य: ₹${tgtNum.toLocaleString('hi-IN')} | प्राप्त: ₹${achNum.toLocaleString('hi-IN')} | बाकी: ₹${remNum.toLocaleString('hi-IN')}`)
         : '';
       const remarkNote = lastRemTxt ? `\n📝 पिछली चर्चा: ${lastRemTxt}` : '';
@@ -8145,6 +8789,7 @@ ${link}
           .replace(/\{remaining\}/g, '₹' + remNum.toLocaleString('hi-IN'))
           .replace(/\{remark\}/g, lastRemTxt || '')
           .replace(/\{need\}/g, target.need || '')
+          .replace(/\{power\}/g, '₹' + Math.max(0, Number(target.total_power_available) || 0).toLocaleString('hi-IN'))
           .replace(/\{link\}/g, finalLink)
           .replace(/\{sender_name\}/g, sName || 'आरोग्यम साथी')
           .replace(/\{sender_mobile\}/g, sMob || '');
@@ -8322,7 +8967,7 @@ ${link}
     }
     const list = getHubQueueList();
     if (hubCurrentQueueIndex >= list.length) {
-      if (confirm('🎉 बधाई! कतार के सभी संपर्क पूरे हो चुके हैं।\n\nक्या आप कतार रीसेट करके दोबारा संदेश भेजना चाहते हैं?')) {
+      if (confirm('🎉 बधाई! सूची के सभी संपर्क पूरे हो चुके हैं।\n\nक्या आप सूची रीसेट करके दोबारा संदेश भेजना चाहते हैं?')) {
         resetHubQueue(false);
       }
       return;
@@ -8405,17 +9050,27 @@ ${link}
     const nextDate = document.getElementById('callRemarkNextDate');
 
     if (modal && targetIdInput) {
-      targetIdInput.value = target.id || target.mobile || '';
-      targetIdInput.dataset.mobile = sanitize10DigitMobile(target.mobile || '');
+      const cleanMob = sanitize10DigitMobile(target.mobile || '');
+      targetIdInput.value = target.id || cleanMob || '';
+      targetIdInput.dataset.mobile = cleanMob;
       const subBtn = document.getElementById('callRemarkSubmitBtn');
       if (subBtn) { subBtn.disabled = false; subBtn.textContent = '✓ सुरक्षित करें'; }
-      if (targetNameEl) targetNameEl.textContent = `${target.name} (${target.mobile})`;
+      if (targetNameEl) targetNameEl.textContent = `${target.name} (📱 ${cleanMob})`;
       if (remarkText) remarkText.value = '';
+      const resolvedNet = cleanMob.length === 10 ? resolveNetworkMemberByMobile(cleanMob) : null;
+      const effTarget = resolvedNet || target;
       const targetAmtEl = document.getElementById('callRemarkTargetAmount');
-      if (targetAmtEl) targetAmtEl.value = target.target_amount > 0 ? String(target.target_amount) : '';
+      if (targetAmtEl) targetAmtEl.value = effTarget.target_amount > 0 ? String(effTarget.target_amount) : '';
       const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
-      if (achievedAmtEl) achievedAmtEl.value = target.achieved_amount > 0 ? String(target.achieved_amount) : '';
-      const effDates = getEffectiveTargetDates(target);
+      if (achievedAmtEl) achievedAmtEl.value = effTarget.achieved_amount > 0 ? String(effTarget.achieved_amount) : '';
+      const retRow = document.getElementById('callRemarkRetailRow');
+      const retTgtEl = document.getElementById('callRemarkRetailTargetAmount');
+      const retAchEl = document.getElementById('callRemarkRetailAchievedAmount');
+      const isTeamM = Boolean(effTarget.is_network_member || effTarget.type === 'team');
+      if (retRow) retRow.style.display = isTeamM ? 'grid' : 'none';
+      if (retTgtEl) retTgtEl.value = (isTeamM && Number(effTarget.retail_target) > 0) ? String(effTarget.retail_target) : '';
+      if (retAchEl) retAchEl.value = (isTeamM && Number(effTarget.retail_achieved) > 0) ? String(effTarget.retail_achieved) : '';
+      const effDates = getEffectiveTargetDates(effTarget);
       const tStartEl = document.getElementById('callRemarkTargetStartDate');
       if (tStartEl) tStartEl.value = effDates.startDate || '';
       const tEndEl = document.getElementById('callRemarkTargetEndDate');
@@ -8447,13 +9102,22 @@ ${link}
     window.location.href = `tel:${target.mobile}`;
   }
 
+  function prevTarget() {
+    if (hubCurrentQueueIndex > 0) {
+      hubCurrentQueueIndex--;
+      updateHubQueueProgressUI();
+    } else {
+      if (typeof showToast === 'function') showToast('आप सूची के पहले संपर्क पर हैं।', 'info');
+    }
+  }
+
   function skipToNextTarget() {
     const list = getHubQueueList();
     if (hubCurrentQueueIndex < list.length - 1) {
       hubCurrentQueueIndex++;
       updateHubQueueProgressUI();
     } else {
-      alert('आप कतार के अंतिम संपर्क पर हैं!');
+      alert('आप सूची के अंतिम संपर्क पर हैं!');
     }
   }
 
@@ -8734,37 +9398,67 @@ ${link}
     executeCurrentQueueItem();
   }
 
-  // Call Queue with Instant Remark Modal
-  function openCallQueue(id, mobile) {
+  let lastActiveCallEntry = null;
+
+  function resolveNetworkMemberByMobile(mob) {
+    const cleanMob = sanitize10DigitMobile(mob);
+    if (cleanMob.length !== 10) return null;
+    const loadedNodes = (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getAllLoadedNetworkNodes === 'function')
+      ? window.AarogyamTeamNetwork.getAllLoadedNetworkNodes()
+      : [];
+    const nHit = loadedNodes.find(x => sanitize10DigitMobile(x.member_mobile) === cleanMob);
+    if (nHit) {
+      return {
+        id: 'net_' + cleanMob,
+        name: nHit.member_name || cleanMob,
+        mobile: cleanMob,
+        type: 'team',
+        is_network_member: true,
+        target_amount: Number(nHit.effective_total_target) || 0,
+        achieved_amount: (Number(nHit.self_achieved) || 0) + (Number(nHit.consumer_achieved) || 0) + (Number(nHit.team_achieved_sum) || 0),
+        retail_target: Number(nHit.consumer_target) || 0,
+        retail_achieved: Number(nHit.consumer_achieved) || 0,
+        target_start_date: nHit.target_start_date || '',
+        target_end_date: nHit.target_end_date || ''
+      };
+    }
+    const netHit = (Array.isArray(cachedNetworkFollowupList) ? cachedNetworkFollowupList : []).find(n => sanitize10DigitMobile(n.mobile) === cleanMob);
+    return netHit || null;
+  }
+
+  async function openCallQueue(id, mobile) {
     const entries = getLocalDiaryEntries();
     const cleanId = String(id || '').trim();
     const cleanMob = sanitize10DigitMobile(mobile || id || '');
-    const entry = entries.find(e =>
+    let entry = entries.find(e =>
       (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
       (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
     );
+    if (!entry && cleanMob.length === 10) {
+      entry = resolveNetworkMemberByMobile(cleanMob);
+    }
     if (!entry) return;
-    if (!entry.id) entry.id = 'ct_' + (cleanMob || Date.now());
+    if (!entry.id) entry.id = (entry.is_network_member ? 'net_' : 'ct_') + (cleanMob || Date.now());
+    lastActiveCallEntry = entry;
 
-    // Immediately record the call action in entry.activity_log so history is ALWAYS recorded!
-    if (!entry.activity_log) entry.activity_log = [];
-    entry.activity_log.unshift({
-      type: 'call',
-      remark: '📞 आउटगोइंग कॉल की गई',
-      timestamp: new Date().toISOString()
-    });
-    entry.followup_done = true;
-    saveLocalDiaryEntries(entries);
-    syncDiaryToVaultAsync(entries);
+    if (!entry.is_network_member) {
+      if (!entry.activity_log) entry.activity_log = [];
+      entry.activity_log.unshift({
+        type: 'call',
+        remark: '📞 आउटगोइंग कॉल की गई',
+        timestamp: new Date().toISOString()
+      });
+      entry.followup_done = true;
+      saveLocalDiaryEntries(entries);
+      syncDiaryToVaultAsync(entries);
+    }
     incrementTodayActionCount('call');
 
-    // Trigger phone dialer
-    window.open(`tel:${entry.mobile}`, '_self');
+    try { window.open(`tel:${entry.mobile}`, '_self'); } catch (_) {}
 
-    // After dialer, setup Call Outcome / Remark Modal
     setTimeout(() => {
       openCallRemarkModalForContact(entry.id, entry.mobile);
-    }, 1200);
+    }, 800);
   }
 
   function findEntryForCallRemarkModal(entries) {
@@ -8788,6 +9482,12 @@ ${link}
         (aMob && sanitize10DigitMobile(item.mobile || '') === aMob)
       );
     }
+    if (!entry) {
+      const lookupMob = modalMob || rawAsMob || sanitize10DigitMobile(activeTarget?.mobile || '');
+      if (lookupMob.length === 10) {
+        entry = resolveNetworkMemberByMobile(lookupMob) || lastActiveCallEntry;
+      }
+    }
     return entry;
   }
 
@@ -8807,6 +9507,7 @@ ${link}
     } else if (outcomeType === 'switched_off') {
       remarkText = '📴 स्विच ऑफ / नेटवर्क क्षेत्र से बाहर (Switched Off)';
       badgeText = 'स्विच ऑफ';
+    } else {
       remarkText = (document.getElementById('callRemarkText')?.value || '').trim() || '📞 कॉल पर बातचीत संपन्न';
       badgeText = 'बातचीत पूरी';
     }
@@ -8822,6 +9523,14 @@ ${link}
 
     if (nextDate) entry.next_followup_date = nextDate;
     entry.followup_done = true;
+    const qCleanMob = sanitize10DigitMobile(entry.mobile || '');
+    const qIdx = entries.findIndex(x => sanitize10DigitMobile(x.mobile) === qCleanMob);
+    if (qIdx >= 0) entries[qIdx] = Object.assign({}, entries[qIdx], entry);
+    else entries.unshift(entry);
+    if (Array.isArray(cachedNetworkFollowupList)) {
+      const cHit = cachedNetworkFollowupList.find(n => sanitize10DigitMobile(n.mobile) === qCleanMob);
+      if (cHit) { cHit.activity_log = entry.activity_log; cHit.last_remark = remarkText; cHit.next_followup_date = entry.next_followup_date || ''; }
+    }
 
     saveLocalDiaryEntries(entries);
     syncDiaryToVaultAsync(entries);
@@ -8870,18 +9579,20 @@ ${link}
       btn.textContent = '✓ सुरक्षित करें';
     }
     const targetAmtEl = document.getElementById('callRemarkTargetAmount');
-    if (targetAmtEl) targetAmtEl.value = '';
+    if (targetAmtEl) { targetAmtEl.value = ''; targetAmtEl.disabled = false; targetAmtEl.readOnly = false; }
     const achievedAmtEl = document.getElementById('callRemarkAchievedAmount');
-    if (achievedAmtEl) achievedAmtEl.value = '';
+    if (achievedAmtEl) { achievedAmtEl.value = ''; achievedAmtEl.disabled = false; achievedAmtEl.readOnly = false; }
     const tStartEl = document.getElementById('callRemarkTargetStartDate');
-    if (tStartEl) tStartEl.value = '';
+    if (tStartEl) { tStartEl.value = ''; tStartEl.disabled = false; }
     const tEndEl = document.getElementById('callRemarkTargetEndDate');
-    if (tEndEl) tEndEl.value = '';
+    if (tEndEl) { tEndEl.value = ''; tEndEl.disabled = false; }
+    const crossNoticeEl = document.getElementById('callRemarkCrossLineNotice');
+    if (crossNoticeEl) crossNoticeEl.style.display = 'none';
     const remarkText = document.getElementById('callRemarkText');
     if (remarkText) remarkText.value = '';
   }
 
-  function saveCallRemark(e) {
+  async function saveCallRemark(e) {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
     const btn = document.getElementById('callRemarkSubmitBtn') || (e && e.target);
     if (btn) {
@@ -8920,32 +9631,87 @@ ${link}
           next_followup_date: nextDate
         });
         if (nextDate) entry.next_followup_date = nextDate;
-        // Direct bidirectional update: allows increasing, decreasing, OR resetting to 0
-        entry.target_amount = targetAmt;
-        if (targetAmt > 0) {
-          entry.target_dates_custom = isCustomTargetDates;
-          if (isCustomTargetDates) {
-            entry.target_start_date = targetStartDate;
-            entry.target_end_date = targetEndDate;
-          } else {
-            entry.target_start_date = '';
-            entry.target_end_date = '';
-          }
-        } else {
+        const netMobSetSave = new Set(
+          ((window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getAllLoadedNetworkNodes === 'function')
+            ? window.AarogyamTeamNetwork.getAllLoadedNetworkNodes()
+            : []).map(n => sanitize10DigitMobile(n.member_mobile)).filter(m => m.length === 10)
+        );
+        const cleanEntryMobSave = sanitize10DigitMobile(entry.mobile || '');
+        const isNetSave = Boolean(entry.is_network_member || (cleanEntryMobSave.length === 10 && netMobSetSave.has(cleanEntryMobSave)));
+        const isCrossLockedSave = Boolean(entry.cross_line_locked && !isNetSave);
+        if (isCrossLockedSave) {
+          entry.target_amount = 0;
+          entry.achieved_amount = 0;
           entry.target_dates_custom = false;
           entry.target_start_date = '';
           entry.target_end_date = '';
+          entry.is_side_diary = true;
+        } else {
+          // Direct bidirectional update: allows increasing, decreasing, OR resetting to 0
+          entry.target_amount = targetAmt;
+          if (targetAmt > 0) {
+            entry.target_dates_custom = isCustomTargetDates;
+            if (isCustomTargetDates) {
+              entry.target_start_date = targetStartDate;
+              entry.target_end_date = targetEndDate;
+            } else {
+              entry.target_start_date = '';
+              entry.target_end_date = '';
+            }
+          } else {
+            entry.target_dates_custom = false;
+            entry.target_start_date = '';
+            entry.target_end_date = '';
+          }
+          entry.achieved_amount = achievedAmt;
         }
-        entry.achieved_amount = achievedAmt;
         entry.followup_done = true;
+        if (isNetSave) {
+          entry.type = 'team';
+          entry.is_network_member = true;
+          entry.is_side_diary = true;
+          entry.promoted_to_team = true;
+          entry.cross_line_locked = false;
+        }
+        // ALWAYS store ONE unified canonical record in localDiary + cloud Vault so Diary/Followup/To-Do/Tree ALWAYS match 100%!
+        const existingMatchIdx = entries.findIndex(x => sanitize10DigitMobile(x.mobile) === cleanEntryMobSave);
+        if (existingMatchIdx >= 0) {
+          entries[existingMatchIdx] = Object.assign({}, entries[existingMatchIdx], entry);
+        } else {
+          entries.unshift(entry);
+        }
         saveLocalDiaryEntries(entries);
         syncDiaryToVaultAsync(entries);
-        incrementTodayActionCount('call');
-        if (entry.type === 'team' && !entry.is_side_diary && window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.syncMemberRemarkToCloud === 'function') {
-          window.AarogyamTeamNetwork.syncMemberRemarkToCloud(entry.mobile, targetAmt, achievedAmt, targetStartDate, targetEndDate).catch(() => { });
+        if (isNetSave && Array.isArray(cachedNetworkFollowupList)) {
+          const cItem = cachedNetworkFollowupList.find(n => sanitize10DigitMobile(n.mobile) === cleanEntryMobSave);
+          if (cItem) {
+            cItem.target_amount = targetAmt;
+            cItem.achieved_amount = achievedAmt;
+            cItem.remaining_amount = Math.max(0, targetAmt - achievedAmt);
+            cItem.next_followup_date = nextDate || cItem.next_followup_date || '';
+            cItem.activity_log = entry.activity_log;
+            cItem.last_remark = finalRemark;
+          }
         }
-        if (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.syncOwnTargetToCloud === 'function') {
-          window.AarogyamTeamNetwork.syncOwnTargetToCloud(getRadarTargets(), false).catch(() => { });
+        incrementTodayActionCount('call');
+        const retRow = document.getElementById('callRemarkRetailRow');
+        const isRetailShown = retRow && retRow.style.display !== 'none';
+        const retTargetVal = isRetailShown ? Math.max(0, Number(document.getElementById('callRemarkRetailTargetAmount')?.value || 0) || 0) : undefined;
+        const retAchVal = isRetailShown ? Math.max(0, Number(document.getElementById('callRemarkRetailAchievedAmount')?.value || 0) || 0) : undefined;
+        if (isCrossLockedSave) {
+          // Strictly private Side Diary remark only — never alter cross-line user cloud target or own retail target
+        } else if ((isNetSave || (entry.type === 'team' && !entry.is_side_diary)) && window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.syncMemberRemarkToCloud === 'function') {
+          await window.AarogyamTeamNetwork.syncMemberRemarkToCloud(
+            entry.mobile,
+            targetAmt,
+            achievedAmt,
+            targetStartDate,
+            targetEndDate,
+            true,
+            isRetailShown ? { retailTarget: retTargetVal, retailAchieved: retAchVal } : null
+          ).catch(() => { });
+        } else if (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.syncOwnTargetToCloud === 'function') {
+          await window.AarogyamTeamNetwork.syncOwnTargetToCloud(getRadarTargets(), false, { fromSurveyRemark: true }).catch(() => { });
         }
       }
     } catch (err) {
@@ -8956,7 +9722,8 @@ ${link}
 
     try { if (typeof renderDiaryFollowups === 'function') renderDiaryFollowups(); } catch (_) { }
     try { if (typeof renderTodoPlanner === 'function') renderTodoPlanner(); } catch (_) { }
-    try { if (typeof renderGrowthProjection === 'function') renderGrowthProjection(); } catch (_) { }
+    try { if (typeof renderTeamNetworkTodoSection === 'function') renderTeamNetworkTodoSection(); } catch (_) { }
+    try { if (typeof renderGrowthProjection === 'function') renderGrowthProjection(true); } catch (_) { }
     try { if (typeof renderAllocatedTargetsList === 'function' && isAllocatedTargetsListOpen) renderAllocatedTargetsList(); } catch (_) { }
 
     // Auto-advance Follow-up Hub Queue to next contact immediately
@@ -9294,14 +10061,121 @@ ${link}
     modal.style.setProperty('display', 'flex', 'important');
   }
 
+  function switchTodoMasterTab(tabName) {
+    const isNet = tabName === 'network';
+    const dBtn = document.getElementById('btnTodoMasterDiary');
+    const nBtn = document.getElementById('btnTodoMasterNetwork');
+    const dSec = document.getElementById('todoDiaryMasterSections');
+    const nSec = document.getElementById('todoNetworkMasterSection');
+    if (dSec) dSec.style.display = isNet ? 'none' : 'block';
+    if (nSec) nSec.style.display = isNet ? 'block' : 'none';
+    if (dBtn) {
+      dBtn.style.background = isNet ? '#1e293b' : '#0284c7';
+      dBtn.style.color = isNet ? '#cbd5e1' : '#ffffff';
+    }
+    if (nBtn) {
+      nBtn.style.background = isNet ? '#7c3aed' : '#1e293b';
+      nBtn.style.color = isNet ? '#ffffff' : '#cbd5e1';
+    }
+    if (isNet) renderTeamNetworkTodoSection(true);
+  }
+
+  async function renderTeamNetworkTodoSection(forceCloud) {
+    const mount = document.getElementById('todoNetworkListMount');
+    const badgeEl = document.getElementById('todoNetworkBadgeCount');
+    if (!mount && !badgeEl) return;
+    let list = [];
+    try {
+      if (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getNetworkMembersForFollowupAndTodo === 'function') {
+        list = await window.AarogyamTeamNetwork.getNetworkMembersForFollowupAndTodo(Boolean(forceCloud));
+        if (Array.isArray(list)) cachedNetworkFollowupList = list;
+      }
+    } catch (_) { list = []; }
+    const pending = list.filter(m => !(Number(m.target_amount) > 0) || (Number(m.achieved_amount) || 0) < (Number(m.target_amount) || 0));
+    if (badgeEl) badgeEl.textContent = String(pending.length);
+    if (!mount) return;
+    const u = getUnifiedRadarMetrics(getLocalDiaryEntries());
+    const topCardsHtml = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <div style="background:#f0fdf4;border:1.5px solid #16a34a;border-radius:10px;padding:9px;text-align:center;">
+          <div style="font-size:0.72rem;font-weight:900;color:#15803d;">🛍️ Retail टारगेट</div>
+          <div style="font-size:1.05rem;font-weight:900;color:#15803d;">₹${u.retailTarget.toLocaleString('hi-IN')}</div>
+          <div style="font-size:0.68rem;font-weight:800;color:#0f172a;">🏆 अचीव: ₹${u.retailAchieved.toLocaleString('hi-IN')}</div>
+        </div>
+        <div style="background:#eff6ff;border:1.5px solid #2563eb;border-radius:10px;padding:9px;text-align:center;">
+          <div style="font-size:0.72rem;font-weight:900;color:#1d4ed8;">🌱 G1 टारगेट</div>
+          <div style="font-size:1.05rem;font-weight:900;color:#1d4ed8;">₹${u.g1Target.toLocaleString('hi-IN')}</div>
+          <div style="font-size:0.68rem;font-weight:800;color:#0f172a;">🏆 अचीव: ₹${u.g1Achieved.toLocaleString('hi-IN')}</div>
+        </div>
+      </div>
+    `;
+    if (pending.length === 0) {
+      mount.innerHTML = topCardsHtml + '<div style="text-align:center;padding:16px;background:#f0fdf4;border:1.5px solid #16a34a;border-radius:10px;color:#15803d;font-weight:800;">🎉 पूरी टीम के सभी साथियों का टारगेट सेट और पूरा है!</div>';
+      return;
+    }
+    mount.innerHTML = topCardsHtml + pending.map(m => `
+      <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-left:4px solid #7c3aed;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div style="min-width:0;flex:1;">
+          <strong style="font-size:0.90rem;color:#0f172a;">${m.name} ${m.cid ? '(' + m.cid + ')' : ''}</strong>
+          <div style="font-size:0.74rem;color:#475569;font-weight:700;">📱 ${m.mobile} • ${m.root_side === 'team_2' ? '⚡ Team 2' : '💪 Team 1'}</div>
+          <div style="font-size:0.76rem;font-weight:900;color:#0052cc;margin-top:2px;">🎯 ₹${(Number(m.target_amount) || 0).toLocaleString('hi-IN')} | 🏆 ₹${(Number(m.achieved_amount) || 0).toLocaleString('hi-IN')}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" onclick="window.AarogyamETailer.openCallQueue('net_${m.mobile}','${m.mobile}')" style="background:#0052cc;color:#fff;border:none;padding:7px 10px;border-radius:7px;font-weight:900;font-size:0.76rem;cursor:pointer;">📞 कॉल/रिमार्क</button>
+          <a href="https://wa.me/91${m.mobile}" target="_blank" style="background:#16a34a;color:#fff;text-decoration:none;padding:7px 10px;border-radius:7px;font-weight:900;font-size:0.76rem;">WhatsApp</a>
+        </div>
+      </div>
+    `).join('');
+  }
+
   function openCallRemarkModalForContact(id, mobile) {
     const cleanId = String(id || '').trim();
     const cleanMob = sanitize10DigitMobile(mobile || id || '');
     const entries = getLocalDiaryEntries();
-    const entry = entries.find(e =>
+    let entry = entries.find(e =>
       (cleanId && (String(e.id) === cleanId || e.id === cleanId)) ||
       (cleanMob && sanitize10DigitMobile(e.mobile) === cleanMob)
     );
+    const cHitDirect = cleanMob.length === 10 ? resolveNetworkMemberByMobile(cleanMob) : null;
+    if (!entry && cleanMob.length === 10) {
+      entry = cHitDirect || lastActiveCallEntry;
+    } else if (entry && cHitDirect) {
+      // Cloud Network values ALWAYS override stale local diary numbers for joined Team members
+      entry = Object.assign({}, entry, {
+        id: cHitDirect.id || entry.id,
+        name: cHitDirect.name || entry.name,
+        type: 'team',
+        is_network_member: true,
+        is_side_diary: true,
+        promoted_to_team: true,
+        target_amount: Number(cHitDirect.target_amount) || 0,
+        achieved_amount: Number(cHitDirect.achieved_amount) || 0,
+        retail_target: Number(cHitDirect.retail_target) || 0,
+        retail_achieved: Number(cHitDirect.retail_achieved) || 0,
+        target_start_date: cHitDirect.target_start_date || entry.target_start_date || '',
+        target_end_date: cHitDirect.target_end_date || entry.target_end_date || ''
+      });
+    } else if (entry && cleanMob.length === 10 && window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getNetworkMembersForFollowupAndTodo === 'function') {
+      // If network cache was not yet hydrated on To-Do/Followup, resolve silently and sync open modal inputs
+      window.AarogyamTeamNetwork.getNetworkMembersForFollowupAndTodo(false).then(list => {
+        if (Array.isArray(list)) cachedNetworkFollowupList = list;
+        const lateHit = Array.isArray(list) ? list.find(x => sanitize10DigitMobile(x.mobile) === cleanMob) : null;
+        if (!lateHit) return;
+        const mEl = document.getElementById('callRemarkModal');
+        const idEl = document.getElementById('callRemarkContactId');
+        if (!mEl || !idEl || sanitize10DigitMobile(idEl.dataset.mobile || '') !== cleanMob) return;
+        const tEl = document.getElementById('callRemarkTargetAmount');
+        const aEl = document.getElementById('callRemarkAchievedAmount');
+        const rr = document.getElementById('callRemarkRetailRow');
+        const rTEl = document.getElementById('callRemarkRetailTargetAmount');
+        const rAEl = document.getElementById('callRemarkRetailAchievedAmount');
+        if (tEl) tEl.value = lateHit.target_amount > 0 ? String(lateHit.target_amount) : '';
+        if (aEl) aEl.value = lateHit.achieved_amount > 0 ? String(lateHit.achieved_amount) : '';
+        if (rr) rr.style.display = 'grid';
+        if (rTEl) rTEl.value = lateHit.retail_target > 0 ? String(lateHit.retail_target) : '';
+        if (rAEl) rAEl.value = lateHit.retail_achieved > 0 ? String(lateHit.retail_achieved) : '';
+      }).catch(() => {});
+    }
     if (!entry) {
       if (typeof showToast === 'function') showToast('⚠️ संपर्क विवरण नहीं मिला!', 'warning');
       else alert('संपर्क विवरण नहीं मिला!');
@@ -9326,13 +10200,44 @@ ${link}
       }
       const subBtn = document.getElementById('callRemarkSubmitBtn');
       if (subBtn) { subBtn.disabled = false; subBtn.textContent = '✓ सुरक्षित करें'; }
-      if (targetNameEl) targetNameEl.textContent = `${entry.name} (+91 ${entry.mobile})`;
+      const cleanEntryMob = sanitize10DigitMobile(entry.mobile || '');
+      if (targetNameEl) targetNameEl.textContent = `${entry.name} (📱 ${cleanEntryMob})`;
       if (remarkText) remarkText.value = '';
       if (targetAmtEl) targetAmtEl.value = entry.target_amount > 0 ? String(entry.target_amount) : '';
       if (achievedAmtEl) achievedAmtEl.value = entry.achieved_amount > 0 ? String(entry.achieved_amount) : '';
+      const isCrossLocked = Boolean(entry.cross_line_locked && !entry.is_network_member);
+      const retRow = document.getElementById('callRemarkRetailRow');
+      const retTgtEl = document.getElementById('callRemarkRetailTargetAmount');
+      const retAchEl = document.getElementById('callRemarkRetailAchievedAmount');
+      const isTeamM = !isCrossLocked && Boolean(entry.is_network_member || entry.type === 'team');
+      if (retRow) retRow.style.display = isTeamM ? 'grid' : 'none';
+      if (retTgtEl) retTgtEl.value = (isTeamM && Number(entry.retail_target) > 0) ? String(entry.retail_target) : '';
+      if (retAchEl) retAchEl.value = (isTeamM && Number(entry.retail_achieved) > 0) ? String(entry.retail_achieved) : '';
       const effDates = getEffectiveTargetDates(entry);
-      if (tStartEl) tStartEl.value = effDates.startDate || '';
-      if (tEndEl) tEndEl.value = effDates.endDate || '';
+      if (tStartEl) { tStartEl.value = isCrossLocked ? '' : (effDates.startDate || ''); tStartEl.disabled = isCrossLocked; }
+      if (tEndEl) { tEndEl.value = isCrossLocked ? '' : (effDates.endDate || ''); tEndEl.disabled = isCrossLocked; }
+      if (targetAmtEl) { targetAmtEl.readOnly = isCrossLocked; targetAmtEl.disabled = isCrossLocked; if (isCrossLocked) targetAmtEl.value = ''; }
+      if (achievedAmtEl) { achievedAmtEl.readOnly = isCrossLocked; achievedAmtEl.disabled = isCrossLocked; if (isCrossLocked) achievedAmtEl.value = ''; }
+      let crossNoticeEl = document.getElementById('callRemarkCrossLineNotice');
+      if (isCrossLocked) {
+        if (!crossNoticeEl) {
+          crossNoticeEl = document.createElement('div');
+          crossNoticeEl.id = 'callRemarkCrossLineNotice';
+          crossNoticeEl.style.cssText = 'background:#fff1f2; border:1.5px solid #fda4af; color:#9f1239; font-size:0.78rem; font-weight:800; padding:8px 10px; border-radius:8px; margin-bottom:10px;';
+          if (targetAmtEl && targetAmtEl.parentElement && targetAmtEl.parentElement.parentElement) {
+            targetAmtEl.parentElement.parentElement.insertBefore(crossNoticeEl, targetAmtEl.parentElement);
+          } else {
+            modal.appendChild(crossNoticeEl);
+          }
+        }
+        if (crossNoticeEl) {
+          const upLabel = String(entry.locked_upline_name || entry.locked_upline_cid || 'Cross-Line');
+          crossNoticeEl.textContent = `🔒 क्रॉस-लाइन लॉक: यह नंबर पहले से अन्य टीम (${upLabel}) में जॉइन है। आप केवल फ़ॉलो-अप रिमार्क / कॉल / WhatsApp कर सकते हैं — इनका टारगेट व अचीवमेंट यहाँ से नहीं बदल सकता।`;
+          crossNoticeEl.style.display = 'block';
+        }
+      } else if (crossNoticeEl) {
+        crossNoticeEl.style.display = 'none';
+      }
       if (nextDate) {
         const tom = new Date();
         tom.setDate(tom.getDate() + 1);
@@ -9656,9 +10561,18 @@ ${link}
       }
     }
 
-    // --- BOX 2: GENERAL FOLLOWUPS (Truecaller-Style High-Performance Caller Rows) ---
+    // --- BOX 2: GENERAL FOLLOWUPS (Strict Survey/Consumer Only — Joined Team members live strictly in 2. Team Network To-Do!) ---
+    const todoNetMobSet = new Set(
+      ((window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getAllLoadedNetworkNodes === 'function')
+        ? window.AarogyamTeamNetwork.getAllLoadedNetworkNodes()
+        : []).map(n => sanitize10DigitMobile(n.member_mobile)).filter(m => m.length === 10)
+    );
     const generalTasks = [];
     entries.forEach(e => {
+      const eMobTodo = sanitize10DigitMobile(e && e.mobile);
+      if (!e || e.is_network_member || e.is_side_diary || e.promoted_to_team || e.type === 'team' || (eMobTodo.length === 10 && todoNetMobSet.has(eMobTodo))) {
+        return;
+      }
       const cId = (e.id != null && String(e.id).trim() !== '') ? String(e.id).trim() : (sanitize10DigitMobile(e.mobile) || e.mobile || ('ct_' + Math.random().toString(36).substr(2, 6)));
       const isAutoship = (e.type === 'autoship' || e.is_autoship) && (Number(e.autoship_month) >= 5);
       const isToday = (e.next_followup_date === todayKey);
@@ -10176,7 +11090,7 @@ ${link}
     },
     {
       lvl: 2, min: 51, max: 150, name: 'फील्ड साथी', icon: '🥈', color: '#4ade80',
-      perks: '1-टैप ऑटोमेशन कतार, प्राथमिकता WhatsApp टेम्पलेट्स, बेसिक रिपोर्ट डाउनलोड।',
+      perks: '1-टैप ऑटोमेशन सिस्टम, प्राथमिकता WhatsApp टेम्पलेट्स, बेसिक रिपोर्ट डाउनलोड।',
       tips: '10 फॉलो-अप पूर्ण करें (+50 अंक) और 5 नए किसान जोड़ें (+50 अंक)।'
     },
     {
@@ -12305,18 +13219,17 @@ ${link}
 
   function openAchievedBreakdownModal() {
     const entries = getLocalDiaryEntries();
-    const radarTargets = getRadarTargets();
-    const cleanNum = (val, def = 0) => {
-      const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
-      return (!isNaN(n) && n > 0) ? n : def;
-    };
-    const masterTarget = cleanNum(radarTargets.salesTarget, 0);
-    const contactAchieved = entries.reduce((acc, e) => acc + (Number(e.achieved_amount) || 0), 0);
-    const manualAchieved = cleanNum(radarTargets.salesAchieved, 0);
+    const unified = getUnifiedRadarMetrics(entries);
+    const st = unified.cloudTargetObj || {};
+    const masterTarget = unified.masterTarget;
+    const contactAchieved = unified.retailAchieved;
+    const manualAchieved = Number(st.self_achieved) || (Number(unified.radarTargets?.salesAchieved) || 0);
+    const workingTeamAchieved = unified.cloudT2Ach || 0;
+    const powerTeamAchieved = unified.cloudT1Ach || 0;
     const autoshipItems = entries.filter(e => e.type === 'autoship' || e.is_autoship);
     const autoshipCount = autoshipItems.length;
     const autoshipAchieved = autoshipItems.reduce((acc, e) => acc + (Number(e.target_amount || e.achieved_amount || 0)), 0);
-    const totalAchieved = contactAchieved + manualAchieved + autoshipAchieved;
+    const totalAchieved = unified.totalAchieved;
     const overallPct = masterTarget > 0 ? Math.round((totalAchieved / masterTarget) * 100) : 0;
 
 
@@ -12349,13 +13262,20 @@ ${link}
           <strong style="color:#15803d; font-size:1.05rem;">₹${contactAchieved.toLocaleString('hi-IN')}</strong>
         </div>
 
-        <!-- 2. Autoship Achieved -->
+        <!-- 2. Working Team 2 Achieved -->
         <div style="background:#faf5ff; border:1.5px solid #d8b4fe; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <strong style="color:#7e22ce; font-size:0.88rem; display:block;">📦 ऑटोशिप (AC) लॉयल्टी प्राप्तियां</strong>
-            <span style="font-size:0.75rem; color:#475569;">${autoshipCount} एक्टिव ऑटोशिप उपभोक्ता</span>
+            <strong style="color:#7e22ce; font-size:0.88rem; display:block;">⚡ Team 2 (Working / Weaker) अचीव्ड</strong>
+            <span style="font-size:0.75rem; color:#475569;">✅ Watch में जुड़ने वाला वर्किंग लेग (${autoshipCount} AC)</span>
           </div>
-          <strong style="color:#7e22ce; font-size:1.05rem;">₹${autoshipAchieved.toLocaleString('hi-IN')}</strong>
+          <strong style="color:#7e22ce; font-size:1.05rem;">₹${workingTeamAchieved.toLocaleString('hi-IN')}</strong>
+        </div>
+        <div style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="color:#92400e; font-size:0.82rem; display:block;">💪 Team 1 (Power) — Watch में शामिल नहीं</strong>
+            <span style="font-size:0.72rem; color:#78350f;">केवल Power Leg & Binary इनकम मैचिंग हेतु अलग से</span>
+          </div>
+          <strong style="color:#b45309; font-size:0.98rem;">₹${powerTeamAchieved.toLocaleString('hi-IN')}</strong>
         </div>
 
         <!-- 3. Manual Achieved -->
@@ -12451,6 +13371,26 @@ ${link}
     _kbGenCode: generateShortCode,
     _kbGenUUID: generateKbUUID,
     _kbShowToast: showToast,
+    showToast: showToast,
+    resetIncomeCalcAutoSync: resetIncomeCalcAutoSync,
+    recalcRadarMasterTargetPreview: recalcRadarMasterTargetPreview,
+    syncDiaryToVaultAsync: syncDiaryToVaultAsync,
+    renderDiaryFollowups: renderDiaryFollowups,
+    renderTodoPlanner: renderTodoPlanner,
+    checkIncomingKhataShortCode: checkIncomingKhataShortCode,
+    setFollowupSourceMode: setFollowupSourceMode,
+    setNetworkMessageMode: setNetworkMessageMode,
+    handleNetworkScopeChange: handleNetworkScopeChange,
+    switchTodoMasterTab: switchTodoMasterTab,
+    renderTeamNetworkTodoSection: renderTeamNetworkTodoSection,
+    updateHubPreviewText: updateHubPreviewText,
+    attachSuggestedItemImage: attachSuggestedItemImage,
+    prevTarget: prevTarget,
+    switchTutorialVideo: function (btnOrUrl) {
+      const url = typeof btnOrUrl === 'string' ? btnOrUrl : (btnOrUrl?.dataset?.embedUrl || '');
+      const iframe = document.getElementById('tutorialVideoIframe');
+      if (iframe && url) iframe.src = url;
+    },
 
     handleVcfFileImport: handleVcfFileImport,
     render8LevelLockGrid: render8LevelLockGrid,
@@ -13082,7 +14022,7 @@ ${link}
       } else if (p.includes('todo') || (document.getElementById('todoKhataMasterBox') !== null)) {
         text = "नमस्ते साथियों! यह आपका आज का दैनिक टू-डू और एक्शन प्लानर है। यहाँ तीन बड़े मास्टर बॉक्स हैं: सबसे ऊपर लाल बॉक्स में आज की उधारी वसूली और बहीखाता फॉलो-अप है, बीच में हरे बॉक्स में आज किसको कॉल या WhatsApp करना है उसकी प्राथमिकता सूची है, और नीचे नीले बॉक्स में आपकी बातचीत का पूरा रिमार्क पासबुक सुरक्षित रहता है। हर काम 15-15 नामों के पेज और फ़िल्टर के साथ बेहद आसान है!";
       } else if (p.includes('followup') || (document.getElementById('tab-diary-followup') !== null)) {
-        text = "नमस्ते साथियों! यह आपका 1-टैप स्मार्ट फॉलो-अप CRM इंजन है। यहाँ आपके सभी किसान और टीम साथी एक कतार में सेट होते हैं। विषय और उत्पाद चुनते ही आपका हिंदी संदेश खुद तैयार हो जाता है। केवल हरा बटन दबाते ही किसान को WhatsApp जाएगा और अगला नाम तुरंत स्क्रीन पर आ जाएगा। कॉल के बाद आप तुरंत बातचीत का रिमार्क भी दर्ज कर सकते हैं!";
+        text = "नमस्ते साथियों! यह आपका 1-टैप स्मार्ट फॉलो-अप CRM इंजन है। यहाँ आपके सभी किसान और टीम साथी एक सूची में सेट होते हैं। विषय और उत्पाद चुनते ही आपका हिंदी संदेश खुद तैयार हो जाता है। केवल हरा बटन दबाते ही किसान को WhatsApp जाएगा और अगला नाम तुरंत स्क्रीन पर आ जाएगा। कॉल के बाद आप तुरंत बातचीत का रिमार्क भी दर्ज कर सकते हैं!";
       } else {
         // default myteam.html entry page
         text = "नमस्ते लीडर साथियों! माय टीम में आपका स्वागत है। यहाँ आप मात्र 30 सेकंड में किसी भी नए किसान या टीम साथी की सरल एंट्री कर सकते हैं। फ़ोन बुक या डायरी बटन से नंबर स्वतः भरें, श्रेणी चुनें और सुरक्षित करें। सुरक्षित करते ही आपका डेटा तुरंत फॉलो-अप, बहीखाता और रडार में जुड़ जाता है और आपको गेमिंग पॉइंट्स मिलते हैं!";
@@ -13574,7 +14514,7 @@ ${link}
         if (typeof fetch !== 'function' || typeof SUPABASE_URL === 'undefined') return true;
         const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 6000) : null;
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?mobile=eq.${encodeURIComponent(mob)}&select=*&order=is_active.desc,created_at.desc&limit=1`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?mobile=eq.${encodeURIComponent(mob)}&select=id,full_name,mobile,share_id,referral_code,referred_by,role,is_active,membership_level,district,address&order=is_active.desc,created_at.desc&limit=1`, {
           method: 'GET',
           cache: 'no-store',
           signal: ctrl ? ctrl.signal : undefined,

@@ -6,13 +6,22 @@
 -- Run in Supabase SQL Editor (Idempotent)
 -- ============================================================================
 
--- 1. Add Power Carry-Forward column to team_cycle_targets
+-- 1. Add Power Carry-Forward, Cycle Closing & Previous Total Income columns
 ALTER TABLE IF EXISTS public.team_cycle_targets
-    ADD COLUMN IF NOT EXISTS power_carry_forward NUMERIC DEFAULT 0;
+    ADD COLUMN IF NOT EXISTS power_carry_forward NUMERIC DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS is_closed BOOLEAN NOT NULL DEFAULT FALSE,
+    ADD COLUMN IF NOT EXISTS closed_net_payout NUMERIC NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS closed_matched_amount NUMERIC NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS closed_remaining_power_cf NUMERIC NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ;
+
+ALTER TABLE IF EXISTS public.team_network_nodes
+    ADD COLUMN IF NOT EXISTS previous_total_income NUMERIC NOT NULL DEFAULT 0;
 
 -- Drop older parameter signatures cleanly so no ambiguous overload exists
 DROP FUNCTION IF EXISTS public.fn_register_team_node(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, BOOLEAN, BOOLEAN, TEXT, TEXT, TEXT, TEXT, TEXT, UUID, TEXT);
 DROP FUNCTION IF EXISTS public.fn_upsert_cycle_target_and_rollup(TEXT, TEXT, TEXT, TEXT, NUMERIC, NUMERIC, NUMERIC, NUMERIC, NUMERIC, JSONB, BOOLEAN, DATE, DATE);
+DROP FUNCTION IF EXISTS public.fn_set_member_previous_income(TEXT, TEXT, TEXT, NUMERIC);
 
 -- 2. Update fn_recalc_member_and_ancestors (Bottom-Up Real Target + Power Carry-Forward)
 CREATE OR REPLACE FUNCTION public.fn_recalc_member_and_ancestors(
@@ -27,6 +36,9 @@ DECLARE
     v_upline_chain JSONB := '[]'::jsonb;
     v_gen_chain JSONB := '[]'::jsonb;
     v_cur_mob TEXT;
+    v_next_mob TEXT;
+    v_hops INT := 0;
+    v_visited TEXT[] := ARRAY[]::TEXT[];
     v_dl_target NUMERIC;
     v_t1_target NUMERIC;
     v_t2_target NUMERIC;
@@ -46,24 +58,18 @@ BEGIN
     VALUES (p_cycle_key, p_member_mobile)
     ON CONFLICT (cycle_key, member_mobile) DO NOTHING;
 
-    SELECT COALESCE(upline_chain, '[]'::jsonb), COALESCE(gen_chain, '[]'::jsonb)
-    INTO v_upline_chain, v_gen_chain
-    FROM public.team_network_nodes
-    WHERE member_mobile = p_member_mobile;
+    -- Pass A: Strict Bottom-Up Binary Placement Rollup (walks upline_mobile directly, cycle-safe)
+    v_cur_mob := p_member_mobile;
+    v_hops := 0;
+    v_visited := ARRAY[]::TEXT[];
+    WHILE v_hops < 60 AND NULLIF(TRIM(COALESCE(v_cur_mob, '')), '') IS NOT NULL AND UPPER(TRIM(v_cur_mob)) <> 'ROOT' AND NOT (v_cur_mob = ANY(v_visited)) LOOP
+        v_visited := array_append(v_visited, v_cur_mob);
 
-    -- Pass A: Binary Placement Rollup (bottom-up along upline_chain)
-    FOR v_cur_mob IN
-        SELECT p_member_mobile AS mob
-        UNION ALL
-        SELECT elem->>'mobile' AS mob
-        FROM jsonb_array_elements(COALESCE(v_upline_chain, '[]'::jsonb)) AS elem
-        WHERE NULLIF(elem->>'mobile', '') IS NOT NULL
-          AND UPPER(elem->>'mobile') <> 'ROOT'
-    LOOP
         INSERT INTO public.team_cycle_targets (cycle_key, member_mobile)
         VALUES (p_cycle_key, v_cur_mob)
         ON CONFLICT (cycle_key, member_mobile) DO NOTHING;
 
+        -- Note: power_carry_forward is NEVER added into team_achieved_sum / team1_achieved (Target Achievement stays 100% pure current-cycle)
         SELECT
             COALESCE(SUM(COALESCE(t.effective_total_target, 0)), 0),
             COALESCE(SUM(CASE WHEN n.team_side = 'team_1' THEN COALESCE(t.effective_total_target, 0) ELSE 0 END), 0),
@@ -83,31 +89,35 @@ BEGIN
             team1_target = v_t1_target,
             team2_target = v_t2_target,
             effective_total_target = COALESCE(self_target, 0) + COALESCE(consumer_target, 0) + v_dl_target,
-            team_achieved_sum = v_dl_ach + COALESCE(power_carry_forward, 0),
-            team1_achieved = v_t1_ach + COALESCE(power_carry_forward, 0),
+            team_achieved_sum = v_dl_ach,
+            team1_achieved = v_t1_ach,
             team2_achieved = v_t2_ach,
             updated_at = NOW()
         WHERE cycle_key = p_cycle_key AND member_mobile = v_cur_mob;
+
+        v_next_mob := NULL;
+        SELECT upline_mobile INTO v_next_mob FROM public.team_network_nodes WHERE member_mobile = v_cur_mob LIMIT 1;
+        v_cur_mob := v_next_mob;
+        v_hops := v_hops + 1;
     END LOOP;
 
-    -- Pass B: Generation Rollup (bottom-up along gen_chain — independent of binary spill)
-    FOR v_cur_mob IN
-        SELECT p_member_mobile AS mob
-        UNION ALL
-        SELECT elem #>> '{}' AS mob
-        FROM jsonb_array_elements(COALESCE(v_gen_chain, '[]'::jsonb)) AS elem
-        WHERE NULLIF(elem #>> '{}', '') IS NOT NULL
-          AND UPPER(elem #>> '{}') <> 'ROOT'
-    LOOP
+    -- Pass B: Strict Bottom-Up Generation Rollup (walks gen1_sponsor_mobile directly, independent of binary spill)
+    v_cur_mob := p_member_mobile;
+    v_hops := 0;
+    v_visited := ARRAY[]::TEXT[];
+    WHILE v_hops < 60 AND NULLIF(TRIM(COALESCE(v_cur_mob, '')), '') IS NOT NULL AND UPPER(TRIM(v_cur_mob)) <> 'ROOT' AND NOT (v_cur_mob = ANY(v_visited)) LOOP
+        v_visited := array_append(v_visited, v_cur_mob);
+
         INSERT INTO public.team_cycle_targets (cycle_key, member_mobile)
         VALUES (p_cycle_key, v_cur_mob)
         ON CONFLICT (cycle_key, member_mobile) DO NOTHING;
 
+        -- Strict G1 Business Rule: ONLY Consumer/Retail business rolls up into Upline G1 (NOT general team self_target!)
         SELECT
-            COALESCE(SUM(COALESCE(t.self_target, 0) + COALESCE(t.consumer_target, 0)), 0),
-            COALESCE(SUM(COALESCE(t.self_achieved, 0) + COALESCE(t.consumer_achieved, 0)), 0),
-            COALESCE(SUM(CASE WHEN n.is_generation THEN (COALESCE(t.self_target, 0) + COALESCE(t.consumer_target, 0) + COALESCE(t.gen_team_target, 0)) ELSE 0 END), 0),
-            COALESCE(SUM(CASE WHEN n.is_generation THEN (COALESCE(t.self_achieved, 0) + COALESCE(t.consumer_achieved, 0) + COALESCE(t.gen_team_achieved, 0)) ELSE 0 END), 0)
+            COALESCE(SUM(COALESCE(t.consumer_target, 0)), 0),
+            COALESCE(SUM(COALESCE(t.consumer_achieved, 0)), 0),
+            COALESCE(SUM(CASE WHEN n.is_generation THEN (COALESCE(t.consumer_target, 0) + COALESCE(t.gen_team_target, 0)) ELSE 0 END), 0),
+            COALESCE(SUM(CASE WHEN n.is_generation THEN (COALESCE(t.consumer_achieved, 0) + COALESCE(t.gen_team_achieved, 0)) ELSE 0 END), 0)
         INTO v_g1_target, v_g1_ach, v_gen_team_t, v_gen_team_a
         FROM public.team_network_nodes n
         LEFT JOIN public.team_cycle_targets t
@@ -122,6 +132,11 @@ BEGIN
             gen_team_achieved = v_gen_team_a,
             updated_at = NOW()
         WHERE cycle_key = p_cycle_key AND member_mobile = v_cur_mob;
+
+        v_next_mob := NULL;
+        SELECT gen1_sponsor_mobile INTO v_next_mob FROM public.team_network_nodes WHERE member_mobile = v_cur_mob LIMIT 1;
+        v_cur_mob := v_next_mob;
+        v_hops := v_hops + 1;
     END LOOP;
 END;
 $$;
@@ -429,9 +444,47 @@ SECURITY DEFINER
 AS $$
 DECLARE
     v_cur RECORD;
+    v_node RECORD;
     v_new_audit JSONB;
     v_is_reducing BOOLEAN := FALSE;
+    v_is_master_admin BOOLEAN := (
+        p_actor_role = 'admin'
+        AND p_actor_mobile IN ('7974422572', '7049294111')
+    );
+    v_is_authorized BOOLEAN := FALSE;
 BEGIN
+    SELECT id, member_name, upline_mobile, upline_chain, gen1_sponsor_mobile, gen_chain
+    INTO v_node
+    FROM public.team_network_nodes
+    WHERE member_mobile = p_member_mobile
+    LIMIT 1;
+
+    -- Cross-Line & Hijack Guard: if member is in network, only Self, Ancestor Upline, or Master Admin may touch their cycle target/freeze!
+    IF v_node.id IS NOT NULL THEN
+        IF v_is_master_admin OR COALESCE(p_actor_mobile, '') = COALESCE(p_member_mobile, '') THEN
+            v_is_authorized := TRUE;
+        ELSIF COALESCE(v_node.upline_mobile, '') = COALESCE(p_actor_mobile, '')
+           OR COALESCE(v_node.gen1_sponsor_mobile, '') = COALESCE(p_actor_mobile, '') THEN
+            v_is_authorized := TRUE;
+        ELSIF EXISTS (
+            SELECT 1 FROM jsonb_array_elements(COALESCE(v_node.upline_chain, '[]'::jsonb)) elem
+            WHERE elem->>'mobile' = p_actor_mobile
+        ) OR EXISTS (
+            SELECT 1 FROM jsonb_array_elements_text(COALESCE(v_node.gen_chain, '[]'::jsonb)) gm
+            WHERE gm = p_actor_mobile
+        ) THEN
+            v_is_authorized := TRUE;
+        END IF;
+
+        IF NOT v_is_authorized THEN
+            RETURN jsonb_build_object(
+                'ok', false,
+                'status', 'cross_line_blocked',
+                'message', 'यह साथी दूसरी अपलाइन की टीम में जुड़ा है — क्रॉस-लाइन से इनका टारगेट/फ़्रीज़ नहीं बदला जा सकता।'
+            );
+        END IF;
+    END IF;
+
     INSERT INTO public.team_cycle_targets (cycle_key, member_mobile)
     VALUES (p_cycle_key, p_member_mobile)
     ON CONFLICT (cycle_key, member_mobile) DO NOTHING;
@@ -447,7 +500,7 @@ BEGIN
         (p_assigned_by_upline_target IS NOT NULL AND p_assigned_by_upline_target < v_cur.assigned_by_upline_target)
     );
 
-    IF v_cur.is_frozen AND v_is_reducing AND p_actor_role <> 'admin' THEN
+    IF v_cur.is_frozen AND v_is_reducing AND NOT v_is_master_admin THEN
         RETURN jsonb_build_object(
             'ok', false,
             'status', 'frozen_locked',
@@ -544,6 +597,9 @@ BEGIN
             'consumer_achieved', COALESCE(t.consumer_achieved, 0),
             'team_achieved_sum', COALESCE(t.team_achieved_sum, 0),
             'power_carry_forward', COALESCE(t.power_carry_forward, 0),
+            'previous_total_income', COALESCE(n.previous_total_income, 0),
+            'team1_achieved', COALESCE(t.team1_achieved, 0),
+            'team2_achieved', COALESCE(t.team2_achieved, 0),
             'is_frozen', COALESCE(t.is_frozen, false),
             'direct_children_count', (SELECT COUNT(*) FROM public.team_network_nodes c WHERE c.upline_mobile = n.member_mobile)
         )
@@ -570,7 +626,7 @@ BEGIN
             'gen_team_achieved', COALESCE(t.gen_team_achieved, 0),
             'is_frozen', COALESCE(t.is_frozen, false)
         )
-        ORDER BY (COALESCE(t.self_target, 0) + COALESCE(t.consumer_target, 0)) DESC
+        ORDER BY (COALESCE(t.consumer_target, 0) + COALESCE(t.consumer_achieved, 0)) DESC
     ), '[]'::jsonb)
     INTO v_g1_list
     FROM public.team_network_nodes n
@@ -594,7 +650,12 @@ BEGIN
             'self_achieved', COALESCE(t.self_achieved, 0),
             'consumer_achieved', COALESCE(t.consumer_achieved, 0),
             'team_achieved_sum', COALESCE(t.team_achieved_sum, 0),
-            'is_frozen', COALESCE(t.is_frozen, false)
+            'is_frozen', COALESCE(t.is_frozen, false),
+            'is_closed', COALESCE(t.is_closed, false),
+            'closed_net_payout', COALESCE(t.closed_net_payout, 0),
+            'closed_matched_amount', COALESCE(t.closed_matched_amount, 0),
+            'closed_remaining_power_cf', COALESCE(t.closed_remaining_power_cf, 0),
+            'closed_at', t.closed_at
         )
         ORDER BY t.cycle_key DESC
     ), '[]'::jsonb)
@@ -612,6 +673,255 @@ BEGIN
         'direct_children', v_children,
         'g1_members', v_g1_list,
         'fy_cycles', v_fy_cycles
+    );
+END;
+$$;
+
+-- 7. Update fn_get_downline_children so L2/L3 drilldowns also include power_carry_forward cleanly
+CREATE OR REPLACE FUNCTION public.fn_get_downline_children(
+    p_parent_mobile TEXT,
+    p_cycle_key TEXT,
+    p_filter_side TEXT DEFAULT NULL,
+    p_filter_category TEXT DEFAULT NULL
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+    v_children JSONB;
+BEGIN
+    SELECT COALESCE(jsonb_agg(
+        jsonb_build_object(
+            'member_mobile', n.member_mobile,
+            'member_name', n.member_name,
+            'member_share_id', n.member_share_id,
+            'company_distributor_id', n.company_distributor_id,
+            'upline_mobile', n.upline_mobile,
+            'gen1_sponsor_mobile', n.gen1_sponsor_mobile,
+            'team_side', n.team_side,
+            'team_category', n.team_category,
+            'is_cabinet', n.is_cabinet,
+            'is_generation', n.is_generation,
+            'node_status', n.node_status,
+            'self_target', COALESCE(t.self_target, 0),
+            'consumer_target', COALESCE(t.consumer_target, 0),
+            'assigned_by_upline_target', COALESCE(t.assigned_by_upline_target, 0),
+            'downline_target_sum', COALESCE(t.downline_target_sum, 0),
+            'effective_total_target', COALESCE(t.effective_total_target, 0),
+            'self_achieved', COALESCE(t.self_achieved, 0),
+            'consumer_achieved', COALESCE(t.consumer_achieved, 0),
+            'team_achieved_sum', COALESCE(t.team_achieved_sum, 0),
+            'power_carry_forward', COALESCE(t.power_carry_forward, 0),
+            'previous_total_income', COALESCE(n.previous_total_income, 0),
+            'team1_achieved', COALESCE(t.team1_achieved, 0),
+            'team2_achieved', COALESCE(t.team2_achieved, 0),
+            'is_frozen', COALESCE(t.is_frozen, false),
+            'direct_children_count', (SELECT COUNT(*) FROM public.team_network_nodes c WHERE c.upline_mobile = n.member_mobile)
+        )
+        ORDER BY n.is_cabinet DESC, COALESCE(t.effective_total_target, 0) DESC, n.created_at DESC
+    ), '[]'::jsonb)
+    INTO v_children
+    FROM public.team_network_nodes n
+    LEFT JOIN public.team_cycle_targets t
+        ON t.member_mobile = n.member_mobile AND t.cycle_key = p_cycle_key
+    WHERE n.upline_mobile = p_parent_mobile
+      AND (NULLIF(p_filter_side, '') IS NULL OR n.team_side = p_filter_side)
+      AND (
+          NULLIF(p_filter_category, '') IS NULL
+          OR (p_filter_category = 'cabinet' AND n.is_cabinet)
+          OR (p_filter_category = 'generation' AND n.is_generation)
+          OR n.team_category = p_filter_category
+      );
+
+    RETURN v_children;
+END;
+$$;
+
+-- 8. Compact Zero-Egress RPC: Track whether Diary/Survey/KhataBook contacts belong to Own Downline vs Cross-Line Network
+CREATE OR REPLACE FUNCTION public.fn_check_contacts_network_status(
+    p_mobiles TEXT[],
+    p_viewer_mobile TEXT DEFAULT ''
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+    v_res JSONB;
+BEGIN
+    IF p_mobiles IS NULL OR array_length(p_mobiles, 1) IS NULL THEN
+        RETURN '[]'::jsonb;
+    END IF;
+
+    SELECT COALESCE(jsonb_agg(
+        jsonb_build_object(
+            'member_mobile', n.member_mobile,
+            'member_name', n.member_name,
+            'company_distributor_id', n.company_distributor_id,
+            'upline_mobile', n.upline_mobile,
+            'upline_netsurf_id', n.upline_netsurf_id,
+            'upline_name', COALESCE(up.member_name, pr.full_name, n.upline_mobile),
+            'is_in_viewer_downline', (
+                COALESCE(p_viewer_mobile, '') <> '' AND (
+                    n.upline_mobile = p_viewer_mobile
+                    OR n.gen1_sponsor_mobile = p_viewer_mobile
+                    OR EXISTS (
+                        SELECT 1 FROM jsonb_array_elements(COALESCE(n.upline_chain, '[]'::jsonb)) elem
+                        WHERE elem->>'mobile' = p_viewer_mobile
+                    )
+                    OR EXISTS (
+                        SELECT 1 FROM jsonb_array_elements_text(COALESCE(n.gen_chain, '[]'::jsonb)) gm
+                        WHERE gm = p_viewer_mobile
+                    )
+                )
+            )
+        )
+    ), '[]'::jsonb)
+    INTO v_res
+    FROM public.team_network_nodes n
+    LEFT JOIN public.team_network_nodes up ON up.member_mobile = n.upline_mobile
+    LEFT JOIN public.profiles pr ON pr.mobile = n.upline_mobile
+    WHERE n.member_mobile = ANY(p_mobiles);
+
+    RETURN v_res;
+END;
+$$;
+
+-- 9. Admin / Self RPC: Set or Add User Previous Total Income (My Account Cloud Baseline)
+CREATE OR REPLACE FUNCTION public.fn_set_member_previous_income(
+    p_member_mobile TEXT,
+    p_actor_mobile TEXT,
+    p_actor_role TEXT DEFAULT 'user',
+    p_previous_income NUMERIC DEFAULT 0,
+    p_mode TEXT DEFAULT 'set'
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+    v_is_master_admin BOOLEAN := (
+        p_actor_role = 'admin'
+        AND p_actor_mobile IN ('7974422572', '7049294111')
+    );
+    v_clean_amt NUMERIC := GREATEST(0, COALESCE(p_previous_income, 0));
+    v_new_total NUMERIC := 0;
+BEGIN
+    IF NULLIF(TRIM(COALESCE(p_member_mobile, '')), '') IS NULL THEN
+        RETURN jsonb_build_object('ok', false, 'message', 'मोबाइल नंबर आवश्यक है।');
+    END IF;
+    IF NOT v_is_master_admin AND COALESCE(p_actor_mobile, '') <> COALESCE(p_member_mobile, '') THEN
+        RETURN jsonb_build_object('ok', false, 'status', 'unauthorized', 'message', 'केवल स्वयं यूज़र या Admin ही पिछली आय अपडेट कर सकते हैं।');
+    END IF;
+
+    IF LOWER(COALESCE(p_mode, 'set')) = 'add' THEN
+        UPDATE public.team_network_nodes
+        SET previous_total_income = GREATEST(0, COALESCE(previous_total_income, 0) + v_clean_amt), updated_at = NOW()
+        WHERE member_mobile = p_member_mobile
+        RETURNING previous_total_income INTO v_new_total;
+    ELSE
+        UPDATE public.team_network_nodes
+        SET previous_total_income = v_clean_amt, updated_at = NOW()
+        WHERE member_mobile = p_member_mobile
+        RETURNING previous_total_income INTO v_new_total;
+    END IF;
+
+    IF NOT FOUND THEN
+        RETURN jsonb_build_object('ok', false, 'status', 'not_found', 'message', 'यह सदस्य नेटवर्क में नहीं मिला।');
+    END IF;
+
+    RETURN jsonb_build_object('ok', true, 'member_mobile', p_member_mobile, 'previous_total_income', v_new_total);
+END;
+$$;
+
+-- 10. Zero-Egress Admin Cycle Closing RPC (Matches Power vs Working + Silently Computes Net Payout + Rolls Power CF to Next Cycle)
+CREATE OR REPLACE FUNCTION public.fn_admin_close_cycle(
+    p_cycle_key TEXT,
+    p_next_cycle_key TEXT,
+    p_admin_mobile TEXT,
+    p_team_pct NUMERIC DEFAULT 3
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+    v_row RECORD;
+    v_tot_pwr NUMERIC;
+    v_wrk NUMERIC;
+    v_matched NUMERIC;
+    v_rem_cf NUMERIC;
+    v_g1_ach NUMERIC;
+    v_gen_pct NUMERIC;
+    v_team_rate NUMERIC := CASE WHEN COALESCE(p_team_pct, 3) IN (3, 4, 5) THEN COALESCE(p_team_pct, 3) ELSE 3 END;
+    v_gross NUMERIC;
+    v_net_payout NUMERIC;
+    v_closed_cnt INT := 0;
+    v_total_payout NUMERIC := 0;
+BEGIN
+    IF COALESCE(p_admin_mobile, '') NOT IN ('7974422572', '7049294111') THEN
+        RETURN jsonb_build_object('ok', false, 'status', 'unauthorized', 'message', 'केवल Master Admin ही साइकिल क्लोज़िंग चला सकते हैं।');
+    END IF;
+
+    IF NULLIF(TRIM(COALESCE(p_cycle_key, '')), '') IS NULL THEN
+        RETURN jsonb_build_object('ok', false, 'message', 'साइकिल कोड आवश्यक है।');
+    END IF;
+
+    FOR v_row IN
+        SELECT t.*
+        FROM public.team_cycle_targets t
+        WHERE t.cycle_key = p_cycle_key
+          AND COALESCE(t.is_closed, FALSE) = FALSE
+    LOOP
+        v_tot_pwr := GREATEST(0, COALESCE(v_row.power_carry_forward, 0) + COALESCE(v_row.team1_achieved, 0));
+        v_wrk := GREATEST(0, COALESCE(v_row.team2_achieved, 0));
+        v_matched := LEAST(v_tot_pwr, v_wrk);
+        v_rem_cf := GREATEST(0, v_tot_pwr - v_wrk);
+        v_g1_ach := GREATEST(0, COALESCE(v_row.gen1_business_achieved, 0));
+
+        v_gen_pct := CASE
+            WHEN v_g1_ach >= 160000 THEN 8
+            WHEN v_g1_ach >= 120000 THEN 7
+            WHEN v_g1_ach >= 80000 THEN 6
+            WHEN v_g1_ach >= 40000 THEN 5
+            WHEN v_g1_ach >= 20000 THEN 4
+            WHEN v_g1_ach >= 10000 THEN 3
+            ELSE 0
+        END;
+
+        v_gross := ROUND((v_g1_ach * v_gen_pct) / 100.0) + ROUND((v_matched * (v_team_rate * 2)) / 100.0);
+        -- Silent 14% deduction applied cleanly on Cycle Net Payout
+        v_net_payout := ROUND(v_gross * 0.86);
+
+        UPDATE public.team_cycle_targets
+        SET
+            is_closed = TRUE,
+            closed_net_payout = v_net_payout,
+            closed_matched_amount = v_matched,
+            closed_remaining_power_cf = v_rem_cf,
+            closed_at = NOW(),
+            is_frozen = TRUE,
+            updated_at = NOW()
+        WHERE id = v_row.id;
+
+        IF NULLIF(TRIM(COALESCE(p_next_cycle_key, '')), '') IS NOT NULL AND v_rem_cf > 0 THEN
+            INSERT INTO public.team_cycle_targets (cycle_key, member_mobile, power_carry_forward)
+            VALUES (p_next_cycle_key, v_row.member_mobile, v_rem_cf)
+            ON CONFLICT (cycle_key, member_mobile)
+            DO UPDATE SET power_carry_forward = EXCLUDED.power_carry_forward, updated_at = NOW();
+        END IF;
+
+        v_closed_cnt := v_closed_cnt + 1;
+        v_total_payout := v_total_payout + v_net_payout;
+    END LOOP;
+
+    RETURN jsonb_build_object(
+        'ok', true,
+        'cycle_key', p_cycle_key,
+        'next_cycle_key', p_next_cycle_key,
+        'closed_count', v_closed_cnt,
+        'total_payout_distributed', v_total_payout
     );
 END;
 $$;

@@ -175,34 +175,19 @@
 
   <main class="container" style="max-width:700px; margin:0 auto; padding:12px 14px;">
 
-    <section class="smart-form-card" id="myTeamFormCard">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <div>
-          <h2
-            style="margin:0; font-size:1.22rem; font-weight:900; color:#0f172a; display:flex; align-items:center; gap:8px;">
-            <span>✍️</span> <span>Team &amp; Survey Entry (सरल एंट्री)</span>
-          </h2>
-          <p style="margin:4px 0 0 0; font-size:0.80rem; color:#475569; font-weight:600;">
-            ग्राहक/किसान के लिए Survey चुनें या पावर/वर्किंग/जनरेशन टीम जोड़ने के लिए Team Entry चुनें
-          </p>
-        </div>
-        <a href="/pages/myteam-dairy.html?panel=binary#acStripBtn_tree"
-          style="background:#7e22ce; color:#ffffff; text-decoration:none; padding:7px 12px; border-radius:9px; font-size:0.78rem; font-weight:800; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;">
-          <span>🌲</span> <span>Binary Tree</span>
-        </a>
-      </div>
+    <section class="smart-form-card" id="myTeamFormCard" style="font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;">
 
-      <!-- 2 CLEAR TOP TABS: SURVEY/CONSUMER VS TEAM ENTRY (MANAS XXXIX) -->
-      <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <!-- 2 GLASS TOP TABS: SURVEY VS TEAM ONLY -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; padding:5px; border-radius:14px; background:rgba(15,23,42,0.12); backdrop-filter:blur(10px); border:1px solid rgba(15,23,42,0.16);">
         <button type="button" id="btnMainTabSurvey"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.switchEntryPageTab('survey')"
-          style="flex:1;padding:12px 10px;border-radius:10px;font-weight:900;font-size:0.94rem;cursor:pointer;background:#16a34a;color:#ffffff;border:2px solid #14532d;box-shadow:0 3px 10px rgba(22,163,74,0.28);">
-          🌾 1. Survey / Consumer
+          style="padding:11px 10px;border-radius:10px;font-weight:800;font-size:0.95rem;cursor:pointer;background:rgba(255,255,255,0.94);color:#0f172a;border:1.5px solid #0284c7;letter-spacing:0.2px;box-shadow:0 2px 8px rgba(2,132,199,0.18);">
+          Survey
         </button>
         <button type="button" id="btnMainTabTeam"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.switchEntryPageTab('team')"
-          style="flex:1;padding:12px 10px;border-radius:10px;font-weight:900;font-size:0.94rem;cursor:pointer;background:#f8fafc;color:#0f172a;border:2px solid #cbd5e1;">
-          🤝 2. Team Entry (नेटवर्क)
+          style="padding:11px 10px;border-radius:10px;font-weight:800;font-size:0.95rem;cursor:pointer;background:rgba(255,255,255,0.22);color:#0f172a;border:1px solid rgba(15,23,42,0.14);letter-spacing:0.2px;backdrop-filter:blur(8px);">
+          Team Only
         </button>
       </div>
 
@@ -210,163 +195,113 @@
       <div id="tabPanelSurveyEntry">
       <form id="smartDiaryForm" onsubmit="window.AarogyamETailer.handleDiaryFormSubmit(event)">
 
-        <!-- 1. Entity Type Toggle (Consumer/Kisan, Team, Autoship) -->
-        <div class="entity-toggle-wrap" style="margin-bottom:14px; display:flex; gap:8px;">
+        <!-- 1. Entity Type Toggle (ONLY Kisan/Grahak & Auto Consumer) -->
+        <div class="entity-toggle-wrap" style="margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button type="button" class="entity-toggle-btn active" id="btnEntityCustomer"
             onclick="window.AarogyamETailer.setEntityType('customer')"
-            style="flex:1; padding:12px 10px; font-size:0.95rem; font-weight:900; border-radius:10px; cursor:pointer;">
-            🌾 किसान / ग्राहक
-          </button>
-          <button type="button" class="entity-toggle-btn" id="btnEntityTeam"
-            onclick="window.AarogyamETailer.setEntityType('team')"
-            style="flex:1; padding:12px 10px; font-size:0.95rem; font-weight:900; border-radius:10px; cursor:pointer;">
-            🤝 टीम साथी
+            style="padding:11px 10px; font-size:0.92rem; font-weight:800; border-radius:10px; cursor:pointer;">
+            किसान / ग्राहक
           </button>
           <button type="button" class="entity-toggle-btn" id="btnEntityAutoship"
             onclick="window.AarogyamETailer.setEntityType('autoship')"
-            style="flex:1; padding:12px 10px; font-size:0.95rem; font-weight:900; border-radius:10px; cursor:pointer;">
-            🎁 ऑटो कंज्यूमर (AC)
+            style="padding:11px 10px; font-size:0.92rem; font-weight:800; border-radius:10px; cursor:pointer;">
+            ऑटो कंज्यूमर (AC)
           </button>
         </div>
 
         <!-- Single Contact Picker Dock -->
-        <div class="contact-dock-box" style="margin-bottom:14px;">
+        <div class="contact-dock-box" style="margin-bottom:12px;">
           <button type="button" class="contact-dock-btn"
-            onclick="if(window.AarogyamETailer && window.AarogyamETailer.openDiaryContactPicker){window.AarogyamETailer.openDiaryContactPicker('main', 'team');}else{const m=document.getElementById('diaryContactPickerModal');if(m){m.style.removeProperty('display');m.style.setProperty('display','flex','important');}}"
-            style="width:100%; padding:10px 14px; font-size:0.88rem; font-weight:900; background:#eff6ff; color:#1d4ed8; border:1.5px solid #3b82f6; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 1px 4px rgba(37,99,235,0.15); cursor:pointer;">
-            <span>⚡</span> <span>संपर्क चुनें (My Team / फ़ोन बुक / बहीखाता)</span>
+            onclick="if(window.AarogyamETailer && window.AarogyamETailer.openDiaryContactPicker){window.AarogyamETailer.openDiaryContactPicker('main', 'all');}else{const m=document.getElementById('diaryContactPickerModal');if(m){m.style.removeProperty('display');m.style.setProperty('display','flex','important');}}"
+            style="width:100%; padding:10px 14px; font-size:0.90rem; font-weight:800; background:#eff6ff; color:#1d4ed8; border:1.5px solid #3b82f6; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; font-family:'Inter',system-ui,sans-serif;">
+            <span>+ Add Contact</span>
           </button>
         </div>
 
-        <!-- Essential Contact Details - Big, High Contrast Inputs with Bold Black Labels -->
+        <!-- Essential Contact Details - Clean Sharp English Labels -->
         <div
-          style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:14px;">
+          style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:12px;">
           <div>
-            <label for="diaryInputName">
-              👤 व्यक्ति का नाम (Full Name) *
+            <label for="diaryInputName" style="font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:0.86rem;color:#0f172a;letter-spacing:0.1px;">
+              Full Name *
             </label>
-            <input type="text" id="diaryInputName" class="game-input" placeholder="उदा. रमेश कुमार / किसान साथी"
-              required style="width:100%; margin:0;">
+            <input type="text" id="diaryInputName" class="game-input" placeholder="Enter Full Name"
+              required style="width:100%; margin:4px 0 0 0; font-family:'Inter',system-ui,sans-serif; font-weight:700;">
           </div>
           <div>
-            <label for="diaryInputMobile">
-              📱 मोबाइल नंबर (10 Digit Mobile) *
+            <label for="diaryInputMobile" style="font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:0.86rem;color:#0f172a;letter-spacing:0.1px;">
+              Mobile No *
             </label>
-            <input type="tel" id="diaryInputMobile" class="game-input" placeholder="उदा. 9826012345" maxlength="16"
+            <input type="tel" id="diaryInputMobile" class="game-input" placeholder="10 Digit Mobile No" maxlength="16"
               required oninput="window.AarogyamETailer.handleMobileInputSanitize(this)"
               onblur="window.AarogyamETailer.handleMobileInputSanitize(this)"
               onpaste="setTimeout(() => window.AarogyamETailer.handleMobileInputSanitize(this), 20)"
-              style="width:100%; margin:0;">
+              style="width:100%; margin:4px 0 0 0; font-family:'Inter',system-ui,sans-serif; font-weight:700;">
           </div>
           <div>
-            <label for="diaryInputPlace">
-              📍 गाँव / शहर (Village / City)
+            <label for="diaryInputPlace" style="font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:0.86rem;color:#0f172a;letter-spacing:0.1px;">
+              Address
             </label>
-            <input type="text" id="diaryInputPlace" class="game-input" placeholder="उदा. सागर / पिपरिया"
-              style="width:100%; margin:0;">
+            <input type="text" id="diaryInputPlace" class="game-input" placeholder="Village / City / Pin"
+              style="width:100%; margin:4px 0 0 0; font-family:'Inter',system-ui,sans-serif; font-weight:700;">
           </div>
         </div>
 
-        <!-- Team Status Section (Visible only when 'Team' is selected) -->
-        <div id="diaryTeamStatusWrap"
-          style="display:none; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:12px; margin-bottom:14px;">
-          <label style="color:#0f172a; margin-bottom:8px;">
-            🎯 टीम साथी की वर्तमान स्थिति चुनें:
-          </label>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px;">
-            <button type="button" class="status-pill-btn active" data-status="prospect"
-              onclick="window.AarogyamETailer.setTeamStatus('prospect')"
-              style="padding:8px 10px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">
-              1️⃣ नया प्लान बताया
-            </button>
-            <button type="button" class="status-pill-btn" data-status="joined"
-              onclick="window.AarogyamETailer.setTeamStatus('joined')"
-              style="padding:8px 10px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">
-              2️⃣ नया जॉइन हुआ
-            </button>
-            <button type="button" class="status-pill-btn" data-status="active"
-              onclick="window.AarogyamETailer.setTeamStatus('active')"
-              style="padding:8px 10px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">
-              3️⃣ सक्रिय फील्ड साथी
-            </button>
-            <button type="button" class="status-pill-btn" data-status="core"
-              onclick="window.AarogyamETailer.setTeamStatus('core')"
-              style="padding:8px 10px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">
-              4️⃣ कोर लीडर
-            </button>
-          </div>
-          <div style="margin-top:10px;">
-            <label for="diaryInputNetsurfId" style="color:#0f172a; margin-bottom:4px;">
-              🆔 🏢 आपकी कंपनी / डिस्ट्रीब्यूटर आईडी (Company / Distributor ID):
-            </label>
-            <input type="text" id="diaryInputNetsurfId" class="game-input"
-              placeholder="उदा. 167046 या कंपनी डिस्ट्रीब्यूटर ID" style="margin:0; width:100%;">
-          </div>
-        </div>
-
-        <!-- Need / Category Selector (Multi-Select Supported) -->
+        <!-- Clean Category Selector (Health, Agri, Pashupalan, Beauty, All + New Probable Team) -->
         <div
-          style="margin-bottom:14px; background:#f8fafc; border:2px solid #000000; border-radius:10px; padding:12px;">
-          <label style="color:#000000; margin-bottom:8px; font-weight:900; font-size:0.92rem; display:block;">
-            🌾 मुख्य आवश्यकता / रुचि (त्वरित चयन):
+          style="margin-bottom:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px;">
+          <label style="color:#0f172a; margin-bottom:7px; font-weight:800; font-size:0.84rem; display:block; font-family:'Inter',system-ui,sans-serif;">
+            Category
           </label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;" id="diaryNeedPillsWrap">
+          <div style="display:flex; gap:7px; flex-wrap:wrap;" id="diaryNeedPillsWrap">
             <button type="button" class="status-pill-btn active" data-need="कृषि व फसल रोग"
               onclick="window.AarogyamETailer.setNeedCategory('कृषि व फसल रोग')"
-              style="padding:8px 12px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">
-              🌾 कृषि / फसल रोग
+              style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+              Agri
             </button>
             <button type="button" class="status-pill-btn" data-need="पशुपालन व दूध वृद्धि"
               onclick="window.AarogyamETailer.setNeedCategory('पशुपालन व दूध वृद्धि')"
-              style="padding:8px 12px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">
-              🐄 पशुपालन / डेयरी
+              style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+              Pashupalan
             </button>
             <button type="button" class="status-pill-btn" data-need="स्वास्थ्य व पोषण"
               onclick="window.AarogyamETailer.setNeedCategory('स्वास्थ्य व पोषण')"
-              style="padding:8px 12px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">
-              🩺 स्वास्थ्य व पोषण
+              style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+              Health
             </button>
             <button type="button" class="status-pill-btn" data-need="महिला सौंदर्य व स्किनकेयर"
               onclick="window.AarogyamETailer.setNeedCategory('महिला सौंदर्य व स्किनकेयर')"
-              style="padding:8px 12px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">
-              💄 सौंदर्य / स्किनकेयर
+              style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+              Beauty
             </button>
             <button type="button" class="status-pill-btn" data-need="सभी जैविक उत्पाद"
               onclick="window.AarogyamETailer.setNeedCategory('सभी जैविक उत्पाद')"
-              style="padding:8px 12px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">
-              🌐 सभी उत्पाद (All)
+              style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+              All
             </button>
             <button type="button" class="status-pill-btn" data-need="डायरेक्ट बिज़नेस प्लान"
               onclick="window.AarogyamETailer.setNeedCategory('डायरेक्ट बिज़नेस प्लान')"
-              style="padding:8px 12px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">
-              💼 नेट्सर्फ़ बिज़नेस
-            </button>
-            <button type="button" class="status-pill-btn" data-need="आरोग्यम टीम लीडर"
-              onclick="window.AarogyamETailer.setNeedCategory('आरोग्यम टीम लीडर')"
-              style="padding:8px 12px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">
-              🏆 आरोग्यम टीम
+              style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+              New Probable Team
             </button>
           </div>
         </div>
 
-        <!-- Custom Filter / Category Assignment on Entry Form (Shrunk & Compact) -->
+        <!-- Clean Filter (New Probable Team + Custom Filters Only) -->
         <div
           style="margin-bottom:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px; padding:6px 10px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:0;">
-              <span style="font-size:0.80rem; font-weight:900; color:#0f172a; white-space:nowrap;">🏷️ फ़िल्टर:</span>
+              <span style="font-size:0.80rem; font-weight:800; color:#0f172a; white-space:nowrap;">Filter:</span>
               <select id="diaryEntryCustomFilter" class="game-input"
                 style="flex:1; margin:0; padding:6px 8px; background:#ffffff; color:#0f172a; font-weight:800; border:1px solid #94a3b8; border-radius:6px; font-size:0.82rem; height:34px;">
-                <option value="">(सामान्य / कोई विशेष फ़िल्टर नहीं)</option>
-                <option value="phonebook">📱 फ़ोन बुक संपर्क</option>
-                <option value="aarogyam_active">🟢 आरोग्यम एक्टिव साथी</option>
-                <option value="aarogyam_inactive">⚪ आरोग्यम इनएक्टिव साथी</option>
-                <option value="company">🏢 आपकी कंपनी साथी</option>
+                <option value="">All / General</option>
+                <option value="new_probable_team">New Probable Team</option>
               </select>
             </div>
             <button type="button" onclick="window.AarogyamETailer.openAddCustomFilterModal()"
-              style="background:#16a34a; color:#ffffff; border:1px solid #15803d; border-radius:6px; padding:6px 10px; font-size:0.75rem; font-weight:900; cursor:pointer; white-space:nowrap; height:34px; display:flex; align-items:center; gap:4px;">
-              <span>➕</span> <span>नया</span>
+              style="background:#16a34a; color:#ffffff; border:1px solid #15803d; border-radius:6px; padding:6px 10px; font-size:0.76rem; font-weight:800; cursor:pointer; white-space:nowrap; height:34px;">
+              + Custom Filter
             </button>
           </div>
         </div>
@@ -430,105 +365,34 @@
           </div>
         </div>
 
-        <!-- Optional Consumer Retail Target (Zero Default — Purely Consumer Retail) -->
-        <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px 12px;margin-bottom:12px;">
-          <label for="diaryConsumerRetailTarget" style="color:#14532d;font-weight:900;font-size:0.86rem;display:block;margin-bottom:4px;">
-            🛍️ Consumer / Survey रीटेल टारगेट (₹ — वैकल्पिक)
-          </label>
-          <input type="number" min="0" step="100" id="diaryConsumerRetailTarget" class="game-input"
-            placeholder="0 (कोई डिफ़ॉल्ट नहीं — केवल ग्राहक रीटेल में जुड़ेगा)" style="width:100%;margin:0;">
-        </div>
-
-        <!-- Big Touch Submit Button (Royal Blue) -->
+        <!-- Big Sharp SAVE Button -->
         <button type="submit" id="btnSubmitDiaryEntry"
-          style="width:100%; padding:14px; font-size:1.10rem; font-weight:900; background:#0052cc; color:#ffffff; border:none; border-radius:10px; cursor:pointer; box-shadow:0 4px 14px rgba(0, 82, 204, 0.35); display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px;">
-          <span>💾</span> <span>डायरी में सुरक्षित करें</span>
+          style="width:100%; padding:15px; font-size:1.12rem; font-weight:900; letter-spacing:0.6px; background:#0052cc; color:#ffffff; border:none; border-radius:10px; cursor:pointer; margin-top:6px; font-family:'Inter',system-ui,sans-serif;">
+          SAVE
         </button>
 
-        <div style="text-align:center; margin-top:10px; font-size:0.78rem; color:#64748b; font-weight:600;"
+        <div style="text-align:center; margin-top:8px; font-size:0.74rem; color:#64748b; font-weight:600;"
           id="diaryFormQuotaNotice">
-          🔒 100% सुरक्षित • ऑफलाइन सपोर्टेड • स्वतः सिंक
+          Offline &amp; Cloud Sync Ready
         </div>
       </form>
       </div>
 
-      <!-- TAB 2: SIMPLE MOBILE-FIRST TEAM ENTRY FORM -->
+      <!-- TAB 2: TEAM ONLY — CLEAN SEARCH + ADD CONTACT + LIVE SYNC + TREE VIEWER -->
       <div id="tabPanelTeamEntry" style="display:none;">
-        <form id="teamNetworkEntryForm" onsubmit="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.handleTeamNetworkFormSubmit(event)">
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px;">
-            <div>
-              <label for="tnMemberMobile">📱 मोबाइल नंबर (10 अंक) *</label>
-              <input type="tel" id="tnMemberMobile" class="game-input" placeholder="पहले 10-अंकीय नंबर डालें" maxlength="16" required
-                oninput="window.AarogyamETailer && window.AarogyamETailer.handleMobileInputSanitize(this); window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.handleMemberMobileAutoLookup(this.value);"
-                style="width:100%;margin:0;border-color:#0052cc !important;">
-              <div id="tnMobileLookupBanner" style="font-size:0.74rem;font-weight:800;margin-top:4px;"></div>
-            </div>
-            <div>
-              <label for="tnMemberName">👤 पूरा नाम *</label>
-              <input type="text" id="tnMemberName" class="game-input" placeholder="उदा. रमेश पाटीदार" required style="width:100%;margin:0;">
-            </div>
-            <div>
-              <label for="tnMemberNetsurfId">💼 Netsurf ID *</label>
-              <input type="text" id="tnMemberNetsurfId" class="game-input" placeholder="उदा. PAKU1665" required style="width:100%;margin:0;">
-            </div>
-            <div>
-              <label for="tnMemberPlace">📍 पता (शहर / गाँव / पिन कोड)</label>
-              <input type="text" id="tnMemberPlace" class="game-input" placeholder="उदा. सागर, एमपी 470001" style="width:100%;margin:0;">
-            </div>
-          </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+          <input type="text" id="tnEntryTreeSearch" class="game-input" placeholder="🔍 नाम, मोबाइल या Netsurf ID लिखकर Tree खोलें..."
+            onkeydown="if(event.key==='Enter'){event.preventDefault();window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.searchBinaryTreeRef(this.value);}"
+            style="flex:1;min-width:170px;margin:0;background:#ffffff !important;color:#0f172a !important;border:1.5px solid #0284c7 !important;padding:9px 12px;font-family:'Inter',system-ui,sans-serif;font-weight:700;">
+          <button type="button" onclick="window.AarogyamETailer && window.AarogyamETailer.openDiaryContactPicker('team_tree', 'all')"
+            style="background:#eff6ff;color:#1d4ed8;border:1.5px solid #3b82f6;padding:9px 12px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;white-space:nowrap;">+ Add Contact</button>
+          <button type="button" onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.refreshCloudRadarUI(true)"
+            style="background:#16a34a;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;white-space:nowrap;">🔄 Live Sync</button>
+        </div>
 
-          <!-- Placement Upline + Introducer (G1) + Leg -->
-          <div style="background:#f8fafc;border:2px solid #0052cc;border-radius:12px;padding:12px;margin-bottom:12px;">
-            <div style="font-size:0.88rem;font-weight:900;color:#1e3a8a;margin-bottom:8px;">
-              🌳 Upline, Introducer (G1) व टीम लेग चुनें:
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:8px;">
-              <div>
-                <label for="tnUplineQuery">👆 Upline (मोबाइल या Netsurf ID) *</label>
-                <input type="text" id="tnUplineQuery" class="game-input" required placeholder="मोबाइल या Netsurf ID डालें"
-                  oninput="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.refreshUserFormResolvers()" style="width:100%;margin:0;">
-                <div id="tnUplineResolved" style="font-size:0.74rem;font-weight:800;color:#15803d;margin-top:4px;"></div>
-              </div>
-              <div>
-                <label for="tnIntroducerQuery">🤝 Introducer (Sponsor — G1 में जुड़ेंगे) *</label>
-                <input type="text" id="tnIntroducerQuery" class="game-input" required placeholder="Introducer मोबाइल या Netsurf ID"
-                  oninput="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.refreshUserFormResolvers()" style="width:100%;margin:0;">
-                <div id="tnIntroducerResolved" style="font-size:0.74rem;font-weight:800;color:#15803d;margin-top:4px;"></div>
-              </div>
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:8px;">
-              <div>
-                <label for="tnTeamSide">⚡ टीम लेग *</label>
-                <select id="tnTeamSide" class="game-input"
-                  onchange="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.checkPlacementSlotPreview()" style="width:100%;margin:0;">
-                  <option value="team_1">💪 Team 1 (Power)</option>
-                  <option value="team_2">⚡ Team 2 (Weaker / Working)</option>
-                </select>
-              </div>
-              <div>
-                <label for="tnTeamCategory">🏷️ श्रेणी</label>
-                <select id="tnTeamCategory" class="game-input" style="width:100%;margin:0;">
-                  <option value="cabinet">👑 Cabinet (कोर)</option>
-                  <option value="normal" selected>🤝 Normal Team</option>
-                  <option value="generation">🌱 Generation</option>
-                </select>
-              </div>
-              <div>
-                <label for="tnInitialTarget">🎯 प्रारंभिक टारगेट (₹)</label>
-                <input type="number" id="tnInitialTarget" class="game-input" min="0" step="500" placeholder="0" style="width:100%;margin:0;">
-              </div>
-            </div>
-
-            <div id="tnSlotPreviewBanner" style="display:none;border:1.5px solid #16a34a;background:#f0fdf4;color:#14532d;border-radius:8px;padding:8px 10px;font-size:0.78rem;font-weight:800;"></div>
-          </div>
-
-          <button type="submit" id="btnSubmitTeamNetwork"
-            style="width:100%;padding:14px;font-size:1.04rem;font-weight:900;background:#0052cc;color:#ffffff;border:none;border-radius:10px;cursor:pointer;box-shadow:0 4px 14px rgba(0,82,204,0.35);">
-            🚀 नेटवर्क में जोड़ें + WhatsApp स्वागत भेजें
-          </button>
-        </form>
+        <div id="tnEntryTreeMount" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px;min-height:220px;">
+          <div style="text-align:center;padding:24px;color:#475569;font-weight:800;font-size:0.86rem;">⏳ Tree लोड हो रहा है...</div>
+        </div>
       </div>
     </section>
 
@@ -913,7 +777,7 @@
           </div>
           <div id="accStep3"
             style="padding:14px; font-size:0.86rem; color:#f1f5f9 !important; line-height:1.7; display:none; border-top:1px solid #1e3a8a; background:#070d18;">
-            १. <strong style="color:#ffffff !important;">1-टैप कतार इंजन:</strong> फॉलो-अप टैब खोलते ही पहला किसान
+            १. <strong style="color:#ffffff !important;">1-टैप फॉलो-अप इंजन:</strong> फॉलो-अप टैब खोलते ही पहला किसान
             स्क्रीन पर आ जाता है। '🟢 WhatsApp & Next' दबाते ही मैसेज जाएगा और अगला नाम लोड होगा!<br>
             २. <strong style="color:#ffffff !important;">SMS व कॉल मोड:</strong> '🔵 SMS & Next' से सीधे सिम द्वारा
             टेक्स्ट SMS जाएगा। '📞 कॉल & रिमार्क' दबाते ही डायलर खुलेगा और रिमार्क सेव होगा।<br>
@@ -1152,11 +1016,8 @@
           </label>
           <select id="editContactCustomFilter" class="game-input"
             style="width:100%; margin:0; padding:10px 12px; background:#ffffff !important; color:#000000 !important; font-weight:900 !important; font-size:0.92rem; border:2px solid #16a34a !important; border-radius:8px; outline:none; box-sizing:border-box;">
-            <option value="">(सामान्य / कोई विशेष फ़िल्टर नहीं)</option>
-            <option value="phonebook">📱 फ़ोन बुक संपर्क</option>
-            <option value="aarogyam_active">🟢 आरोग्यम एक्टिव साथी</option>
-            <option value="aarogyam_inactive">⚪ आरोग्यम इनएक्टिव साथी</option>
-            <option value="company">🏢 आपकी कंपनी साथी</option>
+            <option value="">All / General</option>
+            <option value="new_probable_team">New Probable Team</option>
           </select>
         </div>
 
@@ -1216,8 +1077,8 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261203_v706_drawer_backup"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261215_v103"></script>
-  <script src="/js/team-network-engine.js?v=20261216_v10"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261216_v26"></script>
+  <script src="/js/team-network-engine.js?v=20261216_v26"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Unified Call Remark & Reminder Modal (High-Contrast Bold Black UI) -->
@@ -1280,6 +1141,18 @@
             / क्लोज़ राशि (₹):</label>
           <input type="number" id="callRemarkAchievedAmount" placeholder="₹ 0" min="0" step="100"
             style="width:100%; padding:8px 10px; border:2px solid #000000; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; color:#0284c7; font-size:0.95rem;">
+        </div>
+      </div>
+      <div id="callRemarkRetailRow" style="display:none; margin-bottom:10px; grid-template-columns:1fr 1fr; gap:10px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; padding:8px;">
+        <div>
+          <label style="display:block; font-size:0.78rem; font-weight:900; color:#15803d; margin-bottom:4px;">🛍️ Retail टारगेट (G1 में) ₹:</label>
+          <input type="number" id="callRemarkRetailTargetAmount" placeholder="₹ 0" min="0" step="100"
+            style="width:100%; padding:7px 9px; border:1.5px solid #16a34a; border-radius:7px; font-weight:900; box-sizing:border-box; outline:none; color:#15803d; font-size:0.92rem;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.78rem; font-weight:900; color:#047857; margin-bottom:4px;">🏆 Retail अचीव्ड (₹):</label>
+          <input type="number" id="callRemarkRetailAchievedAmount" placeholder="₹ 0" min="0" step="100"
+            style="width:100%; padding:7px 9px; border:1.5px solid #059669; border-radius:7px; font-weight:900; box-sizing:border-box; outline:none; color:#047857; font-size:0.92rem;">
         </div>
       </div>
       <div style="margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">

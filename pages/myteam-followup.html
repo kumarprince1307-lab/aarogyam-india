@@ -177,26 +177,46 @@
 
       <!-- Top Overview Card -->
       <div class="smart-form-card">
-        <div
-          style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <div>
-            <h2
-              style="margin:0; font-size:1.25rem; font-weight:900; color:#ffffff !important; display:flex; align-items:center; gap:8px; text-shadow:none !important;">
-              <span style="color:#ffffff !important;">🎯</span> <span
-                style="color:#ffffff !important; font-weight:900 !important;">आज का प्राथमिकता फॉलो-अप रडार</span>
-            </h2>
-            <span
-              style="font-size:0.82rem; color:#ffffff !important; font-weight:800 !important; display:block; margin-top:4px;">श्रेणी
-              के अनुसार चुनें और 1-क्लिक में पर्सनलाइज्ड WhatsApp या कॉल करें</span>
+        <!-- MASTER SOURCE TABS: Diary List vs Network List -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; background:#0f172a; padding:6px; border-radius:12px; border:2px solid #22c55e;">
+          <button type="button" id="btnFuSourceDiary" onclick="window.AarogyamETailer.setFollowupSourceMode('diary')"
+            style="padding:10px 8px; border-radius:8px; font-weight:900; font-size:0.88rem; cursor:pointer; background:#16a34a; color:#ffffff; border:none;">
+            Diary List
+          </button>
+          <button type="button" id="btnFuSourceNetwork" onclick="window.AarogyamETailer.setFollowupSourceMode('network')"
+            style="padding:10px 8px; border-radius:8px; font-weight:900; font-size:0.88rem; cursor:pointer; background:#1e293b; color:#ffffff; border:1px solid #475569;">
+            Network List
+          </button>
+        </div>
+
+        <!-- Network List Controls Strip (High Contrast White/Black — Always Clear & Readable) -->
+        <div id="fuNetworkControlsStrip" style="display:none; background:#ffffff !important; border:2px solid #0284c7 !important; border-radius:10px; padding:10px 12px; margin-bottom:12px; color:#0f172a !important;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <span style="font-size:0.84rem; font-weight:900; color:#0f172a !important;">नेटवर्क टीम फ़िल्टर चुनें:</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="btnFuNetMsgReminder" onclick="window.AarogyamETailer.setNetworkMessageMode('reminder')"
+                style="background:#16a34a; color:#fff; border:none; padding:6px 11px; border-radius:6px; font-size:0.78rem; font-weight:900; cursor:pointer;">
+                Reminder Msg
+              </button>
+              <button type="button" id="btnFuNetMsgGeneral" onclick="window.AarogyamETailer.setNetworkMessageMode('general')"
+                style="background:#e2e8f0; color:#0f172a; border:1px solid #94a3b8; padding:6px 11px; border-radius:6px; font-size:0.78rem; font-weight:900; cursor:pointer;">
+                General Msg
+              </button>
+            </div>
           </div>
-          <span
-            style="background:#16a34a; color:#ffffff; padding:4px 12px; border-radius:20px; font-weight:900; font-size:0.78rem;">
-            1-TAP ACTIONS
-          </span>
+          <select id="fuNetworkScopeSelect" onchange="window.AarogyamETailer.handleNetworkScopeChange(this.value)"
+            style="width:100%; padding:10px 12px; border-radius:8px; border:2px solid #0284c7 !important; background:#ffffff !important; color:#0f172a !important; font-weight:900 !important; font-size:0.90rem;">
+            <option value="all" style="color:#0f172a;background:#fff;">सभी नेटवर्क टीम (All Network)</option>
+            <option value="g1" style="color:#0f172a;background:#fff;">केवल Direct G1</option>
+            <option value="team_1" style="color:#0f172a;background:#fff;">केवल Team 1 (Power)</option>
+            <option value="team_2" style="color:#0f172a;background:#fff;">केवल Team 2 (Weaker)</option>
+            <option value="no_target" style="color:#0f172a;background:#fff;">बिना टारगेट वाले</option>
+            <option value="target_pending" style="color:#0f172a;background:#fff;">टारगेट अधूरा वाले</option>
+          </select>
         </div>
 
         <!-- Date Filter & Queue Strip -->
-        <div
+        <div id="fuDiaryDateBar"
           style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:0.82rem; font-weight:800; color:#ffffff !important;">📅 तारीख से खोजें:</span>
@@ -229,13 +249,13 @@
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <button type="button" onclick="window.AarogyamETailer.resetHubQueue(false)"
               style="background:#eff6ff; color:#1d4ed8; border:1.5px solid #3b82f6; padding:6px 12px; border-radius:8px; font-size:0.80rem; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:4px;"
-              title="कतार को शुरू से फिर से चलाएं">
-              <span>🔁</span> <span>कतार रीसेट</span>
+              title="लिस्ट को शुरू से फिर से चलाएं">
+              <span>🔁</span> <span>लिस्ट रीसेट</span>
             </button>
             <button type="button" onclick="window.AarogyamETailer.resetHubQueue(true)"
               style="background:#fef2f2; color:#b91c1c; border:1.5px solid #f87171; padding:6px 12px; border-radius:8px; font-size:0.80rem; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:4px;"
-              title="कतार खाली करें और सभी चयन हटाएं">
-              <span>🧹</span> <span>कतार खाली / चयन हटाएं</span>
+              title="लिस्ट खाली करें और सभी चयन हटाएं">
+              <span>🧹</span> <span>लिस्ट खाली / चयन हटाएं</span>
             </button>
           </div>
         </div>
@@ -418,19 +438,20 @@
                     style="font-size:0.80rem; color:#15803d !important; font-weight:900 !important;"></span>
                 </div>
               </div>
+            </details>
 
               <!-- Queue Progress Counter Strip -->
               <div
                 style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <div style="font-size:0.88rem; font-weight:800; color:#0f172a;">
-                  कतार प्रगति: <span id="hubQueueProgressText" style="color:#15803d; font-weight:900;">0 / 0 (0%)</span>
+                  फॉलो-अप प्रगति: <span id="hubQueueProgressText" style="color:#15803d; font-weight:900;">0 / 0 (0%)</span>
                   •
                   <span style="color:#16a34a;">✅ भेजे गए: <strong id="hubQueueSentCount">0</strong></span> •
                   <span style="color:#d97706;">⏳ बाकी: <strong id="hubQueueRemainingCount">0</strong></span>
                 </div>
                 <button type="button" onclick="window.AarogyamETailer.resetHubQueue(false)"
                   style="background:#ffffff; color:#0f172a; border:1.5px solid #94a3b8; border-radius:6px; padding:4px 10px; font-size:0.78rem; font-weight:800; cursor:pointer;"
-                  title="कतार को शुरू से फिर से चलाएं">
+                  title="लिस्ट को शुरू से फिर से चलाएं">
                   🔄 शुरू से चलाएं
                 </button>
               </div>
@@ -489,10 +510,9 @@
                   style="width:100%; margin:0; font-size:0.92rem; font-weight:700; color:#0f172a; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px; line-height:1.5; font-family:inherit; outline:none; box-sizing:border-box;"></textarea>
               </div>
           </div>
-          </details>
 
 
-          <!-- 1-Tap Action Buttons (Clean Responsive 2x2 Grid, Zero Text Duplication) -->
+          <!-- 1-Tap Action Buttons (Clean Responsive Grid with Previous & Next) -->
           <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
               <button type="button" id="btnHubSendWa" onclick="window.AarogyamETailer.sendAndNext('whatsapp')"
@@ -507,16 +527,19 @@
               </button>
             </div>
 
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
+              <button type="button" onclick="window.AarogyamETailer.prevTarget()"
+                style="padding:12px 6px !important; font-weight:900 !important; background:#e2e8f0 !important; color:#0f172a !important; border:2px solid #94a3b8 !important; border-radius:8px !important; font-size:0.84rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:5px !important;">
+                <span style="color:#0f172a !important; font-weight:900 !important;">◀️ पिछला</span>
+              </button>
               <button type="button" onclick="window.AarogyamETailer.callAndRemarkActiveTarget()"
-                style="padding:12px 8px !important; font-weight:900 !important; background:#b45309 !important; color:#ffffff !important; border:none !important; border-radius:8px !important; font-size:0.88rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:6px !important; text-shadow:none !important;">
+                style="padding:12px 6px !important; font-weight:900 !important; background:#b45309 !important; color:#ffffff !important; border:none !important; border-radius:8px !important; font-size:0.84rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:5px !important; text-shadow:none !important;">
                 <i class="fa-solid fa-phone" style="color:#ffffff !important;"></i>
                 <span style="color:#ffffff !important; font-weight:900 !important;">कॉल & रिमार्क</span>
               </button>
               <button type="button" onclick="window.AarogyamETailer.skipToNextTarget()"
-                style="padding:12px 8px !important; font-weight:900 !important; background:#f1f5f9 !important; color:#0f172a !important; border:2px solid #cbd5e1 !important; border-radius:8px !important; font-size:0.88rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:6px !important; text-shadow:none !important;">
-                <i class="fa-solid fa-forward" style="color:#0f172a !important;"></i>
-                <span style="color:#0f172a !important; font-weight:900 !important;">छोड़ें (Next)</span>
+                style="padding:12px 6px !important; font-weight:900 !important; background:#f1f5f9 !important; color:#0f172a !important; border:2px solid #cbd5e1 !important; border-radius:8px !important; font-size:0.84rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:5px !important; text-shadow:none !important;">
+                <span style="color:#0f172a !important; font-weight:900 !important;">अगला ⏭️</span>
               </button>
             </div>
           </div>
@@ -525,7 +548,7 @@
         </div>
 
         <!-- Single Unified Follow-up Multi-Filter Bar (Clean & Mobile-Friendly) -->
-        <div class="fu-multi-filter-bar"
+        <div id="fuDiaryFiltersWrap" class="fu-multi-filter-bar"
           style="background:#ffffff; border:2px solid #000000; border-radius:10px; padding:12px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
           <div
             style="font-size:0.88rem; font-weight:900; color:#0f172a; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
@@ -539,84 +562,59 @@
             <select id="fuFilterCategory" class="game-input"
               onchange="window.AarogyamETailer.applyFollowupMultiFilters()"
               style="width:100%; margin:0; padding:10px 12px; background:#ffffff; color:#0f172a; font-weight:900; border:2px solid #000000; border-radius:8px; font-size:0.92rem;">
-              <option value="all">🌟 सभी श्रेणियां व संपर्क (All Contacts)</option>
-              <option value="pending">⏳ केवल बाकी / पेंडिंग फॉलोअप (Pending Only)</option>
-              <option value="done">✅ संपर्क पूरा / फॉलोअप संपन्न (Done Only)</option>
-              <option value="phonebook">📱 फ़ोन बुक संपर्क (Phonebook)</option>
-              <option value="company">🏢 आपकी कंपनी साथी (Your Company / Netsurf)</option>
-              <option value="aarogyam_active">🟢 आरोग्यम एक्टिव साथी (Active)</option>
-              <option value="aarogyam_inactive">⚪ आरोग्यम इनएक्टिव साथी (Inactive)</option>
-              <option value="customer">🌾 किसान / ग्राहक (Customer)</option>
-              <option value="team">🤝 टीम साथी (Team)</option>
-              <option value="autoship">🎁 ऑटो कंज्यूमर (AC Loyalty)</option>
-              <option value="prospect">1️⃣ नया प्रोस्पेक्ट (Prospect)</option>
-              <option value="joined">2️⃣ नया जॉइन हुआ (Joined)</option>
-              <option value="active">3️⃣ सक्रिय फील्ड साथी</option>
-              <option value="core">4️⃣ कोर लीडर (Core)</option>
-              <option value="dues">💳 बकाया / उधारी वाले (Dues)</option>
-              <option value="no_target">🎯 बिना टारगेट वाले (Target Not Set)</option>
-              <option value="target_pending">⏳ लक्ष्य अधूरा वाले (Target Unachieved)</option>
+              <option value="all">🌟 All Contacts (सभी)</option>
+              <option value="new_probable_team">🌱 New Probable Team</option>
+              <option value="crop_doctor">🌾 Agri</option>
+              <option value="pashupalan">🐄 Pashupalan / Pashu</option>
+              <option value="health_wellness">❤️ Health</option>
+              <option value="beauty_care">✨ Beauty</option>
+              <option value="autoship">🎁 Auto Consumer (AC)</option>
+              <option value="pending">⏳ Pending Followup</option>
+              <option value="done">✅ Done</option>
+              <option value="dues">💳 Dues / उधारी</option>
             </select>
           </div>
 
           <!-- Active Multi-Filter Badges Display -->
           <div id="fuActiveFilterBadgesContainer"
             style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:8px; min-height:26px;">
-            <span style="font-size:0.75rem; color:#64748b; font-weight:700;">🌟 सभी श्रेणियां सक्रिय हैं</span>
+            <span style="font-size:0.75rem; color:#64748b; font-weight:700;">🌟 All Categories Active</span>
           </div>
 
-          <!-- 1-Tap Quick Multi-Filter Pills (Click to Toggle On/Off) -->
+          <!-- 1-Tap Quick Multi-Filter Pills (Clean & Consistent Across Pages) -->
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
             <button type="button" class="fu-quick-pill" data-filter="all"
               onclick="window.AarogyamETailer.toggleFollowupMultiFilter('all')" data-bg="#0f172a" data-color="#ffffff"
               data-border="#0f172a"
-              style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#0f172a; color:#ffffff; border:1.5px solid #0f172a; cursor:pointer;">🌟
-              सभी</button>
+              style="padding:5px 11px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#0f172a; color:#ffffff; border:1.5px solid #0f172a; cursor:pointer;">All</button>
+            <button type="button" class="fu-quick-pill" data-filter="new_probable_team"
+              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('new_probable_team')" data-bg="#eff6ff"
+              data-color="#1e40af" data-border="#3b82f6"
+              style="padding:5px 11px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#eff6ff; color:#1e40af; border:1.5px solid #3b82f6; cursor:pointer;">New Probable Team</button>
+            <button type="button" class="fu-quick-pill" data-filter="crop_doctor"
+              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('crop_doctor')" data-bg="#ecfdf5"
+              data-color="#065f46" data-border="#16a34a"
+              style="padding:5px 11px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#ecfdf5; color:#065f46; border:1.5px solid #16a34a; cursor:pointer;">Agri</button>
+            <button type="button" class="fu-quick-pill" data-filter="pashupalan"
+              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('pashupalan')" data-bg="#fffbeb"
+              data-color="#92400e" data-border="#f59e0b"
+              style="padding:5px 11px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#fffbeb; color:#92400e; border:1.5px solid #f59e0b; cursor:pointer;">Pashupalan</button>
+            <button type="button" class="fu-quick-pill" data-filter="health_wellness"
+              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('health_wellness')" data-bg="#fef2f2"
+              data-color="#991b1b" data-border="#ef4444"
+              style="padding:5px 11px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#fef2f2; color:#991b1b; border:1.5px solid #ef4444; cursor:pointer;">Health</button>
+            <button type="button" class="fu-quick-pill" data-filter="beauty_care"
+              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('beauty_care')" data-bg="#faf5ff"
+              data-color="#6b21a8" data-border="#a855f7"
+              style="padding:5px 11px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#faf5ff; color:#6b21a8; border:1.5px solid #a855f7; cursor:pointer;">Beauty</button>
             <button type="button" class="fu-quick-pill" data-filter="pending"
               onclick="window.AarogyamETailer.toggleFollowupMultiFilter('pending')" data-bg="#fef3c7"
               data-color="#b45309" data-border="#f59e0b"
-              style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#fef3c7; color:#b45309; border:1.5px solid #f59e0b; cursor:pointer;">⏳
-              पेंडिंग</button>
-            <button type="button" class="fu-quick-pill" data-filter="done"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('done')" data-bg="#dcfce7" data-color="#15803d"
-              data-border="#22c55e"
-              style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#dcfce7; color:#15803d; border:1.5px solid #22c55e; cursor:pointer;">✅
-              संपन्न</button>
-            <button type="button" class="fu-quick-pill" data-filter="customer"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('customer')" data-bg="#ecfdf5"
-              data-color="#065f46" data-border="#a7f3d0"
-              style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#ecfdf5; color:#065f46; border:1.5px solid #a7f3d0; cursor:pointer;">🌾
-              किसान</button>
-            <button type="button" class="fu-quick-pill" data-filter="team"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('team')" data-bg="#eff6ff" data-color="#1e40af"
-              data-border="#bfdbfe"
-              style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#eff6ff; color:#1e40af; border:1.5px solid #bfdbfe; cursor:pointer;">🤝
-              टीम</button>
-            <button type="button" class="fu-quick-pill" data-filter="company"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('company')" data-bg="#faf5ff"
-              data-color="#6b21a8" data-border="#d8b4fe"
-              style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#faf5ff; color:#6b21a8; border:1.5px solid #d8b4fe; cursor:pointer;">🏢
-              कंपनी</button>
+              style="padding:5px 11px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#fef3c7; color:#b45309; border:1.5px solid #f59e0b; cursor:pointer;">Pending</button>
             <button type="button" class="fu-quick-pill" data-filter="dues"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('dues')" data-bg="#fef2f2" data-color="#991b1b"
-              data-border="#fecaca"
-              style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#fef2f2; color:#991b1b; border:1.5px solid #fecaca; cursor:pointer;">💳
-              उधारी</button>
-            <button type="button" class="fu-quick-pill" data-filter="autoship"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('autoship')" data-bg="#fff7ed"
-              data-color="#c2410c" data-border="#fdba74"
-              style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#fff7ed; color:#c2410c; border:1.5px solid #fdba74; cursor:pointer;">🎁
-              ऑटो कंज्यूमर</button>
-            <button type="button" class="fu-quick-pill" data-filter="no_target"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('no_target')" data-bg="#fef2f2"
-              data-color="#b91c1c" data-border="#fca5a5"
-              style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#fef2f2; color:#b91c1c; border:1.5px solid #fca5a5; cursor:pointer;">🎯
-              बिना टारगेट</button>
-            <button type="button" class="fu-quick-pill" data-filter="target_pending"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('target_pending')" data-bg="#fffbeb"
-              data-color="#92400e" data-border="#fcd34d"
-              style="padding:5px 10px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#fffbeb; color:#92400e; border:1.5px solid #fcd34d; cursor:pointer;">⏳
-              लक्ष्य अधूरा</button>
+              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('dues')" data-bg="#fee2e2" data-color="#991b1b"
+              data-border="#fca5a5"
+              style="padding:5px 11px; border-radius:20px; font-size:0.76rem; font-weight:900; background:#fee2e2; color:#991b1b; border:1.5px solid #fca5a5; cursor:pointer;">Dues</button>
           </div>
           <!-- Hidden fallback elements for full backward compatibility -->
           <input type="hidden" id="fuFilterSubject" value="all">
@@ -703,6 +701,18 @@
               प्राप्त / क्लोज़ राशि (₹):</label>
             <input type="number" id="callRemarkAchievedAmount" placeholder="₹ 0" min="0" step="100"
               style="width:100%; padding:8px 10px; border:2px solid #000000; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; color:#0284c7; font-size:0.95rem;">
+          </div>
+        </div>
+        <div id="callRemarkRetailRow" style="display:none; margin-bottom:10px; grid-template-columns:1fr 1fr; gap:10px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; padding:8px;">
+          <div>
+            <label style="display:block; font-size:0.78rem; font-weight:900; color:#15803d; margin-bottom:4px;">🛍️ Retail टारगेट (G1 में) ₹:</label>
+            <input type="number" id="callRemarkRetailTargetAmount" placeholder="₹ 0" min="0" step="100"
+              style="width:100%; padding:7px 9px; border:1.5px solid #16a34a; border-radius:7px; font-weight:900; box-sizing:border-box; outline:none; color:#15803d; font-size:0.92rem;">
+          </div>
+          <div>
+            <label style="display:block; font-size:0.78rem; font-weight:900; color:#047857; margin-bottom:4px;">🏆 Retail अचीव्ड (₹):</label>
+            <input type="number" id="callRemarkRetailAchievedAmount" placeholder="₹ 0" min="0" step="100"
+              style="width:100%; padding:7px 9px; border:1.5px solid #059669; border-radius:7px; font-weight:900; box-sizing:border-box; outline:none; color:#047857; font-size:0.92rem;">
           </div>
         </div>
         <div style="margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -891,7 +901,7 @@
             style="font-size:1.25rem; margin:0; font-weight:900; color:#60a5fa !important; display:flex; align-items:center; gap:8px;">
             <span>🎯</span> <span style="color:#60a5fa !important;">स्मार्ट फॉलो-अप CRM गाइड</span>
           </h3>
-          <span style="font-size:0.78rem; color:#94a3b8 !important; font-weight:600;">1-टैप कतार, WhatsApp & Next, SMS
+          <span style="font-size:0.78rem; color:#94a3b8 !important; font-weight:600;">1-टैप फॉलो-अप, WhatsApp &amp; Next, SMS
             और कॉल रिमार्क को समझें</span>
         </div>
         <button type="button" class="btn-close-guide" onclick="window.AarogyamETailer.closeTutorialModal()"
@@ -905,7 +915,7 @@
         <div>
           <strong style="font-size:0.95rem; display:block; color:#ffffff !important; font-weight:900;">🎙️ फॉलो-अप
             मास्टर ऑडियो गाइड (2 मिनट में समझें)</strong>
-          <span style="font-size:0.78rem; color:#dbeafe !important; font-weight:600;">AI वॉयस द्वारा 1-टैप कतार और
+          <span style="font-size:0.78rem; color:#dbeafe !important; font-weight:600;">AI वॉयस द्वारा 1-टैप फॉलो-अप और
             ऑटोमेटिक मैसेजिंग की संपूर्ण जानकारी</span>
         </div>
         <div style="display:flex; gap:8px;">
@@ -1107,7 +1117,7 @@
           </div>
           <div id="accStep3"
             style="padding:14px; font-size:0.86rem; color:#f1f5f9 !important; line-height:1.7; display:none; border-top:1px solid #1e3a8a; background:#070d18;">
-            १. <strong style="color:#ffffff !important;">1-टैप कतार इंजन:</strong> फॉलो-अप टैब खोलते ही पहला किसान
+            १. <strong style="color:#ffffff !important;">1-टैप फॉलो-अप इंजन:</strong> फॉलो-अप टैब खोलते ही पहला किसान
             स्क्रीन पर आ जाता है। '🟢 WhatsApp & Next' दबाते ही मैसेज जाएगा और अगला नाम लोड होगा!<br>
             २. <strong style="color:#ffffff !important;">SMS व कॉल मोड:</strong> '🔵 SMS & Next' से सीधे सिम द्वारा
             टेक्स्ट SMS जाएगा। '📞 कॉल & रिमार्क' दबाते ही डायलर खुलेगा और रिमार्क सेव होगा।<br>
@@ -1248,8 +1258,8 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261203_v706_drawer_backup"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261215_v103"></script>
-  <script src="/js/team-network-engine.js?v=20261216_v10"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261216_v26"></script>
+  <script src="/js/team-network-engine.js?v=20261216_v26"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->
