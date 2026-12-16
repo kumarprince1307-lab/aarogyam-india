@@ -32,10 +32,11 @@
   let activeTreeViewMode = (() => {
     try {
       const p = new URLSearchParams(window.location.search).get('panel');
+      if (p === 'levels' || p === 'gen') return 'levels';
       if (p === 'binary' || p === 'binary_tree') return 'binary_tree';
     } catch (_) { }
-    return 'tree';
-  })(); // 'tree' | 'binary_tree' | 'binary' | 'levels'
+    return 'binary_tree';
+  })(); // 'binary_tree' | 'levels' (also supports legacy 'tree' | 'binary')
   let focusBreadcrumb = []; // [{ mobile, name, cid }] for MLM drill-down focus
   let selectedLevelTab = 1;
   let treePage = 1;
@@ -350,7 +351,7 @@
 
     // 1. Check existing profile by mobile (never overwrite full_name / mobile per Manas Rule I.5)
     try {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?mobile=eq.${encodeURIComponent(cleanMob)}&select=id,full_name,mobile,share_id,referral_code,referred_by&limit=1`, { headers });
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${encodeURIComponent(cleanMob)},mobile.eq.91${encodeURIComponent(cleanMob)})&select=id,full_name,mobile,share_id,referral_code,referred_by&limit=1`, { headers });
       if (r.ok) {
         const rows = await r.json();
         if (Array.isArray(rows) && rows[0] && rows[0].id) {
@@ -359,24 +360,24 @@
       }
     } catch (_) { }
 
-    // 2. Resolve sponsor's real profile_id & share_id
-    let refPid = sponsorProfileId || null;
-    let refShare = sponsorShareId || '';
+    // 2. Resolve true sponsor (Introducer) profile_id & share_id FIRST
+    let refPid = null;
+    let refShare = '';
     const cleanSponsorMob = cleanMob10(sponsorMobile || '');
-    if (cleanSponsorMob.length === 10 && (!refPid || !refShare)) {
+    if (cleanSponsorMob.length === 10) {
       try {
-        const sr = await fetch(`${SUPABASE_URL}/rest/v1/profiles?mobile=eq.${encodeURIComponent(cleanSponsorMob)}&select=id,share_id&limit=1`, { headers });
+        const sr = await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${encodeURIComponent(cleanSponsorMob)},mobile.eq.91${encodeURIComponent(cleanSponsorMob)})&select=id,share_id&limit=1`, { headers });
         if (sr.ok) {
           const sRows = await sr.json();
           if (Array.isArray(sRows) && sRows[0]) {
-            refPid = refPid || sRows[0].id;
-            refShare = refShare || sRows[0].share_id || '';
+            refPid = sRows[0].id || null;
+            refShare = sRows[0].share_id || '';
           }
         }
       } catch (_) { }
     }
-    if (!refPid) refPid = '52ef705c-bb45-4137-bee4-a3f8df73b676';
-    if (!refShare) refShare = 'AI000004';
+    if (!refPid) refPid = sponsorProfileId || '52ef705c-bb45-4137-bee4-a3f8df73b676';
+    if (!refShare) refShare = sponsorShareId || 'AI000004';
 
     // 3. Generate unique Share ID (AIxxxxxx)
     let newShareId = cleanMob === '7974422572' ? 'AI000004' : ('AI' + Math.floor(100000 + Math.random() * 900000));
@@ -523,10 +524,124 @@
     }
   }
 
+  let memberAutoLookupTimer = null;
+  let userResolverTimer = null;
+
+  async function resolveTeamPersonAsync(queryStr) {
+    const q = String(queryStr || '').trim();
+    if (!q) return null;
+    const low = q.toLowerCase();
+    const digits = cleanMob10(q);
+
+    // Search local snapshot + loaded descendants first (Zero Egress)
+    const candidates = [];
+    const myMob = getUserMobile();
+    if (myMob.length === 10) {
+      candidates.push({
+        member_mobile: myMob,
+        member_name: latestSnapshot?.self_node?.member_name || getUserDisplayName(),
+        company_distributor_id: latestSnapshot?.self_node?.company_distributor_id || '',
+        member_share_id: getUserShareId()
+      });
+    }
+    if (latestSnapshot && Array.isArray(latestSnapshot.direct_children)) candidates.push(...latestSnapshot.direct_children);
+    treeCacheByParent.forEach(arr => { if (Array.isArray(arr)) candidates.push(...arr); });
+    if (Array.isArray(allDescendantsCache)) candidates.push(...allDescendantsCache);
+
+    const localHit = candidates.find(n =>
+      (digits.length === 10 && cleanMob10(n.member_mobile) === digits) ||
+      String(n.company_distributor_id || '').toLowerCase() === low ||
+      String(n.member_share_id || '').toLowerCase() === low
+    );
+    if (localHit) {
+      return {
+        mobile: cleanMob10(localHit.member_mobile),
+        name: localHit.member_name || localHit.member_mobile,
+        cid: localHit.company_distributor_id || '',
+        share_id: localHit.member_share_id || ''
+      };
+    }
+
+    if (q.length < 2) return null;
+    try {
+      const rows = await callRpc('fn_lookup_member_universal', { p_query: q, p_viewer_mobile: myMob || '' });
+      if (Array.isArray(rows) && rows[0]) {
+        return {
+          mobile: cleanMob10(rows[0].mobile),
+          name: rows[0].name || rows[0].mobile,
+          cid: rows[0].company_distributor_id || '',
+          share_id: rows[0].share_id || ''
+        };
+      }
+    } catch (_) { }
+    return null;
+  }
+
+  function handleMemberMobileAutoLookup(rawVal) {
+    clearTimeout(memberAutoLookupTimer);
+    const mob = cleanMob10(rawVal);
+    const banner = document.getElementById('tnMobileLookupBanner');
+    if (mob.length < 10) {
+      if (banner) banner.textContent = '';
+      return;
+    }
+    memberAutoLookupTimer = setTimeout(async () => {
+      if (banner) banner.innerHTML = `<span style="color:#0284c7;">🔍 प्रोफ़ाइल जाँची जा रही है...</span>`;
+      try {
+        const myMob = getUserMobile();
+        const rows = await callRpc('fn_lookup_member_universal', { p_query: mob, p_viewer_mobile: myMob || '' });
+        const r = Array.isArray(rows) ? rows[0] : null;
+        if (r && r.is_in_network) {
+          if (banner) {
+            const sideLbl = r.team_side === 'team_2' ? 'Team 2 (Weaker)' : 'Team 1 (Power)';
+            banner.innerHTML = `<span style="color:#dc2626;">🔒 पहले से जुड़े हैं: ${escHtml(r.name)} (${escHtml(r.company_distributor_id)}) • Upline: ${escHtml(r.upline_name || r.upline_mobile)} (${sideLbl})</span>`;
+          }
+        } else if (r) {
+          const nEl = document.getElementById('tnMemberName');
+          const cEl = document.getElementById('tnMemberNetsurfId');
+          if (nEl && !nEl.value && r.name) nEl.value = r.name;
+          if (cEl && !cEl.value && r.company_distributor_id) cEl.value = r.company_distributor_id;
+          if (banner) banner.innerHTML = `<span style="color:#15803d;">✅ प्रोफ़ाइल उपलब्ध: ${escHtml(r.name || mob)} (Share ID: ${escHtml(r.share_id || '-')})</span>`;
+        } else {
+          if (banner) banner.innerHTML = `<span style="color:#15803d;">✨ नया नंबर — नाम व Netsurf ID भरकर जोड़ें!</span>`;
+        }
+      } catch (_) {
+        if (banner) banner.textContent = '';
+      }
+    }, 220);
+  }
+
+  function refreshUserFormResolvers() {
+    clearTimeout(userResolverTimer);
+    userResolverTimer = setTimeout(async () => {
+      const upQ = document.getElementById('tnUplineQuery')?.value || document.getElementById('tnUplineMobile')?.value || '';
+      const g1Q = document.getElementById('tnIntroducerQuery')?.value || document.getElementById('tnGen1SponsorMobile')?.value || '';
+      const upBadge = document.getElementById('tnUplineResolved');
+      const g1Badge = document.getElementById('tnIntroducerResolved');
+      const upRes = await resolveTeamPersonAsync(upQ);
+      if (upBadge) {
+        upBadge.innerHTML = upRes
+          ? `<span style="color:#15803d;">✅ ${escHtml(upRes.name)} (${escHtml(upRes.cid || upRes.mobile)})</span>`
+          : `<span style="color:#dc2626;">⚠️ मान्य Upline मोबाइल या Netsurf ID लिखें</span>`;
+      }
+      const g1Res = await resolveTeamPersonAsync(g1Q);
+      if (g1Badge) {
+        g1Badge.innerHTML = g1Res
+          ? `<span style="color:#15803d;">✅ ${escHtml(g1Res.name)} (${escHtml(g1Res.cid || g1Res.mobile)})</span>`
+          : `<span style="color:#dc2626;">⚠️ मान्य Introducer मोबाइल या Netsurf ID लिखें</span>`;
+      }
+      checkPlacementSlotPreview(upRes?.mobile);
+    }, 200);
+  }
+
   async function hydrateSelfTeamDefaultsOnForm() {
     const myMob = getUserMobile();
+    const myUpQuery = document.getElementById('tnUplineQuery');
+    const myG1Query = document.getElementById('tnIntroducerQuery');
     const myUpInput = document.getElementById('tnUplineMobile');
     const myG1Input = document.getElementById('tnGen1SponsorMobile');
+    if (myUpQuery && !myUpQuery.value && myMob) myUpQuery.value = myMob;
+    if (myG1Query && !myG1Query.value && myMob) myG1Query.value = myMob;
     if (myUpInput && !myUpInput.value && myMob) myUpInput.value = myMob;
     if (myG1Input && !myG1Input.value && myMob) myG1Input.value = myMob;
 
@@ -538,28 +653,7 @@
         if (upCid && !upCid.value) upCid.value = snap.self_node.company_distributor_id;
         if (g1Cid && !g1Cid.value) g1Cid.value = snap.self_node.company_distributor_id;
       }
-      // Populate downline selector options for placing under Level 1, Level 2, Level 3...
-      const sel = document.getElementById('tnPlacementParentSelect');
-      if (sel) {
-        const curVal = sel.value;
-        const opts = [`<option value="${escHtml(myMob)}">👑 मेरे Direct नीचे (${escHtml(getUserDisplayName())})</option>`];
-        const allDesc = await fetchAllDescendantsLightweight(false);
-        const rows = allDesc.length > 0
-          ? allDesc
-          : (Array.isArray(snap?.direct_children) ? snap.direct_children.map(c => Object.assign({ _depth: 1, _root_side: c.team_side }, c)) : []);
-        rows
-          .slice()
-          .sort((a, b) => (a._depth - b._depth) || String(a.member_name || '').localeCompare(String(b.member_name || '')))
-          .forEach(c => {
-            const lvl = c._depth || 1;
-            const prefix = '↳'.repeat(Math.min(4, lvl));
-            const sideLbl = (c._root_side || c.team_side) === 'team_2' ? 'Team 2' : 'Team 1';
-            opts.push(`<option value="${escHtml(c.member_mobile)}" data-cid="${escHtml(c.company_distributor_id || '')}">${prefix} L${lvl}: ${escHtml(c.member_name)} (${escHtml(c.company_distributor_id || c.member_mobile)} • ${sideLbl})</option>`);
-          });
-        sel.innerHTML = opts.join('');
-        if (curVal) sel.value = curVal;
-      }
-      checkPlacementSlotPreview();
+      refreshUserFormResolvers();
     } catch (_) { }
   }
 
@@ -568,16 +662,23 @@
     const opt = selEl.selectedOptions && selEl.selectedOptions[0];
     const mob = selEl.value || getUserMobile();
     const cid = opt ? (opt.getAttribute('data-cid') || '') : '';
+    const upQ = document.getElementById('tnUplineQuery');
     const upMobEl = document.getElementById('tnUplineMobile');
     const upCidEl = document.getElementById('tnUplineNetsurfId');
+    if (upQ) upQ.value = cid || mob;
     if (upMobEl) upMobEl.value = mob;
     if (upCidEl && cid) upCidEl.value = cid;
-    checkPlacementSlotPreview();
+    refreshUserFormResolvers();
   }
 
-  async function checkPlacementSlotPreview() {
+  async function checkPlacementSlotPreview(resolvedMob) {
     const box = document.getElementById('tnSlotPreviewBanner');
-    const upMob = cleanMob10(document.getElementById('tnUplineMobile')?.value || getUserMobile());
+    let upMob = cleanMob10(resolvedMob || document.getElementById('tnUplineMobile')?.value || '');
+    if (!upMob || upMob.length !== 10) {
+      const qVal = document.getElementById('tnUplineQuery')?.value || '';
+      const p = await resolveTeamPersonAsync(qVal);
+      upMob = p?.mobile || getUserMobile();
+    }
     const side = document.getElementById('tnTeamSide')?.value || 'team_1';
     if (!box || upMob.length !== 10) return;
     clearTimeout(slotPreviewTimer);
@@ -585,19 +686,19 @@
       try {
         const res = await callRpc('fn_find_bottom_binary_slot', { p_upline_mobile: upMob, p_team_side: side });
         if (!res || res.ok === false) return;
-        const sideLbl = side === 'team_2' ? 'Team 2 (Right)' : 'Team 1 (Left)';
+        const sideLbl = side === 'team_2' ? '⚡ Team 2 (Weaker / Working)' : '💪 Team 1 (Power)';
         if (res.is_direct_free) {
           box.style.display = 'block';
           box.style.background = '#f0fdf4';
           box.style.borderColor = '#16a34a';
           box.style.color = '#14532d';
-          box.innerHTML = `✅ <strong>सीधा ${sideLbl} स्लॉट खाली है:</strong> नया साथी सीधे <strong>${escHtml(res.slot_upline_name)}</strong> के नीचे जुड़ेगा!`;
+          box.innerHTML = `✅ <strong>${sideLbl} स्लॉट खाली है:</strong> नया साथी सीधे <strong>${escHtml(res.slot_upline_name)} (${escHtml(res.slot_upline_cid || res.slot_upline_mobile)})</strong> के नीचे जुड़ेगा!`;
         } else {
           box.style.display = 'block';
           box.style.background = '#fffbeb';
           box.style.borderColor = '#f59e0b';
           box.style.color = '#78350f';
-          box.innerHTML = `🎯 <strong>Binary Auto-Spillover (एक के नीचे एक):</strong> ऊपर वाला ${sideLbl} स्लॉट (<strong>${escHtml(res.direct_occupant_name || res.direct_occupant_mobile)}</strong>) पहले से भरा है — इसलिए यह साथी अपने-आप इस लाइन में सबसे नीचे <strong>${escHtml(res.slot_upline_name)} (${escHtml(res.slot_upline_cid || res.slot_upline_mobile)})</strong> के नीचे जुड़ेगा!`;
+          box.innerHTML = `🎯 <strong>ऑटो सबसे नीचे छोर पर जुड़ेगा:</strong> ${sideLbl} लाइन में सबसे नीचे <strong>${escHtml(res.slot_upline_name)} (${escHtml(res.slot_upline_cid || res.slot_upline_mobile)})</strong> के नीचे प्लेस होगा!`;
         }
       } catch (_) { }
     }, 220);
@@ -717,40 +818,42 @@
     const mobile = cleanMob10(document.getElementById('tnMemberMobile')?.value || '');
     const place = (document.getElementById('tnMemberPlace')?.value || '').trim();
     const memberNetsurfId = (document.getElementById('tnMemberNetsurfId')?.value || '').trim().toUpperCase();
-    const uplineMobile = cleanMob10(document.getElementById('tnUplineMobile')?.value || myMob);
-    const uplineNetsurfId = (document.getElementById('tnUplineNetsurfId')?.value || '').trim().toUpperCase();
-    const gen1Mobile = cleanMob10(document.getElementById('tnGen1SponsorMobile')?.value || myMob);
-    const gen1NetsurfId = (document.getElementById('tnGen1NetsurfId')?.value || '').trim().toUpperCase();
+    const upQueryVal = (document.getElementById('tnUplineQuery')?.value || document.getElementById('tnUplineMobile')?.value || myMob).trim();
+    const g1QueryVal = (document.getElementById('tnIntroducerQuery')?.value || document.getElementById('tnGen1SponsorMobile')?.value || upQueryVal).trim();
     const teamSide = document.getElementById('tnTeamSide')?.value || 'team_1';
     const teamCategory = document.getElementById('tnTeamCategory')?.value || 'normal';
     const isCabinet = teamCategory === 'cabinet' || Boolean(document.getElementById('tnIsCabinetCheck')?.checked);
-    const isGeneration = teamCategory === 'generation' || Boolean(document.getElementById('tnIsGenCheck')?.checked);
+    const isGeneration = teamCategory === 'generation' || (document.getElementById('tnIsGenCheck') ? Boolean(document.getElementById('tnIsGenCheck')?.checked) : true);
     const initTarget = Math.max(0, Number(document.getElementById('tnInitialTarget')?.value || 0) || 0);
 
     if (!name || mobile.length !== 10) {
-      alert('कृपया साथी का पूरा नाम और 10 अंकों का मान्य मोबाइल नंबर दर्ज करें!');
+      alert('कृपया साथी का 10-अंकीय मोबाइल और पूरा नाम दर्ज करें!');
       return;
     }
     if (!memberNetsurfId) {
-      alert('टीम में जोड़ने के लिए साथी की Netsurf / कंपनी ID डालना अनिवार्य है!');
+      alert('टीम में जोड़ने के लिए साथी की Netsurf ID डालना अनिवार्य है!');
       return;
     }
-    if (!uplineNetsurfId) {
-      alert('कृपया Upline / Sponsor की Netsurf ID दर्ज करें!');
-      return;
-    }
+
+    const upRes = await resolveTeamPersonAsync(upQueryVal);
+    const uplineMobile = upRes?.mobile || cleanMob10(upQueryVal) || myMob;
+    const uplineNetsurfId = upRes?.cid || (document.getElementById('tnUplineNetsurfId')?.value || '').trim().toUpperCase() || uplineMobile;
+
+    const g1Res = await resolveTeamPersonAsync(g1QueryVal) || upRes;
+    const gen1Mobile = g1Res?.mobile || cleanMob10(g1QueryVal) || uplineMobile;
+    const gen1NetsurfId = g1Res?.cid || (document.getElementById('tnGen1NetsurfId')?.value || '').trim().toUpperCase() || uplineNetsurfId;
 
     const btn = document.getElementById('btnSubmitTeamNetwork');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ क्लाउड नेटवर्क में जुड़ रहा है...'; }
 
     try {
-      // 1. Ensure official profile exists in Supabase profiles (with Share ID & Referral link)
+      // 1. Ensure official profile exists in Supabase profiles (attributed to true Introducer G1!)
       const prof = await ensureProfileForTeamJoin({
         name,
         mobile,
         place,
-        sponsorMobile: gen1Mobile || uplineMobile || myMob,
-        sponsorShareId: getUserShareId(),
+        sponsorMobile: gen1Mobile,
+        sponsorShareId: g1Res?.share_id || getUserShareId(),
         sponsorProfileId: getUserProfileId()
       });
 
@@ -866,16 +969,26 @@
       invalidateSnapshotCache(myMob);
       const formEl = document.getElementById('teamNetworkEntryForm');
       if (formEl) formEl.reset();
+      const mobBanner = document.getElementById('tnMobileLookupBanner');
+      if (mobBanner) mobBanner.textContent = '';
       hydrateSelfTeamDefaultsOnForm();
       checkPlacementSlotPreview();
-      const spillNote = res?.spillover_applied
-        ? ` (Auto-Spillover ➔ सबसे नीचे ${res.placed_under_name || res.placed_under_mobile} के नीचे प्लेस हुए)`
-        : '';
-      toast(`🎉 ${prof?.full_name || name} सफलतापूर्वक जुड़ गए!${spillNote}`, 'success');
+      openUserJoinWelcomeModal({
+        memberName: prof?.full_name || name,
+        memberMobile: mobile,
+        memberCid: memberNetsurfId,
+        memberShareId: prof?.share_id || '',
+        shareCode: prof?.share_id || g1Res?.share_id || getUserShareId() || 'AI000004',
+        uplineName: res.placed_under_name || upRes?.name || uplineMobile,
+        uplineCid: res.placed_under_cid || uplineNetsurfId,
+        introducerName: g1Res?.name || gen1Mobile,
+        introducerCid: gen1NetsurfId,
+        teamSide
+      });
     } catch (err) {
       alert('⚠️ टीम जोड़ने में त्रुटि: ' + (err.message || err));
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = '🚀 टीम नेटवर्क व प्रोफ़ाइल में जोड़ें'; }
+      if (btn) { btn.disabled = false; btn.textContent = '🚀 नेटवर्क में जोड़ें + WhatsApp स्वागत भेजें'; }
     }
   }
 
@@ -1110,49 +1223,42 @@
         </div>
         <div id="acQueueReminderMount" style="display:${acQueueOpen ? 'block' : 'none'};margin-bottom:10px;"></div>
 
-        <!-- 4 MLM View Mode Tabs (Responsive 2x2 mobile / 4-col desktop) -->
-        <div class="tn-mode-tabs" style="margin-bottom:8px;background:#f1f5f9;padding:4px;border-radius:10px;border:1.5px solid #cbd5e1;">
+        <!-- Clean 2-Tab View Switcher (No Clutter) -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;background:#f1f5f9;padding:4px;border-radius:10px;border:1.5px solid #cbd5e1;">
           <button type="button" onclick="window.AarogyamTeamNetwork.setTreeViewMode('binary_tree')"
-            style="padding:7px 4px;border-radius:7px;font-size:0.73rem;font-weight:900;cursor:pointer;border:none;background:${activeTreeViewMode === 'binary_tree' ? '#7e22ce' : 'transparent'};color:${activeTreeViewMode === 'binary_tree' ? '#fff' : '#0f172a'};">
-            🌲 Binary Tree
-          </button>
-          <button type="button" onclick="window.AarogyamTeamNetwork.setTreeViewMode('tree')"
-            style="padding:7px 4px;border-radius:7px;font-size:0.73rem;font-weight:900;cursor:pointer;border:none;background:${activeTreeViewMode === 'tree' ? '#0f172a' : 'transparent'};color:${activeTreeViewMode === 'tree' ? '#fff' : '#0f172a'};">
-            🗂️ ड्रिल-डाउन
-          </button>
-          <button type="button" onclick="window.AarogyamTeamNetwork.setTreeViewMode('binary')"
-            style="padding:7px 4px;border-radius:7px;font-size:0.73rem;font-weight:900;cursor:pointer;border:none;background:${activeTreeViewMode === 'binary' ? '#0052cc' : 'transparent'};color:${activeTreeViewMode === 'binary' ? '#fff' : '#0f172a'};">
-            🌿 Left / Right
+            style="padding:8px 6px;border-radius:7px;font-size:0.75rem;font-weight:900;cursor:pointer;border:none;background:${activeTreeViewMode !== 'levels' ? '#7e22ce' : 'transparent'};color:${activeTreeViewMode !== 'levels' ? '#fff' : '#0f172a'};">
+            🌲 Binary Tree (Team 1 / 2)
           </button>
           <button type="button" onclick="window.AarogyamTeamNetwork.setTreeViewMode('levels')"
-            style="padding:7px 4px;border-radius:7px;font-size:0.73rem;font-weight:900;cursor:pointer;border:none;background:${activeTreeViewMode === 'levels' ? '#15803d' : 'transparent'};color:${activeTreeViewMode === 'levels' ? '#fff' : '#0f172a'};">
-            📊 लेवल 1,2,3
+            style="padding:8px 6px;border-radius:7px;font-size:0.75rem;font-weight:900;cursor:pointer;border:none;background:${activeTreeViewMode === 'levels' ? '#15803d' : 'transparent'};color:${activeTreeViewMode === 'levels' ? '#fff' : '#0f172a'};">
+            🌱 Generation / Level सूची
           </button>
         </div>
 
-        <!-- 5-Color Watch Legend -->
-        <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.68rem;font-weight:800;color:#334155;background:#f8fafc;padding:5px 8px;border-radius:7px;border:1px solid #e2e8f0;margin-bottom:8px;">
-          <span>🔴 बाकी</span>
-          <span>🟠 प्रस्तावित</span>
-          <span>🔵 सेट</span>
-          <span>🟢 अचीव्ड</span>
-          <span>⚫ लॉक</span>
-        </div>
-
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-          ${[
-            ['all', '🌟 सभी'],
-            ['cabinet', '👑 Cabinet'],
-            ['team_1', '💪 Team 1'],
-            ['team_2', '⚡ Team 2'],
-            ['generation', '🌱 G1']
-          ].map(([k, lbl]) => `
-            <button type="button" onclick="window.AarogyamTeamNetwork.setTreeFilter('${k}')"
-              style="padding:5px 10px;border-radius:16px;font-size:0.74rem;font-weight:900;cursor:pointer;border:1.5px solid ${activeTreeFilter === k ? '#0f172a' : '#cbd5e1'};background:${activeTreeFilter === k ? '#0f172a' : '#f8fafc'};color:${activeTreeFilter === k ? '#fff' : '#0f172a'};">
-              ${lbl}
-            </button>
-          `).join('')}
-        </div>
+        <details style="margin-bottom:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;">
+          <summary style="cursor:pointer;font-size:0.75rem;font-weight:900;color:#334155;">🎛️ फ़िल्टर व रंग स्टेटस (खोलें)</summary>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.68rem;font-weight:800;color:#334155;margin:6px 0;">
+            <span>🔴 बाकी</span>
+            <span>🟠 प्रस्तावित</span>
+            <span>🔵 सेट</span>
+            <span>🟢 अचीव्ड</span>
+            <span>⚫ लॉक</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            ${[
+              ['all', '🌟 सभी'],
+              ['cabinet', '👑 Cabinet'],
+              ['team_1', '💪 Team 1 (Power)'],
+              ['team_2', '⚡ Team 2 (Weaker)'],
+              ['generation', '🌱 G1']
+            ].map(([k, lbl]) => `
+              <button type="button" onclick="window.AarogyamTeamNetwork.setTreeFilter('${k}')"
+                style="padding:5px 10px;border-radius:16px;font-size:0.72rem;font-weight:900;cursor:pointer;border:1.5px solid ${activeTreeFilter === k ? '#0f172a' : '#cbd5e1'};background:${activeTreeFilter === k ? '#0f172a' : '#fff'};color:${activeTreeFilter === k ? '#fff' : '#0f172a'};">
+                ${lbl}
+              </button>
+            `).join('')}
+          </div>
+        </details>
         <input type="text" placeholder="🔍 नाम, मोबाइल या Netsurf ID से खोजें..." value="${escHtml(activeTreeSearch)}"
           oninput="window.AarogyamTeamNetwork.setTreeSearch(this.value)"
           style="width:100%;padding:8px 10px;border:1.5px solid #94a3b8;border-radius:8px;font-size:0.84rem;font-weight:700;margin-bottom:8px;box-sizing:border-box;">
@@ -1715,8 +1821,8 @@
         ${focusTitle}
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
-        ${renderLegCol(t1, '💪 Team 1 (Left / Power)', '#fffbeb', '#d97706', '#b45309')}
-        ${renderLegCol(t2, '⚡ Team 2 (Right / Working)', '#eff6ff', '#2563eb', '#1d4ed8')}
+        ${renderLegCol(t1, '💪 Team 1 (Power)', '#fffbeb', '#d97706', '#b45309')}
+        ${renderLegCol(t2, '⚡ Team 2 (Weaker / Working)', '#eff6ff', '#2563eb', '#1d4ed8')}
       </div>
     `;
   }
@@ -1876,7 +1982,7 @@
             style="cursor:pointer;background:#f8fafc;border:2px dashed ${slotSide === 'team_2' ? '#3b82f6' : '#16a34a'};border-radius:10px;padding:12px 8px;text-align:center;">
             <div style="font-size:1.1rem;">➕</div>
             <div style="font-size:0.72rem;font-weight:900;color:${slotSide === 'team_2' ? '#1d4ed8' : '#15803d'};margin-top:2px;">
-              ${slotSide === 'team_2' ? 'Right (Team 2) खाली' : 'Left (Team 1) खाली'}
+              ${slotSide === 'team_2' ? 'Team 2 (Weaker) खाली' : 'Team 1 (Power) खाली'}
             </div>
             <div style="font-size:0.66rem;color:#475569;font-weight:700;">क्लिक कर यहाँ जोड़ें</div>
           </div>
@@ -1919,7 +2025,7 @@
         return `
           <div onclick="window.AarogyamTeamNetwork.openQuickBinaryJoinModal('${escHtml(parentMob)}','${escHtml(parentName)}','${escHtml(parentCid)}','${side}')"
             style="cursor:pointer;background:#f8fafc;border:1.5px dashed #94a3b8;border-radius:7px;padding:6px 4px;text-align:center;font-size:0.64rem;font-weight:800;color:#475569;">
-            ➕ ${side === 'team_2' ? 'R' : 'L'} जोड़ें
+            ➕ ${side === 'team_2' ? 'Team 2' : 'Team 1'} जोड़ें
           </div>
         `;
       }
@@ -1979,10 +2085,10 @@
         <div style="width:52%;height:14px;border-top:2px solid #64748b;border-left:2px solid #64748b;border-right:2px solid #64748b;margin-top:0;"></div>
       </div>
 
-      <!-- LEVEL +1 ROW (LEFT TEAM 1 & RIGHT TEAM 2) -->
+      <!-- LEVEL +1 ROW (TEAM 1 POWER & TEAM 2 WEAKER) -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;">
         <div>
-          <div style="text-align:center;font-size:0.68rem;font-weight:900;color:#92400e;margin-bottom:3px;">💪 LEFT (Team 1)${t1Kids.length > 1 ? ` • +${t1Kids.length - 1}` : ''}</div>
+          <div style="text-align:center;font-size:0.68rem;font-weight:900;color:#92400e;margin-bottom:3px;">💪 Team 1 (Power)${t1Kids.length > 1 ? ` • +${t1Kids.length - 1}` : ''}</div>
           ${renderNodeCardBox(leftPrimary, `L${baseDepth + 1}`, curFocus.member_mobile, curFocus.member_name, curFocus.company_distributor_id || '', 'team_1')}
           ${leftPrimary ? `
             <div style="display:flex;justify-content:center;"><div style="width:52%;height:10px;border-top:2px solid #94a3b8;border-left:2px solid #94a3b8;border-right:2px solid #94a3b8;"></div></div>
@@ -1993,7 +2099,7 @@
           ` : ''}
         </div>
         <div>
-          <div style="text-align:center;font-size:0.68rem;font-weight:900;color:#1e40af;margin-bottom:3px;">⚡ RIGHT (Team 2)${t2Kids.length > 1 ? ` • +${t2Kids.length - 1}` : ''}</div>
+          <div style="text-align:center;font-size:0.68rem;font-weight:900;color:#1e40af;margin-bottom:3px;">⚡ Team 2 (Weaker)${t2Kids.length > 1 ? ` • +${t2Kids.length - 1}` : ''}</div>
           ${renderNodeCardBox(rightPrimary, `L${baseDepth + 1}`, curFocus.member_mobile, curFocus.member_name, curFocus.company_distributor_id || '', 'team_2')}
           ${rightPrimary ? `
             <div style="display:flex;justify-content:center;"><div style="width:52%;height:10px;border-top:2px solid #94a3b8;border-left:2px solid #94a3b8;border-right:2px solid #94a3b8;"></div></div>
@@ -2074,9 +2180,9 @@
           <button type="button" onclick="document.getElementById('tnBinaryHubModal').style.display='none';${isSelf ? 'window.AarogyamETailer && window.AarogyamETailer.openRadarTargetModal()' : `window.AarogyamTeamNetwork.openMemberDetailModal('${escHtml(m.member_mobile)}')`}"
             style="background:#d97706;color:#fff;border:none;padding:11px 8px;border-radius:10px;font-weight:900;font-size:0.78rem;cursor:pointer;">🎯 टारगेट सेट / लॉक</button>
           <button type="button" onclick="document.getElementById('tnBinaryHubModal').style.display='none';window.AarogyamTeamNetwork.openQuickBinaryJoinModal('${escHtml(m.member_mobile)}','${escHtml(m.member_name)}','${escHtml(cid)}','team_1')"
-            style="background:#16a34a;color:#fff;border:none;padding:11px 8px;border-radius:10px;font-weight:900;font-size:0.78rem;cursor:pointer;">➕ Left (Team 1) जोड़ें</button>
+            style="background:#16a34a;color:#fff;border:none;padding:11px 8px;border-radius:10px;font-weight:900;font-size:0.78rem;cursor:pointer;">➕ Team 1 (Power) जोड़ें</button>
           <button type="button" onclick="document.getElementById('tnBinaryHubModal').style.display='none';window.AarogyamTeamNetwork.openQuickBinaryJoinModal('${escHtml(m.member_mobile)}','${escHtml(m.member_name)}','${escHtml(cid)}','team_2')"
-            style="background:#0284c7;color:#fff;border:none;padding:11px 8px;border-radius:10px;font-weight:900;font-size:0.78rem;cursor:pointer;">➕ Right (Team 2) जोड़ें</button>
+            style="background:#0284c7;color:#fff;border:none;padding:11px 8px;border-radius:10px;font-weight:900;font-size:0.78rem;cursor:pointer;">➕ Team 2 (Weaker) जोड़ें</button>
           <a href="tel:${escHtml(m.member_mobile)}" style="background:#334155;color:#fff;text-decoration:none;padding:10px 8px;border-radius:10px;font-weight:900;font-size:0.78rem;display:block;">📞 कॉल करें</a>
           <button type="button" onclick="document.getElementById('tnBinaryHubModal').style.display='none';window.AarogyamTeamNetwork.sendMemberTargetWhatsApp('${escHtml(m.member_mobile)}')"
             style="background:#25d366;color:#fff;border:none;padding:10px 8px;border-radius:10px;font-weight:900;font-size:0.78rem;cursor:pointer;">💬 WhatsApp भेजें</button>
@@ -2096,6 +2202,89 @@
     if (latestSnapshot) renderTeamRadarSummaryAndTables(latestSnapshot);
   }
 
+  function openUserJoinWelcomeModal(info) {
+    let modal = document.getElementById('tnUserWelcomeModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'tnUserWelcomeModal';
+      modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:2147483647;align-items:center;justify-content:center;padding:14px;';
+      document.body.appendChild(modal);
+    }
+    const legLbl = info.teamSide === 'team_2' ? 'Team 2 (Weaker / Working)' : 'Team 1 (Power)';
+    const shareParam = encodeURIComponent(info.shareCode || getUserShareId() || 'AI000004');
+    const treeUrl = `https://aarogyamindia.online/pages/myteam-dairy.html?panel=binary&share_id=${shareParam}#acStripBtn_tree`;
+    const waMsg = `🙏 *नमस्ते ${info.memberName} जी!*\n\n🎉 *आरोग्यम इंडिया* में आपकी टीम ID सफलतापूर्वक जुड़ गई है!\n\n📋 *आपका नेटवर्क विवरण:*\n• 💼 *Netsurf ID:* ${info.memberCid}\n• 🆔 *Share ID:* ${info.memberShareId || '-'}\n• 👆 *Upline:* ${info.uplineName} (${info.uplineCid}) — ${legLbl}\n• 🤝 *Introducer (G1):* ${info.introducerName} (${info.introducerCid})\n\n🚀 *काम शुरू करने के लिए:*\nअपना लाइव बिज़नेस रिपोर्ट देखने और अपनी टीम में नए साथियों को जोड़ने के लिए नीचे दिए लिंक से सीधे अपना *Binary Tree* खोलें:\n👉 ${treeUrl}`;
+
+    modal.innerHTML = `
+      <div style="background:#fff;border:2px solid #16a34a;border-radius:14px;width:100%;max-width:440px;padding:16px;color:#0f172a;max-height:90vh;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
+          <strong style="font-size:1.0rem;color:#15803d;">🎉 ID जुड़ गई! WhatsApp स्वागत भेजें</strong>
+          <button type="button" onclick="document.getElementById('tnUserWelcomeModal').style.display='none'" style="background:#dc2626;color:#fff;border:none;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+        <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:8px;font-size:0.76rem;color:#14532d;font-weight:800;margin-bottom:8px;">
+          👤 <strong>${escHtml(info.memberName)}</strong> (${escHtml(info.memberCid)}) • 👆 Upline: <strong>${escHtml(info.uplineCid)}</strong> • 🤝 G1: <strong>${escHtml(info.introducerCid)}</strong>
+        </div>
+        <textarea id="tnWelcomeWaMsgBox" rows="7" style="width:100%;padding:8px;border:1.5px solid #94a3b8;border-radius:8px;font-size:0.78rem;box-sizing:border-box;margin-bottom:10px;">${escHtml(waMsg)}</textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a id="tnBtnSendJoinWa" href="https://wa.me/91${escHtml(info.memberMobile)}?text=${encodeURIComponent(waMsg)}" target="_blank"
+            style="flex:1;background:#16a34a;color:#fff;text-decoration:none;text-align:center;padding:10px;border-radius:8px;font-weight:900;font-size:0.86rem;">📲 WhatsApp पर भेजें</a>
+          <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('tnWelcomeWaMsgBox').value); window.AarogyamTeamNetwork.showToast && window.AarogyamTeamNetwork.showToast('कॉपी हो गया!');"
+            style="background:#2563eb;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:900;cursor:pointer;">📋 कॉपी</button>
+        </div>
+      </div>
+    `;
+    modal.style.display = 'flex';
+  }
+
+  let qjLookupTimer = null;
+
+  function autoLookupQuickJoinMobile(val) {
+    clearTimeout(qjLookupTimer);
+    const mob = cleanMob10(val);
+    const statusEl = document.getElementById('qjMobLookupStatus');
+    if (mob.length < 10) {
+      if (statusEl) statusEl.textContent = '';
+      return;
+    }
+    qjLookupTimer = setTimeout(async () => {
+      if (statusEl) statusEl.innerHTML = `<span style="color:#0284c7;">🔍 जाँच हो रही है...</span>`;
+      try {
+        const rows = await callRpc('fn_lookup_member_universal', { p_query: mob, p_viewer_mobile: getUserMobile() || '' });
+        const r = Array.isArray(rows) ? rows[0] : null;
+        if (r && r.is_in_network) {
+          if (statusEl) statusEl.innerHTML = `<span style="color:#dc2626;">🔒 पहले से जुड़े हैं: ${escHtml(r.name)} (${escHtml(r.company_distributor_id)})</span>`;
+        } else if (r) {
+          const nEl = document.getElementById('qjName');
+          const cEl = document.getElementById('qjCid');
+          if (nEl && !nEl.value && r.name) nEl.value = r.name;
+          if (cEl && !cEl.value && r.company_distributor_id) cEl.value = r.company_distributor_id;
+          if (statusEl) statusEl.innerHTML = `<span style="color:#15803d;">✅ प्रोफ़ाइल मिली: ${escHtml(r.name || mob)}</span>`;
+        } else {
+          if (statusEl) statusEl.innerHTML = `<span style="color:#15803d;">✨ नया नंबर — नाम व Netsurf ID भरें</span>`;
+        }
+      } catch (_) {
+        if (statusEl) statusEl.textContent = '';
+      }
+    }, 200);
+  }
+
+  async function resolveQuickJoinIntroducer(queryOverride) {
+    const inp = document.getElementById('qjIntroducerQuery');
+    const mobHidden = document.getElementById('qjG1Mob');
+    const cidHidden = document.getElementById('qjG1Cid');
+    const badge = document.getElementById('qjIntroducerResolved');
+    const q = String(queryOverride !== undefined ? queryOverride : (inp?.value || '')).trim();
+    if (queryOverride !== undefined && inp) inp.value = q;
+    const hit = await resolveTeamPersonAsync(q);
+    if (hit && hit.mobile.length === 10) {
+      if (mobHidden) mobHidden.value = hit.mobile;
+      if (cidHidden) cidHidden.value = hit.cid || hit.mobile;
+      if (badge) badge.innerHTML = `✅ Introducer (G1): <strong>${escHtml(hit.name)} (${escHtml(hit.cid || hit.mobile)})</strong>`;
+    } else {
+      if (badge) badge.innerHTML = `<span style="color:#dc2626;">⚠️ मान्य अपलाइन चेन से मोबाइल या Netsurf ID लिखें</span>`;
+    }
+  }
+
   function openQuickBinaryJoinModal(parentMob, parentName, parentCid, teamSide) {
     let modal = document.getElementById('tnQuickJoinModal');
     if (!modal) {
@@ -2104,11 +2293,37 @@
       modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:2147483647;align-items:center;justify-content:center;padding:14px;';
       document.body.appendChild(modal);
     }
-    const sideLbl = teamSide === 'team_2' ? '⚡ Right (Team 2 — Working)' : '💪 Left (Team 1 — Power)';
+    const sideLbl = teamSide === 'team_2' ? '⚡ Team 2 (Weaker / Working)' : '💪 Team 1 (Power)';
     const myMob = getUserMobile();
-    const myCid = latestSnapshot?.self_node?.company_distributor_id || '';
+    const myCid = latestSnapshot?.self_node?.company_distributor_id || myMob;
+    const myName = latestSnapshot?.self_node?.member_name || getUserDisplayName();
+
+    // Build valid Upline-chain Introducer choices (parent + ancestors up to self)
+    const chainOpts = [];
+    const seenM = new Set();
+    const addOpt = (m, nm, cd) => {
+      const cm = cleanMob10(m);
+      if (cm.length !== 10 || seenM.has(cm)) return;
+      seenM.add(cm);
+      chainOpts.push({ mobile: cm, name: nm || cm, cid: cd || cm });
+    };
+    addOpt(parentMob, parentName, parentCid);
+    const parentNodeObj = findMemberInLoadedState(parentMob);
+    if (parentNodeObj && Array.isArray(parentNodeObj.upline_chain)) {
+      parentNodeObj.upline_chain.forEach(anc => {
+        const am = cleanMob10(anc && anc.mobile);
+        if (am.length === 10) {
+          const found = am === myMob ? { member_name: myName, company_distributor_id: myCid } : findMemberInLoadedState(am);
+          addOpt(am, found?.member_name || am, found?.company_distributor_id || '');
+        }
+      });
+    }
+    addOpt(myMob, myName, myCid);
+
+    const defIntro = chainOpts[0] || { mobile: myMob, name: myName, cid: myCid };
+
     modal.innerHTML = `
-      <div style="background:#fff;border:2px solid #0f172a;border-radius:14px;width:100%;max-width:420px;padding:16px;color:#0f172a;max-height:90vh;overflow-y:auto;">
+      <div style="background:#fff;border:2px solid #0f172a;border-radius:14px;width:100%;max-width:430px;padding:16px;color:#0f172a;max-height:90vh;overflow-y:auto;">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
           <strong style="font-size:0.98rem;">➕ Binary Tree में सीधे जोड़ें</strong>
           <button type="button" onclick="document.getElementById('tnQuickJoinModal').style.display='none'" style="background:#dc2626;color:#fff;border:none;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
@@ -2121,18 +2336,33 @@
           <input type="hidden" id="qjUplineMob" value="${escHtml(parentMob)}">
           <input type="hidden" id="qjUplineCid" value="${escHtml(parentCid)}">
           <input type="hidden" id="qjTeamSide" value="${escHtml(teamSide)}">
-          <label style="display:block;font-size:0.78rem;font-weight:900;margin-bottom:3px;">👤 साथी का नाम *</label>
+          <label style="display:block;font-size:0.78rem;font-weight:900;margin-bottom:3px;color:#0052cc;">📱 मोबाइल (10 अंक) *</label>
+          <input type="tel" id="qjMob" required maxlength="10" placeholder="पहले मोबाइल नंबर डालें"
+            oninput="window.AarogyamTeamNetwork.autoLookupQuickJoinMobile(this.value)"
+            style="width:100%;padding:8px 10px;border:1.5px solid #0052cc;border-radius:8px;margin-bottom:4px;box-sizing:border-box;">
+          <div id="qjMobLookupStatus" style="font-size:0.72rem;font-weight:800;margin-bottom:8px;"></div>
+
+          <label style="display:block;font-size:0.78rem;font-weight:900;margin-bottom:3px;">👤 पूरा नाम *</label>
           <input type="text" id="qjName" required placeholder="पूरा नाम" style="width:100%;padding:8px 10px;border:1.5px solid #94a3b8;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
-          <label style="display:block;font-size:0.78rem;font-weight:900;margin-bottom:3px;">📱 मोबाइल (10 अंक) *</label>
-          <input type="tel" id="qjMob" required maxlength="10" placeholder="98260xxxxx" style="width:100%;padding:8px 10px;border:1.5px solid #94a3b8;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
-          <label style="display:block;font-size:0.78rem;font-weight:900;margin-bottom:3px;">💼 साथी की Netsurf ID *</label>
+
+          <label style="display:block;font-size:0.78rem;font-weight:900;margin-bottom:3px;">💼 Netsurf ID *</label>
           <input type="text" id="qjCid" required placeholder="उदा. PAKU1665" style="width:100%;padding:8px 10px;border:1.5px solid #94a3b8;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
-          <label style="display:block;font-size:0.78rem;font-weight:900;margin-bottom:3px;">🌱 G1 स्पॉन्सर मोबाइल (अपलाइन चेन से)</label>
-          <input type="tel" id="qjG1Mob" value="${escHtml(myMob)}" maxlength="10" style="width:100%;padding:8px 10px;border:1.5px solid #94a3b8;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
-          <input type="hidden" id="qjG1Cid" value="${escHtml(myCid)}">
+
+          <label style="display:block;font-size:0.78rem;font-weight:900;margin-bottom:3px;">🤝 Introducer (Sponsor — G1 में जुड़ेंगे) *</label>
+          <select id="qjIntroducerSelect" onchange="window.AarogyamTeamNetwork.resolveQuickJoinIntroducer(this.value)"
+            style="width:100%;padding:7px 8px;border:1.5px solid #16a34a;border-radius:8px;margin-bottom:5px;font-weight:800;background:#f0fdf4;box-sizing:border-box;">
+            ${chainOpts.map(o => `<option value="${escHtml(o.mobile)}">🤝 ${escHtml(o.name)} (${escHtml(o.cid)})</option>`).join('')}
+          </select>
+          <input type="text" id="qjIntroducerQuery" value="${escHtml(defIntro.mobile)}" placeholder="या Introducer मोबाइल / Netsurf ID टाइप करें"
+            oninput="window.AarogyamTeamNetwork.resolveQuickJoinIntroducer(this.value)"
+            style="width:100%;padding:7px 10px;border:1px solid #94a3b8;border-radius:8px;margin-bottom:3px;box-sizing:border-box;">
+          <div id="qjIntroducerResolved" style="font-size:0.72rem;color:#15803d;font-weight:800;margin-bottom:8px;">✅ Introducer (G1): <strong>${escHtml(defIntro.name)} (${escHtml(defIntro.cid)})</strong></div>
+          <input type="hidden" id="qjG1Mob" value="${escHtml(defIntro.mobile)}">
+          <input type="hidden" id="qjG1Cid" value="${escHtml(defIntro.cid)}">
+
           <label style="display:block;font-size:0.78rem;font-weight:900;margin-bottom:3px;">🎯 प्रारंभिक टारगेट (₹ — वैकल्पिक)</label>
           <input type="number" id="qjTarget" min="0" step="500" placeholder="0" style="width:100%;padding:8px 10px;border:1.5px solid #94a3b8;border-radius:8px;margin-bottom:12px;box-sizing:border-box;">
-          <button type="submit" id="btnQuickBinaryJoinSubmit" style="width:100%;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:900;font-size:0.92rem;cursor:pointer;">🚀 टीम नेटवर्क व प्रोफ़ाइल में जोड़ें</button>
+          <button type="submit" id="btnQuickBinaryJoinSubmit" style="width:100%;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:900;font-size:0.92rem;cursor:pointer;">🚀 जोड़ें + WhatsApp स्वागत भेजें</button>
         </form>
       </div>
     `;
@@ -2148,8 +2378,11 @@
     const upMob = cleanMob10(document.getElementById('qjUplineMob')?.value || myMob);
     const upCid = (document.getElementById('qjUplineCid')?.value || '').trim().toUpperCase();
     const side = document.getElementById('qjTeamSide')?.value || 'team_1';
-    const g1Mob = cleanMob10(document.getElementById('qjG1Mob')?.value || myMob);
-    const g1Cid = (document.getElementById('qjG1Cid')?.value || '').trim().toUpperCase();
+
+    const g1Query = (document.getElementById('qjIntroducerQuery')?.value || document.getElementById('qjG1Mob')?.value || upMob).trim();
+    const g1Resolved = await resolveTeamPersonAsync(g1Query);
+    const g1Mob = g1Resolved?.mobile || cleanMob10(document.getElementById('qjG1Mob')?.value || upMob);
+    const g1Cid = g1Resolved?.cid || (document.getElementById('qjG1Cid')?.value || '').trim().toUpperCase() || upCid;
     const initT = Math.max(0, Number(document.getElementById('qjTarget')?.value || 0) || 0);
     if (!name || mobile.length !== 10 || !cid) {
       alert('कृपया नाम, 10-अंकीय मोबाइल व Netsurf ID दर्ज करें।');
@@ -2163,7 +2396,7 @@
         mobile,
         place: '',
         sponsorMobile: g1Mob || upMob || myMob,
-        sponsorShareId: getUserShareId(),
+        sponsorShareId: g1Resolved?.share_id || getUserShareId(),
         sponsorProfileId: getUserProfileId()
       });
       const res = await callRpc('fn_register_team_node', {
@@ -2204,12 +2437,22 @@
       if (m) m.style.display = 'none';
       invalidateSnapshotCache(myMob);
       await refreshCloudRadarUI(true);
-      const spillNote = res.spillover_applied ? ` (Auto-Spillover ➔ ${res.placed_under_name || res.placed_under_mobile} के नीचे)` : '';
-      toast(`🎉 ${name} जुड़ गए!${spillNote}`, 'success');
+      openUserJoinWelcomeModal({
+        memberName: prof?.full_name || name,
+        memberMobile: mobile,
+        memberCid: cid,
+        memberShareId: prof?.share_id || '',
+        shareCode: prof?.share_id || g1Resolved?.share_id || getUserShareId() || 'AI000004',
+        uplineName: res.placed_under_name || upCid || upMob,
+        uplineCid: res.placed_under_cid || upCid || upMob,
+        introducerName: g1Resolved?.name || g1Mob,
+        introducerCid: g1Cid || g1Mob,
+        teamSide: side
+      });
     } catch (err) {
       alert('⚠️ ' + err.message);
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = '🚀 टीम नेटवर्क व प्रोफ़ाइल में जोड़ें'; }
+      if (btn) { btn.disabled = false; btn.textContent = '🚀 जोड़ें + WhatsApp स्वागत भेजें'; }
     }
     return false;
   }
@@ -3015,6 +3258,11 @@
   window.AarogyamTeamNetwork = {
     switchEntryPageTab,
     handlePlacementParentChange,
+    handleMemberMobileAutoLookup,
+    refreshUserFormResolvers,
+    autoLookupQuickJoinMobile,
+    resolveQuickJoinIntroducer,
+    openUserJoinWelcomeModal,
     handleTeamLookupInput,
     runUniversalTeamLookup,
     fillLookupRowIntoForm,

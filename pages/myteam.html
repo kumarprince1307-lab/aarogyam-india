@@ -452,123 +452,82 @@
       </form>
       </div>
 
-      <!-- TAB 2: UNIVERSAL TEAM ENTRY & PLACEMENT FORM (MANAS XXXIX) -->
+      <!-- TAB 2: SIMPLE MOBILE-FIRST TEAM ENTRY FORM -->
       <div id="tabPanelTeamEntry" style="display:none;">
-        <div style="background:#eff6ff;border:1.5px solid #3b82f6;border-radius:10px;padding:10px 12px;margin-bottom:12px;">
-          <label style="display:block;font-size:0.84rem;font-weight:900;color:#1e3a8a;margin-bottom:5px;">
-            🔍 पहले से जुड़े साथी को खोजें (नाम / 10-अंकीय मोबाइल / Netsurf ID / Share ID):
-          </label>
-          <input type="text" id="tnSearchInput" class="game-input"
-            placeholder="उदा. 9826012345 या NS12345 या नाम लिखें..."
-            oninput="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.handleTeamLookupInput(this.value)"
-            style="width:100%;margin:0;">
-          <div id="tnLookupResultsBox" style="display:none;margin-top:8px;"></div>
-        </div>
-
         <form id="teamNetworkEntryForm" onsubmit="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.handleTeamNetworkFormSubmit(event)">
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px;">
             <div>
-              <label for="tnMemberName">👤 साथी का पूरा नाम *</label>
+              <label for="tnMemberMobile">📱 मोबाइल नंबर (10 अंक) *</label>
+              <input type="tel" id="tnMemberMobile" class="game-input" placeholder="पहले 10-अंकीय नंबर डालें" maxlength="16" required
+                oninput="window.AarogyamETailer && window.AarogyamETailer.handleMobileInputSanitize(this); window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.handleMemberMobileAutoLookup(this.value);"
+                style="width:100%;margin:0;border-color:#0052cc !important;">
+              <div id="tnMobileLookupBanner" style="font-size:0.74rem;font-weight:800;margin-top:4px;"></div>
+            </div>
+            <div>
+              <label for="tnMemberName">👤 पूरा नाम *</label>
               <input type="text" id="tnMemberName" class="game-input" placeholder="उदा. रमेश पाटीदार" required style="width:100%;margin:0;">
             </div>
             <div>
-              <label for="tnMemberMobile">📱 10-अंकीय मोबाइल नंबर *</label>
-              <input type="tel" id="tnMemberMobile" class="game-input" placeholder="उदा. 9826012345" maxlength="16" required
-                oninput="window.AarogyamETailer && window.AarogyamETailer.handleMobileInputSanitize(this)"
-                style="width:100%;margin:0;">
+              <label for="tnMemberNetsurfId">💼 Netsurf ID *</label>
+              <input type="text" id="tnMemberNetsurfId" class="game-input" placeholder="उदा. PAKU1665" required style="width:100%;margin:0;">
             </div>
             <div>
-              <label for="tnMemberNetsurfId">💼 साथी की Netsurf / कंपनी ID *</label>
-              <input type="text" id="tnMemberNetsurfId" class="game-input" placeholder="अनिवार्य (उदा. 167046)" required style="width:100%;margin:0;">
-            </div>
-            <div>
-              <label for="tnMemberPlace">📍 गाँव / शहर</label>
-              <input type="text" id="tnMemberPlace" class="game-input" placeholder="उदा. इंदौर / सागर" style="width:100%;margin:0;">
+              <label for="tnMemberPlace">📍 पता (शहर / गाँव / पिन कोड)</label>
+              <input type="text" id="tnMemberPlace" class="game-input" placeholder="उदा. सागर, एमपी 470001" style="width:100%;margin:0;">
             </div>
           </div>
 
-          <!-- Placement & Generation Segment -->
+          <!-- Placement Upline + Introducer (G1) + Leg -->
           <div style="background:#f8fafc;border:2px solid #0052cc;border-radius:12px;padding:12px;margin-bottom:12px;">
-            <div style="font-size:0.90rem;font-weight:900;color:#1e3a8a;margin-bottom:10px;">
-              🌳 नेटवर्क प्लेसमेंट व टीम श्रेणी (Power / Working / Generation):
+            <div style="font-size:0.88rem;font-weight:900;color:#1e3a8a;margin-bottom:8px;">
+              🌳 Upline, Introducer (G1) व टीम लेग चुनें:
             </div>
 
-            <div style="margin-bottom:10px;">
-              <label for="tnPlacementParentSelect">👆 किसके नीचे जोड़ना है (Placement Upline):</label>
-              <select id="tnPlacementParentSelect" class="game-input"
-                onchange="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.handlePlacementParentChange(this)"
-                style="width:100%;margin:0;">
-                <option value="">👑 मेरे Direct नीचे</option>
-              </select>
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:8px;">
               <div>
-                <label for="tnUplineMobile">📱 Upline मोबाइल नंबर *</label>
-                <input type="tel" id="tnUplineMobile" class="game-input" required maxlength="10"
-                  oninput="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.checkPlacementSlotPreview()" style="width:100%;margin:0;">
+                <label for="tnUplineQuery">👆 Upline (मोबाइल या Netsurf ID) *</label>
+                <input type="text" id="tnUplineQuery" class="game-input" required placeholder="मोबाइल या Netsurf ID डालें"
+                  oninput="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.refreshUserFormResolvers()" style="width:100%;margin:0;">
+                <div id="tnUplineResolved" style="font-size:0.74rem;font-weight:800;color:#15803d;margin-top:4px;"></div>
               </div>
               <div>
-                <label for="tnUplineNetsurfId">🆔 Upline Netsurf ID *</label>
-                <input type="text" id="tnUplineNetsurfId" class="game-input" placeholder="उदा. 167001" required style="width:100%;margin:0;">
+                <label for="tnIntroducerQuery">🤝 Introducer (Sponsor — G1 में जुड़ेंगे) *</label>
+                <input type="text" id="tnIntroducerQuery" class="game-input" required placeholder="Introducer मोबाइल या Netsurf ID"
+                  oninput="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.refreshUserFormResolvers()" style="width:100%;margin:0;">
+                <div id="tnIntroducerResolved" style="font-size:0.74rem;font-weight:800;color:#15803d;margin-top:4px;"></div>
               </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:8px;">
               <div>
-                <label for="tnTeamSide">⚡ टीम लेग चुनें *</label>
+                <label for="tnTeamSide">⚡ टीम लेग *</label>
                 <select id="tnTeamSide" class="game-input"
                   onchange="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.checkPlacementSlotPreview()" style="width:100%;margin:0;">
-                  <option value="team_1">💪 Team 1 (Power Team)</option>
-                  <option value="team_2">⚡ Team 2 (Working Team)</option>
+                  <option value="team_1">💪 Team 1 (Power)</option>
+                  <option value="team_2">⚡ Team 2 (Weaker / Working)</option>
                 </select>
               </div>
               <div>
-                <label for="tnTeamCategory">🏷️ टीम श्रेणी चुनें *</label>
+                <label for="tnTeamCategory">🏷️ श्रेणी</label>
                 <select id="tnTeamCategory" class="game-input" style="width:100%;margin:0;">
-                  <option value="cabinet">👑 Cabinet (कोर लीडर)</option>
+                  <option value="cabinet">👑 Cabinet (कोर)</option>
                   <option value="normal" selected>🤝 Normal Team</option>
-                  <option value="generation">🌱 Generation Team</option>
+                  <option value="generation">🌱 Generation</option>
                 </select>
               </div>
-            </div>
-
-            <div id="tnSlotPreviewBanner" style="display:none;border:1.5px solid #16a34a;background:#f0fdf4;color:#14532d;border-radius:8px;padding:8px 10px;font-size:0.78rem;font-weight:800;margin-bottom:10px;"></div>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:4px;">
               <div>
-                <label for="tnGen1SponsorMobile">🌱 Generation 1 Sponsor मोबाइल</label>
-                <input type="tel" id="tnGen1SponsorMobile" class="game-input" maxlength="10" placeholder="G1 स्पॉन्सर मोबाइल" style="width:100%;margin:0;">
-              </div>
-              <div>
-                <label for="tnGen1NetsurfId">🆔 G1 Sponsor Netsurf ID</label>
-                <input type="text" id="tnGen1NetsurfId" class="game-input" placeholder="G1 की Netsurf ID" style="width:100%;margin:0;">
+                <label for="tnInitialTarget">🎯 प्रारंभिक टारगेट (₹)</label>
+                <input type="number" id="tnInitialTarget" class="game-input" min="0" step="500" placeholder="0" style="width:100%;margin:0;">
               </div>
             </div>
-            <div style="font-size:0.72rem;color:#1e40af;font-weight:700;margin-bottom:10px;">ℹ️ नियम: G1 स्पॉन्सर केवल आपकी अपलाइन चेन में से हो सकता है (Cross-Line या Downline G1 अनुमत नहीं है)।</div>
 
-            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:0.82rem;font-weight:800;">
-              <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-                <input type="checkbox" id="tnIsCabinetCheck"> 👑 Cabinet में भी शामिल करें
-              </label>
-              <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-                <input type="checkbox" id="tnIsGenCheck" checked> 🌱 Generation में जोड़ें
-              </label>
-            </div>
-
-            <div>
-              <label for="tnInitialTarget">🎯 प्रारंभिक साइकिल टारगेट (₹ — वैकल्पिक):</label>
-              <input type="number" id="tnInitialTarget" class="game-input" min="0" step="500" placeholder="उदा. 10000" style="width:100%;margin:0;">
-            </div>
+            <div id="tnSlotPreviewBanner" style="display:none;border:1.5px solid #16a34a;background:#f0fdf4;color:#14532d;border-radius:8px;padding:8px 10px;font-size:0.78rem;font-weight:800;"></div>
           </div>
 
           <button type="submit" id="btnSubmitTeamNetwork"
-            style="width:100%;padding:14px;font-size:1.05rem;font-weight:900;background:#0052cc;color:#ffffff;border:none;border-radius:10px;cursor:pointer;box-shadow:0 4px 14px rgba(0,82,204,0.35);">
-            🚀 टीम नेटवर्क व प्रोफ़ाइल में जोड़ें
+            style="width:100%;padding:14px;font-size:1.04rem;font-weight:900;background:#0052cc;color:#ffffff;border:none;border-radius:10px;cursor:pointer;box-shadow:0 4px 14px rgba(0,82,204,0.35);">
+            🚀 नेटवर्क में जोड़ें + WhatsApp स्वागत भेजें
           </button>
-          <div style="text-align:center;margin-top:8px;font-size:0.75rem;color:#475569;font-weight:700;">
-            🔒 नया साथी जुड़ते ही उसकी आधिकारिक Profile + Share ID बनेगी और रेफरल में भी जुड़ेगी। पहले से जुड़ा नेटवर्क नहीं बदलेगा।
-          </div>
         </form>
       </div>
     </section>
@@ -1258,7 +1217,7 @@
   <script src="/js/universal-nav-drawer.js?v=20261203_v706_drawer_backup"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
   <script src="/js/smart-etailer-engine.js?v=20261215_v103"></script>
-  <script src="/js/team-network-engine.js?v=20261215_v9"></script>
+  <script src="/js/team-network-engine.js?v=20261216_v10"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Unified Call Remark & Reminder Modal (High-Contrast Bold Black UI) -->
