@@ -364,7 +364,7 @@
   }
 
   function getSnapshotCacheKey(mob, cycleKey) {
-    return `AI_NET_SNAP_${mob}_${cycleKey}`;
+    return `AI_NET_SNAP_watch_targets_v2_${mob}_${cycleKey}`;
   }
 
   function invalidateSnapshotCache(mob) {
@@ -2271,7 +2271,7 @@
     fyRows.forEach(r => byKey.set(String(r.cycle_key || ''), r));
     const curCycleMeta = getActiveCycleMeta();
     const curCycleKey = curCycleMeta.cycleKey;
-    if (snap.self_target && curCycleKey && !byKey.has(curCycleKey)) {
+    if (snap.self_target && curCycleKey) {
       byKey.set(curCycleKey, snap.self_target);
     }
 
@@ -2288,8 +2288,8 @@
     ].slice(0, curQIdx + 1); // Hide future quarters completely
 
     // Current Active Cycle card ONLY (always visible cleanly without clutter)
-    const curRow = byKey.get(curCycleKey) || snap.self_target || {};
-    const curTgtW = (Number(curRow.self_target) || 0) + (Number(curRow.consumer_target) || 0) + (Number(curRow.team2_target) || 0);
+    const curRow = snap.self_target || byKey.get(curCycleKey) || {};
+    const curTgtW = getWatchTargetAmount(curRow);
     const curSum = calcCyclePayoutSummary(curRow);
     const curT1A = curSum.powerNew;
     const curT2A = curSum.working;
