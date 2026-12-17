@@ -52,16 +52,42 @@
   let acQueueCustomNote = '';
   const consumerVaultCacheByMob = new Map(); // Zero-egress session cache per user for Consumer List
 
-  function getWorkingTargetAmount(row) {
+  function getOwnTargetAmount(row) {
     return (Number(row?.self_target) || 0)
-      + (Number(row?.consumer_target) || 0)
-      + (Number(row?.team2_target) || 0);
+      + (Number(row?.consumer_target) || 0);
+  }
+
+  function getWorkingTargetAmount(row) {
+    return getOwnTargetAmount(row) + (Number(row?.team2_target) || 0);
+  }
+
+  function getOwnAchievementAmount(row) {
+    return (Number(row?.self_achieved) || 0)
+      + (Number(row?.consumer_achieved) || 0);
   }
 
   function getWorkingAchievementAmount(row) {
     return (Number(row?.self_achieved) || 0)
       + (Number(row?.consumer_achieved) || 0)
       + (Number(row?.team2_achieved) || 0);
+  }
+
+  function getBranchTargetAmount(row) {
+    return row?._subtree_target !== undefined
+      ? (Number(row._subtree_target) || 0)
+      : getWorkingTargetAmount(row);
+  }
+
+  function getBranchWatchTargetAmount(row) {
+    return row?._subtree_watch_target !== undefined
+      ? (Number(row._subtree_watch_target) || 0)
+      : getWatchTargetAmount(row);
+  }
+
+  function getBranchAchievementAmount(row) {
+    return row?._subtree_achievement !== undefined
+      ? (Number(row._subtree_achievement) || 0)
+      : getWorkingAchievementAmount(row);
   }
 
   function getWatchTargetAmount(row) {
@@ -94,8 +120,8 @@
     orderedRows.forEach(row => {
       const depth = Number(row._depth) || 0;
       const parent = byMobile.get(cleanMob10(row.upline_mobile));
-      row._watch_path = row.team_side === 'team_2'
-        && (depth === 1 || (depth > 1 && Boolean(parent && parent._watch_path)));
+      row._watch_path = row._root_side === 'team_2'
+        || (depth === 1 ? row.team_side === 'team_2' : Boolean(parent && parent._watch_path));
       const mobile = cleanMob10(row.member_mobile);
       if (mobile) byMobile.set(mobile, row);
     });
@@ -105,7 +131,6 @@
   function recalculateWorkingNetworkRollups(rows) {
     const normalizedRows = (rows || []).map(normalizeWorkingRollup);
     markWorkingWatchPath(normalizedRows);
-    if (normalizedRows.length >= 500) return normalizedRows;
 
     const childrenByUpline = new Map();
     normalizedRows.forEach(row => {
@@ -120,11 +145,20 @@
       const children = childrenByUpline.get(cleanMob10(row.member_mobile)) || [];
       const team1 = children.filter(child => child.team_side !== 'team_2');
       const team2 = children.filter(child => child.team_side === 'team_2');
-      row.team1_target = team1.reduce((sum, child) => sum + getWorkingTargetAmount(child), 0);
-      row.team2_target = team2.reduce((sum, child) => sum + getWorkingTargetAmount(child), 0);
-      row.team2_watch_target = team2.reduce((sum, child) => sum + getWatchTargetAmount(child), 0);
-      row.team1_achieved = team1.reduce((sum, child) => sum + getWorkingAchievementAmount(child), 0);
-      row.team2_achieved = team2.reduce((sum, child) => sum + getWorkingAchievementAmount(child), 0);
+      row._subtree_target = getOwnTargetAmount(row)
+        + children.reduce((sum, child) => sum + (Number(child._subtree_target) || 0), 0);
+      row._subtree_watch_target = Math.max(
+        getOwnTargetAmount(row)
+          + children.reduce((sum, child) => sum + (Number(child._subtree_watch_target) || 0), 0),
+        Number(row.assigned_by_upline_target) || 0
+      );
+      row._subtree_achievement = getOwnAchievementAmount(row)
+        + children.reduce((sum, child) => sum + (Number(child._subtree_achievement) || 0), 0);
+      row.team1_target = team1.reduce((sum, child) => sum + (Number(child._subtree_target) || 0), 0);
+      row.team2_target = team2.reduce((sum, child) => sum + (Number(child._subtree_target) || 0), 0);
+      row.team2_watch_target = team2.reduce((sum, child) => sum + (Number(child._subtree_watch_target) || 0), 0);
+      row.team1_achieved = team1.reduce((sum, child) => sum + (Number(child._subtree_achievement) || 0), 0);
+      row.team2_achieved = team2.reduce((sum, child) => sum + (Number(child._subtree_achievement) || 0), 0);
       row.downline_target_sum = row.team2_target;
       row.team_achieved_sum = row.team2_achieved;
       row.effective_total_target = getWorkingTargetAmount(row);
@@ -144,11 +178,11 @@
     const team1 = directChildren.filter(child => child.team_side !== 'team_2');
     const team2 = directChildren.filter(child => child.team_side === 'team_2');
     const selfTarget = normalizeWorkingRollup(latestSnapshot.self_target);
-    selfTarget.team1_target = team1.reduce((sum, child) => sum + getWorkingTargetAmount(child), 0);
-    selfTarget.team2_target = team2.reduce((sum, child) => sum + getWorkingTargetAmount(child), 0);
-    selfTarget.team2_watch_target = team2.reduce((sum, child) => sum + getWatchTargetAmount(child), 0);
-    selfTarget.team1_achieved = team1.reduce((sum, child) => sum + getWorkingAchievementAmount(child), 0);
-    selfTarget.team2_achieved = team2.reduce((sum, child) => sum + getWorkingAchievementAmount(child), 0);
+    selfTarget.team1_target = team1.reduce((sum, child) => sum + (Number(child._subtree_target) || 0), 0);
+    selfTarget.team2_target = team2.reduce((sum, child) => sum + (Number(child._subtree_target) || 0), 0);
+    selfTarget.team2_watch_target = team2.reduce((sum, child) => sum + (Number(child._subtree_watch_target) || 0), 0);
+    selfTarget.team1_achieved = team1.reduce((sum, child) => sum + (Number(child._subtree_achievement) || 0), 0);
+    selfTarget.team2_achieved = team2.reduce((sum, child) => sum + (Number(child._subtree_achievement) || 0), 0);
     selfTarget.downline_target_sum = selfTarget.team2_target;
     selfTarget.team_achieved_sum = selfTarget.team2_achieved;
     selfTarget.effective_total_target = getWorkingTargetAmount(selfTarget);
@@ -2525,7 +2559,7 @@
         </div>
         ${list.length === 0 ? `<div style="font-size:0.75rem;color:#64748b;background:#fff;padding:10px;border-radius:7px;text-align:center;">इस लेग में अभी कोई नहीं जुड़ा</div>` : list.map(c => {
           const tt = getWorkingTargetAmount(c);
-          const ta = getWorkingAchievementAmount(c);
+          const ta = getBranchAchievementAmount(c);
           const dl = Number(c.direct_children_count) || 0;
           return `
             <div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:6px;">
@@ -4434,12 +4468,12 @@
       bodyEl.innerHTML = rows.length === 0
         ? '<div style="padding:14px;text-align:center;color:#64748b;">इस लेग में अभी कोई साथी नहीं है।</div>'
         : rows.map(c => {
-            const actualTarget = getWorkingTargetAmount(c);
+            const actualTarget = getBranchTargetAmount(c);
             const proposedTarget = Number(c.assigned_by_upline_target) || 0;
             const watchEligible = c._watch_path === true;
-            const tt = isTeam2WatchList && watchEligible ? getWatchTargetAmount(c) : actualTarget;
+            const tt = isTeam2WatchList && watchEligible ? getBranchWatchTargetAmount(c) : actualTarget;
             const targetLabel = isTeam2WatchList
-              ? (watchEligible ? '🔍 Watch branch' : '⛔ Watch में बाहर')
+              ? (watchEligible ? '🔍 Working branch' : '⛔ Power branch')
               : '🎯';
             const ta = getWorkingAchievementAmount(c);
             const lvl = c._depth || 1;
@@ -4466,7 +4500,7 @@
           <strong id="tnSideModalTitleCount" style="font-size:1rem;">${title} (${directSide.length})</strong>
           <button type="button" onclick="document.getElementById('tnListModal').style.display='none'" style="background:#dc2626;color:#fff;border:none;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
         </div>
-        ${isTeam2WatchList ? `<div id="tnSideModalWatchNote" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;padding:8px 10px;margin-bottom:9px;font-size:0.75rem;color:#1e3a8a;font-weight:800;">मुख्य Watch: ₹${rootWatchTarget.toLocaleString('hi-IN')} • लगातार Team 2 path ही शामिल है; बीच में Team 1/Power आने पर वह branch ऊपर नहीं जुड़ती। हर row branch total है—nested rows को जोड़ने से double-count होगा।</div>` : ''}
+        ${isTeam2WatchList ? `<div id="tnSideModalWatchNote" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;padding:8px 10px;margin-bottom:9px;font-size:0.75rem;color:#1e3a8a;font-weight:800;">मुख्य Watch: ₹${rootWatchTarget.toLocaleString('hi-IN')} • आपकी direct Team 2 branch के सभी नीचे के सदस्य शामिल हैं; हर सदस्य की अपनी Team 1/Team 2 गणना उसके upline के हिसाब से अलग रहती है। हर row cumulative branch total है—nested rows जोड़ने से double-count होगा।</div>` : ''}
         <input type="text" placeholder="🔍 नाम या Netsurf ID खोजें..." oninput="window.AarogyamTeamNetwork.filterSideModalList(this.value)"
           style="width:100%;padding:8px 10px;border:1.5px solid #94a3b8;border-radius:8px;margin-bottom:10px;box-sizing:border-box;">
         <div id="tnSideModalBody"></div>
@@ -4485,9 +4519,10 @@
         || 0;
       const watchNote = document.getElementById('tnSideModalWatchNote');
       if (watchNote) {
-        watchNote.textContent = `मुख्य Watch: ₹${currentWatchTarget.toLocaleString('hi-IN')} • हर row अपने branch का cumulative Watch है; nested rows को जोड़ने से double-count होगा। Team 1 Power इसमें शामिल नहीं है।`;
+        watchNote.textContent = `मुख्य Watch: ₹${currentWatchTarget.toLocaleString('hi-IN')} • आपकी direct Team 2 branch के सभी नीचे के सदस्य शामिल हैं; हर सदस्य की अपनी Team 1/Team 2 गणना उसके upline के हिसाब से अलग रहती है। हर row cumulative branch total है—nested rows जोड़ने से double-count होगा।`;
       }
-      rows.sort((a, b) => (a._depth - b._depth) || (getWatchTargetAmount(b) - getWatchTargetAmount(a)));
+      rows.sort((a, b) => (a._depth - b._depth)
+        || (getBranchWatchTargetAmount(b) - getBranchWatchTargetAmount(a)));
       markWorkingWatchPath(rows);
       renderRowsIntoModal(rows);
     } catch (err) {
@@ -4643,7 +4678,7 @@
         team_side: r.team_side === 'team_2' ? 'team_2' : 'team_1',
         root_side: r._root_side === 'team_2' ? 'team_2' : 'team_1',
         watch_eligible: Boolean(r._watch_path),
-        watch_target_amount: getWatchTargetAmount(r),
+        watch_target_amount: getBranchWatchTargetAmount(r),
         depth: Number(r._depth) || 1,
         is_cabinet: Boolean(r.is_cabinet),
         is_frozen: Boolean(r.is_frozen),

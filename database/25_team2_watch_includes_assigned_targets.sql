@@ -3,6 +3,7 @@
 -- Aarogyam India
 -- Run in Supabase SQL Editor (Idempotent)
 -- Run after Migration 24. If Migration 24 is rerun later, rerun this migration.
+-- Run Migration 26 afterward to apply relative-leg subtree rollups.
 -- ============================================================================
 
 ALTER TABLE public.team_cycle_targets
