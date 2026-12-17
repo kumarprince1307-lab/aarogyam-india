@@ -4986,19 +4986,25 @@ ${link}
       const mMob = sanitize10DigitMobile(c.member_mobile);
       const tAmt = getNetworkMemberWorkingTarget(c);
       const pAmt = Number(c.assigned_by_upline_target) || 0;
-      const displayT = tAmt > 0 ? tAmt : pAmt;
+      const displayT = Math.max(tAmt, pAmt);
       const aAmt = getNetworkMemberWorkingAchievement(c);
-      const legSide = c._root_side || (c.team_side === 'team_2' ? 'team_2' : 'team_1');
+      const watchEligible = c._watch_path === true;
+      const network = window.AarogyamTeamNetwork;
+      const watchTarget = network && typeof network.getWatchTargetAmount === 'function'
+        ? network.getWatchTargetAmount(c)
+        : Math.max(tAmt, pAmt);
       if (mMob.length === 10 && (displayT > 0 || aAmt > 0)) {
         byMob.set(mMob, {
           id: 'net_' + mMob,
           name: c.member_name || mMob,
           mobile: mMob,
           place: (c.company_distributor_id ? c.company_distributor_id + ' • ' : '') + (c._depth ? 'L' + c._depth : ''),
-          need: legSide === 'team_2' ? '⚡ Team 2 (Working / Watch में)' : '💪 Team 1 (Power / Watch से अलग)',
+          need: watchEligible ? '⚡ Team 2 (Working / Watch में)' : '💪 Power path (Watch से अलग)',
           type: 'team',
           is_network_member: true,
-          root_side: legSide,
+          root_side: c._root_side || (c.team_side === 'team_2' ? 'team_2' : 'team_1'),
+          watch_eligible: watchEligible,
+          watch_target_amount: watchTarget,
           target_amount: tAmt,
           proposed_target: pAmt,
           achieved_amount: aAmt,
@@ -5013,16 +5019,19 @@ ${link}
       const nT = Number(n.target_amount) || 0;
       const nP = Number(n.proposed_target) || 0;
       const nA = Number(n.achieved_amount) || 0;
+      const watchEligible = n.watch_eligible === true;
       if (mMob.length === 10 && !byMob.has(mMob) && (nT > 0 || nP > 0 || nA > 0)) {
         byMob.set(mMob, {
           id: 'net_' + mMob,
           name: n.name || mMob,
           mobile: mMob,
           place: (n.cid ? n.cid + ' • ' : '') + (n.depth ? 'L' + n.depth : ''),
-          need: n.root_side === 'team_2' ? '⚡ Team 2 (Working / Watch में)' : '💪 Team 1 (Power / Watch से अलग)',
+          need: watchEligible ? '⚡ Team 2 (Working / Watch में)' : '💪 Power path (Watch से अलग)',
           type: 'team',
           is_network_member: true,
           root_side: n.root_side === 'team_2' ? 'team_2' : 'team_1',
+          watch_eligible: watchEligible,
+          watch_target_amount: Number(n.watch_target_amount) || 0,
           target_amount: nT,
           proposed_target: nP,
           achieved_amount: nA,
@@ -5102,6 +5111,8 @@ ${link}
       const lastLog = logs.length > 0 ? logs[0] : null;
       const cleanNeed = e.is_network_member ? (e.need || '') : formatNeedBadge(e.need);
       const targetAmt = Number(e.target_amount) || 0;
+      const proposedTarget = Number(e.proposed_target) || 0;
+      const watchTargetAmt = Number(e.watch_target_amount) || 0;
       const achievedAmt = Number(e.achieved_amount) || 0;
       const remainingAmt = Math.max(0, targetAmt - achievedAmt);
       const pct = targetAmt > 0 ? Math.min(999, Math.round((achievedAmt / targetAmt) * 100)) : 0;
@@ -5142,6 +5153,10 @@ ${link}
             </div>
             <span style="color:#475569; font-weight:700; font-size:0.72rem;">📅 ${periodLabel}</span>
           </div>
+          ${e.is_network_member && proposedTarget > 0 ? `<div style="font-size:0.72rem;color:#b45309;font-weight:800;margin:-3px 0 8px;">📩 प्रस्तावित लक्ष्य: ₹${proposedTarget.toLocaleString('hi-IN')}</div>` : ''}
+          ${e.is_network_member && e.watch_eligible
+            ? `<div style="font-size:0.72rem;color:#1d4ed8;font-weight:800;margin:-3px 0 8px;">🔍 Team 2 Watch branch total: ₹${watchTargetAmt.toLocaleString('hi-IN')} (nested rows जोड़ें नहीं)</div>`
+            : e.is_network_member ? `<div style="font-size:0.72rem;color:#92400e;font-weight:800;margin:-3px 0 8px;">💪 Team 1/Power path — इस branch का target Watch में नहीं जुड़ता</div>` : ''}
 
           ${lastLog ? `
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #0052cc; border-radius:6px; padding:6px 10px; margin-bottom:10px; font-size:0.78rem; color:#334155; line-height:1.35;">

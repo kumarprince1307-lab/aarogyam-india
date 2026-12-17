@@ -88,8 +88,23 @@
     return normalized;
   }
 
+  function markWorkingWatchPath(rows) {
+    const orderedRows = (rows || []).slice().sort((a, b) => (Number(a._depth) || 0) - (Number(b._depth) || 0));
+    const byMobile = new Map();
+    orderedRows.forEach(row => {
+      const depth = Number(row._depth) || 0;
+      const parent = byMobile.get(cleanMob10(row.upline_mobile));
+      row._watch_path = row.team_side === 'team_2'
+        && (depth === 1 || (depth > 1 && Boolean(parent && parent._watch_path)));
+      const mobile = cleanMob10(row.member_mobile);
+      if (mobile) byMobile.set(mobile, row);
+    });
+    return rows;
+  }
+
   function recalculateWorkingNetworkRollups(rows) {
     const normalizedRows = (rows || []).map(normalizeWorkingRollup);
+    markWorkingWatchPath(normalizedRows);
     if (normalizedRows.length >= 500) return normalizedRows;
 
     const childrenByUpline = new Map();
@@ -4397,7 +4412,7 @@
     if (!latestSnapshot) return;
     const directSide = (latestSnapshot.direct_children || [])
       .filter(c => c.team_side === side)
-      .map(c => Object.assign({}, c, allDescendantsTargetsMap.get(cleanMob10(c.member_mobile)) || {}));
+      .map(c => Object.assign({ _depth: 1, _watch_path: c.team_side === 'team_2' }, c, allDescendantsTargetsMap.get(cleanMob10(c.member_mobile)) || {}));
     const isTeam2WatchList = side === 'team_2' && mode === 'target';
     const rootWatchTarget = Number(latestSnapshot.self_target?.team2_watch_target)
       || Number(latestSnapshot.self_target?.team2_target)
@@ -4421,8 +4436,7 @@
         : rows.map(c => {
             const actualTarget = getWorkingTargetAmount(c);
             const proposedTarget = Number(c.assigned_by_upline_target) || 0;
-            const watchEligible = c._watch_path === true
-              || (Number(c._depth) === 1 && c.team_side === 'team_2');
+            const watchEligible = c._watch_path === true;
             const tt = isTeam2WatchList && watchEligible ? getWatchTargetAmount(c) : actualTarget;
             const targetLabel = isTeam2WatchList
               ? (watchEligible ? '🔍 Watch branch' : '⛔ Watch में बाहर')
@@ -4459,7 +4473,7 @@
       </div>
     `;
     modal.style.display = 'flex';
-    renderRowsIntoModal(directSide.map(c => Object.assign({ _depth: 1, _watch_path: c.team_side === 'team_2' }, c)));
+    renderRowsIntoModal(directSide);
 
     // Load the same proposed-inclusive recursive totals used by the main Watch.
     try {
@@ -4474,14 +4488,7 @@
         watchNote.textContent = `मुख्य Watch: ₹${currentWatchTarget.toLocaleString('hi-IN')} • हर row अपने branch का cumulative Watch है; nested rows को जोड़ने से double-count होगा। Team 1 Power इसमें शामिल नहीं है।`;
       }
       rows.sort((a, b) => (a._depth - b._depth) || (getWatchTargetAmount(b) - getWatchTargetAmount(a)));
-      const byMobile = new Map();
-      rows.forEach(row => {
-        const depth = Number(row._depth) || 1;
-        const parent = byMobile.get(cleanMob10(row.upline_mobile));
-        row._watch_path = row.team_side === 'team_2'
-          && (depth === 1 || Boolean(parent && parent._watch_path));
-        byMobile.set(cleanMob10(row.member_mobile), row);
-      });
+      markWorkingWatchPath(rows);
       renderRowsIntoModal(rows);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
@@ -4635,6 +4642,8 @@
         is_g1: g1Set.has(mMob) || cleanMob10(r.gen1_sponsor_mobile) === myMob,
         team_side: r.team_side === 'team_2' ? 'team_2' : 'team_1',
         root_side: r._root_side === 'team_2' ? 'team_2' : 'team_1',
+        watch_eligible: Boolean(r._watch_path),
+        watch_target_amount: getWatchTargetAmount(r),
         depth: Number(r._depth) || 1,
         is_cabinet: Boolean(r.is_cabinet),
         is_frozen: Boolean(r.is_frozen),
@@ -4905,7 +4914,10 @@
       const prev = byMob.get(m) || {};
       byMob.set(m, Object.assign({}, prev, obj, extraSide ? { _root_side: obj._root_side || extraSide } : {}));
     };
-    (latestSnapshot?.direct_children || []).forEach(c => put(c, c.team_side === 'team_2' ? 'team_2' : 'team_1'));
+    (latestSnapshot?.direct_children || []).forEach(c => {
+      const directChild = Object.assign({}, c, { _watch_path: c.team_side === 'team_2' });
+      put(directChild, c.team_side === 'team_2' ? 'team_2' : 'team_1');
+    });
     for (const arr of treeCacheByParent.values()) {
       (Array.isArray(arr) ? arr : []).forEach(x => put(x));
     }
