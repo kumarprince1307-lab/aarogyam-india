@@ -272,6 +272,7 @@ export async function initTeamNetwork() {
         </div>
 
         <div id="admRestructureBody" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid #334155;">
+          <div id="admInsFlowPreview" style="background:#0f172a;border:1.5px solid #8b5cf6;border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;font-size:0.78rem;font-weight:800;color:#e2e8f0;"></div>
           <form id="admInsertBetweenForm">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;">
               <div>
@@ -279,18 +280,18 @@ export async function initTeamNetwork() {
                 <select id="admInsParentSelect" required style="width:100%;background:#1e293b;border:1.5px solid #6d28d9;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;"></select>
               </div>
               <div>
-                <label style="display:block;font-size:0.76rem;color:#cbd5e1;font-weight:800;margin-bottom:4px;">2️⃣ मौजूदा Child (जिसके ऊपर बीच में डालना है) *</label>
+                <label style="display:block;font-size:0.76rem;color:#cbd5e1;font-weight:800;margin-bottom:4px;">2️⃣ मौजूदा Child (जिसके ठीक ऊपर डालना है) *</label>
                 <select id="admInsChildSelect" required style="width:100%;background:#1e293b;border:1.5px solid #6d28d9;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;"></select>
               </div>
               <div>
-                <label style="display:block;font-size:0.76rem;color:#cbd5e1;font-weight:800;margin-bottom:4px;">3️⃣ बीच वाली ID चुनें (या नीचे नई भरें)</label>
+                <label style="display:block;font-size:0.76rem;color:#cbd5e1;font-weight:800;margin-bottom:4px;">3️⃣ बीच वाली (Middle) ID — मौजूदा चुनें या नीचे नई भरें</label>
                 <select id="admInsExistingMiddleSelect" style="width:100%;background:#1e293b;border:1.5px solid #38bdf8;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;">
                   <option value="">➕ बिल्कुल नई Middle ID नीचे टाइप करें</option>
                 </select>
               </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:6px;">
               <div>
                 <label style="display:block;font-size:0.74rem;color:#94a3b8;font-weight:800;margin-bottom:4px;">Middle नाम *</label>
                 <input type="text" id="admInsMidName" required placeholder="बीच वाली ID का नाम" style="width:100%;background:#1e293b;border:1px solid #475569;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;">
@@ -298,6 +299,7 @@ export async function initTeamNetwork() {
               <div>
                 <label style="display:block;font-size:0.74rem;color:#94a3b8;font-weight:800;margin-bottom:4px;">Middle मोबाइल (10 अंक) *</label>
                 <input type="tel" id="admInsMidMobile" required maxlength="10" placeholder="98260xxxxx" style="width:100%;background:#1e293b;border:1px solid #475569;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;">
+                <div id="admInsMidLookupHint" style="font-size:0.68rem;color:#93c5fd;margin-top:3px;"></div>
               </div>
               <div>
                 <label style="display:block;font-size:0.74rem;color:#94a3b8;font-weight:800;margin-bottom:4px;">Middle Netsurf ID *</label>
@@ -613,6 +615,34 @@ export async function initTeamNetwork() {
     return '⚠️ त्रुटि: ' + msg;
   }
 
+  function updateInsertBetweenFlowPreview() {
+    const box = document.getElementById('admInsFlowPreview');
+    if (!box) return;
+    const pMob = cleanMob10(document.getElementById('admInsParentSelect')?.value);
+    const cMob = cleanMob10(document.getElementById('admInsChildSelect')?.value);
+    const mName = (document.getElementById('admInsMidName')?.value || '').trim();
+    const mCid = (document.getElementById('admInsMidCid')?.value || '').trim().toUpperCase();
+    const mMob = cleanMob10(document.getElementById('admInsMidMobile')?.value);
+    const leg = document.getElementById('admInsChildLegSelect')?.value === 'team_2' ? '⚡ T2' : '💪 T1';
+    const nodes = cachedState?.nodes || [];
+    const pNode = nodes.find(x => x.member_mobile === pMob);
+    const cNode = nodes.find(x => x.member_mobile === cMob);
+
+    const pLbl = pNode ? `${escHtml(pNode.member_name)} (${escHtml(pNode.company_distributor_id || pNode.member_mobile)})` : '1️⃣ Parent चुनें';
+    const mLbl = (mName || mCid || mMob)
+      ? `${escHtml(mName || 'Middle ID')} (${escHtml(mCid || mMob)})`
+      : '🆕 3️⃣ बीच वाली (Middle) ID';
+    const cLbl = cNode ? `${escHtml(cNode.member_name)} (${escHtml(cNode.company_distributor_id || cNode.member_mobile)})` : '2️⃣ Child चुनें';
+
+    box.innerHTML = `
+      <span style="background:#1e293b;border:1px solid #475569;padding:4px 9px;border-radius:7px;color:#fde047;">👆 ${pLbl}</span>
+      <span style="color:#a78bfa;">➔</span>
+      <span style="background:#4c1d95;border:1.5px solid #c4b5fd;padding:4px 9px;border-radius:7px;color:#fff;">🪜 ${mLbl}</span>
+      <span style="color:#a78bfa;">—(${leg})➔</span>
+      <span style="background:#1e293b;border:1px solid #475569;padding:4px 9px;border-radius:7px;color:#4ade80;">👇 ${cLbl} + पूरी टीम</span>
+    `;
+  }
+
   function refreshRestructureDropdowns(nodes) {
     const pSel = document.getElementById('admInsParentSelect');
     const cSel = document.getElementById('admInsChildSelect');
@@ -620,9 +650,10 @@ export async function initTeamNetwork() {
     if (!pSel || !cSel || !mSel || !Array.isArray(nodes)) return;
 
     const prevParent = pSel.value;
+    const prevChild = cSel.value;
     const parentsWithKids = nodes.filter(n => nodes.some(k => k.upline_mobile === n.member_mobile));
     pSel.innerHTML = parentsWithKids.length
-      ? parentsWithKids.map(n => `<option value="${escHtml(n.member_mobile)}">${escHtml(n.member_name)} (${escHtml(n.company_distributor_id || n.member_mobile)})</option>`).join('')
+      ? parentsWithKids.map(n => `<option value="${escHtml(n.member_mobile)}">${escHtml(n.member_name)} (${escHtml(n.company_distributor_id || n.member_mobile)} • ${escHtml(n.member_mobile)})</option>`).join('')
       : `<option value="">पहले कम-से-कम 1 डाउनलाइन जोड़ें</option>`;
     if (prevParent && parentsWithKids.some(x => x.member_mobile === prevParent)) {
       pSel.value = prevParent;
@@ -632,11 +663,16 @@ export async function initTeamNetwork() {
       const pm = pSel.value;
       const kids = nodes.filter(k => k.upline_mobile === pm);
       cSel.innerHTML = kids.length
-        ? kids.map(k => `<option value="${escHtml(k.member_mobile)}">${k.team_side === 'team_2' ? '⚡ Team 2' : '💪 Team 1'}: ${escHtml(k.member_name)} (${escHtml(k.company_distributor_id || k.member_mobile)})</option>`).join('')
+        ? kids.map(k => `<option value="${escHtml(k.member_mobile)}">${k.team_side === 'team_2' ? '⚡ Team 2' : '💪 Team 1'}: ${escHtml(k.member_name)} (${escHtml(k.company_distributor_id || k.member_mobile)} • ${escHtml(k.member_mobile)})</option>`).join('')
         : `<option value="">कोई डायरेक्ट Child नहीं</option>`;
+      if (prevChild && kids.some(x => x.member_mobile === prevChild)) {
+        cSel.value = prevChild;
+      }
+      updateInsertBetweenFlowPreview();
     };
     updateChildren();
     pSel.onchange = updateChildren;
+    cSel.onchange = updateInsertBetweenFlowPreview;
 
     const prevMid = mSel.value;
     mSel.innerHTML = `<option value="">➕ बिल्कुल नई Middle ID नीचे टाइप करें</option>` +
@@ -645,6 +681,7 @@ export async function initTeamNetwork() {
         .map(n => `<option value="${escHtml(n.member_mobile)}">${escHtml(n.member_name)} (${escHtml(n.company_distributor_id || n.member_mobile)} • ${escHtml(n.member_mobile)})</option>`)
         .join('');
     if (prevMid) mSel.value = prevMid;
+    updateInsertBetweenFlowPreview();
   }
 
   function openAdminEditModal(node, targetRow) {
@@ -658,6 +695,30 @@ export async function initTeamNetwork() {
         <strong style="font-size:1.02rem;">⚙️ Admin Edit: ${escHtml(node.member_name)} (${escHtml(node.member_mobile)})</strong>
         <button type="button" id="btnCloseAdmModal" style="background:#dc2626;color:#fff;border:none;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
       </div>
+      <div style="background:#1e293b;padding:12px;border-radius:10px;margin-bottom:12px;border:1.5px solid #0284c7;">
+        <div style="font-weight:900;color:#7dd3fc;margin-bottom:4px;">0️⃣ सदस्य की मुख्य प्रोफ़ाइल, मोबाइल नंबर व ID बदलें (पूरी टीम में स्वतः अपडेट)</div>
+        <div style="font-size:0.70rem;color:#94a3b8;margin-bottom:8px;">मोबाइल नंबर बदलने पर नीचे की पूरी टीम के Upline, G1 Sponsor, Targets, KhataBook, Diary व Profile सब एक क्लिक में अपडेट होंगे।</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <label style="font-size:0.72rem;color:#cbd5e1;">पूरा नाम:</label>
+            <input type="text" id="admEditIdentityName" value="${escHtml(node.member_name)}" style="width:100%;background:#0f172a;border:1px solid #475569;color:#fff;padding:7px;border-radius:6px;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;color:#fbbf24;font-weight:800;">नया मोबाइल (10 अंक):</label>
+            <input type="tel" id="admEditIdentityMobile" maxlength="10" value="${escHtml(node.member_mobile)}" style="width:100%;background:#0f172a;border:1.5px solid #f59e0b;color:#fde047;font-weight:800;padding:7px;border-radius:6px;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;color:#cbd5e1;">Netsurf ID:</label>
+            <input type="text" id="admEditIdentityCid" value="${escHtml(node.company_distributor_id)}" style="width:100%;background:#0f172a;border:1px solid #475569;color:#fff;padding:7px;border-radius:6px;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;color:#cbd5e1;">Share ID (वैकल्पिक):</label>
+            <input type="text" id="admEditIdentityShareId" value="${escHtml(node.member_share_id || '')}" placeholder="उदा. AI000004" style="width:100%;background:#0f172a;border:1px solid #475569;color:#fff;padding:7px;border-radius:6px;box-sizing:border-box;">
+          </div>
+        </div>
+        <button type="button" id="btnSaveAdmIdentity" style="width:100%;background:#0284c7;color:#fff;border:none;padding:9px;border-radius:7px;font-weight:900;cursor:pointer;">🆔 मोबाइल व प्रोफ़ाइल विवरण पूरी टीम में अपडेट करें</button>
+      </div>
+
       <div style="background:#1e293b;padding:12px;border-radius:10px;margin-bottom:12px;">
         <div style="font-weight:900;color:#38bdf8;margin-bottom:8px;">1️⃣ प्लेसमेंट व स्पॉन्सर बदलें (Cascade Reassign)</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
@@ -685,7 +746,12 @@ export async function initTeamNetwork() {
           <input type="checkbox" id="admEditAllowSwap">
           <span>🔄 यदि नई लेग पर पहले से कोई हो तो दोनों को आपस में Swap करें</span>
         </label>
-        <button type="button" id="btnSaveAdmReassign" style="width:100%;background:#2563eb;color:#fff;border:none;padding:9px;border-radius:7px;font-weight:900;cursor:pointer;">💾 प्लेसमेंट अपडेट करें</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btnSaveAdmReassign" style="flex:1;background:#2563eb;color:#fff;border:none;padding:9px;border-radius:7px;font-weight:900;cursor:pointer;">💾 प्लेसमेंट अपडेट करें</button>
+          ${!isRootNode && cleanMob10(node.upline_mobile).length === 10
+            ? `<button type="button" id="btnAdmOpenSpliceAbove" style="background:#7c3aed;color:#fff;border:none;padding:9px 11px;border-radius:7px;font-weight:900;cursor:pointer;white-space:nowrap;">🪜 इसके ऊपर बीच में ID जोड़ें</button>`
+            : ''}
+        </div>
       </div>
 
       <div style="background:#1e293b;padding:12px;border-radius:10px;margin-bottom:12px;">
@@ -724,6 +790,61 @@ export async function initTeamNetwork() {
     `;
     modal.style.display = 'flex';
     document.getElementById('btnCloseAdmModal')?.addEventListener('click', () => { modal.style.display = 'none'; });
+
+    document.getElementById('btnSaveAdmIdentity')?.addEventListener('click', async () => {
+      const newName = (document.getElementById('admEditIdentityName')?.value || '').trim();
+      const newMob = cleanMob10(document.getElementById('admEditIdentityMobile')?.value);
+      const newCid = (document.getElementById('admEditIdentityCid')?.value || '').trim().toUpperCase();
+      const newSid = (document.getElementById('admEditIdentityShareId')?.value || '').trim().toUpperCase();
+      if (newMob.length !== 10 || !newName) {
+        return alert('कृपया सही नाम और पूरा 10-अंकीय मोबाइल नंबर दर्ज करें।');
+      }
+      if (newMob !== node.member_mobile && !confirm(`क्या आप वाकई "${node.member_name}" का मोबाइल नंबर ${node.member_mobile} से बदलकर ${newMob} करना चाहते हैं?\n\nनीचे की पूरी टीम, G1 स्पॉन्सर, टारगेट और प्रोफ़ाइल एक साथ अपडेट होंगे।`)) {
+        return;
+      }
+      const btn = document.getElementById('btnSaveAdmIdentity');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ पूरी टीम में अपडेट हो रहा है...'; }
+      try {
+        const res = await callRpc('fn_admin_update_member_identity', {
+          p_old_mobile: node.member_mobile,
+          p_new_mobile: newMob,
+          p_new_name: newName,
+          p_new_company_id: newCid,
+          p_new_share_id: newSid,
+          p_admin_mobile: getAdminActorMobile(),
+          p_cycle_key: cachedState?.cycleKey || cycleKey
+        });
+        if (!res || res.ok === false) return alert('⚠️ ' + (res?.message || 'अपडेट में त्रुटि'));
+        modal.style.display = 'none';
+        alert(`✅ "${newName}" (${newMob} / ${newCid || '—'}) का विवरण और पूरी टीम चेन सफलतापूर्वक अपडेट हो गई!`);
+        if (admTreeFocusMob === node.member_mobile) admTreeFocusMob = newMob;
+        await refreshFromCloud();
+      } catch (err) {
+        alert(formatRestructureSqlError(err));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🆔 मोबाइल व प्रोफ़ाइल विवरण पूरी टीम में अपडेट करें'; }
+      }
+    });
+
+    document.getElementById('btnAdmOpenSpliceAbove')?.addEventListener('click', () => {
+      const upMob = cleanMob10(node.upline_mobile);
+      const childMob = cleanMob10(node.member_mobile);
+      modal.style.display = 'none';
+      const bodyWrap = document.getElementById('admRestructureBody');
+      const pSel = document.getElementById('admInsParentSelect');
+      const cSel = document.getElementById('admInsChildSelect');
+      if (bodyWrap) bodyWrap.style.display = 'block';
+      if (pSel && Array.from(pSel.options).some(o => o.value === upMob)) {
+        pSel.value = upMob;
+        pSel.dispatchEvent(new Event('change'));
+      }
+      if (cSel && Array.from(cSel.options).some(o => o.value === childMob)) {
+        cSel.value = childMob;
+      }
+      updateInsertBetweenFlowPreview();
+      bodyWrap?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => document.getElementById('admInsMidMobile')?.focus(), 350);
+    });
 
     document.getElementById('btnSaveAdmReassign')?.addEventListener('click', async () => {
       const upVal = cleanMob10(document.getElementById('admEditUplineMob')?.value) || (document.getElementById('admEditUplineMob')?.value || '').trim().toUpperCase();
@@ -839,54 +960,54 @@ export async function initTeamNetwork() {
     const t1Gc = getGc(t1);
     const t2Gc = getGc(t2);
 
-    const card = (n, sideLabel, parentMob, sideKey) => {
+    const card = (n, sideLabel, parentMob, sideKey, isMini = false) => {
       if (!n) {
         return `<div class="admTreeEmptySlot" data-up="${escHtml(parentMob)}" data-side="${sideKey}"
-          style="cursor:pointer;background:#0f172a;border:2px dashed ${sideKey === 'team_2' ? '#38bdf8' : '#f59e0b'};border-radius:10px;padding:10px;text-align:center;">
-          <div style="font-size:0.78rem;font-weight:900;color:${sideKey === 'team_2' ? '#38bdf8' : '#fbbf24'};">➕ ${sideLabel} खाली</div>
-          <div style="font-size:0.68rem;color:#94a3b8;">क्लिक कर यहाँ जोड़ें</div>
+          style="cursor:pointer;background:#0f172a;border:1.5px dashed ${sideKey === 'team_2' ? '#38bdf8' : '#f59e0b'};border-radius:8px;padding:${isMini ? '6px 3px' : '9px 5px'};text-align:center;min-width:0;overflow:hidden;box-sizing:border-box;">
+          <div style="font-size:${isMini ? 'clamp(9px,2.3vw,11px)' : '0.76rem'};font-weight:800;color:${sideKey === 'team_2' ? '#38bdf8' : '#fbbf24'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">➕ ${sideLabel}</div>
+          <div style="font-size:${isMini ? 'clamp(8px,2vw,10px)' : '0.66rem'};color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">जोड़ें</div>
         </div>`;
       }
       const tr = tMap.get(n.member_mobile) || {};
       const totT = Number(tr.effective_total_target) || 0;
       const totA = (Number(tr.self_achieved) || 0) + (Number(tr.consumer_achieved) || 0) + (Number(tr.team_achieved_sum) || 0);
-      return `<div style="background:#1e293b;border:2px solid ${sideKey === 'team_2' ? '#3b82f6' : '#f59e0b'};border-radius:10px;padding:8px;">
-        <div style="font-size:0.70rem;font-weight:900;color:${sideKey === 'team_2' ? '#60a5fa' : '#fbbf24'};">${sideLabel}</div>
-        <div style="font-weight:900;color:#fff;font-size:0.86rem;">${escHtml(n.member_name)}</div>
-        <div style="font-size:0.72rem;color:#93c5fd;">💼 ${escHtml(n.company_distributor_id)} • 📱 ${escHtml(n.member_mobile)}</div>
-        <div style="font-size:0.70rem;color:#cbd5e1;">🤝 G1: ${escHtml(n.gen1_sponsor_netsurf_id || n.gen1_sponsor_mobile)} • 🎯₹${totT.toLocaleString('hi-IN')} 🏆₹${totA.toLocaleString('hi-IN')}</div>
-        <div style="display:flex;gap:5px;margin-top:6px;">
-          <button type="button" class="admTreeNodeDrill" data-mob="${escHtml(n.member_mobile)}" style="flex:1;background:#0284c7;color:#fff;border:none;padding:4px 6px;border-radius:6px;font-size:0.70rem;font-weight:900;cursor:pointer;">🔍 Tree</button>
-          <button type="button" class="admTreeNodeEdit" data-mob="${escHtml(n.member_mobile)}" style="background:#2563eb;color:#fff;border:none;padding:4px 8px;border-radius:6px;font-size:0.70rem;font-weight:900;cursor:pointer;">⚙️</button>
+      return `<div style="background:#1e293b;border:1.5px solid ${sideKey === 'team_2' ? '#3b82f6' : '#f59e0b'};border-radius:8px;padding:${isMini ? '5px 4px' : '7px 6px'};min-width:0;overflow:hidden;box-sizing:border-box;">
+        <div style="font-size:${isMini ? 'clamp(8px,2vw,10px)' : '0.68rem'};font-weight:800;color:${sideKey === 'team_2' ? '#60a5fa' : '#fbbf24'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sideLabel}</div>
+        <div style="font-weight:800;color:#fff;font-size:${isMini ? 'clamp(9.5px,2.5vw,11.5px)' : '0.82rem'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(n.member_name)}</div>
+        <div style="font-size:${isMini ? 'clamp(8px,2.1vw,10px)' : '0.70rem'};color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isMini ? escHtml(n.company_distributor_id || n.member_mobile) : `💼 ${escHtml(n.company_distributor_id)} • 📱 ${escHtml(n.member_mobile)}`}</div>
+        <div style="font-size:${isMini ? 'clamp(8px,2.1vw,10px)' : '0.68rem'};color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎯₹${totT.toLocaleString('hi-IN')}${isMini ? '' : ` 🏆₹${totA.toLocaleString('hi-IN')}`}</div>
+        <div style="display:flex;gap:3px;margin-top:4px;">
+          <button type="button" class="admTreeNodeDrill" data-mob="${escHtml(n.member_mobile)}" style="flex:1;min-width:0;background:#0284c7;color:#fff;border:none;padding:3px 4px;border-radius:5px;font-size:${isMini ? 'clamp(8px,2vw,10px)' : '0.68rem'};font-weight:800;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔍${isMini ? '' : ' Tree'}</button>
+          <button type="button" class="admTreeNodeEdit" data-mob="${escHtml(n.member_mobile)}" style="background:#2563eb;color:#fff;border:none;padding:3px 6px;border-radius:5px;font-size:${isMini ? 'clamp(8px,2vw,10px)' : '0.68rem'};font-weight:800;cursor:pointer;flex-shrink:0;">⚙️</button>
         </div>
       </div>`;
     };
 
     mount.innerHTML = `
-      <div style="background:#0f172a;border-radius:10px;padding:12px;">
+      <div style="background:#0f172a;border-radius:10px;padding:8px;box-sizing:border-box;max-width:100%;overflow:hidden;">
         <div class="admTreeNodeWheel" data-mob="${escHtml(target.member_mobile)}"
-          style="cursor:pointer;max-width:320px;margin:0 auto 10px auto;background:#1e293b;border:2px solid #22c55e;border-radius:10px;padding:9px;text-align:center;">
-          <div style="font-size:0.70rem;color:#4ade80;font-weight:900;">👑 FOCUS NODE ${String(target.upline_mobile || '').toUpperCase() === 'ROOT' ? '(ROOT)' : `• Up: ${escHtml(target.upline_netsurf_id || target.upline_mobile)}`} • ⚙️ व्हील खोलें</div>
-          <div style="font-weight:900;color:#fff;font-size:0.96rem;">${escHtml(target.member_name)}</div>
-          <div style="font-size:0.74rem;color:#93c5fd;">💼 ${escHtml(target.company_distributor_id)} • 📱 ${escHtml(target.member_mobile)}</div>
-          <div style="display:flex;gap:6px;justify-content:center;margin-top:6px;">
-            ${String(target.upline_mobile || '').toUpperCase() !== 'ROOT' ? `<button type="button" class="admTreeNodeDrill" data-mob="${escHtml(target.upline_mobile)}" style="background:#334155;color:#fff;border:none;padding:4px 9px;border-radius:6px;font-size:0.68rem;font-weight:800;cursor:pointer;">⬆️ Upline देखें</button>` : ''}
-            <button type="button" class="admTreeNodeEdit" data-mob="${escHtml(target.member_mobile)}" style="background:#2563eb;color:#fff;border:none;padding:4px 9px;border-radius:6px;font-size:0.68rem;font-weight:800;cursor:pointer;">⚙️ Edit / Power CF</button>
+          style="cursor:pointer;max-width:260px;margin:0 auto 8px auto;background:#1e293b;border:1.8px solid #22c55e;border-radius:9px;padding:7px;text-align:center;box-sizing:border-box;">
+          <div style="font-size:clamp(8.5px,2.2vw,10.5px);color:#4ade80;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">👑 FOCUS NODE ${String(target.upline_mobile || '').toUpperCase() === 'ROOT' ? '(ROOT)' : `• Up: ${escHtml(target.upline_netsurf_id || target.upline_mobile)}`}</div>
+          <div style="font-weight:800;color:#fff;font-size:clamp(11px,3vw,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(target.member_name)}</div>
+          <div style="font-size:clamp(9px,2.3vw,11px);color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💼 ${escHtml(target.company_distributor_id)} • 📱 ${escHtml(target.member_mobile)}</div>
+          <div style="display:flex;gap:5px;justify-content:center;margin-top:5px;">
+            ${String(target.upline_mobile || '').toUpperCase() !== 'ROOT' ? `<button type="button" class="admTreeNodeDrill" data-mob="${escHtml(target.upline_mobile)}" style="background:#334155;color:#fff;border:none;padding:4px 8px;border-radius:6px;font-size:0.66rem;font-weight:800;cursor:pointer;">⬆️ Upline देखें</button>` : ''}
+            <button type="button" class="admTreeNodeEdit" data-mob="${escHtml(target.member_mobile)}" style="background:#2563eb;color:#fff;border:none;padding:4px 8px;border-radius:6px;font-size:0.66rem;font-weight:800;cursor:pointer;">⚙️ Edit / Power CF</button>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div>
-            ${card(t1, '💪 Team 1 (Power)', target.member_mobile, 'team_1')}
-            ${t1 ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
-              ${card(t1Gc.l, '💪 T1', t1.member_mobile, 'team_1')}
-              ${card(t1Gc.r, '⚡ T2', t1.member_mobile, 'team_2')}
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;">
+          <div style="min-width:0;">
+            ${card(t1, '💪 Team 1 (Power)', target.member_mobile, 'team_1', false)}
+            ${t1 ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin-top:4px;">
+              ${card(t1Gc.l, '💪 T1', t1.member_mobile, 'team_1', true)}
+              ${card(t1Gc.r, '⚡ T2', t1.member_mobile, 'team_2', true)}
             </div>` : ''}
           </div>
-          <div>
-            ${card(t2, '⚡ Team 2 (Weaker)', target.member_mobile, 'team_2')}
-            ${t2 ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
-              ${card(t2Gc.l, '💪 T1', t2.member_mobile, 'team_1')}
-              ${card(t2Gc.r, '⚡ T2', t2.member_mobile, 'team_2')}
+          <div style="min-width:0;">
+            ${card(t2, '⚡ Team 2 (Weaker)', target.member_mobile, 'team_2', false)}
+            ${t2 ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin-top:4px;">
+              ${card(t2Gc.l, '💪 T1', t2.member_mobile, 'team_1', true)}
+              ${card(t2Gc.r, '⚡ T2', t2.member_mobile, 'team_2', true)}
             </div>` : ''}
           </div>
         </div>
@@ -1365,15 +1486,61 @@ export async function initTeamNetwork() {
   document.getElementById('admInsExistingMiddleSelect')?.addEventListener('change', (e) => {
     const mob = e.target.value;
     const found = (cachedState?.nodes || []).find(n => n.member_mobile === mob);
+    const hint = document.getElementById('admInsMidLookupHint');
     if (found) {
       document.getElementById('admInsMidName').value = found.member_name || '';
       document.getElementById('admInsMidMobile').value = found.member_mobile || '';
       document.getElementById('admInsMidCid').value = found.company_distributor_id || '';
+      if (hint) hint.textContent = `🌳 ट्री सदस्य चुना गया: ${found.member_name} (नीचे मौजूद टीम के नीचे सेट होगा)`;
     } else {
       document.getElementById('admInsMidName').value = '';
       document.getElementById('admInsMidMobile').value = '';
       document.getElementById('admInsMidCid').value = '';
+      if (hint) hint.textContent = '';
     }
+    updateInsertBetweenFlowPreview();
+  });
+
+  ['admInsMidName', 'admInsMidCid', 'admInsChildLegSelect'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', updateInsertBetweenFlowPreview);
+    document.getElementById(id)?.addEventListener('change', updateInsertBetweenFlowPreview);
+  });
+
+  let admInsMidTimer = null;
+  document.getElementById('admInsMidMobile')?.addEventListener('input', (e) => {
+    clearTimeout(admInsMidTimer);
+    updateInsertBetweenFlowPreview();
+    const hint = document.getElementById('admInsMidLookupHint');
+    const mob = cleanMob10(e.target.value);
+    if (mob.length !== 10) {
+      if (hint) hint.textContent = '';
+      return;
+    }
+    admInsMidTimer = setTimeout(async () => {
+      const existing = (cachedState?.nodes || []).find(n => n.member_mobile === mob);
+      if (existing) {
+        if (!document.getElementById('admInsMidName').value.trim()) document.getElementById('admInsMidName').value = existing.member_name || '';
+        if (!document.getElementById('admInsMidCid').value.trim()) document.getElementById('admInsMidCid').value = existing.company_distributor_id || '';
+        if (hint) hint.innerHTML = `<span style="color:#fbbf24;">🌳 पहले से ट्री में जुड़ा: <strong>${escHtml(existing.member_name)}</strong> (${escHtml(existing.company_distributor_id || mob)})</span>`;
+        updateInsertBetweenFlowPreview();
+        return;
+      }
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${encodeURIComponent(mob)},mobile.eq.91${encodeURIComponent(mob)})&select=id,full_name,mobile&limit=1`, {
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          if (rows && rows[0]) {
+            if (!document.getElementById('admInsMidName').value.trim()) document.getElementById('admInsMidName').value = rows[0].full_name || '';
+            if (hint) hint.innerHTML = `<span style="color:#4ade80;">✅ रजिस्टर्ड प्रोफ़ाइल मिली: <strong>${escHtml(rows[0].full_name)}</strong></span>`;
+            updateInsertBetweenFlowPreview();
+            return;
+          }
+        }
+      } catch (_) { }
+      if (hint) hint.innerHTML = `<span style="color:#93c5fd;">🆕 नया सदस्य — सेव करते समय Profile स्वतः बन जाएगी।</span>`;
+    }, 250);
   });
 
   document.getElementById('admInsertBetweenForm')?.addEventListener('submit', async (e) => {
