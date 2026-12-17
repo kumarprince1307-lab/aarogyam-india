@@ -2,6 +2,8 @@
 -- Migration 24: Only Team 2 (Working) Rolls Up Into Upline Personal Totals
 -- Aarogyam India
 -- Run in Supabase SQL Editor (Idempotent)
+-- Run before Migration 25. Both replace fn_recalc_member_and_ancestors;
+-- rerunning this after Migration 25 removes the assigned-target Watch rollup.
 -- ============================================================================
 
 CREATE OR REPLACE FUNCTION public.fn_recalc_member_and_ancestors(

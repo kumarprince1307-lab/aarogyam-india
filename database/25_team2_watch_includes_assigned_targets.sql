@@ -2,6 +2,7 @@
 -- Migration 25: Include all assigned Team 2 targets in AC Radar Watch
 -- Aarogyam India
 -- Run in Supabase SQL Editor (Idempotent)
+-- Run after Migration 24. If Migration 24 is rerun later, rerun this migration.
 -- ============================================================================
 
 ALTER TABLE public.team_cycle_targets

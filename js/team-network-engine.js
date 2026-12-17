@@ -4395,7 +4395,13 @@
 
   async function openTeamSideListModal(side, mode) {
     if (!latestSnapshot) return;
-    const directSide = (latestSnapshot.direct_children || []).filter(c => c.team_side === side);
+    const directSide = (latestSnapshot.direct_children || [])
+      .filter(c => c.team_side === side)
+      .map(c => Object.assign({}, c, allDescendantsTargetsMap.get(cleanMob10(c.member_mobile)) || {}));
+    const isTeam2WatchList = side === 'team_2' && mode === 'target';
+    const rootWatchTarget = Number(latestSnapshot.self_target?.team2_watch_target)
+      || Number(latestSnapshot.self_target?.team2_target)
+      || 0;
     let modal = document.getElementById('tnListModal');
     if (!modal) {
       modal = document.createElement('div');
@@ -4413,7 +4419,14 @@
       bodyEl.innerHTML = rows.length === 0
         ? '<div style="padding:14px;text-align:center;color:#64748b;">इस लेग में अभी कोई साथी नहीं है।</div>'
         : rows.map(c => {
-            const tt = getWorkingTargetAmount(c);
+            const actualTarget = getWorkingTargetAmount(c);
+            const proposedTarget = Number(c.assigned_by_upline_target) || 0;
+            const watchEligible = c._watch_path === true
+              || (Number(c._depth) === 1 && c.team_side === 'team_2');
+            const tt = isTeam2WatchList && watchEligible ? getWatchTargetAmount(c) : actualTarget;
+            const targetLabel = isTeam2WatchList
+              ? (watchEligible ? '🔍 Watch branch' : '⛔ Watch में बाहर')
+              : '🎯';
             const ta = getWorkingAchievementAmount(c);
             const lvl = c._depth || 1;
             return `
@@ -4421,10 +4434,11 @@
                 style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <div>
                   <strong style="font-size:0.88rem;"><span style="background:#dbeafe;color:#1e3a8a;padding:1px 6px;border-radius:5px;font-size:0.70rem;margin-right:4px;">L${lvl}</span>${escHtml(c.member_name)}</strong>
-                  <div style="font-size:0.72rem;color:#475569;">💼 ${escHtml(c.company_distributor_id || '-')} • 📱 ${escHtml(c.member_mobile)}</div>
+                  <div style="font-size:0.72rem;color:#475569;">${c.team_side === 'team_2' ? '⚡ Team 2' : '💪 Team 1'} • 💼 ${escHtml(c.company_distributor_id || '-')} • 📱 ${escHtml(c.member_mobile)}</div>
                 </div>
                 <div style="text-align:right;">
-                  <div style="font-weight:900;color:#0052cc;font-size:0.82rem;">🎯 ₹${tt.toLocaleString('hi-IN')}</div>
+                  <div style="font-weight:900;color:#0052cc;font-size:0.82rem;">${targetLabel} ₹${tt.toLocaleString('hi-IN')}</div>
+                  ${isTeam2WatchList && proposedTarget > actualTarget ? `<div style="font-weight:800;color:#b45309;font-size:0.70rem;">📩 प्रस्तावित ₹${proposedTarget.toLocaleString('hi-IN')}</div>` : ''}
                   <div style="font-weight:900;color:#15803d;font-size:0.78rem;">🏆 ₹${ta.toLocaleString('hi-IN')}</div>
                 </div>
               </div>
@@ -4438,38 +4452,41 @@
           <strong id="tnSideModalTitleCount" style="font-size:1rem;">${title} (${directSide.length})</strong>
           <button type="button" onclick="document.getElementById('tnListModal').style.display='none'" style="background:#dc2626;color:#fff;border:none;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
         </div>
+        ${isTeam2WatchList ? `<div id="tnSideModalWatchNote" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;padding:8px 10px;margin-bottom:9px;font-size:0.75rem;color:#1e3a8a;font-weight:800;">मुख्य Watch: ₹${rootWatchTarget.toLocaleString('hi-IN')} • लगातार Team 2 path ही शामिल है; बीच में Team 1/Power आने पर वह branch ऊपर नहीं जुड़ती। हर row branch total है—nested rows को जोड़ने से double-count होगा।</div>` : ''}
         <input type="text" placeholder="🔍 नाम या Netsurf ID खोजें..." oninput="window.AarogyamTeamNetwork.filterSideModalList(this.value)"
           style="width:100%;padding:8px 10px;border:1.5px solid #94a3b8;border-radius:8px;margin-bottom:10px;box-sizing:border-box;">
         <div id="tnSideModalBody"></div>
       </div>
     `;
     modal.style.display = 'flex';
-    renderRowsIntoModal(directSide.map(c => Object.assign({ _depth: 1 }, c)));
+    renderRowsIntoModal(directSide.map(c => Object.assign({ _depth: 1, _watch_path: c.team_side === 'team_2' }, c)));
 
-    // Enrich with L2, L3... descendants on this leg cleanly in 1 cached call + target lookup
+    // Load the same proposed-inclusive recursive totals used by the main Watch.
     try {
-      const allDesc = await fetchAllDescendantsLightweight(false);
+      const allDesc = await fetchAllDescendantsWithTargets(false);
       const sideDesc = allDesc.filter(d => d._root_side === side);
-      if (sideDesc.length > directSide.length) {
-        const meta = getActiveCycleMeta();
-        const mobs = sideDesc.map(d => d.member_mobile).filter(Boolean);
-        let tMap = new Map();
-        if (mobs.length > 0) {
-          const inList = encodeURIComponent('(' + mobs.join(',') + ')');
-          const tr = await fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(meta.cycleKey)}&member_mobile=in.${inList}&select=member_mobile,self_target,consumer_target,team2_target,self_achieved,consumer_achieved,team2_achieved`, {
-            headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-          });
-          if (tr.ok) {
-            const tRows = await tr.json();
-            (Array.isArray(tRows) ? tRows : []).forEach(t => tMap.set(t.member_mobile, normalizeWorkingRollup(t)));
-          }
-        }
-        const merged = sideDesc
-          .map(d => Object.assign({}, d, tMap.get(d.member_mobile) || {}))
-          .sort((a, b) => (a._depth - b._depth) || (getWorkingTargetAmount(b) - getWorkingTargetAmount(a)));
-        renderRowsIntoModal(merged);
+      const rows = sideDesc.length > 0 ? sideDesc : directSide;
+      const currentWatchTarget = Number(latestSnapshot.self_target?.team2_watch_target)
+        || Number(latestSnapshot.self_target?.team2_target)
+        || 0;
+      const watchNote = document.getElementById('tnSideModalWatchNote');
+      if (watchNote) {
+        watchNote.textContent = `मुख्य Watch: ₹${currentWatchTarget.toLocaleString('hi-IN')} • हर row अपने branch का cumulative Watch है; nested rows को जोड़ने से double-count होगा। Team 1 Power इसमें शामिल नहीं है।`;
       }
-    } catch (_) { }
+      rows.sort((a, b) => (a._depth - b._depth) || (getWatchTargetAmount(b) - getWatchTargetAmount(a)));
+      const byMobile = new Map();
+      rows.forEach(row => {
+        const depth = Number(row._depth) || 1;
+        const parent = byMobile.get(cleanMob10(row.upline_mobile));
+        row._watch_path = row.team_side === 'team_2'
+          && (depth === 1 || Boolean(parent && parent._watch_path));
+        byMobile.set(cleanMob10(row.member_mobile), row);
+      });
+      renderRowsIntoModal(rows);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      toast(`⚠️ Team Watch सूची लाइव sync नहीं हो सकी: ${errorMessage}`, 'warning');
+    }
   }
 
   function filterSideModalList(q) {
