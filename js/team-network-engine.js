@@ -539,19 +539,19 @@
     const s = document.createElement('style');
     s.id = 'tnUniversalTreeCss';
     s.textContent = `
-      .tn-pyramid-wrap { width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden; overflow-y: visible; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-      .tn-l0-box { max-width: 220px; margin: 0 auto; box-sizing: border-box; }
-      .tn-l1-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 4px; width: 100%; box-sizing: border-box; }
-      .tn-GrandGrid, .tn-grand-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 1px; width: 100%; box-sizing: border-box; }
+      .tn-pyramid-wrap { width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden; overflow-y: visible; font-family: 'Inter', system-ui, -apple-system, sans-serif; padding: 2px 0 6px 0; }
+      .tn-l0-box { width: calc((100% - 12px) / 4); min-width: 78px; max-width: 145px; margin: 0 auto; box-sizing: border-box; }
+      .tn-l1-mid-box { width: calc((100% - 4px) / 2); min-width: 78px; max-width: 145px; margin: 0 auto; box-sizing: border-box; }
+      .tn-l1-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px !important; margin-bottom: 4px; width: 100%; box-sizing: border-box; }
+      .tn-GrandGrid, .tn-grand-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px !important; margin-top: 1px; width: 100%; box-sizing: border-box; }
       .tn-l1-col, .tn-grand-card { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; }
-      .tn-ring-svg { width: 26px; height: 26px; flex-shrink: 0; }
-      @media (max-width: 540px) {
-        #tnEntryTreeMount, #tnTeamTreeSection { padding: 5px !important; }
-        .smart-form-card:has(#tnEntryTreeMount), .smart-form-card:has(#tnTeamTreeSection) { padding-left: 6px !important; padding-right: 6px !important; }
-        .tn-l0-box { max-width: 185px !important; }
-        .tn-l1-grid { gap: 3px !important; }
-        .tn-grand-grid { gap: 2px !important; }
-        .tn-ring-svg { width: 20px !important; height: 20px !important; }
+      .tn-ring-svg { width: 34px; height: 34px; flex-shrink: 0; display: block; margin: 0 auto; }
+      .tn-conn-dot { width: 11px; height: 11px; line-height: 9px; font-size: 9px; font-weight: 800; color: #334155; background: #e2e8f0; border: 1px solid #94a3b8; border-radius: 2px; text-align: center; margin: -2px auto 0 auto; position: relative; z-index: 2; }
+      @media (min-width: 640px) {
+        .tn-l0-box, .tn-l1-mid-box { max-width: 155px; }
+        .tn-l1-grid { gap: 10px !important; }
+        .tn-grand-grid { gap: 8px !important; }
+        .tn-ring-svg { width: 40px; height: 40px; }
       }
       .tn-wheel-wrap { position: relative; width: min(90vw, 370px); height: min(90vw, 370px); margin: 0 auto; border-radius: 50%; background: transparent; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
       .tn-wheel-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: clamp(118px, 34vw, 150px); text-align: center; z-index: 3; background: rgba(15,23,42,0.90); border-radius: 14px; padding: 8px 6px; }
@@ -2474,17 +2474,27 @@
     toast('📥 Generation Tree सूची डाउनलोड हो गई!', 'success');
   }
 
+  let genListPage = 1;
+  const GEN_PAGE_SIZE = 10;
+
+  function setGenListPage(p) {
+    genListPage = Math.max(1, Number(p) || 1);
+    if (latestSnapshot) renderTreeNodes(latestSnapshot.direct_children);
+  }
+
   function drillGenerationTree(mob, name, cid) {
     const clean = cleanMob10(mob);
     if (!clean) return;
     const idx = genTreeBreadcrumb.findIndex(x => x.mobile === clean);
     if (idx >= 0) genTreeBreadcrumb = genTreeBreadcrumb.slice(0, idx + 1);
     else genTreeBreadcrumb.push({ mobile: clean, name: name || clean, cid: cid || '' });
+    genListPage = 1;
     if (latestSnapshot) renderTreeNodes(latestSnapshot.direct_children);
   }
 
   function jumpGenerationBreadcrumb(idx) {
     genTreeBreadcrumb = idx < 0 ? [] : genTreeBreadcrumb.slice(0, idx + 1);
+    genListPage = 1;
     if (latestSnapshot) renderTreeNodes(latestSnapshot.direct_children);
   }
 
@@ -2536,9 +2546,14 @@
       crumbsHtml.push(`<button type="button" onclick="window.AarogyamTeamNetwork.jumpGenerationBreadcrumb(${i})" style="background:${i === genTreeBreadcrumb.length - 1 ? '#15803d' : '#475569'};color:#fff;border:none;padding:5px 10px;border-radius:7px;font-size:0.74rem;font-weight:900;cursor:pointer;">${escHtml(b.name)} (${escHtml(b.cid || b.mobile)})</button>`);
     });
 
-    const rowsHtml = directList.length === 0
+    const totalGenItems = directList.length;
+    const totalGenPages = Math.max(1, Math.ceil(totalGenItems / GEN_PAGE_SIZE));
+    if (genListPage > totalGenPages) genListPage = totalGenPages;
+    const pageSlice = directList.slice((genListPage - 1) * GEN_PAGE_SIZE, genListPage * GEN_PAGE_SIZE);
+
+    const rowsHtml = pageSlice.length === 0
       ? `<div style="padding:16px;text-align:center;color:#64748b;font-size:0.84rem;background:#f8fafc;border-radius:10px;border:1px dashed #cbd5e1;">${escHtml(curFocus.name)} के नीचे अभी कोई साथी नहीं जुड़ा है।</div>`
-      : directList.map(r => {
+      : pageSlice.map(r => {
           const rMob = cleanMob10(r.member_mobile);
           const dirCnt = pool.filter(k => cleanMob10(k.gen1_sponsor_mobile) === rMob).length;
           const fullCnt = totalSubTreeCount(rMob);
@@ -2567,6 +2582,16 @@
           `;
         }).join('');
 
+    const pagerHtml = totalGenPages > 1 ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;">
+        <button type="button" onclick="window.AarogyamTeamNetwork.setGenListPage(${genListPage - 1})" ${genListPage <= 1 ? 'disabled' : ''}
+          style="background:${genListPage <= 1 ? '#e2e8f0' : '#0f172a'};color:${genListPage <= 1 ? '#94a3b8' : '#fff'};border:none;padding:6px 10px;border-radius:6px;font-size:0.74rem;font-weight:800;cursor:pointer;">⬅️ पिछला 10</button>
+        <span style="font-size:0.75rem;font-weight:800;color:#334155;">पेज ${genListPage} / ${totalGenPages} (कुल ${totalGenItems})</span>
+        <button type="button" onclick="window.AarogyamTeamNetwork.setGenListPage(${genListPage + 1})" ${genListPage >= totalGenPages ? 'disabled' : ''}
+          style="background:${genListPage >= totalGenPages ? '#e2e8f0' : '#0f172a'};color:${genListPage >= totalGenPages ? '#94a3b8' : '#fff'};border:none;padding:6px 10px;border-radius:6px;font-size:0.74rem;font-weight:800;cursor:pointer;">अगला 10 ➡️</button>
+      </div>
+    ` : `<div style="font-size:0.72rem;color:#64748b;font-weight:700;text-align:center;margin-top:4px;">कुल ${totalGenItems} साथी दिख रहे हैं (10 प्रति पेज)</div>`;
+
     mount.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:9px;padding:8px 10px;margin-bottom:8px;">
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;">${crumbsHtml.join('')}</div>
@@ -2574,6 +2599,7 @@
           style="background:#0f172a;color:#fff;border:none;padding:6px 11px;border-radius:7px;font-size:0.74rem;font-weight:900;cursor:pointer;">📥 Download सूची</button>
       </div>
       ${rowsHtml}
+      ${pagerHtml}
     `;
   }
 
@@ -2642,102 +2668,58 @@
     };
 
     const renderCompactRing = (stMeta) => {
-      const r = 10;
+      const r = 13;
       const circ = 2 * Math.PI * r;
       const pct = Math.max(0, Math.min(100, Number(stMeta.pct) || 0));
       const dash = ((pct / 100) * circ).toFixed(1);
       return `
-        <svg class="tn-ring-svg" width="26" height="26" viewBox="0 0 26 26">
-          <circle cx="13" cy="13" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="3"></circle>
-          <circle cx="13" cy="13" r="${r}" fill="none" stroke="${stMeta.color}" stroke-width="3"
-            stroke-dasharray="${dash} ${circ.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 13 13)"></circle>
-          <text x="13" y="16" text-anchor="middle" font-size="6.8" font-weight="800" fill="#0f172a">${pct}%</text>
+        <svg class="tn-ring-svg" width="34" height="34" viewBox="0 0 34 34">
+          <circle cx="17" cy="17" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="3.2"></circle>
+          <circle cx="17" cy="17" r="${r}" fill="none" stroke="${stMeta.color}" stroke-width="3.2"
+            stroke-dasharray="${dash} ${circ.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 17 17)"></circle>
+          <text x="17" y="20.5" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0f172a">${pct}%</text>
         </svg>
       `;
     };
 
-    const renderNodeCardBox = (node, depthLbl, parentMob, parentName, parentCid, slotSide) => {
+    // UNIFORM NETSURF-STYLE EQUAL-SIZE CARD ACROSS LEVEL 0 (TOP 1), LEVEL 1 (MIDDLE 2) & LEVEL 2 (BOTTOM 4)
+    const renderUniformNetCard = (node, depthLbl, parentMob, parentName, parentCid, slotSide, isRootTop = false) => {
       if (!node) {
         return `
           <div onclick="window.AarogyamTeamNetwork.openQuickBinaryJoinModal('${escHtml(parentMob)}','${escHtml(parentName)}','${escHtml(parentCid)}','${slotSide}')"
             class="tn-grand-card"
-            style="cursor:pointer;background:#f8fafc;border:1.5px dashed ${slotSide === 'team_2' ? '#3b82f6' : '#16a34a'};border-radius:8px;padding:8px 3px;text-align:center;">
-            <div style="font-size:0.90rem;line-height:1;">➕</div>
-            <div style="font-size:clamp(9px,2.5vw,11px);font-weight:800;color:${slotSide === 'team_2' ? '#1d4ed8' : '#15803d'};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            style="cursor:pointer;background:#f8fafc;border:1.4px dashed ${slotSide === 'team_2' ? '#3b82f6' : '#16a34a'};border-radius:7px;padding:6px 3px;text-align:center;min-height:94px;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+            <div style="font-size:15px;line-height:1;">➕</div>
+            <div style="font-size:clamp(8.5px,2.2vw,10.5px);font-weight:800;color:${slotSide === 'team_2' ? '#1d4ed8' : '#15803d'};margin-top:4px;line-height:1.15;word-break:break-word;">
               ${slotSide === 'team_2' ? 'T2 (Weaker)' : 'T1 (Power)'}
             </div>
-            <div style="font-size:clamp(8px,2.2vw,10px);color:#64748b;font-weight:700;">क्लिक कर जोड़ें</div>
+            <div style="font-size:clamp(7.5px,2vw,9px);color:#64748b;font-weight:700;margin-top:2px;">जोड़ें</div>
           </div>
         `;
       }
       const stMeta = getNodeStatusMeta(node);
       const totT = Number(node.effective_total_target) || 0;
-      const propT = Number(node.assigned_by_upline_target) || 0;
       const totA = (Number(node.self_achieved) || 0) + (Number(node.consumer_achieved) || 0) + (Number(node.team_achieved_sum) || 0);
-      const rankTag = node.is_cabinet ? 'CAB' : (node.team_category === 'generation' ? 'GEN' : 'ETL');
+      const rankTag = isRootTop ? `R•${depthLbl}` : (node.is_cabinet ? 'CAB' : (node.team_category === 'generation' ? 'GEN' : 'ETL'));
       const dlCount = Number(node.direct_children_count) || 0;
-      const tDisp = propT > totT
-        ? `🎯${fmtShortRs(totT)} <span style="color:#d97706;">(${fmtShortRs(propT)})</span>`
-        : `🎯${fmtShortRs(totT)}`;
 
       return `
-        <div class="tn-grand-card" style="background:${stMeta.bg};border:1.5px solid ${stMeta.color};border-radius:7px;padding:0;position:relative;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:2px;padding:2px 4px 1px 4px;">
-            <span style="background:${stMeta.color};color:#fff;padding:0.5px 3.5px;border-radius:3px;font-size:clamp(7.5px,2.1vw,9.5px);font-weight:800;white-space:nowrap;">${depthLbl}•${rankTag}</span>
-            <span style="font-size:clamp(7.5px,2.1vw,9.5px);font-weight:800;color:${stMeta.color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${stMeta.icon} ${stMeta.label}</span>
-          </div>
-          <div onclick="window.AarogyamTeamNetwork.openBinaryActionHubModal('${escHtml(node.member_mobile)}')" style="cursor:pointer;display:flex;align-items:center;gap:3px;padding:2px 4px;">
-            ${renderCompactRing(stMeta)}
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:clamp(9.5px,2.7vw,11.5px);font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;">${escHtml(node.member_name)}</div>
-              <div style="font-size:clamp(8.5px,2.3vw,10px);font-weight:800;color:#0052cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${tDisp} <span style="color:#15803d;">🏆${fmtShortRs(totA)}</span></div>
-            </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:2px;padding:0 4px 3px 4px;">
-            <button type="button" onclick="window.AarogyamTeamNetwork.drillIntoTreeNode('${escHtml(node.member_mobile)}','${escHtml(node.member_name)}','${escHtml(node.company_distributor_id || '')}')"
-              style="flex:1;min-width:0;background:#0f172a;color:#fff;border:none;padding:2.5px 3px;border-radius:4px;font-size:clamp(8px,2.2vw,10px);font-weight:800;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-              🔍 Tree${dlCount > 0 ? ` (${dlCount})` : ''}
-            </button>
-            <button type="button" onclick="window.AarogyamTeamNetwork.openBinaryActionHubModal('${escHtml(node.member_mobile)}')"
-              style="background:${stMeta.color};color:#fff;border:none;padding:2.5px 4px;border-radius:4px;font-size:clamp(8px,2.2vw,10px);font-weight:800;cursor:pointer;flex-shrink:0;">⚙️</button>
-          </div>
-          <div onclick="window.AarogyamTeamNetwork.openBinaryActionHubModal('${escHtml(node.member_mobile)}')"
-            style="cursor:pointer;background:${stMeta.color};color:#fff;text-align:center;font-size:clamp(8px,2.2vw,10px);font-weight:800;padding:1.5px 3px;letter-spacing:0.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-            ${escHtml(node.company_distributor_id || node.member_mobile)}
-          </div>
-        </div>
-      `;
-    };
-
-    const renderGrandChildMini = (gc, parentMob, parentName, parentCid, side) => {
-      if (!gc) {
-        return `
-          <div onclick="window.AarogyamTeamNetwork.openQuickBinaryJoinModal('${escHtml(parentMob)}','${escHtml(parentName)}','${escHtml(parentCid)}','${side}')"
-            class="tn-grand-card"
-            style="cursor:pointer;background:#f8fafc;border:1px dashed #94a3b8;border-radius:6px;padding:5px 2px;text-align:center;min-height:44px;display:flex;flex-direction:column;justify-content:center;align-items:center;">
-            <div style="font-size:11px;font-weight:800;color:${side === 'team_2' ? '#1d4ed8' : '#15803d'};line-height:1;">➕</div>
-            <div style="font-size:clamp(8px,2.1vw,9.5px);font-weight:800;color:#475569;margin-top:2px;line-height:1.1;word-break:break-word;">${side === 'team_2' ? 'T2 जोड़ें' : 'T1 जोड़ें'}</div>
-          </div>
-        `;
-      }
-      const stMeta = getNodeStatusMeta(gc);
-      const totT = Number(gc.effective_total_target) || 0;
-      const dl = Number(gc.direct_children_count) || 0;
-      const rankTag = gc.is_cabinet ? 'CAB' : (gc.team_category === 'generation' ? 'GEN' : 'ETL');
-      return `
-        <div onclick="window.AarogyamTeamNetwork.openBinaryActionHubModal('${escHtml(gc.member_mobile)}')"
+        <div onclick="window.AarogyamTeamNetwork.openBinaryActionHubModal('${escHtml(node.member_mobile)}')"
           class="tn-grand-card"
-          style="cursor:pointer;background:${stMeta.bg};border:1.2px solid ${stMeta.color};border-radius:5px;padding:0;text-align:center;">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:1.5px 2px 0 2px;gap:1px;">
-            <span style="background:${stMeta.color};color:#fff;border-radius:2.5px;padding:0 2.5px;font-size:clamp(7px,1.9vw,8.5px);font-weight:800;line-height:1.3;flex-shrink:0;">${rankTag}</span>
-            ${dl > 0
-              ? `<button type="button" onclick="event.stopPropagation();window.AarogyamTeamNetwork.drillIntoTreeNode('${escHtml(gc.member_mobile)}','${escHtml(gc.member_name)}','${escHtml(gc.company_distributor_id || '')}')" style="background:#0f172a;color:#fff;border:none;border-radius:2.5px;padding:0 2.5px;font-size:clamp(7px,1.9vw,8.5px);font-weight:800;line-height:1.3;cursor:pointer;flex-shrink:0;">🔍+${dl}</button>`
-              : `<span style="font-size:8px;line-height:1;flex-shrink:0;">${stMeta.icon}</span>`}
+          style="cursor:pointer;background:#ffffff;border:1.5px solid ${stMeta.color};border-radius:7px;padding:0;text-align:center;min-height:94px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:2.5px 3px 0 3px;gap:2px;">
+            <span style="background:${stMeta.color};color:#fff;border-radius:3px;padding:0.5px 3.5px;font-size:clamp(7.5px,2vw,9px);font-weight:800;line-height:1.3;flex-shrink:0;">${rankTag}</span>
+            ${dlCount > 0 && !isRootTop
+              ? `<button type="button" onclick="event.stopPropagation();window.AarogyamTeamNetwork.drillIntoTreeNode('${escHtml(node.member_mobile)}','${escHtml(node.member_name)}','${escHtml(node.company_distributor_id || '')}')" style="background:#0f172a;color:#fff;border:none;border-radius:3px;padding:0.5px 3.5px;font-size:clamp(7.5px,2vw,9px);font-weight:800;line-height:1.3;cursor:pointer;flex-shrink:0;">🔍+${dlCount}</button>`
+              : `<span style="font-size:9px;line-height:1;flex-shrink:0;">${stMeta.icon}</span>`}
           </div>
-          <div style="font-size:clamp(8.5px,2.3vw,10.5px);font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 2px;line-height:1.15;">${escHtml(gc.member_name)}</div>
-          <div style="font-size:clamp(7.5px,2.05vw,9.5px);font-weight:800;color:#0052cc;padding:0 1px 1.5px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎯${fmtShortRs(totT)}</div>
-          <div style="background:${stMeta.color};color:#fff;font-size:clamp(7.2px,2vw,9px);font-weight:800;padding:1.5px 1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0;">
-            ${escHtml(gc.company_distributor_id || gc.member_mobile)}
+          <div style="padding:2px 2px 1px 2px;">
+            ${renderCompactRing(stMeta)}
+            <div style="font-size:clamp(8.5px,2.35vw,11px);font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;line-height:1.15;">${escHtml(node.member_name)}</div>
+            <div style="font-size:clamp(7.8px,2.1vw,9.8px);font-weight:800;color:#0052cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">🎯${fmtShortRs(totT)}${totA > 0 ? ` <span style="color:#15803d;">🏆${fmtShortRs(totA)}</span>` : ''}</div>
+          </div>
+          <div style="background:${stMeta.color};color:#fff;font-size:clamp(7.5px,2.1vw,9.5px);font-weight:800;padding:2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0.1px;">
+            ${escHtml(node.company_distributor_id || node.member_mobile)}
           </div>
         </div>
       `;
@@ -2750,75 +2732,65 @@
     const rLeft = rightKids.find(x => x.team_side !== 'team_2') || null;
     const rRight = rightKids.find(x => x.team_side === 'team_2') || null;
 
-    const rootMeta = getNodeStatusMeta(curFocus);
-    const rootT = Number(curFocus.effective_total_target) || 0;
-    const rootA = (Number(curFocus.self_achieved) || 0) + (Number(curFocus.consumer_achieved) || 0) + (Number(curFocus.team_achieved_sum) || 0);
-
     mount.innerHTML = `
       <div class="tn-pyramid-wrap">
         <!-- CLEAN TREE VIEWER HEADER (GENERATION TREE + VIEW PATH TRACKER) -->
-        <div style="background:#1e293b;color:#fff;border-radius:7px;padding:6px 10px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="background:#1e293b;color:#fff;border-radius:7px;padding:7px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
           <button type="button" onclick="window.AarogyamTeamNetwork.openGenerationTreeModal('${escHtml(curFocus.member_mobile)}')"
-            style="background:transparent;border:none;color:#ffffff;font-size:0.78rem;font-weight:800;letter-spacing:0.2px;cursor:pointer;padding:0;text-decoration:underline;">
+            style="background:transparent;border:none;color:#ffffff;font-size:0.80rem;font-weight:800;letter-spacing:0.2px;cursor:pointer;padding:0;text-decoration:underline;">
             Generation Tree
           </button>
           <button type="button" onclick="window.AarogyamTeamNetwork.openPathTrackerModal()"
-            style="background:transparent;border:none;color:#fde047;text-decoration:underline;font-size:0.75rem;font-weight:800;cursor:pointer;padding:0;">
+            style="background:transparent;border:none;color:#fde047;text-decoration:underline;font-size:0.76rem;font-weight:800;cursor:pointer;padding:0;">
             View Path Tracker
           </button>
         </div>
 
-        <!-- LEVEL 0: COMPACT NETSURF-STYLE ROOT NODE -->
+        <!-- LEVEL 0: TOP 1 NODE (SAME UNIFORM NETSURF CARD SIZE AS LEVEL 1 & LEVEL 2) -->
         <div class="tn-l0-box">
-          <div onclick="window.AarogyamTeamNetwork.openBinaryActionHubModal('${escHtml(curFocus.member_mobile)}')"
-            style="cursor:pointer;background:${rootMeta.bg};border:1.8px solid ${rootMeta.color};border-radius:8px;overflow:hidden;">
-            <div style="display:flex;align-items:center;gap:5px;padding:4px 6px;">
-              ${renderCompactRing(rootMeta)}
-              <div style="min-width:0;flex:1;">
-                <div style="font-size:clamp(7.5px,2.1vw,9.5px);font-weight:800;color:${rootMeta.color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">👑 ROOT (L${baseDepth}) • ${rootMeta.icon} ${rootMeta.label}</div>
-                <div style="font-size:clamp(10px,2.8vw,12px);font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;">${escHtml(curFocus.member_name)}</div>
-                <div style="font-size:clamp(8.5px,2.3vw,10px);font-weight:800;color:#0052cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎯${fmtShortRs(rootT)} <span style="color:#15803d;">🏆${fmtShortRs(rootA)}</span></div>
-              </div>
-            </div>
-            <div style="background:${rootMeta.color};color:#fff;text-align:center;font-size:clamp(8.5px,2.3vw,10px);font-weight:800;padding:1.5px 5px;letter-spacing:0.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-              ${escHtml(curFocus.company_distributor_id || curFocus.member_mobile)}
-            </div>
-          </div>
+          ${renderUniformNetCard(curFocus, `L${baseDepth}`, curFocus.member_mobile, curFocus.member_name, curFocus.company_distributor_id || '', 'team_1', true)}
         </div>
 
-        <!-- SYMMETRICAL DOTTED T-CONNECTOR (TOP -> LEFT & RIGHT) -->
+        <!-- SYMMETRICAL DOTTED T-CONNECTOR (TOP 1 -> MIDDLE 2) -->
+        <div class="tn-conn-dot">−</div>
         <div style="display:flex;flex-direction:column;align-items:center;margin:0;">
-          <div style="width:1.5px;height:7px;border-left:1.5px dotted #64748b;"></div>
-          <div style="width:50%;height:9px;border-top:1.5px dotted #64748b;border-left:1.5px dotted #64748b;border-right:1.5px dotted #64748b;"></div>
+          <div style="width:1.5px;height:10px;border-left:1.5px dotted #64748b;"></div>
+          <div style="width:50%;height:12px;border-top:1.5px dotted #64748b;border-left:1.5px dotted #64748b;border-right:1.5px dotted #64748b;"></div>
         </div>
 
-        <!-- LEVEL +1 ROW (TEAM 1 POWER & TEAM 2 WEAKER) + 4 GRANDCHILDREN SIDE BY SIDE -->
-        <div class="tn-l1-grid">
+        <!-- LEVEL +1 ROW (MIDDLE 2) & LEVEL +2 ROW (BOTTOM 4 SIDE BY SIDE, ALL EQUAL SIZE) -->
+        <div class="tn-l1-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;">
           <div class="tn-l1-col">
-            <div style="text-align:center;font-size:0.60rem;font-weight:800;color:#92400e;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💪 Team 1 (Power)${t1Kids.length > 1 ? ` +${t1Kids.length - 1}` : ''}</div>
-            ${renderNodeCardBox(leftPrimary, `L${baseDepth + 1}`, curFocus.member_mobile, curFocus.member_name, curFocus.company_distributor_id || '', 'team_1')}
+            <div style="text-align:center;font-size:clamp(8.5px,2.2vw,10.5px);font-weight:800;color:#92400e;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💪 Team 1${t1Kids.length > 1 ? ` (+${t1Kids.length - 1})` : ''}</div>
+            <div class="tn-l1-mid-box">
+              ${renderUniformNetCard(leftPrimary, `L${baseDepth + 1}`, curFocus.member_mobile, curFocus.member_name, curFocus.company_distributor_id || '', 'team_1', false)}
+            </div>
             ${leftPrimary ? `
+              <div class="tn-conn-dot">−</div>
               <div style="display:flex;flex-direction:column;align-items:center;">
-                <div style="width:1.5px;height:5px;border-left:1.5px dotted #64748b;"></div>
-                <div style="width:50%;height:7px;border-top:1.5px dotted #64748b;border-left:1.5px dotted #64748b;border-right:1.5px dotted #64748b;"></div>
+                <div style="width:1.5px;height:8px;border-left:1.5px dotted #64748b;"></div>
+                <div style="width:50%;height:10px;border-top:1.5px dotted #64748b;border-left:1.5px dotted #64748b;border-right:1.5px dotted #64748b;"></div>
               </div>
-              <div class="tn-grand-grid">
-                ${renderGrandChildMini(lLeft, leftPrimary.member_mobile, leftPrimary.member_name, leftPrimary.company_distributor_id || '', 'team_1')}
-                ${renderGrandChildMini(lRight, leftPrimary.member_mobile, leftPrimary.member_name, leftPrimary.company_distributor_id || '', 'team_2')}
+              <div class="tn-grand-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;">
+                ${renderUniformNetCard(lLeft, `L${baseDepth + 2}`, leftPrimary.member_mobile, leftPrimary.member_name, leftPrimary.company_distributor_id || '', 'team_1', false)}
+                ${renderUniformNetCard(lRight, `L${baseDepth + 2}`, leftPrimary.member_mobile, leftPrimary.member_name, leftPrimary.company_distributor_id || '', 'team_2', false)}
               </div>
             ` : ''}
           </div>
           <div class="tn-l1-col">
-            <div style="text-align:center;font-size:0.60rem;font-weight:800;color:#1e40af;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⚡ Team 2 (Weaker)${t2Kids.length > 1 ? ` +${t2Kids.length - 1}` : ''}</div>
-            ${renderNodeCardBox(rightPrimary, `L${baseDepth + 1}`, curFocus.member_mobile, curFocus.member_name, curFocus.company_distributor_id || '', 'team_2')}
+            <div style="text-align:center;font-size:clamp(8.5px,2.2vw,10.5px);font-weight:800;color:#1e40af;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⚡ Team 2${t2Kids.length > 1 ? ` (+${t2Kids.length - 1})` : ''}</div>
+            <div class="tn-l1-mid-box">
+              ${renderUniformNetCard(rightPrimary, `L${baseDepth + 1}`, curFocus.member_mobile, curFocus.member_name, curFocus.company_distributor_id || '', 'team_2', false)}
+            </div>
             ${rightPrimary ? `
+              <div class="tn-conn-dot">−</div>
               <div style="display:flex;flex-direction:column;align-items:center;">
-                <div style="width:1.5px;height:5px;border-left:1.5px dotted #64748b;"></div>
-                <div style="width:50%;height:7px;border-top:1.5px dotted #64748b;border-left:1.5px dotted #64748b;border-right:1.5px dotted #64748b;"></div>
+                <div style="width:1.5px;height:8px;border-left:1.5px dotted #64748b;"></div>
+                <div style="width:50%;height:10px;border-top:1.5px dotted #64748b;border-left:1.5px dotted #64748b;border-right:1.5px dotted #64748b;"></div>
               </div>
-              <div class="tn-grand-grid">
-                ${renderGrandChildMini(rLeft, rightPrimary.member_mobile, rightPrimary.member_name, rightPrimary.company_distributor_id || '', 'team_1')}
-                ${renderGrandChildMini(rRight, rightPrimary.member_mobile, rightPrimary.member_name, rightPrimary.company_distributor_id || '', 'team_2')}
+              <div class="tn-grand-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;">
+                ${renderUniformNetCard(rLeft, `L${baseDepth + 2}`, rightPrimary.member_mobile, rightPrimary.member_name, rightPrimary.company_distributor_id || '', 'team_1', false)}
+                ${renderUniformNetCard(rRight, `L${baseDepth + 2}`, rightPrimary.member_mobile, rightPrimary.member_name, rightPrimary.company_distributor_id || '', 'team_2', false)}
               </div>
             ` : ''}
           </div>
@@ -3076,13 +3048,44 @@
     const pool = Array.from(byMob.values());
 
     window._tnGenPool = pool;
-    const renderGenList = (spMob) => {
+    let genModalSearch = '';
+    let genModalPage = 1;
+    const GEN_MODAL_PAGE_SIZE = 10;
+
+    const renderGenList = (spMob, searchQuery = '', pageNum = 1, applyPagination = false) => {
       const cleanSp = cleanMob10(spMob);
-      const list = pool.filter(x => cleanMob10(x.gen1_sponsor_mobile) === cleanSp);
+      const q = String(searchQuery || '').trim().toLowerCase();
+      let list = q
+        ? pool.filter(x =>
+            (x.member_name || '').toLowerCase().includes(q) ||
+            cleanMob10(x.member_mobile).includes(q) ||
+            (x.company_distributor_id || '').toLowerCase().includes(q)
+          )
+        : pool.filter(x => cleanMob10(x.gen1_sponsor_mobile) === cleanSp);
+
       if (list.length === 0) {
-        return `<div style="font-size:0.76rem;color:#64748b;padding:10px;background:#f8fafc;border-radius:8px;">इस लीडर के डायरेक्ट में अभी कोई साथी नहीं है।</div>`;
+        return `<div style="font-size:0.78rem;color:#64748b;padding:12px;background:#f8fafc;border-radius:8px;text-align:center;">${q ? 'खोज से मिलता कोई साथी नहीं मिला।' : 'इस लीडर के डायरेक्ट में अभी कोई साथी नहीं है।'}</div>`;
       }
-      return list.map(item => {
+
+      let slice = list;
+      let pagerHtml = '';
+      if (applyPagination) {
+        const totalItems = list.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / GEN_MODAL_PAGE_SIZE));
+        const curPage = Math.max(1, Math.min(totalPages, Number(pageNum) || 1));
+        slice = list.slice((curPage - 1) * GEN_MODAL_PAGE_SIZE, curPage * GEN_MODAL_PAGE_SIZE);
+        pagerHtml = totalPages > 1 ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:7px 9px;">
+            <button type="button" data-gen-page="${curPage - 1}" class="btnTnGenModalPage" ${curPage <= 1 ? 'disabled' : ''}
+              style="background:${curPage <= 1 ? '#e2e8f0' : '#0f172a'};color:${curPage <= 1 ? '#94a3b8' : '#fff'};border:none;padding:5px 9px;border-radius:6px;font-size:0.72rem;font-weight:800;cursor:pointer;">⬅️ पिछला 10</button>
+            <span style="font-size:0.74rem;font-weight:800;color:#334155;">पेज ${curPage} / ${totalPages} (कुल ${totalItems})</span>
+            <button type="button" data-gen-page="${curPage + 1}" class="btnTnGenModalPage" ${curPage >= totalPages ? 'disabled' : ''}
+              style="background:${curPage >= totalPages ? '#e2e8f0' : '#0f172a'};color:${curPage >= totalPages ? '#94a3b8' : '#fff'};border:none;padding:5px 9px;border-radius:6px;font-size:0.72rem;font-weight:800;cursor:pointer;">अगला 10 ➡️</button>
+          </div>
+        ` : `<div style="font-size:0.72rem;color:#64748b;font-weight:700;text-align:center;margin-top:4px;">कुल ${totalItems} साथी (10 प्रति पेज)</div>`;
+      }
+
+      const cards = slice.map(item => {
         const mMob = cleanMob10(item.member_mobile);
         const kidsCnt = pool.filter(k => cleanMob10(k.gen1_sponsor_mobile) === mMob).length;
         const totT = Number(item.effective_total_target) || 0;
@@ -3097,22 +3100,23 @@
                 <strong style="font-size:0.88rem;color:#0f172a;">${escHtml(item.member_name)}</strong>
                 <div style="font-size:0.72rem;color:#475569;font-weight:700;">💼 ${escHtml(cid)} • 📱 ${escHtml(mMob)} • ${legLbl}</div>
               </div>
-              <div style="text-align:right;font-size:0.74rem;font-weight:900;">
+              <div style="text-align:right;font-size:0.74rem;font-weight:800;">
                 <div style="color:#0052cc;">🎯 ₹${totT.toLocaleString('hi-IN')}${propT > totT ? ` <span style="color:#d97706;">(📩₹${propT.toLocaleString('hi-IN')})</span>` : ''}</div>
                 <div style="color:#15803d;">🏆 ₹${totA.toLocaleString('hi-IN')}</div>
               </div>
             </div>
             <div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;">
-              ${kidsCnt > 0 ? `<button type="button" onclick="window.AarogyamTeamNetwork.toggleGenModalBranch(this,'${escHtml(mMob)}',0)" style="background:#eab308;color:#0f172a;border:none;padding:5px 10px;border-radius:6px;font-size:0.74rem;font-weight:900;cursor:pointer;">👥 टीम देखें (${kidsCnt})</button>` : ''}
-              <button type="button" onclick="document.getElementById('tnGenTreeModal').style.display='none';window.AarogyamTeamNetwork.searchBinaryTreeRef('${escHtml(mMob)}')" style="background:#2563eb;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:0.72rem;font-weight:900;cursor:pointer;">Binary Tree</button>
-              <a href="https://wa.me/91${escHtml(mMob)}" target="_blank" style="background:#16a34a;color:#fff;text-decoration:none;padding:5px 9px;border-radius:6px;font-size:0.72rem;font-weight:900;">WhatsApp</a>
+              ${kidsCnt > 0 ? `<button type="button" onclick="window.AarogyamTeamNetwork.toggleGenModalBranch(this,'${escHtml(mMob)}',0)" style="background:#eab308;color:#0f172a;border:none;padding:5px 10px;border-radius:6px;font-size:0.74rem;font-weight:800;cursor:pointer;">👥 टीम देखें (${kidsCnt})</button>` : ''}
+              <button type="button" onclick="document.getElementById('tnGenTreeModal').style.display='none';window.AarogyamTeamNetwork.searchBinaryTreeRef('${escHtml(mMob)}')" style="background:#2563eb;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:0.72rem;font-weight:800;cursor:pointer;">Binary Tree</button>
+              <a href="https://wa.me/91${escHtml(mMob)}" target="_blank" style="background:#16a34a;color:#fff;text-decoration:none;padding:5px 9px;border-radius:6px;font-size:0.72rem;font-weight:800;">WhatsApp</a>
             </div>
             <div class="tn-gen-sub" style="display:none;margin-top:8px;padding-left:10px;"></div>
           </div>
         `;
       }).join('');
+      return cards + pagerHtml;
     };
-    window._tnRenderGenListHtml = renderGenList;
+    window._tnRenderGenListHtml = (spMob) => renderGenList(spMob, '', 1, false);
 
     const topCount = pool.filter(x => cleanMob10(x.gen1_sponsor_mobile) === targetMob).length;
     modal.innerHTML = `
@@ -3123,15 +3127,37 @@
             <div style="font-size:0.72rem;color:#475569;font-weight:800;">${escHtml(rootObj.member_name || targetMob)} (${escHtml(rootObj.company_distributor_id || targetMob)})</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
-            <button type="button" onclick="window.AarogyamTeamNetwork.downloadGenerationCsv('${escHtml(targetMob)}')" style="background:#0f172a;color:#fff;border:none;padding:5px 10px;border-radius:7px;font-size:0.72rem;font-weight:900;cursor:pointer;">📥 Download</button>
-            <button type="button" onclick="document.getElementById('tnGenTreeModal').style.display='none'" style="background:#dc2626;color:#fff;border:none;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
+            <button type="button" onclick="window.AarogyamTeamNetwork.downloadGenerationCsv('${escHtml(targetMob)}')" style="background:#0f172a;color:#fff;border:none;padding:5px 10px;border-radius:7px;font-size:0.72rem;font-weight:800;cursor:pointer;">📥 Download</button>
+            <button type="button" onclick="document.getElementById('tnGenTreeModal').style.display='none'" style="background:#dc2626;color:#fff;border:none;width:28px;height:28px;border-radius:50%;font-weight:800;cursor:pointer;">✕</button>
           </div>
         </div>
-        <div style="overflow-y:auto;padding-right:2px;">
-          ${renderGenList(targetMob)}
+        <div style="margin-bottom:8px;">
+          <input type="text" id="tnGenModalSearchInput" placeholder="🔍 नाम, मोबाइल या Netsurf ID से खोजें..."
+            style="width:100%;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:0.84rem;font-weight:700;box-sizing:border-box;">
         </div>
+        <div id="tnGenModalListWrap" style="overflow-y:auto;padding-right:2px;"></div>
       </div>
     `;
+
+    const refreshModalBody = () => {
+      const listWrap = document.getElementById('tnGenModalListWrap');
+      if (!listWrap) return;
+      listWrap.innerHTML = renderGenList(targetMob, genModalSearch, genModalPage, true);
+      listWrap.querySelectorAll('.btnTnGenModalPage').forEach(btn => {
+        btn.addEventListener('click', () => {
+          genModalPage = Math.max(1, Number(btn.getAttribute('data-gen-page')) || 1);
+          refreshModalBody();
+          listWrap.scrollTop = 0;
+        });
+      });
+    };
+    refreshModalBody();
+
+    document.getElementById('tnGenModalSearchInput')?.addEventListener('input', (e) => {
+      genModalSearch = e.target.value || '';
+      genModalPage = 1;
+      refreshModalBody();
+    });
   }
 
   function toggleGenModalBranch(btnEl, spMob) {
@@ -4820,6 +4846,7 @@
     downloadGenerationCsv,
     drillGenerationTree,
     jumpGenerationBreadcrumb,
+    setGenListPage,
     openConsumerListModal,
     openQuickDiaryAddFromTree,
     openAddFromContactForTree,
@@ -4849,8 +4876,8 @@
     filterSideModalList,
     downloadTeamExcelWorkbook,
     ensureProfileForTeamJoin,
-    setTreeFilter: (f) => { activeTreeFilter = f; treePage = 1; if (latestSnapshot) renderTeamRadarSummaryAndTables(latestSnapshot); },
-    setTreeSearch: (q) => { activeTreeSearch = q || ''; treePage = 1; if (latestSnapshot) renderTreeNodes(latestSnapshot.direct_children); },
+    setTreeFilter: (f) => { activeTreeFilter = f; treePage = 1; genListPage = 1; if (latestSnapshot) renderTeamRadarSummaryAndTables(latestSnapshot); },
+    setTreeSearch: (q) => { activeTreeSearch = q || ''; treePage = 1; genListPage = 1; if (latestSnapshot) renderTreeNodes(latestSnapshot.direct_children); },
     setG1Search: (q) => { g1SearchQuery = q || ''; if (latestSnapshot) renderG1Table(latestSnapshot.g1_members); },
     setTurnoverSearch: (q) => { turnoverSearchQuery = q || ''; if (latestSnapshot) renderTurnoverTable(latestSnapshot.direct_children); },
     getLatestSnapshot: () => latestSnapshot
