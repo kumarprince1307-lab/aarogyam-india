@@ -1465,8 +1465,8 @@
     const t2Ach = Number(st.team2_achieved) || 0;
     const t1ProposedGap = children.filter(c => c.team_side !== 'team_2').reduce((s, c) => s + Math.max(0, (Number(c.assigned_by_upline_target) || 0) - (Number(c.effective_total_target) || 0)), 0);
     const t2ProposedGap = children.filter(c => c.team_side === 'team_2').reduce((s, c) => s + Math.max(0, (Number(c.assigned_by_upline_target) || 0) - (Number(c.effective_total_target) || 0)), 0);
-    const totalTeamTarget = Number(st.downline_target_sum) || (t1Target + t2Target);
-    const totalTeamAch = Number(st.team_achieved_sum) || (t1Ach + t2Ach);
+    const totalTeamTarget = Number(st.downline_target_sum) || t2Target;
+    const totalTeamAch = Number(st.team_achieved_sum) || t2Ach;
     const powerCF = Number(st.power_carry_forward) || 0;
     const g1Target = Number(st.gen1_business_target) || 0;
     const g1Ach = Number(st.gen1_business_achieved) || 0;

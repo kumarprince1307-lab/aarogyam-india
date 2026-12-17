@@ -5276,7 +5276,7 @@ ${link}
     const cloudConsT = Number(cloudTargetObj.consumer_target) || 0;
     const cloudT1Target = Number(cloudTargetObj.team1_target) || 0; // Power Leg (EXCLUDED from Watch)
     const cloudT2Target = Number(cloudTargetObj.team2_target) || 0; // Working / Weaker Leg (INCLUDED in Watch)
-    const cloudDownlineTarget = Number(cloudTargetObj.downline_target_sum) || (cloudT1Target + cloudT2Target);
+    const cloudDownlineTarget = Number(cloudTargetObj.downline_target_sum) || cloudT2Target;
     // MANAS RULE: AC Radar Watch ONLY counts Self + Consumer Retail + Working/Weaker Leg (Team 2) — NEVER Power Team 1!
     const cloudWorkingTarget = cloudSelfT + cloudConsT + cloudT2Target;
 

@@ -70,11 +70,14 @@ BEGIN
         ON CONFLICT (cycle_key, member_mobile) DO NOTHING;
 
         -- Note: power_carry_forward is NEVER added into team_achieved_sum / team1_achieved (Target Achievement stays 100% pure current-cycle)
+        -- Only a member placed in Team 2 contributes to this upline's committed
+        -- target and achievement rollup. Team 1 remains separately measurable
+        -- as the power leg, but never inflates this upline's personal totals.
         SELECT
-            COALESCE(SUM(COALESCE(t.effective_total_target, 0)), 0),
+            COALESCE(SUM(CASE WHEN n.team_side = 'team_2' THEN COALESCE(t.effective_total_target, 0) ELSE 0 END), 0),
             COALESCE(SUM(CASE WHEN n.team_side = 'team_1' THEN COALESCE(t.effective_total_target, 0) ELSE 0 END), 0),
             COALESCE(SUM(CASE WHEN n.team_side = 'team_2' THEN COALESCE(t.effective_total_target, 0) ELSE 0 END), 0),
-            COALESCE(SUM(COALESCE(t.self_achieved, 0) + COALESCE(t.consumer_achieved, 0) + COALESCE(t.team_achieved_sum, 0)), 0),
+            COALESCE(SUM(CASE WHEN n.team_side = 'team_2' THEN (COALESCE(t.self_achieved, 0) + COALESCE(t.consumer_achieved, 0) + COALESCE(t.team_achieved_sum, 0)) ELSE 0 END), 0),
             COALESCE(SUM(CASE WHEN n.team_side = 'team_1' THEN (COALESCE(t.self_achieved, 0) + COALESCE(t.consumer_achieved, 0) + COALESCE(t.team_achieved_sum, 0)) ELSE 0 END), 0),
             COALESCE(SUM(CASE WHEN n.team_side = 'team_2' THEN (COALESCE(t.self_achieved, 0) + COALESCE(t.consumer_achieved, 0) + COALESCE(t.team_achieved_sum, 0)) ELSE 0 END), 0)
         INTO v_dl_target, v_t1_target, v_t2_target, v_dl_ach, v_t1_ach, v_t2_ach
