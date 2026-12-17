@@ -15,9 +15,14 @@
   const SUPABASE_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
   const SNAPSHOT_TTL_MS = 5 * 60 * 1000; // 5-minute Zero-Egress cache
+  const DESCENDANTS_TTL_MS = 2 * 60 * 1000;
 
   let currentEntryTab = 'survey';
   let latestSnapshot = null;
+  let snapshotLoadPromise = null;
+  let snapshotCacheRevision = 0;
+  let descendantsLoadPromise = null;
+  let descendantsCacheRevision = 0;
   let treeCacheByParent = new Map();
   let expandedNodes = new Set();
   let activeTreeFilter = 'all';
@@ -416,12 +421,21 @@
     return `AI_NET_SNAP_watch_targets_v2_${mob}_${cycleKey}`;
   }
 
+  function getDescendantsCacheKey(mob, cycleKey) {
+    return `AI_NET_DESCENDANTS_v3_${mob}_${cycleKey}`;
+  }
+
   function invalidateSnapshotCache(mob) {
     const m = mob || getUserMobile();
     const c = getActiveCycleMeta().cycleKey;
     try {
       sessionStorage.removeItem(getSnapshotCacheKey(m, c));
+      sessionStorage.removeItem(getDescendantsCacheKey(m, c));
     } catch (_) { }
+    snapshotCacheRevision++;
+    snapshotLoadPromise = null;
+    descendantsCacheRevision++;
+    descendantsLoadPromise = null;
     treeCacheByParent.clear();
     allDescendantsCache = null;
     allDescendantsTargetCycle = '';
@@ -430,44 +444,77 @@
   }
 
   async function fetchAllDescendantsWithTargets(forceCloud) {
-    const rows = await fetchAllDescendantsLightweight(forceCloud);
+    if (descendantsLoadPromise) return descendantsLoadPromise;
     const meta = getActiveCycleMeta();
-    if (!forceCloud && allDescendantsTargetCycle === meta.cycleKey) {
-      const mergedRows = recalculateWorkingNetworkRollups(rows.map(r => normalizeWorkingRollup(Object.assign({}, r, allDescendantsTargetsMap.get(r.member_mobile) || {}))));
+    if (!forceCloud && allDescendantsTargetCycle === meta.cycleKey && Array.isArray(allDescendantsCache)) {
+      const mergedRows = recalculateWorkingNetworkRollups(allDescendantsCache.map(row =>
+        normalizeWorkingRollup(Object.assign({}, row, allDescendantsTargetsMap.get(row.member_mobile) || {}))
+      ));
+      allDescendantsCache = mergedRows;
       allDescendantsTargetsMap = new Map(mergedRows.map(row => [row.member_mobile, row]));
       applyWorkingRollupsToSnapshot(mergedRows);
       return mergedRows;
     }
-    if (rows.length === 0) return [];
-    try {
-      const mobs = rows.map(d => d.member_mobile).filter(Boolean);
-      const tMap = new Map();
-      // Batch in chunks of 100 for huge teams (Zero Egress select)
-      for (let i = 0; i < mobs.length; i += 100) {
-        const chunk = mobs.slice(i, i + 100);
-        const inList = encodeURIComponent('(' + chunk.join(',') + ')');
-        const targetUrl = `${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(meta.cycleKey)}&member_mobile=in.${inList}`;
-        const targetFields = 'member_mobile,self_target,consumer_target,assigned_by_upline_target,downline_target_sum,effective_total_target,team1_target,team2_target,self_achieved,consumer_achieved,team_achieved_sum,team1_achieved,team2_achieved,power_carry_forward,is_frozen';
-        let tr = await fetch(`${targetUrl}&select=${targetFields},team2_watch_target,watch_total_target`, {
-          headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-        });
-        if (!tr.ok) {
-          tr = await fetch(`${targetUrl}&select=${targetFields}`, {
+
+    const mob = getUserMobile();
+    const cacheKey = getDescendantsCacheKey(mob, meta.cycleKey);
+    if (!forceCloud) {
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+        if (cached && cached._ts && Date.now() - cached._ts < DESCENDANTS_TTL_MS && Array.isArray(cached.rows)) {
+          const mergedRows = recalculateWorkingNetworkRollups(cached.rows.map(normalizeWorkingRollup));
+          allDescendantsCache = mergedRows;
+          allDescendantsTargetCycle = meta.cycleKey;
+          allDescendantsTargetsMap = new Map(mergedRows.map(row => [row.member_mobile, row]));
+          applyWorkingRollupsToSnapshot(mergedRows);
+          return mergedRows;
+        }
+      } catch (_) { }
+    }
+
+    const cacheRevision = descendantsCacheRevision;
+    const loadPromise = (async () => {
+      try {
+        const rows = await fetchAllDescendantsLightweight(Boolean(forceCloud));
+        if (rows.length === 0) return [];
+
+        const members = rows.map(row => row.member_mobile).filter(Boolean);
+        const batches = [];
+        for (let i = 0; i < members.length; i += 250) batches.push(members.slice(i, i + 250));
+        const targetFields = 'member_mobile,self_target,consumer_target,assigned_by_upline_target,self_achieved,consumer_achieved,power_carry_forward,is_frozen';
+        const targetResults = await Promise.all(batches.map(async chunk => {
+          const inList = encodeURIComponent('(' + chunk.join(',') + ')');
+          const targetUrl = `${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(meta.cycleKey)}&member_mobile=in.${inList}`;
+          const response = await fetch(`${targetUrl}&select=${targetFields}`, {
             headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
           });
+          if (!response.ok) throw new Error(`Team target lookup failed (${response.status})`);
+          const result = await response.json();
+          return Array.isArray(result) ? result : [];
+        }));
+        const targetMap = new Map();
+        targetResults.flat().forEach(target => targetMap.set(target.member_mobile, normalizeWorkingRollup(target)));
+        const mergedRows = recalculateWorkingNetworkRollups(rows.map(row =>
+          normalizeWorkingRollup(Object.assign({}, row, targetMap.get(row.member_mobile) || {}))
+        ));
+        if (cacheRevision === descendantsCacheRevision) {
+          allDescendantsCache = mergedRows;
+          allDescendantsTargetCycle = meta.cycleKey;
+          allDescendantsTargetsMap = new Map(mergedRows.map(row => [row.member_mobile, row]));
+          applyWorkingRollupsToSnapshot(mergedRows);
+          try { sessionStorage.setItem(cacheKey, JSON.stringify({ _ts: Date.now(), rows: mergedRows })); } catch (_) { }
         }
-        if (!tr.ok) throw new Error(`Team target lookup failed (${tr.status})`);
-        const tRows = await tr.json();
-        (Array.isArray(tRows) ? tRows : []).forEach(t => tMap.set(t.member_mobile, normalizeWorkingRollup(t)));
+        return mergedRows;
+      } catch (err) {
+        console.warn('fetchAllDescendantsWithTargets failed:', err);
+        throw err;
       }
-      allDescendantsTargetCycle = meta.cycleKey;
-      const mergedRows = recalculateWorkingNetworkRollups(rows.map(r => normalizeWorkingRollup(Object.assign({}, r, tMap.get(r.member_mobile) || {}))));
-      allDescendantsTargetsMap = new Map(mergedRows.map(row => [row.member_mobile, row]));
-      applyWorkingRollupsToSnapshot(mergedRows);
-      return mergedRows;
-    } catch (err) {
-      console.warn('fetchAllDescendantsWithTargets failed:', err);
-      throw err;
+    })();
+    descendantsLoadPromise = loadPromise;
+    try {
+      return await loadPromise;
+    } finally {
+      if (descendantsLoadPromise === loadPromise) descendantsLoadPromise = null;
     }
   }
 
@@ -477,18 +524,37 @@
     if (!forceCloud && Array.isArray(allDescendantsCache)) return allDescendantsCache;
     try {
       const filterObj = encodeURIComponent(JSON.stringify([{ mobile: myMob }]));
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/team_network_nodes?upline_chain=cs.${filterObj}&select=member_mobile,member_name,member_share_id,company_distributor_id,upline_mobile,gen1_sponsor_mobile,team_side,team_category,is_cabinet,is_generation,node_status,previous_total_income,upline_chain&order=created_at.asc&limit=500`, {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/team_network_nodes?upline_chain=cs.${filterObj}&select=member_mobile,member_name,member_share_id,company_distributor_id,upline_mobile,gen1_sponsor_mobile,team_side,team_category,is_cabinet,is_generation,node_status,previous_total_income&order=created_at.asc&limit=500`, {
         headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
       });
       if (!r.ok) return [];
       const rows = await r.json();
-      const enriched = (Array.isArray(rows) ? rows : []).map(row => {
-        const chain = Array.isArray(row.upline_chain) ? row.upline_chain : [];
-        const idx = chain.findIndex(el => cleanMob10(el && el.mobile) === myMob);
-        const depth = idx >= 0 ? (idx + 1) : 1;
-        const rootSide = (idx >= 0 && chain[idx] && chain[idx].side) ? chain[idx].side : (row.team_side || 'team_1');
-        return Object.assign({}, row, { _depth: depth, _root_side: rootSide });
+      const childrenByUpline = new Map();
+      (Array.isArray(rows) ? rows : []).forEach(row => {
+        const upline = cleanMob10(row.upline_mobile);
+        if (!childrenByUpline.has(upline)) childrenByUpline.set(upline, []);
+        childrenByUpline.get(upline).push(row);
       });
+      const enriched = [];
+      const visited = new Set([myMob]);
+      const queue = [{ mobile: myMob, depth: 0, rootSide: '', uplineChain: [] }];
+      while (queue.length > 0) {
+        const parent = queue.shift();
+        const children = childrenByUpline.get(parent.mobile) || [];
+        children.forEach(row => {
+          const mobile = cleanMob10(row.member_mobile);
+          if (!mobile || visited.has(mobile)) return;
+          visited.add(mobile);
+          const rootSide = parent.depth === 0 ? row.team_side : parent.rootSide;
+          const uplineChain = [{ mobile: parent.mobile, side: row.team_side }].concat(parent.uplineChain);
+          enriched.push(Object.assign({}, row, {
+            _depth: parent.depth + 1,
+            _root_side: rootSide || 'team_1',
+            upline_chain: uplineChain
+          }));
+          queue.push({ mobile, depth: parent.depth + 1, rootSide: rootSide || 'team_1', uplineChain });
+        });
+      }
       allDescendantsCache = enriched;
       return enriched;
     } catch (_) {
@@ -1234,15 +1300,28 @@
       } catch (_) { }
     }
 
-    const data = await callRpc('fn_get_radar_tree_snapshot', {
-      p_member_mobile: mob,
-      p_cycle_key: meta.cycleKey
-    });
-    latestSnapshot = data || { self_node: {}, self_target: {}, direct_children: [], g1_members: [] };
+    if (snapshotLoadPromise) return snapshotLoadPromise;
+    const cacheRevision = snapshotCacheRevision;
+    const loadPromise = (async () => {
+      const data = await callRpc('fn_get_radar_tree_snapshot', {
+        p_member_mobile: mob,
+        p_cycle_key: meta.cycleKey
+      });
+      const snapshot = data || { self_node: {}, self_target: {}, direct_children: [], g1_members: [] };
+      if (cacheRevision === snapshotCacheRevision) {
+        latestSnapshot = snapshot;
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify({ _ts: Date.now(), data: snapshot }));
+        } catch (_) { }
+      }
+      return snapshot;
+    })();
+    snapshotLoadPromise = loadPromise;
     try {
-      sessionStorage.setItem(cacheKey, JSON.stringify({ _ts: Date.now(), data: latestSnapshot }));
-    } catch (_) { }
-    return latestSnapshot;
+      return await loadPromise;
+    } finally {
+      if (snapshotLoadPromise === loadPromise) snapshotLoadPromise = null;
+    }
   }
 
   function ensureDiaryPromotesJoinedNetworkMembers() {
@@ -1440,8 +1519,22 @@
       const parentsToSync = focusBreadcrumb.length > 0
         ? focusBreadcrumb.map(b => cleanMob10(b.mobile)).filter(m => m.length === 10)
         : [];
-      await Promise.all([
-        fetchAllDescendantsWithTargets(Boolean(forceCloud)).catch(() => []),
+      const renderSnapshot = () => {
+        renderTeamRadarSummaryAndTables(snap);
+        if (document.getElementById('tnEntryTreeMount')) {
+          renderNetsurfBinaryTreeView(document.getElementById('tnEntryTreeMount'), getActiveFocusChildren(snap.direct_children));
+        }
+        if (window.AarogyamETailer && typeof window.AarogyamETailer.renderGrowthProjection === 'function') {
+          window.AarogyamETailer.renderGrowthProjection(Boolean(forceCloud));
+        }
+        if (window.AarogyamETailer && typeof window.AarogyamETailer.renderAllocatedTargetsList === 'function') {
+          window.AarogyamETailer.renderAllocatedTargetsList();
+        }
+      };
+      renderSnapshot();
+
+      const hydratePromise = Promise.all([
+        fetchAllDescendantsWithTargets(Boolean(forceCloud)),
         ...parentsToSync.map(async pm => {
           const kids = await callRpc('fn_get_downline_children', {
             p_parent_mobile: pm,
@@ -1449,21 +1542,17 @@
           }).catch(() => []);
           treeCacheByParent.set(pm, normalizeLoadedChildren(kids));
         })
-      ]);
-      // Strict Consumer -> Team & Probable -> Team Work conversion + Cross-Line network lock tracking
-      ensureDiaryPromotesJoinedNetworkMembers();
-      await checkDiaryContactsNetworkLockStatus(Boolean(forceCloud)).catch(() => false);
-      renderTeamRadarSummaryAndTables(snap);
-      if (document.getElementById('tnEntryTreeMount')) {
-        renderNetsurfBinaryTreeView(document.getElementById('tnEntryTreeMount'), getActiveFocusChildren(snap.direct_children));
+      ]).then(() => {
+        ensureDiaryPromotesJoinedNetworkMembers();
+        renderSnapshot();
+        return checkDiaryContactsNetworkLockStatus(Boolean(forceCloud)).catch(() => false);
+      });
+      if (forceCloud) {
+        await hydratePromise;
+        toast('🔄 लाइव टीम नेटवर्क व टारगेट डेटा सिंक हो गया!', 'success');
+      } else {
+        hydratePromise.catch(err => console.warn('Background team hydration notice:', err));
       }
-      if (window.AarogyamETailer && typeof window.AarogyamETailer.renderGrowthProjection === 'function') {
-        window.AarogyamETailer.renderGrowthProjection(Boolean(forceCloud));
-      }
-      if (window.AarogyamETailer && typeof window.AarogyamETailer.renderAllocatedTargetsList === 'function') {
-        window.AarogyamETailer.renderAllocatedTargetsList();
-      }
-      if (forceCloud) toast('🔄 लाइव टीम नेटवर्क व टारगेट डेटा सिंक हो गया!', 'success');
     } catch (err) {
       console.warn('refreshCloudRadarUI notice:', err);
     }
@@ -4906,13 +4995,8 @@
           document.getElementById('todoTodayList') ||
           document.getElementById('kbCustomerList'))
       ) {
-        // Hydrate Network snapshot + all L1/L2/L3 descendants across ALL 5 MyTeam pages so Diary, Followup & To-Do stay 100% unified!
-        Promise.all([
-          fetchMyRadarSnapshot(false).catch(() => null),
-          fetchAllDescendantsWithTargets(false).catch(() => [])
-        ]).then(async () => {
+        const renderNetworkViews = () => {
           ensureDiaryPromotesJoinedNetworkMembers();
-          await checkDiaryContactsNetworkLockStatus(false).catch(() => false);
           try {
             if (window.AarogyamETailer) {
               if (typeof window.AarogyamETailer.renderDiaryFollowups === 'function') window.AarogyamETailer.renderDiaryFollowups();
@@ -4921,7 +5005,16 @@
               if (typeof window.AarogyamETailer.renderEntryPageContactList === 'function') window.AarogyamETailer.renderEntryPageContactList(1);
             }
           } catch (_) { }
+        };
+        const snapshotPromise = fetchMyRadarSnapshot(false).catch(() => null);
+        const descendantsPromise = fetchAllDescendantsWithTargets(false).catch(() => []);
+        snapshotPromise.then(snap => {
+          if (snap) renderNetworkViews();
         });
+        Promise.all([snapshotPromise, descendantsPromise]).then(async () => {
+          await checkDiaryContactsNetworkLockStatus(false).catch(() => false);
+          renderNetworkViews();
+        }).catch(err => console.warn('Background My Team hydration notice:', err));
       }
       if (document.getElementById('tabPanelTeamEntry')) {
         hydrateSelfTeamDefaultsOnForm();
