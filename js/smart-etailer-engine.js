@@ -4620,7 +4620,11 @@ ${link}
     const meta = (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getActiveCycleMeta === 'function')
       ? window.AarogyamTeamNetwork.getActiveCycleMeta()
       : { startDate: '', endDate: '' };
-    const cloudWorkingT = (Number(st.self_target) || 0) + (Number(st.consumer_target) || 0) + (Number(st.team2_target) || 0);
+    const cloudTeam2WatchTarget = Number(st.team2_watch_target) || Number(st.team2_target) || 0;
+    const cloudWorkingT = Math.max(
+      (Number(st.self_target) || 0) + (Number(st.consumer_target) || 0) + cloudTeam2WatchTarget,
+      Number(st.assigned_by_upline_target) || 0
+    );
     const frozenMinTarget = isFrozen ? Math.max(cloudWorkingT, Number(t.salesTarget) || 0) : 0;
 
     if (document.getElementById('radarStartDate')) document.getElementById('radarStartDate').value = t.startDate || meta.startDate || '';
@@ -4649,7 +4653,7 @@ ${link}
       document.getElementById('radarG1Target').value = g1T > 0 ? g1T : '';
     }
     if (document.getElementById('radarTeam2PlanTarget')) {
-      const t2Plan = Number(st.team2_target) || 0;
+      const t2Plan = Number(st.team2_watch_target) || Number(st.team2_target) || 0;
       document.getElementById('radarTeam2PlanTarget').value = t2Plan > 0 ? t2Plan : '';
     }
     if (document.getElementById('radarPowerLegPlanNote')) {
@@ -5309,9 +5313,11 @@ ${link}
     const cloudSelfT = Number(cloudTargetObj.self_target) || 0;
     const cloudConsT = Number(cloudTargetObj.consumer_target) || 0;
     const cloudT1Target = Number(cloudTargetObj.team1_target) || 0; // Power Leg (EXCLUDED from Watch)
-    const cloudT2Target = Number(cloudTargetObj.team2_target) || 0; // Working / Weaker Leg (INCLUDED in Watch)
-    const cloudDownlineTarget = Number(cloudTargetObj.downline_target_sum) || cloudT2Target;
-    // MANAS RULE: AC Radar Watch ONLY counts Self + Consumer Retail + Working/Weaker Leg (Team 2) — NEVER Power Team 1!
+    const cloudT2RealTarget = Number(cloudTargetObj.team2_target) || 0;
+    const cloudT2Target = Number(cloudTargetObj.team2_watch_target) || cloudT2RealTarget; // Includes assigned Team 2 targets
+    const cloudDownlineTarget = cloudT2Target;
+    const cloudAssignedTarget = Number(cloudTargetObj.assigned_by_upline_target) || 0;
+    // AC Radar Watch includes assigned targets on Team 2; Team 1 Power remains excluded.
     const cloudWorkingTarget = cloudSelfT + cloudConsT + cloudT2Target;
 
     const cloudSelfAch = Number(cloudTargetObj.self_achieved) || 0;
@@ -5354,7 +5360,7 @@ ${link}
 
     const cloudWorkingMaster = cloudSelfT + retailTarget + cloudT2Target;
     const masterTarget = hasCloudNet
-      ? Math.max(cloudWorkingMaster, localMasterVal)
+      ? Math.max(cloudWorkingMaster, localMasterVal, cloudAssignedTarget)
       : Math.max(localMasterVal, retailTarget);
     // STRICT WATCH ACHIEVEMENT: Self + Consumer Retail + Working/Weaker Leg (Team 2) ONLY — ZERO Team 1 Power or Power CF!
     const totalAchieved = hasCloudNet
@@ -5388,6 +5394,8 @@ ${link}
       cloudDownlineTarget,
       cloudT1Target,
       cloudT1Ach,
+      cloudT2RealTarget,
+      cloudT2ProposedTarget: Math.max(0, cloudT2Target - cloudT2RealTarget),
       cloudT2Target,
       cloudT2Ach,
       retailTarget,
@@ -5769,7 +5777,8 @@ ${link}
             style="background:#ffffff; border:2px solid #0052cc; border-radius:14px; padding:14px 12px; text-align:center; cursor:pointer; box-shadow:0 4px 14px rgba(0,82,204,0.08);"
             title="क्लिक करके नीचे देखें कि किस साथी ने कितना टारगेट दिया है">
             <div style="background:#eff6ff; border:1.5px solid #93c5fd; color:#0f172a; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:0.90rem; font-weight:900;">
-              ⚡ Team Target (Working): ₹${allocatedTarget.toLocaleString('hi-IN')} <span style="color:#15803d; font-weight:900;">(${targetKLabel} = 0)</span>
+              ⚡ Team Target (Working): ₹${allocatedTarget.toLocaleString('hi-IN')} <span style="color:#15803d; font-weight:900;">(Team 2 assigned targets included)</span>
+              ${unified.cloudT2ProposedTarget > 0 ? `<div style="font-size:0.68rem;color:#b45309;font-weight:800;margin-top:2px;">📩 प्रस्तावित लक्ष्य भी Watch में शामिल: ₹${unified.cloudT2ProposedTarget.toLocaleString('hi-IN')}</div>` : ''}
               ${unified.cloudT1Target > 0 || unified.cloudT1Ach > 0 ? `<div style="font-size:0.68rem;color:#92400e;font-weight:800;margin-top:2px;">💪 Power Team 1: ₹${(unified.cloudT1Target || unified.cloudT1Ach).toLocaleString('hi-IN')} (Watch से अलग)</div>` : ''}
             </div>
             <div style="max-width:240px; margin:0 auto; position:relative;">

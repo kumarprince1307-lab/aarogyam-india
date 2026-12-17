@@ -64,6 +64,18 @@
       + (Number(row?.team2_achieved) || 0);
   }
 
+  function getWatchTargetAmount(row) {
+    const team2Target = Math.max(
+      Number(row?.team2_watch_target) || 0,
+      Number(row?.team2_target) || 0
+    );
+    const workingTarget = (Number(row?.self_target) || 0)
+      + (Number(row?.consumer_target) || 0)
+      + team2Target;
+    // An assigned target represents a branch total, so it must not be added again to its rollup.
+    return Math.max(workingTarget, Number(row?.assigned_by_upline_target) || 0);
+  }
+
   function normalizeWorkingRollup(row) {
     const normalized = Object.assign({}, row || {});
     if (normalized.team2_target !== undefined) {
@@ -95,11 +107,13 @@
       const team2 = children.filter(child => child.team_side === 'team_2');
       row.team1_target = team1.reduce((sum, child) => sum + getWorkingTargetAmount(child), 0);
       row.team2_target = team2.reduce((sum, child) => sum + getWorkingTargetAmount(child), 0);
+      row.team2_watch_target = team2.reduce((sum, child) => sum + getWatchTargetAmount(child), 0);
       row.team1_achieved = team1.reduce((sum, child) => sum + getWorkingAchievementAmount(child), 0);
       row.team2_achieved = team2.reduce((sum, child) => sum + getWorkingAchievementAmount(child), 0);
       row.downline_target_sum = row.team2_target;
       row.team_achieved_sum = row.team2_achieved;
       row.effective_total_target = getWorkingTargetAmount(row);
+      row.watch_total_target = getWatchTargetAmount(row);
     });
     return normalizedRows;
   }
@@ -117,11 +131,13 @@
     const selfTarget = normalizeWorkingRollup(latestSnapshot.self_target);
     selfTarget.team1_target = team1.reduce((sum, child) => sum + getWorkingTargetAmount(child), 0);
     selfTarget.team2_target = team2.reduce((sum, child) => sum + getWorkingTargetAmount(child), 0);
+    selfTarget.team2_watch_target = team2.reduce((sum, child) => sum + getWatchTargetAmount(child), 0);
     selfTarget.team1_achieved = team1.reduce((sum, child) => sum + getWorkingAchievementAmount(child), 0);
     selfTarget.team2_achieved = team2.reduce((sum, child) => sum + getWorkingAchievementAmount(child), 0);
     selfTarget.downline_target_sum = selfTarget.team2_target;
     selfTarget.team_achieved_sum = selfTarget.team2_achieved;
     selfTarget.effective_total_target = getWorkingTargetAmount(selfTarget);
+    selfTarget.watch_total_target = getWatchTargetAmount(selfTarget);
     latestSnapshot.self_target = selfTarget;
   }
 
@@ -381,9 +397,16 @@
       for (let i = 0; i < mobs.length; i += 100) {
         const chunk = mobs.slice(i, i + 100);
         const inList = encodeURIComponent('(' + chunk.join(',') + ')');
-        const tr = await fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(meta.cycleKey)}&member_mobile=in.${inList}&select=member_mobile,self_target,consumer_target,assigned_by_upline_target,downline_target_sum,effective_total_target,team1_target,team2_target,self_achieved,consumer_achieved,team_achieved_sum,team1_achieved,team2_achieved,power_carry_forward,is_frozen`, {
+        const targetUrl = `${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(meta.cycleKey)}&member_mobile=in.${inList}`;
+        const targetFields = 'member_mobile,self_target,consumer_target,assigned_by_upline_target,downline_target_sum,effective_total_target,team1_target,team2_target,self_achieved,consumer_achieved,team_achieved_sum,team1_achieved,team2_achieved,power_carry_forward,is_frozen';
+        let tr = await fetch(`${targetUrl}&select=${targetFields},team2_watch_target,watch_total_target`, {
           headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
         });
+        if (!tr.ok) {
+          tr = await fetch(`${targetUrl}&select=${targetFields}`, {
+            headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+          });
+        }
         if (!tr.ok) throw new Error(`Team target lookup failed (${tr.status})`);
         const tRows = await tr.json();
         (Array.isArray(tRows) ? tRows : []).forEach(t => tMap.set(t.member_mobile, normalizeWorkingRollup(t)));
@@ -1494,7 +1517,9 @@
 
     // Prevent double-counting & keep Watch Weaker/Working-only: subtract ONLY Team 2 (Working/Weaker) + consumer (NEVER Team 1 Power!)
     const snap = latestSnapshot || await fetchMyRadarSnapshot(false).catch(() => null);
-    const workingDownlineSum = Number(snap?.self_target?.team2_target) || 0;
+    const workingDownlineSum = Number(snap?.self_target?.team2_watch_target)
+      || Number(snap?.self_target?.team2_target)
+      || 0;
     const isSurveyOnlySync = Boolean(opts && opts.fromSurveyRemark);
     const totalWanted = Number(radarObj?.salesTarget) || 0;
     const pureSelfTarget = Math.max(0, totalWanted - workingDownlineSum - finalConsumerTarget);
@@ -1545,10 +1570,11 @@
 
     const t1Target = Number(st.team1_target) || 0;
     const t1Ach = Number(st.team1_achieved) || 0;
-    const t2Target = Number(st.team2_target) || 0;
+    const t2RealTarget = Number(st.team2_target) || 0;
+    const t2Target = Number(st.team2_watch_target) || t2RealTarget;
     const t2Ach = Number(st.team2_achieved) || 0;
     const t1ProposedGap = children.filter(c => c.team_side !== 'team_2').reduce((s, c) => s + Math.max(0, (Number(c.assigned_by_upline_target) || 0) - getWorkingTargetAmount(c)), 0);
-    const t2ProposedGap = children.filter(c => c.team_side === 'team_2').reduce((s, c) => s + Math.max(0, (Number(c.assigned_by_upline_target) || 0) - getWorkingTargetAmount(c)), 0);
+    const t2ProposedGap = Math.max(0, t2Target - t2RealTarget);
     const totalTeamTarget = t2Target;
     const totalTeamAch = t2Ach;
     const powerCF = Number(st.power_carry_forward) || 0;
@@ -1703,7 +1729,7 @@
             <div style="font-size:0.72rem;font-weight:900;color:#1e40af;">⚡ Team 2 (Working / Weaker) 🔍</div>
             <div style="font-size:1.15rem;font-weight:900;color:#1d4ed8;margin-top:2px;">₹${t2Target.toLocaleString('hi-IN')}</div>
             <div style="font-size:0.62rem;font-weight:800;color:#15803d;">(✅ मुख्य Watch में शामिल)</div>
-            ${t2ProposedGap > 0 ? `<div style="font-size:0.66rem;font-weight:800;color:#d97706;">📩 प्रस्तावित: ₹${t2ProposedGap.toLocaleString('hi-IN')}</div>` : ''}
+            ${t2ProposedGap > 0 ? `<div style="font-size:0.66rem;font-weight:800;color:#d97706;">📩 प्रस्तावित (Watch में शामिल): ₹${t2ProposedGap.toLocaleString('hi-IN')}</div>` : ''}
           </div>
           <div onclick="window.AarogyamTeamNetwork.openTeamSideListModal('team_2','achieved')" style="background:#ecfeff;border:2px solid #0891b2;border-radius:10px;padding:10px;text-align:center;cursor:pointer;">
             <div style="font-size:0.72rem;font-weight:900;color:#155e75;">🏆 Team 2 अचीव्ड 🔍</div>
@@ -1797,6 +1823,7 @@
     const children = Array.isArray(snap.direct_children) ? snap.direct_children : [];
     const t1 = Number(st.team1_target) || 0;
     const t2 = Number(st.team2_target) || 0;
+    const t2Watch = Number(st.team2_watch_target) || t2;
     const t1Ach = Number(st.team1_achieved) || 0;
     const t2Ach = Number(st.team2_achieved) || 0;
     const cabinetZero = children.filter(c => !(getWorkingTargetAmount(c) > 0));
@@ -1831,7 +1858,7 @@
     const meta = getActiveCycleMeta();
     const endDt = new Date(meta.endDate + 'T23:59:59');
     const daysLeft = Math.max(1, Math.ceil((endDt.getTime() - Date.now()) / 86400000));
-    const totalT = (Number(st.self_target) || 0) + (Number(st.consumer_target) || 0) + (Number(st.team2_target) || 0);
+    const totalT = (Number(st.self_target) || 0) + (Number(st.consumer_target) || 0) + t2Watch;
     const totalA = (Number(st.self_achieved) || 0) + (Number(st.consumer_achieved) || 0) + (Number(st.team2_achieved) || 0);
     if (totalT > totalA) {
       const dailyReq = Math.ceil((totalT - totalA) / daysLeft);
@@ -4936,6 +4963,7 @@
     renderEntryTabBinaryTree,
     getNetworkMembersForFollowupAndTodo,
     getWorkingTargetAmount,
+    getWatchTargetAmount,
     getWorkingAchievementAmount,
     showToast: toast,
     openQuickBinaryJoinModal,

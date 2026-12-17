@@ -848,7 +848,7 @@
 ---
 
 ## XLII. सरल टीम-एंट्री प्रवाह, चमन (Survey ➔ Team) ट्रांसफ़र, Cross-Line लॉक, 1-क्लिक Auto-Login स्वागत लिंक व Admin `Repair Chains` मानक
-> **लागू तिथि:** 16 दिसंबर 2026 | **डेटाबेस:** `21_binary_tree_and_power_carryforward.sql` व `23_admin_tree_restructure.sql`
+> **लागू तिथि:** 17 दिसंबर 2026 | **डेटाबेस:** `21_binary_tree_and_power_carryforward.sql`, `23_admin_tree_restructure.sql` व `25_team2_watch_includes_assigned_targets.sql`
 
 1. **एकमात्र सरल प्रवाह (Survey • Profile • Team Network • Reports):**
    - **Survey / डायरी (`Consumer Only`):** नया किसान/ग्राहक और **Auto Consumer** यहीं दर्ज होते हैं। इनका टारगेट व अचीवमेंट सीधे आपकी **Self / Retail** व अपलाइन की **G1 आय** में जुड़ता है।
@@ -860,7 +860,8 @@
    - यदि कोई मोबाइल नंबर **किसी अन्य लीडर (Cross-Line)** की टीम में पहले से जुड़ा है, तो आपकी डायरी में वह **`cross_line_locked: true` + `🔒 अन्य टीम (...) • केवल फ़ॉलो-अप (टारगेट लॉक)`** बैज के साथ केवल प्राइवेट Side Diary फ़ॉलो-अप (Call / WhatsApp / SMS व निजी रिमार्क) के लिए रहेगा।
    - Cross-Line संपर्क पर **टारगेट व अचीवमेंट बॉक्स `disabled/readOnly`** रहेंगे और कोई भी क्रॉस-लाइन यूज़र किसी दूसरी लाइन का टारगेट या फ़्रीज़ (`is_frozen`) नहीं बदल सकता (`cross_line_blocked`)। फ़्रीज़ किए हुए टारगेट को कम या अनफ़्रीज़ केवल **Master Admin (`7974422572`, `7049294111`)** कर सकते हैं।
 3. **दोनों घड़ियाँ (Watches) बनाम आय कैलकुलेटर (Reports Strict Separation):**
-   - **Watch 1 (लक्ष्य/संतुलन घड़ी) और Watch 2 (अचीवमेंट घड़ी):** इनमें **केवल Working हिस्सा (`Self + Consumer Retail + Team 2 Weaker`)** जुड़ता है।
+   - **Watch 1 (लक्ष्य/संतुलन घड़ी):** इसमें Self + Consumer Retail और Working Team 2 network का लक्ष्य जुड़ेगा। Team 2 में किसी भी स्तर पर रखा गया confirmed या upline-assigned लक्ष्य Watch में गिना जाएगा; एक ही member का assigned total और उसका नीचे का rollup दो बार नहीं गिना जाएगा।
+   - **Watch 2 (अचीवमेंट घड़ी):** इसमें केवल वास्तविक Self + Consumer Retail + Team 2 achievement जुड़ेगा; प्रस्तावित लक्ष्य achievement नहीं माना जाएगा।
    - **Team 1 (Power) व Power Carry-Forward:** कभी Watch में नहीं जुड़ते — ये केवल **Team Reports व Weekly Income Calculator** के Power भाग में स्वतः सिंक होते हैं।
    - **5-पट्टी व FY साइकिल:** Financial Year में केवल चालू साइकिल खुला रहेगा; पिछले साइकिल `<details>` में सिमटे रहेंगे और भविष्य के तिमाही छुपे रहेंगे।
 4. **नए साथी का छोटा 1-क्लिक Auto-Login स्वागत लिंक (`processDirectInviteAutoLogin`):**
