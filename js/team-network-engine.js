@@ -52,11 +52,90 @@
   let acQueueCustomNote = '';
   const consumerVaultCacheByMob = new Map(); // Zero-egress session cache per user for Consumer List
 
+  function getWorkingTargetAmount(row) {
+    return (Number(row?.self_target) || 0)
+      + (Number(row?.consumer_target) || 0)
+      + (Number(row?.team2_target) || 0);
+  }
+
+  function getWorkingAchievementAmount(row) {
+    return (Number(row?.self_achieved) || 0)
+      + (Number(row?.consumer_achieved) || 0)
+      + (Number(row?.team2_achieved) || 0);
+  }
+
+  function normalizeWorkingRollup(row) {
+    const normalized = Object.assign({}, row || {});
+    if (normalized.team2_target !== undefined) {
+      normalized.downline_target_sum = Number(normalized.team2_target) || 0;
+      normalized.effective_total_target = getWorkingTargetAmount(normalized);
+    }
+    if (normalized.team2_achieved !== undefined) {
+      normalized.team_achieved_sum = Number(normalized.team2_achieved) || 0;
+    }
+    return normalized;
+  }
+
+  function recalculateWorkingNetworkRollups(rows) {
+    const normalizedRows = (rows || []).map(normalizeWorkingRollup);
+    if (normalizedRows.length >= 500) return normalizedRows;
+
+    const childrenByUpline = new Map();
+    normalizedRows.forEach(row => {
+      const upline = cleanMob10(row.upline_mobile);
+      if (!upline) return;
+      if (!childrenByUpline.has(upline)) childrenByUpline.set(upline, []);
+      childrenByUpline.get(upline).push(row);
+    });
+
+    normalizedRows.sort((a, b) => (Number(b._depth) || 0) - (Number(a._depth) || 0));
+    normalizedRows.forEach(row => {
+      const children = childrenByUpline.get(cleanMob10(row.member_mobile)) || [];
+      const team1 = children.filter(child => child.team_side !== 'team_2');
+      const team2 = children.filter(child => child.team_side === 'team_2');
+      row.team1_target = team1.reduce((sum, child) => sum + getWorkingTargetAmount(child), 0);
+      row.team2_target = team2.reduce((sum, child) => sum + getWorkingTargetAmount(child), 0);
+      row.team1_achieved = team1.reduce((sum, child) => sum + getWorkingAchievementAmount(child), 0);
+      row.team2_achieved = team2.reduce((sum, child) => sum + getWorkingAchievementAmount(child), 0);
+      row.downline_target_sum = row.team2_target;
+      row.team_achieved_sum = row.team2_achieved;
+      row.effective_total_target = getWorkingTargetAmount(row);
+    });
+    return normalizedRows;
+  }
+
+  function applyWorkingRollupsToSnapshot(rows) {
+    if (!latestSnapshot) return;
+    const rowByMobile = new Map((rows || []).map(row => [cleanMob10(row.member_mobile), row]));
+    latestSnapshot.direct_children = (latestSnapshot.direct_children || []).map(child =>
+      normalizeWorkingRollup(Object.assign({}, child, rowByMobile.get(cleanMob10(child.member_mobile)) || {}))
+    );
+    const rootMobile = getUserMobile();
+    const directChildren = (rows || []).filter(row => cleanMob10(row.upline_mobile) === rootMobile);
+    const team1 = directChildren.filter(child => child.team_side !== 'team_2');
+    const team2 = directChildren.filter(child => child.team_side === 'team_2');
+    const selfTarget = normalizeWorkingRollup(latestSnapshot.self_target);
+    selfTarget.team1_target = team1.reduce((sum, child) => sum + getWorkingTargetAmount(child), 0);
+    selfTarget.team2_target = team2.reduce((sum, child) => sum + getWorkingTargetAmount(child), 0);
+    selfTarget.team1_achieved = team1.reduce((sum, child) => sum + getWorkingAchievementAmount(child), 0);
+    selfTarget.team2_achieved = team2.reduce((sum, child) => sum + getWorkingAchievementAmount(child), 0);
+    selfTarget.downline_target_sum = selfTarget.team2_target;
+    selfTarget.team_achieved_sum = selfTarget.team2_achieved;
+    selfTarget.effective_total_target = getWorkingTargetAmount(selfTarget);
+    latestSnapshot.self_target = selfTarget;
+  }
+
+  function normalizeLoadedChildren(rows) {
+    return (Array.isArray(rows) ? rows : []).map(row =>
+      normalizeWorkingRollup(Object.assign({}, row, allDescendantsTargetsMap.get(cleanMob10(row.member_mobile)) || {}))
+    );
+  }
+
   // 5-Color Node Status Helper (Red / Orange / Blue / Green / Black) + Mini SVG Watch Ring
   function getNodeStatusMeta(n) {
-    const target = Number(n?.effective_total_target) || 0;
+    const target = getWorkingTargetAmount(n);
     const proposed = Number(n?.assigned_by_upline_target) || 0;
-    const achieved = (Number(n?.self_achieved) || 0) + (Number(n?.consumer_achieved) || 0) + (Number(n?.team_achieved_sum) || 0);
+    const achieved = getWorkingAchievementAmount(n);
     const isFrozen = Boolean(n?.is_frozen);
     const status = String(n?.node_status || '');
     const pct = target > 0 ? Math.min(100, Math.round((achieved / target) * 100)) : 0;
@@ -289,7 +368,10 @@
     const rows = await fetchAllDescendantsLightweight(forceCloud);
     const meta = getActiveCycleMeta();
     if (!forceCloud && allDescendantsTargetCycle === meta.cycleKey) {
-      return rows.map(r => Object.assign({}, r, allDescendantsTargetsMap.get(r.member_mobile) || {}));
+      const mergedRows = recalculateWorkingNetworkRollups(rows.map(r => normalizeWorkingRollup(Object.assign({}, r, allDescendantsTargetsMap.get(r.member_mobile) || {}))));
+      allDescendantsTargetsMap = new Map(mergedRows.map(row => [row.member_mobile, row]));
+      applyWorkingRollupsToSnapshot(mergedRows);
+      return mergedRows;
     }
     if (rows.length === 0) return [];
     try {
@@ -299,19 +381,21 @@
       for (let i = 0; i < mobs.length; i += 100) {
         const chunk = mobs.slice(i, i + 100);
         const inList = encodeURIComponent('(' + chunk.join(',') + ')');
-        const tr = await fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(meta.cycleKey)}&member_mobile=in.${inList}&select=member_mobile,self_target,consumer_target,assigned_by_upline_target,downline_target_sum,effective_total_target,self_achieved,consumer_achieved,team_achieved_sum,team1_achieved,team2_achieved,power_carry_forward,is_frozen`, {
+        const tr = await fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(meta.cycleKey)}&member_mobile=in.${inList}&select=member_mobile,self_target,consumer_target,assigned_by_upline_target,downline_target_sum,effective_total_target,team1_target,team2_target,self_achieved,consumer_achieved,team_achieved_sum,team1_achieved,team2_achieved,power_carry_forward,is_frozen`, {
           headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
         });
-        if (tr.ok) {
-          const tRows = await tr.json();
-          (Array.isArray(tRows) ? tRows : []).forEach(t => tMap.set(t.member_mobile, t));
-        }
+        if (!tr.ok) throw new Error(`Team target lookup failed (${tr.status})`);
+        const tRows = await tr.json();
+        (Array.isArray(tRows) ? tRows : []).forEach(t => tMap.set(t.member_mobile, normalizeWorkingRollup(t)));
       }
       allDescendantsTargetCycle = meta.cycleKey;
-      allDescendantsTargetsMap = tMap;
-      return rows.map(r => Object.assign({}, r, tMap.get(r.member_mobile) || {}));
-    } catch (_) {
-      return rows;
+      const mergedRows = recalculateWorkingNetworkRollups(rows.map(r => normalizeWorkingRollup(Object.assign({}, r, tMap.get(r.member_mobile) || {}))));
+      allDescendantsTargetsMap = new Map(mergedRows.map(row => [row.member_mobile, row]));
+      applyWorkingRollupsToSnapshot(mergedRows);
+      return mergedRows;
+    } catch (err) {
+      console.warn('fetchAllDescendantsWithTargets failed:', err);
+      throw err;
     }
   }
 
@@ -1291,7 +1375,7 @@
             p_parent_mobile: pm,
             p_cycle_key: meta.cycleKey
           }).catch(() => []);
-          treeCacheByParent.set(pm, Array.isArray(kids) ? kids : []);
+          treeCacheByParent.set(pm, normalizeLoadedChildren(kids));
         })
       ]);
       // Strict Consumer -> Team & Probable -> Team Work conversion + Cross-Line network lock tracking
@@ -1342,13 +1426,13 @@
     const myMob = getUserMobile();
     if (cleanM.length !== 10 || myMob.length !== 10) return null;
     const meta = getActiveCycleMeta();
-    // Ensure downline/consumer rollups are subtracted so effective_total_target & total achieved match identically across Watch, Wheel & Remark!
+    // Subtract only working Team 2 and consumer values before saving the personal target.
     const m = findMemberInLoadedState(cleanM);
-    const dlTarget = Number(m?.downline_target_sum) || 0;
+    const dlTarget = Number(m?.team2_target) || 0;
     const nextConsTarget = (extraOpts && extraOpts.retailTarget !== undefined && extraOpts.retailTarget !== null)
       ? Math.max(0, Number(extraOpts.retailTarget) || 0)
       : (Number(m?.consumer_target) || 0);
-    const dlAch = Number(m?.team_achieved_sum) || 0;
+    const dlAch = Number(m?.team2_achieved) || 0;
     const nextConsAch = (extraOpts && extraOpts.retailAchieved !== undefined && extraOpts.retailAchieved !== null)
       ? Math.max(0, Number(extraOpts.retailAchieved) || 0)
       : (Number(m?.consumer_achieved) || 0);
@@ -1463,10 +1547,10 @@
     const t1Ach = Number(st.team1_achieved) || 0;
     const t2Target = Number(st.team2_target) || 0;
     const t2Ach = Number(st.team2_achieved) || 0;
-    const t1ProposedGap = children.filter(c => c.team_side !== 'team_2').reduce((s, c) => s + Math.max(0, (Number(c.assigned_by_upline_target) || 0) - (Number(c.effective_total_target) || 0)), 0);
-    const t2ProposedGap = children.filter(c => c.team_side === 'team_2').reduce((s, c) => s + Math.max(0, (Number(c.assigned_by_upline_target) || 0) - (Number(c.effective_total_target) || 0)), 0);
-    const totalTeamTarget = Number(st.downline_target_sum) || t2Target;
-    const totalTeamAch = Number(st.team_achieved_sum) || t2Ach;
+    const t1ProposedGap = children.filter(c => c.team_side !== 'team_2').reduce((s, c) => s + Math.max(0, (Number(c.assigned_by_upline_target) || 0) - getWorkingTargetAmount(c)), 0);
+    const t2ProposedGap = children.filter(c => c.team_side === 'team_2').reduce((s, c) => s + Math.max(0, (Number(c.assigned_by_upline_target) || 0) - getWorkingTargetAmount(c)), 0);
+    const totalTeamTarget = t2Target;
+    const totalTeamAch = t2Ach;
     const powerCF = Number(st.power_carry_forward) || 0;
     const g1Target = Number(st.gen1_business_target) || 0;
     const g1Ach = Number(st.gen1_business_achieved) || 0;
@@ -1474,7 +1558,7 @@
     const genTeamAch = Number(st.gen_team_achieved) || 0;
     const isFrozen = Boolean(st.is_frozen);
     const assignedByUpline = Number(st.assigned_by_upline_target) || 0;
-    const realCommitted = Number(st.effective_total_target) || ((Number(st.self_target) || 0) + (Number(st.consumer_target) || 0) + totalTeamTarget);
+    const realCommitted = getWorkingTargetAmount(st);
     const cabinetMembers = children.filter(c => c.is_cabinet);
 
     // Sync freeze banner inside #radarTargetModal and AC Radar top bar
@@ -1670,7 +1754,7 @@
             p_parent_mobile: c.member_mobile,
             p_cycle_key: cycleKey
           });
-          treeCacheByParent.set(c.member_mobile, Array.isArray(kids) ? kids : []);
+          treeCacheByParent.set(c.member_mobile, normalizeLoadedChildren(kids));
         }
       }));
       if (latestSnapshot) renderTreeNodes(latestSnapshot.direct_children);
@@ -1699,7 +1783,7 @@
             p_parent_mobile: c.member_mobile,
             p_cycle_key: cycleKey
           });
-          treeCacheByParent.set(c.member_mobile, Array.isArray(kids) ? kids : []);
+          treeCacheByParent.set(c.member_mobile, normalizeLoadedChildren(kids));
         } catch (_) { }
       }
     }));
@@ -1715,7 +1799,7 @@
     const t2 = Number(st.team2_target) || 0;
     const t1Ach = Number(st.team1_achieved) || 0;
     const t2Ach = Number(st.team2_achieved) || 0;
-    const cabinetZero = children.filter(c => c.is_cabinet && !(Number(c.effective_total_target) > 0));
+    const cabinetZero = children.filter(c => !(getWorkingTargetAmount(c) > 0));
     const suggestions = [];
 
     if (Math.abs(t1 - t2) > 5000) {
@@ -1829,7 +1913,7 @@
           p_parent_mobile: clean,
           p_cycle_key: meta.cycleKey
         });
-        treeCacheByParent.set(clean, Array.isArray(kids) ? kids : []);
+        treeCacheByParent.set(clean, normalizeLoadedChildren(kids));
       } catch (err) {
         toast('⚠️ डाउनलाइन लोड त्रुटि: ' + err.message, 'warning');
       }
@@ -2266,7 +2350,7 @@
       modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:2147483647;align-items:center;justify-content:center;padding:14px;';
       document.body.appendChild(modal);
     }
-    const effT = Number(r.effective_total_target) || 0;
+    const effT = getWorkingTargetAmount(r);
     const t1T = Number(r.team1_target) || 0;
     const t2T = Number(r.team2_target) || 0;
     const dSum = calcCyclePayoutSummary(r);
@@ -2398,8 +2482,8 @@
           <span>(${list.length})</span>
         </div>
         ${list.length === 0 ? `<div style="font-size:0.75rem;color:#64748b;background:#fff;padding:10px;border-radius:7px;text-align:center;">इस लेग में अभी कोई नहीं जुड़ा</div>` : list.map(c => {
-          const tt = Number(c.effective_total_target) || 0;
-          const ta = (Number(c.self_achieved) || 0) + (Number(c.consumer_achieved) || 0) + (Number(c.team_achieved_sum) || 0);
+          const tt = getWorkingTargetAmount(c);
+          const ta = getWorkingAchievementAmount(c);
           const dl = Number(c.direct_children_count) || 0;
           return `
             <div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:6px;">
@@ -2453,8 +2537,8 @@
         if (!km || visited.has(km)) return;
         visited.add(km);
         const subCnt = pool.filter(z => cleanMob10(z.gen1_sponsor_mobile) === km).length;
-        const tt = Number(k.effective_total_target) || 0;
-        const ta = (Number(k.self_achieved) || 0) + (Number(k.consumer_achieved) || 0) + (Number(k.team_achieved_sum) || 0);
+        const tt = getWorkingTargetAmount(k);
+        const ta = getWorkingAchievementAmount(k);
         rows.push([
           depth, spName || spMob, k.member_name || km, k.company_distributor_id || '', km,
           k.team_side === 'team_2' ? 'Team 2' : 'Team 1', subCnt, tt, ta
@@ -2557,9 +2641,9 @@
           const rMob = cleanMob10(r.member_mobile);
           const dirCnt = pool.filter(k => cleanMob10(k.gen1_sponsor_mobile) === rMob).length;
           const fullCnt = totalSubTreeCount(rMob);
-          const tt = Number(r.effective_total_target) || 0;
+          const tt = getWorkingTargetAmount(r);
           const propT = Number(r.assigned_by_upline_target) || 0;
-          const ta = (Number(r.self_achieved) || 0) + (Number(r.consumer_achieved) || 0) + (Number(r.team_achieved_sum) || 0);
+          const ta = getWorkingAchievementAmount(r);
           return `
             <div style="background:#ffffff;border:1.5px solid #cbd5e1;border-left:4px solid #16a34a;border-radius:10px;padding:10px 12px;margin-bottom:8px;">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -2647,7 +2731,7 @@
       const cyc = getActiveCycleMeta().cycleKey;
       Promise.all(missingGrand.map(async x => {
         const kids = await callRpc('fn_get_downline_children', { p_parent_mobile: x.member_mobile, p_cycle_key: cyc }).catch(() => []);
-        treeCacheByParent.set(x.member_mobile, Array.isArray(kids) ? kids : []);
+        treeCacheByParent.set(x.member_mobile, normalizeLoadedChildren(kids));
       })).then(() => {
         const curChildren = getActiveFocusChildren(latestSnapshot?.direct_children);
         if (activeTreeViewMode === 'binary_tree' && document.getElementById('tnTeamTreeNodesList')) {
@@ -2698,8 +2782,8 @@
         `;
       }
       const stMeta = getNodeStatusMeta(node);
-      const totT = Number(node.effective_total_target) || 0;
-      const totA = (Number(node.self_achieved) || 0) + (Number(node.consumer_achieved) || 0) + (Number(node.team_achieved_sum) || 0);
+      const totT = getWorkingTargetAmount(node);
+      const totA = getWorkingAchievementAmount(node);
       const rankTag = isRootTop ? `R•${depthLbl}` : (node.is_cabinet ? 'CAB' : (node.team_category === 'generation' ? 'GEN' : 'ETL'));
       const dlCount = Number(node.direct_children_count) || 0;
 
@@ -2959,7 +3043,7 @@
       try {
         const rows = await callRpc('fn_get_downline_children', { p_parent_mobile: clean, p_cycle_key: getActiveCycleMeta().cycleKey });
         kids = Array.isArray(rows) ? rows : [];
-        treeCacheByParent.set(clean, kids);
+        treeCacheByParent.set(clean, normalizeLoadedChildren(kids));
       } catch (_) { kids = []; }
     }
     const hasT1 = kids.some(k => k.team_side !== 'team_2');
@@ -3088,9 +3172,9 @@
       const cards = slice.map(item => {
         const mMob = cleanMob10(item.member_mobile);
         const kidsCnt = pool.filter(k => cleanMob10(k.gen1_sponsor_mobile) === mMob).length;
-        const totT = Number(item.effective_total_target) || 0;
+        const totT = getWorkingTargetAmount(item);
         const propT = Number(item.assigned_by_upline_target) || 0;
-        const totA = (Number(item.self_achieved) || 0) + (Number(item.consumer_achieved) || 0) + (Number(item.team_achieved_sum) || 0);
+        const totA = getWorkingAchievementAmount(item);
         const legLbl = item.team_side === 'team_2' ? '⚡ T2' : '💪 T1';
         const cid = item.company_distributor_id || mMob;
         return `
@@ -3619,9 +3703,9 @@
 
   function renderSingleTreeCardHtml(n, depth) {
     const mob = n.member_mobile;
-    const totT = Number(n.effective_total_target) || 0;
+    const totT = getWorkingTargetAmount(n);
     const propT = Number(n.assigned_by_upline_target) || 0;
-    const totA = (Number(n.self_achieved) || 0) + (Number(n.consumer_achieved) || 0) + (Number(n.team_achieved_sum) || 0);
+    const totA = getWorkingAchievementAmount(n);
     const dlCount = Number(n.direct_children_count) || 0;
     const isExp = expandedNodes.has(mob);
     const sideBadge = n.team_side === 'team_2'
@@ -3691,7 +3775,7 @@
           p_parent_mobile: parentMob,
           p_cycle_key: meta.cycleKey
         });
-        treeCacheByParent.set(parentMob, Array.isArray(kids) ? kids : []);
+        treeCacheByParent.set(parentMob, normalizeLoadedChildren(kids));
       } catch (err) {
         toast('⚠️ डाउनलाइन लोड त्रुटि: ' + err.message, 'warning');
       }
@@ -3761,8 +3845,8 @@
         </thead>
         <tbody>
           ${rows.map(r => {
-            const tt = Number(r.effective_total_target) || 0;
-            const ta = (Number(r.self_achieved) || 0) + (Number(r.consumer_achieved) || 0) + (Number(r.team_achieved_sum) || 0);
+            const tt = getWorkingTargetAmount(r);
+            const ta = getWorkingAchievementAmount(r);
             return `
               <tr style="border-bottom:1px solid #dbeafe;cursor:pointer;" onclick="window.AarogyamTeamNetwork.openMemberDetailModal('${escHtml(r.member_mobile)}')">
                 <td style="padding:7px;font-weight:900;color:#0f172a;">${escHtml(r.member_name)}<div style="font-size:0.68rem;color:#475569;">${escHtml(r.company_distributor_id || r.member_mobile)}</div></td>
@@ -3782,13 +3866,13 @@
     const clean = cleanMob10(mob);
     if (latestSnapshot) {
       const m1 = (latestSnapshot.direct_children || []).find(x => x && cleanMob10(x.member_mobile) === clean);
-      if (m1) return m1;
+      if (m1) return normalizeWorkingRollup(Object.assign({}, m1, allDescendantsTargetsMap.get(clean) || {}));
       const mG = (latestSnapshot.g1_members || []).find(x => x && cleanMob10(x.member_mobile) === clean);
-      if (mG) return mG;
+      if (mG) return normalizeWorkingRollup(Object.assign({}, mG, allDescendantsTargetsMap.get(clean) || {}));
     }
     for (const arr of treeCacheByParent.values()) {
       const m2 = (Array.isArray(arr) ? arr : []).find(x => x && cleanMob10(x.member_mobile) === clean);
-      if (m2) return m2;
+      if (m2) return normalizeWorkingRollup(Object.assign({}, m2, allDescendantsTargetsMap.get(clean) || {}));
     }
     if (Array.isArray(allDescendantsCache)) {
       const m3 = allDescendantsCache.find(x => x && cleanMob10(x.member_mobile) === clean);
@@ -3808,10 +3892,9 @@
       document.body.appendChild(modal);
     }
     const meta = getActiveCycleMeta();
-    const totT = Number(m.effective_total_target) || 0;
+    const totT = getWorkingTargetAmount(m);
     const propT = Number(m.assigned_by_upline_target) || 0;
-    const selfA = Number(m.self_achieved) || 0;
-    const totA = selfA + (Number(m.consumer_achieved) || 0) + (Number(m.team_achieved_sum) || 0);
+    const totA = getWorkingAchievementAmount(m);
     const curAssigned = totT || propT || '';
     const startDt = m.target_start_date ? String(m.target_start_date).split('T')[0] : (meta.startDate || '');
     const endDt = m.target_end_date ? String(m.target_end_date).split('T')[0] : (meta.endDate || '');
@@ -3910,8 +3993,8 @@
     const myMob = getUserMobile();
     const meta = getActiveCycleMeta();
     const mObj = findMemberInLoadedState(memberMob) || {};
-    const dlTarget = Number(mObj.downline_target_sum) || 0;
-    const dlAch = Number(mObj.team_achieved_sum) || 0;
+    const dlTarget = Number(mObj.team2_target) || 0;
+    const dlAch = Number(mObj.team2_achieved) || 0;
     const effTotalWant = Math.max(amt, dlTarget + retAmt);
     const effAchWant = Math.max(achAmt, dlAch + retAch);
     const pureSelfTarget = Math.max(0, effTotalWant - dlTarget - retAmt);
@@ -4027,9 +4110,9 @@
       const mob = cleanMob10(m.member_mobile);
       if (mob.length !== 10 || mob === myMob || seen.has('T_' + mob)) return;
       seen.add('T_' + mob);
-      const tgt = Number(m.effective_total_target) || 0;
+      const tgt = getWorkingTargetAmount(m);
       const prop = Number(m.assigned_by_upline_target) || 0;
-      const ach = (Number(m.self_achieved) || 0) + (Number(m.consumer_achieved) || 0) + (Number(m.team_achieved_sum) || 0);
+      const ach = getWorkingAchievementAmount(m);
       const pwrTotal = (Number(m.power_carry_forward) || 0) + (Number(m.team1_achieved) || 0);
       items.push({
         kind: 'team',
@@ -4265,9 +4348,9 @@
   function sendMemberTargetWhatsApp(mob) {
     const m = findMemberInLoadedState(mob);
     if (!m) return;
-    const totT = Number(m.effective_total_target) || 0;
+    const totT = getWorkingTargetAmount(m);
     const propT = Number(m.assigned_by_upline_target) || 0;
-    const totA = (Number(m.self_achieved) || 0) + (Number(m.consumer_achieved) || 0) + (Number(m.team_achieved_sum) || 0);
+    const totA = getWorkingAchievementAmount(m);
     const rem = Math.max(0, (totT || propT) - totA);
     const pwrAvail = Math.max(0, (Number(m.power_carry_forward) || 0) + (Number(m.team1_achieved) || 0));
     const powerHook = pwrAvail > 0
@@ -4303,8 +4386,8 @@
       bodyEl.innerHTML = rows.length === 0
         ? '<div style="padding:14px;text-align:center;color:#64748b;">इस लेग में अभी कोई साथी नहीं है।</div>'
         : rows.map(c => {
-            const tt = Number(c.effective_total_target) || 0;
-            const ta = (Number(c.self_achieved) || 0) + (Number(c.consumer_achieved) || 0) + (Number(c.team_achieved_sum) || 0);
+            const tt = getWorkingTargetAmount(c);
+            const ta = getWorkingAchievementAmount(c);
             const lvl = c._depth || 1;
             return `
               <div class="tn-side-modal-row" data-q="${escHtml((c.member_name + ' ' + c.member_mobile + ' ' + (c.company_distributor_id || '')).toLowerCase())}"
@@ -4346,17 +4429,17 @@
         let tMap = new Map();
         if (mobs.length > 0) {
           const inList = encodeURIComponent('(' + mobs.join(',') + ')');
-          const tr = await fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(meta.cycleKey)}&member_mobile=in.${inList}&select=member_mobile,effective_total_target,self_achieved,consumer_achieved,team_achieved_sum`, {
+          const tr = await fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(meta.cycleKey)}&member_mobile=in.${inList}&select=member_mobile,self_target,consumer_target,team2_target,self_achieved,consumer_achieved,team2_achieved`, {
             headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
           });
           if (tr.ok) {
             const tRows = await tr.json();
-            (Array.isArray(tRows) ? tRows : []).forEach(t => tMap.set(t.member_mobile, t));
+            (Array.isArray(tRows) ? tRows : []).forEach(t => tMap.set(t.member_mobile, normalizeWorkingRollup(t)));
           }
         }
         const merged = sideDesc
           .map(d => Object.assign({}, d, tMap.get(d.member_mobile) || {}))
-          .sort((a, b) => (a._depth - b._depth) || (Number(b.effective_total_target || 0) - Number(a.effective_total_target || 0)));
+          .sort((a, b) => (a._depth - b._depth) || (getWorkingTargetAmount(b) - getWorkingTargetAmount(a)));
         renderRowsIntoModal(merged);
       }
     } catch (_) { }
@@ -4410,7 +4493,7 @@
         ['Team 2 (Working) Achieved (₹)', Number(st.team2_achieved) || 0],
         ['Generation 1 (G1) Target (₹)', Number(st.gen1_business_target) || 0],
         ['Generation 1 (G1) Achieved (₹)', Number(st.gen1_business_achieved) || 0],
-        ['Total Rolled-up Team Target (₹)', Number(st.effective_total_target) || 0],
+        ['Total Rolled-up Team Target (₹)', getWorkingTargetAmount(st)],
         ['Target Freeze Status', st.is_frozen ? 'FROZEN (Admin Unfreeze Only)' : 'EDITABLE']
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryRows), 'Executive Summary');
@@ -4418,7 +4501,7 @@
       // Sheet 2: Multi-Level Team Tree (loaded nodes)
       const treeRows = [['Level', 'Name', 'Mobile', 'Share ID', 'Netsurf ID', 'Upline Mobile', 'Team Leg', 'Category', 'Cabinet', 'Target (₹)', 'Achieved (₹)', 'Frozen']];
       const pushNodeRow = (n, lvl) => {
-        const ach = (Number(n.self_achieved) || 0) + (Number(n.consumer_achieved) || 0) + (Number(n.team_achieved_sum) || 0);
+        const ach = getWorkingAchievementAmount(n);
         treeRows.push([
           `L${lvl}`,
           n.member_name || '',
@@ -4429,7 +4512,7 @@
           n.team_side === 'team_2' ? 'Team 2 (Working)' : 'Team 1 (Power)',
           n.team_category || 'normal',
           n.is_cabinet ? 'YES' : 'NO',
-          Number(n.effective_total_target) || 0,
+          getWorkingTargetAmount(n),
           ach,
           n.is_frozen ? 'LOCKED' : 'OPEN'
         ]);
@@ -4462,8 +4545,8 @@
       // Fallback to CSV if offline without SheetJS cached
       let csv = 'Level,Name,Mobile,Netsurf ID,Team Leg,Target,Achieved,Frozen\n';
       children.forEach(c => {
-        const ach = (Number(c.self_achieved) || 0) + (Number(c.consumer_achieved) || 0) + (Number(c.team_achieved_sum) || 0);
-        csv += `"L1","${(c.member_name || '').replace(/"/g, '""')}","${c.member_mobile}","${c.company_distributor_id || ''}","${c.team_side}","${c.effective_total_target || 0}","${ach}","${c.is_frozen ? 'LOCKED' : 'OPEN'}"\n`;
+        const ach = getWorkingAchievementAmount(c);
+        csv += `"L1","${(c.member_name || '').replace(/"/g, '""')}","${c.member_mobile}","${c.company_distributor_id || ''}","${c.team_side}","${getWorkingTargetAmount(c)}","${ach}","${c.is_frozen ? 'LOCKED' : 'OPEN'}"\n`;
       });
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -4492,9 +4575,9 @@
     const g1Set = new Set((latestSnapshot?.g1_members || []).map(g => cleanMob10(g.member_mobile)));
     return (Array.isArray(allDesc) ? allDesc : []).map(r => {
       const mMob = cleanMob10(r.member_mobile);
-      const tgt = Number(r.effective_total_target) || 0;
+      const tgt = getWorkingTargetAmount(r);
       const prop = Number(r.assigned_by_upline_target) || 0;
-      const ach = (Number(r.self_achieved) || 0) + (Number(r.consumer_achieved) || 0) + (Number(r.team_achieved_sum) || 0);
+      const ach = getWorkingAchievementAmount(r);
       const dHit = diaryByMob.get(mMob);
       const logs = Array.isArray(dHit?.activity_log) ? dHit.activity_log : [];
       return {
@@ -4852,6 +4935,8 @@
     openAddFromContactForTree,
     renderEntryTabBinaryTree,
     getNetworkMembersForFollowupAndTodo,
+    getWorkingTargetAmount,
+    getWorkingAchievementAmount,
     showToast: toast,
     openQuickBinaryJoinModal,
     submitQuickBinaryJoin,

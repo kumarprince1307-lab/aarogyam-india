@@ -4575,7 +4575,7 @@ ${link}
     }
   }
 
-  function saveRadarTargets(t) {
+  function saveRadarTargets(t, silent) {
     try {
       const mob = getUserMobile();
       const payload = Object.assign({}, t || {}, {
@@ -4585,8 +4585,28 @@ ${link}
       localStorage.setItem(getScopedDiaryKey('SMART_ETAILER_RADAR_TARGETS'), JSON.stringify(payload));
       syncRadarTargetsToVaultAsync(payload);
       renderGrowthProjection();
-      if (typeof showToast === 'function') showToast('🎯 नया मासिक लक्ष्य सुरक्षित हुआ!', 'success');
+      if (!silent && typeof showToast === 'function') showToast('🎯 नया मासिक लक्ष्य सुरक्षित हुआ!', 'success');
     } catch (_) { }
+  }
+
+  function getNetworkMemberWorkingTarget(row) {
+    const network = window.AarogyamTeamNetwork;
+    if (network && typeof network.getWorkingTargetAmount === 'function') {
+      return network.getWorkingTargetAmount(row);
+    }
+    return (Number(row?.self_target) || 0)
+      + (Number(row?.consumer_target) || 0)
+      + (Number(row?.team2_target) || 0);
+  }
+
+  function getNetworkMemberWorkingAchievement(row) {
+    const network = window.AarogyamTeamNetwork;
+    if (network && typeof network.getWorkingAchievementAmount === 'function') {
+      return network.getWorkingAchievementAmount(row);
+    }
+    return (Number(row?.self_achieved) || 0)
+      + (Number(row?.consumer_achieved) || 0)
+      + (Number(row?.team2_achieved) || 0);
   }
 
   function openRadarTargetModal() {
@@ -4681,7 +4701,7 @@ ${link}
     }
   }
 
-  function saveRadarTargetModal(e) {
+  async function saveRadarTargetModal(e) {
     if (e && e.preventDefault) e.preventDefault();
     const cleanNum = (val, def = 0) => {
       const n = Number(String(val || '').replace(/[^0-9.]/g, ''));
@@ -4708,12 +4728,26 @@ ${link}
       smsTarget: cleanNum(document.getElementById('radarSmsTarget')?.value, 0),
       khataTarget: cleanNum(document.getElementById('radarKhataTarget')?.value, 0)
     };
-    saveRadarTargets(updated);
+    saveRadarTargets(updated, true);
     const confirmFreeze = Boolean(document.getElementById('radarConfirmFreezeCheck')?.checked);
     if (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.syncOwnTargetToCloud === 'function') {
-      window.AarogyamTeamNetwork.syncOwnTargetToCloud(updated, confirmFreeze, { fromMasterModal: true }).catch(() => { });
+      try {
+        const result = await window.AarogyamTeamNetwork.syncOwnTargetToCloud(updated, confirmFreeze, { fromMasterModal: true });
+        if (!result || result.ok !== true) {
+          showToast('☁️ क्लाउड में लक्ष्य सेव नहीं हुआ: ' + (result?.message || 'फिर प्रयास करें'), 'warning');
+          return;
+        }
+      } catch (err) {
+        console.error('Radar target cloud save failed:', err);
+        showToast('☁️ लक्ष्य मोबाइल में सुरक्षित है, क्लाउड सिंक विफल हुआ। नेटवर्क जाँचकर फिर सेव करें।', 'warning');
+        return;
+      }
+    } else {
+      showToast('☁️ नेटवर्क सेवा उपलब्ध नहीं है; लक्ष्य केवल मोबाइल में सुरक्षित हुआ।', 'warning');
+      return;
     }
     closeRadarTargetModal();
+    showToast('🎯 लक्ष्य क्लाउड में सुरक्षित हुआ!', 'success');
   }
 
   let isAllocatedTargetsListOpen = false;
@@ -4946,10 +4980,10 @@ ${link}
 
     loadedNodes.forEach(c => {
       const mMob = sanitize10DigitMobile(c.member_mobile);
-      const tAmt = Number(c.effective_total_target) || 0;
+      const tAmt = getNetworkMemberWorkingTarget(c);
       const pAmt = Number(c.assigned_by_upline_target) || 0;
       const displayT = tAmt > 0 ? tAmt : pAmt;
-      const aAmt = (Number(c.self_achieved) || 0) + (Number(c.consumer_achieved) || 0) + (Number(c.team_achieved_sum) || 0);
+      const aAmt = getNetworkMemberWorkingAchievement(c);
       const legSide = c._root_side || (c.team_side === 'team_2' ? 'team_2' : 'team_1');
       if (mMob.length === 10 && (displayT > 0 || aAmt > 0)) {
         byMob.set(mMob, {
@@ -9414,8 +9448,8 @@ ${link}
         mobile: cleanMob,
         type: 'team',
         is_network_member: true,
-        target_amount: Number(nHit.effective_total_target) || 0,
-        achieved_amount: (Number(nHit.self_achieved) || 0) + (Number(nHit.consumer_achieved) || 0) + (Number(nHit.team_achieved_sum) || 0),
+        target_amount: getNetworkMemberWorkingTarget(nHit),
+        achieved_amount: getNetworkMemberWorkingAchievement(nHit),
         retail_target: Number(nHit.consumer_target) || 0,
         retail_achieved: Number(nHit.consumer_achieved) || 0,
         target_start_date: nHit.target_start_date || '',
