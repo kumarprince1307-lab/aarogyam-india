@@ -1,6 +1,6 @@
 {
   "version": "2026.3",
-  "updated_at": "2026-12-23T13:16:58.369Z",
+  "updated_at": "2026-12-23T13:20:22.299Z",
   "total_products": 62,
   "categories": [
     {
@@ -173,22 +173,27 @@
     },
     {
       "id": "ns_prod_71374",
-      "name": "नया उत्पाद (New Product)",
-      "category": "agri",
-      "category_label": "🌾 कृषि बायोफिट (Biofit Agriculture)",
-      "subcategory": "agri_chana",
-      "subcategory_label": "🌱 चना फसल (Gram / Chickpea)",
+      "name": "Aloe Turmeric Cream New",
+      "category": "herbs_more",
+      "category_label": "हर्ब्स एंड मोर (Herbs & More - Skin, Hair & Ayurveda)",
+      "subcategory": "herbs_skin",
+      "subcategory_label": "✨ स्किन केयर (Skin Care)",
       "badge": "✨ New Launch",
-      "pack_size": "250 ml",
-      "problem_tags": [],
-      "mrp": 600,
-      "discount_pct": 25,
-      "discounted_price": 450,
-      "image": "/images/logo/logo.png",
-      "description": "उत्पाद का विस्तृत विवरण व मुख्य लाभ...",
-      "ingredients": "100% प्राकृतिक व सक्रिय जैविक तत्व",
-      "dose": "खुराक व उपयोग विधि...",
-      "precautions": "ठंडी व सूखी जगह पर रखें। बच्चों से दूर रखें।"
+      "pack_size": "75 gm",
+      "problem_tags": [
+        "skin_care"
+      ],
+      "mrp": 130,
+      "discount_pct": 0,
+      "discounted_price": 130,
+      "image": "/images/products/product-new-product-888890-oc69.webp",
+      "description": "हर्ब्स एंड मोर एलो टर्मरिक क्रीम एक असरदार स्किनकेयर क्रीम है जो त्वचा को गहराई से हाइड्रेट (नमी) करती है, पोषण देती है और प्राकृतिक निखार (ग्लो) बढ़ाती है। इसका समृद्ध फॉर्मूला टैनिंग, सनबर्न, समय से पहले आने वाले बुढ़ापे के लक्षणों और झुर्रियों (रिंकल्स) से लड़ने में मदद करता है। यह स्किन रिपेयर, ग्लो और प्रोटेक्शन देकर त्वचा को स्वस्थ, चमकदार और तरोताज़ा बनाती है।",
+      "ingredients": "100% प्राकृतिक व सक्रिय जैविक तत्व एलोवेरा (Aloe Vera)\n\nहल्दी (Turmeric)",
+      "dose": "चेहरे या त्वचा को अच्छी तरह से धोकर साफ कर लें।\n\nक्रीम की थोड़ी सी मात्रा लेकर त्वचा पर हल्के हाथों से लगाएं।\n\nबेहतर परिणाम और त्वचा की नमी व निखार बनाए रखने के लिए इसे दिन में आवश्यकतानुसार इस्तेमाल किया जा सकता है।",
+      "precautions": "धूप में लगाकर न जाएं: इस क्रीम को लगाने के बाद सीधे धूप में बाहर न निकलें।\n\nकेवल बाहरी उपयोग (External use only) के लिए।\n\nइसे आँखों के सीधे संपर्क में आने से बचाएं।\n\nकिसी भी प्रकार की एलर्जी या गंभीर त्वचा समस्या होने पर इस्तेमाल करने से पहले डॉक्टर की सलाह लें।",
+      "applicable_pages": [
+        "health-skin-care"
+      ]
     },
     {
       "id": "ns_prod_25198",
