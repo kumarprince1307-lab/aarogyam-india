@@ -75,8 +75,8 @@ const getDownloadSessionManager = () => {
             return {
                 id: localStorage.getItem('user_id') || localStorage.getItem('profile_id') || null,
                 email: localStorage.getItem('user_email') || null,
-                full_name: localStorage.getItem('user_name') || 'किसान मित्र',
-                mobile: localStorage.getItem('user_mobile') || null
+                full_name: localStorage.getItem('aim_user_name') || localStorage.getItem('user_name') || 'किसान मित्र',
+                mobile: localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_mobile') || localStorage.getItem('user_phone') || localStorage.getItem('aarogyam_user_phone') || null
             };
         }
     };
@@ -404,83 +404,94 @@ async function fetchBookData(bookId) {
 
 async function fetchPurchaseRecord(userId, bookId) {
     const cleanId = String(bookId || '').toUpperCase().trim();
-    const client = typeof supabaseClient !== 'undefined' ? supabaseClient : (typeof db !== 'undefined' ? db : null);
+    const client = (typeof window !== 'undefined' && window.dbClient && typeof window.dbClient.from === 'function')
+        ? window.dbClient
+        : ((typeof window !== 'undefined' && window.supabase && typeof window.supabase.from === 'function')
+            ? window.supabase
+            : (typeof supabaseClient !== 'undefined' ? supabaseClient : (typeof db !== 'undefined' ? db : null)));
 
-    // 1. Check Supabase first for absolute source of truth
+    const isValidStatus = (st) => {
+        if (!st) return true;
+        const n = String(st).toLowerCase().trim();
+        return n === 'success' || n === 'paid' || n === 'completed';
+    };
+
+    const matchPurchaseRow = (rows) => {
+        if (!Array.isArray(rows)) return null;
+        return rows.find(r => {
+            if (!r || !isValidStatus(r.payment_status)) return false;
+            const list = String(r.book_id || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+            return list.includes(cleanId);
+        }) || null;
+    };
+
+    // 1. Check Supabase first for absolute source of truth (verified schema columns only)
     if (client) {
         try {
             const urlParams = new URLSearchParams(window.location.search);
             const orderId = urlParams.get('order_id') || urlParams.get('order');
             const paymentId = urlParams.get('payment_id') || urlParams.get('payment');
 
-            const purchaseFields = 'id, profile_id, book_id, order_id, payment_id, status, amount, download_count, created_at, phone, customer_name';
+            const purchaseFields = 'id, profile_id, book_id, order_id, payment_id, payment_status, amount, download_count, purchase_date, created_at';
 
             // Check by order_id or payment_id if available in URL
             if (orderId) {
-                const { data } = await client.from('purchases').select(purchaseFields).eq('order_id', orderId).eq('book_id', cleanId).maybeSingle();
-                if (data) return data;
+                const { data } = await client.from('purchases').select(purchaseFields).eq('order_id', orderId).limit(5);
+                const matched = matchPurchaseRow(data);
+                if (matched) return matched;
             }
             if (paymentId) {
-                const { data } = await client.from('purchases').select(purchaseFields).eq('payment_id', paymentId).eq('book_id', cleanId).maybeSingle();
-                if (data) return data;
+                const { data } = await client.from('purchases').select(purchaseFields).eq('payment_id', paymentId).limit(5);
+                const matched = matchPurchaseRow(data);
+                if (matched) return matched;
             }
 
-            // Check by user mobile via profiles table
-            const userMobile = state.userData?.mobile || localStorage.getItem('user_mobile') || localStorage.getItem('aim_user_mobile') || urlParams.get('mobile');
+            // Collect all profile IDs (logged-in userId + all profiles matching mobile)
+            const profileIds = [];
+            if (userId && !String(userId).startsWith('local_usr_') && !String(userId).startsWith('UID_')) {
+                profileIds.push(userId);
+            }
+
+            const userMobile = state.userData?.mobile ||
+                localStorage.getItem('aim_user_mobile') ||
+                localStorage.getItem('user_mobile') ||
+                localStorage.getItem('user_phone') ||
+                localStorage.getItem('aarogyam_user_phone') ||
+                urlParams.get('mobile');
             if (userMobile) {
                 const cleanPhone = String(userMobile).replace(/\D/g, '').slice(-10);
                 if (cleanPhone.length === 10) {
-                    const { data: profData } = await client
+                    const { data: profList } = await client
                         .from('profiles')
                         .select('id, full_name, mobile')
-                        .eq('mobile', cleanPhone)
-                        .maybeSingle();
+                        .or(`mobile.eq.${cleanPhone},mobile.eq.+91${cleanPhone},mobile.eq.91${cleanPhone}`);
 
-                    if (profData?.id) {
-                        state.userData = { ...state.userData, id: profData.id, full_name: profData.full_name || state.userData.full_name, mobile: profData.mobile };
-                        const { data: pData } = await client
-                            .from('purchases')
-                            .select(purchaseFields)
-                            .eq('profile_id', profData.id)
-                            .eq('book_id', cleanId)
-                            .order('created_at', { ascending: false })
-                            .limit(1)
-                            .maybeSingle();
-                        if (pData) return pData;
-                        // Fallback for combo bundle purchases with comma-separated IDs
-                        const { data: comboPurchases } = await client
-                            .from('purchases')
-                            .select(purchaseFields)
-                            .eq('profile_id', profData.id)
-                            .ilike('book_id', `%${cleanId}%`)
-                            .limit(1)
-                            .maybeSingle();
-                        if (comboPurchases) return comboPurchases;
+                    if (Array.isArray(profList) && profList.length > 0) {
+                        profList.forEach(p => {
+                            if (p && p.id && !profileIds.includes(p.id)) profileIds.push(p.id);
+                        });
+                        const primary = profList[0];
+                        if (primary?.id) {
+                            state.userData = {
+                                ...state.userData,
+                                id: primary.id,
+                                full_name: primary.full_name || state.userData?.full_name,
+                                mobile: primary.mobile || cleanPhone
+                            };
+                        }
                     }
                 }
             }
 
-            // Check by profile_id
-            if (userId && !String(userId).startsWith('local_usr_')) {
-                const { data, error } = await client
+            if (profileIds.length > 0) {
+                const { data: pRows } = await client
                     .from('purchases')
                     .select(purchaseFields)
-                    .eq('profile_id', userId)
-                    .eq('book_id', cleanId)
-                    .order('created_at', { ascending: false })
-                    .limit(1)
-                    .maybeSingle();
+                    .in('profile_id', profileIds)
+                    .order('created_at', { ascending: false });
 
-                if (!error && data) return data;
-                // Fallback for combo bundle purchases with comma-separated IDs
-                const { data: comboData } = await client
-                    .from('purchases')
-                    .select(purchaseFields)
-                    .eq('profile_id', userId)
-                    .ilike('book_id', `%${cleanId}%`)
-                    .limit(1)
-                    .maybeSingle();
-                if (comboData) return comboData;
+                const matched = matchPurchaseRow(pRows);
+                if (matched) return matched;
             }
         } catch (e) {
             console.warn('Supabase purchase fetch warning:', e);

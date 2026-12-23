@@ -68,6 +68,24 @@ document.addEventListener('DOMContentLoaded', () => {
     initLibraryAudioGuide();
 });
 
+// Universal Login Event Sync: Immediately unlock library when user logs in via global modal/drawer
+window.addEventListener('ai:user-logged-in', () => {
+    try {
+        const desktopLoginBtn = document.getElementById('desktop-login-btn');
+        const desktopLogoutBtn = document.getElementById('desktop-logout-btn');
+        const mobileLoginBtn = document.getElementById('mobile-login-btn');
+        const mobileLogoutBtn = document.getElementById('mobile-logout-btn');
+        const welcomeCard = document.querySelector('.welcome-card-soft');
+        if (desktopLogoutBtn) desktopLogoutBtn.style.display = 'inline-flex';
+        if (mobileLogoutBtn) mobileLogoutBtn.style.display = 'flex';
+        if (welcomeCard) welcomeCard.style.display = 'block';
+        if (desktopLoginBtn) desktopLoginBtn.style.display = 'none';
+        if (mobileLoginBtn) mobileLoginBtn.style.display = 'none';
+    } catch (_) { }
+    initUserData();
+    loadLibraryData();
+});
+
 // 1. Sidebar Menu Toggle Function
 function toggleMenu() {
     const sideMenu = document.getElementById('sideMenu');

@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v279.0';
+const STATIC_CACHE = 'aarogyam-public-static-v280.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v227.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v228.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -266,6 +266,7 @@ self.addEventListener('fetch', (event) => {
       url.pathname.includes('reader.js') ||
       url.pathname.includes('audio-book-engine.js') ||
       url.pathname.includes('my-library.js') ||
+      url.pathname.includes('download.js') ||
       url.pathname.includes('global-guest-modal.js') ||
       url.pathname.includes('device-session-guard.js') ||
       url.pathname.includes('universal-nav-drawer.js') ||

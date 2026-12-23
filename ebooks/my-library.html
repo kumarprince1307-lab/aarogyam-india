@@ -75,8 +75,12 @@
   <script>
     // --- Popup and Button Logic ---
 
-    // Function to open the login popup
+    // Function to open the universal login modal (fallback to local overlay only if unavailable)
     function openLoginPopup() {
+      if (typeof window.openGuestLoginModal === 'function') {
+        window.openGuestLoginModal(null, { force: true, fastForm: true });
+        return;
+      }
       const popup = document.getElementById('login-popup-overlay');
       if (popup) popup.style.display = 'flex';
     }
@@ -959,7 +963,7 @@
   <script src="/js/aarogyam-promotion-gateway.js?v=20261111_v23_link_normalize" defer></script>
   <script src="/js/global-guest-modal.js?v=1.2"></script>
   <script src="/js/recent-purchase-toast.js"></script>
-  <script src="/js/my-library.js?v=20261223_v2_profile_fix"></script>
+  <script src="/js/my-library.js?v=20261223_v3_univ_login"></script>
   <script type="module" src="/js/public-pwa.js"></script>
   <script src="/js/weather.js"></script>
 </body>
