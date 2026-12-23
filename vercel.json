@@ -152,7 +152,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
+          "value": "public, max-age=60, s-maxage=0, must-revalidate"
         }
       ]
     }
@@ -187,7 +187,7 @@
         }
       ],
       "destination": "/api/share?type=product&id=:prod",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/categories/netsurf-products.html",
@@ -203,7 +203,7 @@
         }
       ],
       "destination": "/api/share?type=product&id=:id",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/bundle.html",
@@ -219,7 +219,7 @@
         }
       ],
       "destination": "/api/share?bundle=:id",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/bundle.html",
@@ -235,7 +235,7 @@
         }
       ],
       "destination": "/api/share?bundle=:bundle",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/bundle.html",
@@ -251,7 +251,7 @@
         }
       ],
       "destination": "/api/share?bundle=:slug",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/bundle.html",
@@ -263,7 +263,7 @@
         }
       ],
       "destination": "/api/share?bundle=default",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/bundle",
@@ -279,7 +279,7 @@
         }
       ],
       "destination": "/api/share?bundle=:id",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/bundle",
@@ -291,7 +291,7 @@
         }
       ],
       "destination": "/api/share?bundle=default",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ebooks/book-landing.html",
@@ -307,7 +307,7 @@
         }
       ],
       "destination": "/api/share?id=:id",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ebooks/book-landing.html",
@@ -323,7 +323,7 @@
         }
       ],
       "destination": "/api/share?id=:book",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ebooks/book-landing.html",
@@ -339,7 +339,7 @@
         }
       ],
       "destination": "/api/share?id=:book_id",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ebooks/book-landing.html",
@@ -355,7 +355,7 @@
         }
       ],
       "destination": "/api/share?id=:slug",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ebooks/book-landing",
@@ -371,7 +371,7 @@
         }
       ],
       "destination": "/api/share?id=:id",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ebooks/kharif-master-guide-2026.html",
@@ -383,7 +383,7 @@
         }
       ],
       "destination": "/api/share?id=BK001",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ebooks/kheti-dr.html",
@@ -395,7 +395,7 @@
         }
       ],
       "destination": "/api/share?id=BK002",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/",
@@ -407,7 +407,7 @@
         }
       ],
       "destination": "/api/share?page=index",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/index.html",
@@ -419,7 +419,7 @@
         }
       ],
       "destination": "/api/share?page=index",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/index",
@@ -431,7 +431,7 @@
         }
       ],
       "destination": "/api/share?page=index",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/pashu-palan.html",
@@ -443,7 +443,7 @@
         }
       ],
       "destination": "/api/share?page=pashu-palan",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/pashu-palan",
@@ -455,7 +455,7 @@
         }
       ],
       "destination": "/api/share?page=pashu-palan",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/categories/netsurf.html",
@@ -467,7 +467,7 @@
         }
       ],
       "destination": "/api/share?page=netsurf",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/categories/netsurf",
@@ -479,7 +479,7 @@
         }
       ],
       "destination": "/api/share?page=netsurf",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/categories/netsurf-products.html",
@@ -491,7 +491,7 @@
         }
       ],
       "destination": "/api/share?page=netsurf-products",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/categories/netsurf-products",
@@ -503,7 +503,7 @@
         }
       ],
       "destination": "/api/share?page=netsurf-products",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/categories/health.html",
@@ -515,7 +515,7 @@
         }
       ],
       "destination": "/api/share?page=health",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/categories/health",
@@ -527,7 +527,7 @@
         }
       ],
       "destination": "/api/share?page=health",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/health/:slug.html",
@@ -539,7 +539,7 @@
         }
       ],
       "destination": "/api/share?page=health-:slug",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/health/:slug",
@@ -551,7 +551,7 @@
         }
       ],
       "destination": "/api/share?page=health-:slug",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/tube.html",
@@ -567,7 +567,7 @@
         }
       ],
       "destination": "/api/share?type=video&vid=:vid",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/tube.html",
@@ -583,7 +583,7 @@
         }
       ],
       "destination": "/api/share?type=video&v=:v",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/tube.html",
@@ -599,7 +599,7 @@
         }
       ],
       "destination": "/api/share?type=video&yt=:yt",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/tube.html",
@@ -615,7 +615,7 @@
         }
       ],
       "destination": "/api/share?type=video&video=:video",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/tube.html",
@@ -627,7 +627,7 @@
         }
       ],
       "destination": "/api/share?page=tube",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/tube",
@@ -643,7 +643,7 @@
         }
       ],
       "destination": "/api/share?type=video&vid=:vid",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/tube",
@@ -655,7 +655,7 @@
         }
       ],
       "destination": "/api/share?page=tube",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/pashu-palan/:slug.html",
@@ -667,7 +667,7 @@
         }
       ],
       "destination": "/api/share?page=:slug",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/pashu-palan/:slug",
@@ -679,7 +679,7 @@
         }
       ],
       "destination": "/api/share?page=:slug",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/agriculture/:slug.html",
@@ -691,7 +691,7 @@
         }
       ],
       "destination": "/api/share?page=:slug",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/agriculture/:slug",
@@ -703,7 +703,7 @@
         }
       ],
       "destination": "/api/share?page=:slug",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/categories/netsurf-pathfinder.html",
@@ -715,7 +715,7 @@
         }
       ],
       "destination": "/api/share?page=netsurf-pathfinder",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/categories/netsurf-pathfinder",
@@ -727,7 +727,7 @@
         }
       ],
       "destination": "/api/share?page=netsurf-pathfinder",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/krishi-panchang.html",
@@ -739,7 +739,7 @@
         }
       ],
       "destination": "/api/share?page=krishi-panchang",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/krishi-panchang",
@@ -751,7 +751,7 @@
         }
       ],
       "destination": "/api/share?page=krishi-panchang",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/mandi.html",
@@ -763,7 +763,7 @@
         }
       ],
       "destination": "/api/share?page=mandi",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/mandi",
@@ -775,7 +775,7 @@
         }
       ],
       "destination": "/api/share?page=mandi",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/weather.html",
@@ -787,7 +787,7 @@
         }
       ],
       "destination": "/api/share?page=weather",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/weather",
@@ -799,7 +799,7 @@
         }
       ],
       "destination": "/api/share?page=weather",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/aarogyam-sakhi.html",
@@ -811,7 +811,7 @@
         }
       ],
       "destination": "/api/share?page=aarogyam-sakhi",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/aarogyam-sakhi",
@@ -823,7 +823,7 @@
         }
       ],
       "destination": "/api/share?page=aarogyam-sakhi",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/webinar.html",
@@ -835,7 +835,7 @@
         }
       ],
       "destination": "/api/share?type=webinar",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/webinar",
@@ -847,7 +847,7 @@
         }
       ],
       "destination": "/api/share?type=webinar",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ebooks/ebook.html",
@@ -859,7 +859,7 @@
         }
       ],
       "destination": "/api/share?page=ebook",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ebooks/ebook",
@@ -871,7 +871,7 @@
         }
       ],
       "destination": "/api/share?page=ebook",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ebooks/agriculture.html",
@@ -883,7 +883,7 @@
         }
       ],
       "destination": "/api/share?page=agriculture",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ebooks/agriculture",
@@ -895,7 +895,7 @@
         }
       ],
       "destination": "/api/share?page=agriculture",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/store.html",
@@ -907,7 +907,7 @@
         }
       ],
       "destination": "/api/share?page=store",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/store",
@@ -919,7 +919,7 @@
         }
       ],
       "destination": "/api/share?page=store",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ucas/landing.html",
@@ -935,7 +935,7 @@
         }
       ],
       "destination": "/api/share?id=:id",
-      "permanent": false
+      "statusCode": 302
     },
     {
       "source": "/ucas/landing.html",
@@ -947,7 +947,7 @@
         }
       ],
       "destination": "/api/share?id=default",
-      "permanent": false
+      "statusCode": 302
     }
   ]
 }

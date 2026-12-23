@@ -1080,7 +1080,7 @@ module.exports = async function handler(req, res) {
         return res.redirect(302, destUrl);
       }
 
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=0, must-revalidate');
       res.setHeader('Vary', 'User-Agent');
       let resolvedOgImage = finalOgImage;
       if (resolvedOgImage.toLowerCase().endsWith('.webp') && resolvedOgImage.startsWith(HOST_ORIGIN + '/')) {
@@ -1090,9 +1090,10 @@ module.exports = async function handler(req, res) {
           resolvedOgImage = resolvedOgImage.replace(/\.webp$/i, '.jpg');
         }
       }
-      const isWebp = resolvedOgImage.toLowerCase().endsWith('.webp');
-      const isPng = resolvedOgImage.toLowerCase().endsWith('.png');
-      const imgMime = isWebp ? 'image/webp' : (isPng ? 'image/png' : 'image/jpeg');
+      const pageImgInfo = getLocalImageInfo(resolvedOgImage);
+      const imgMime = pageImgInfo.mime;
+      const ogW = pageImgInfo.width || (resolvedOgImage.includes('aarogyam-home-og.jpg') ? 1024 : 1200);
+      const ogH = pageImgInfo.height || (resolvedOgImage.includes('aarogyam-home-og.jpg') ? 576 : 630);
 
       const html = `<!DOCTYPE html>
 <html lang="hi" prefix="og: https://ogp.me/ns#">
@@ -1112,8 +1113,8 @@ module.exports = async function handler(req, res) {
   <meta property="og:image:url" content="${escapeHtml(resolvedOgImage)}">
   <meta property="og:image:secure_url" content="${escapeHtml(resolvedOgImage)}">
   <meta property="og:image:type" content="${imgMime}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="${ogW}">
+  <meta property="og:image:height" content="${ogH}">
   <meta property="og:image:alt" content="${escapeHtml(finalTitle)}">
   <meta property="og:url" content="${escapeHtml(canonicalShareUrl)}">
   <link rel="image_src" href="${escapeHtml(resolvedOgImage)}">
@@ -1385,7 +1386,7 @@ module.exports = async function handler(req, res) {
     // Always serve lightweight OG HTML (never a CDN-cached 302 redirect to tube.html)
     // so mobile Facebook App / m.facebook.com / crawlers always read video OG tags
     // while human visitors redirect immediately via client JS.
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=0, must-revalidate');
     res.setHeader('Vary', 'User-Agent');
     const isWebp = finalOgImage.toLowerCase().endsWith('.webp');
     const isPng = finalOgImage.toLowerCase().endsWith('.png');
@@ -1477,8 +1478,8 @@ module.exports = async function handler(req, res) {
   <meta property="og:image:url" content="${escapeHtml(tubePage.og_image)}">
   <meta property="og:image:secure_url" content="${escapeHtml(tubePage.og_image)}">
   <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="${ogW}">
+  <meta property="og:image:height" content="${ogH}">
   <meta property="og:url" content="${escapeHtml(tubePage.destUrl)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtml(tubePage.og_title)}">

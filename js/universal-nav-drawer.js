@@ -47,22 +47,131 @@
   // -------------------------------------------------------------
   // 2. GENERATE REFERRAL-ATTACHED SHARE URL
   // -------------------------------------------------------------
-  window.generateReferralShareUrl = function (targetUrl) {
-    const base = targetUrl || window.location.href;
-    const urlObj = new URL(base, window.location.origin);
-    const shareId = window.getUserShareId();
-    if (urlObj.pathname.startsWith('/share/video/')) {
-      const parts = urlObj.pathname.split('/').filter(Boolean);
-      if (parts.length >= 3) {
-        urlObj.pathname = `/share/video/${parts[2]}/${encodeURIComponent(shareId)}`;
-        urlObj.search = '';
+  window.toDirectShareEndpointUrl = function (rawUrl, shareId) {
+    try {
+      const origin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://aarogyamindia.online';
+      const urlObj = new URL(rawUrl || window.location.href, origin);
+      urlObj.searchParams.delete('from');
+      urlObj.searchParams.delete('ref');
+      urlObj.searchParams.delete('source');
+      const sId = shareId || (typeof window.getUserShareId === 'function' ? window.getUserShareId() : '');
+
+      if (urlObj.pathname.startsWith('/share/video/')) {
+        const parts = urlObj.pathname.split('/').filter(Boolean);
+        if (parts.length >= 3) {
+          urlObj.pathname = `/share/video/${parts[2]}/${encodeURIComponent(sId)}`;
+          urlObj.search = '';
+          return urlObj.toString();
+        }
+      }
+
+      if (urlObj.pathname === '/api/share') {
+        if (sId) urlObj.searchParams.set('share_id', sId);
         return urlObj.toString();
       }
+
+      // Only convert cleanly when no client-side anchor hash (#section) is required
+      if (!urlObj.hash && /aarogyamindia\.(online|org)|localhost|127\.0\.0\.1/i.test(urlObj.hostname)) {
+        const p = urlObj.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+        const q = urlObj.searchParams;
+        let apiUrl = null;
+
+        if (p === '/' || p === '/index.html' || p === '/index') {
+          apiUrl = new URL(`${origin}/api/share`);
+          apiUrl.searchParams.set('page', 'index');
+        } else if (p === '/ebooks/book-landing.html' || p === '/ebooks/book-landing' || p === '/ucas/landing.html') {
+          const bId = q.get('id') || q.get('book') || q.get('book_id') || q.get('slug');
+          if (bId) {
+            apiUrl = new URL(`${origin}/api/share`);
+            apiUrl.searchParams.set('id', bId);
+          }
+        } else if (p === '/ebooks/kharif-master-guide-2026.html') {
+          apiUrl = new URL(`${origin}/api/share`);
+          apiUrl.searchParams.set('id', 'BK001');
+        } else if (p === '/ebooks/kheti-dr.html') {
+          apiUrl = new URL(`${origin}/api/share`);
+          apiUrl.searchParams.set('id', 'BK002');
+        } else if (p === '/bundle.html' || p === '/bundle') {
+          const bId = q.get('id') || q.get('bundle') || q.get('slug') || 'default';
+          apiUrl = new URL(`${origin}/api/share`);
+          apiUrl.searchParams.set('bundle', bId);
+        } else if (p === '/categories/netsurf-products.html' || p === '/categories/netsurf-products') {
+          const prodId = q.get('prod') || q.get('id');
+          apiUrl = new URL(`${origin}/api/share`);
+          if (prodId) {
+            apiUrl.searchParams.set('type', 'product');
+            apiUrl.searchParams.set('id', prodId);
+          } else {
+            apiUrl.searchParams.set('page', 'netsurf-products');
+          }
+        } else if (p === '/tube.html' || p === '/tube') {
+          const vid = q.get('vid') || q.get('v') || q.get('yt') || q.get('video');
+          if (vid) {
+            return `${origin}/share/video/${encodeURIComponent(vid)}${sId ? '/' + encodeURIComponent(sId) : ''}`;
+          }
+          apiUrl = new URL(`${origin}/api/share`);
+          apiUrl.searchParams.set('page', 'tube');
+        } else if (p === '/webinar.html' || p === '/webinar') {
+          apiUrl = new URL(`${origin}/api/share`);
+          apiUrl.searchParams.set('type', 'webinar');
+        } else if (p === '/categories/health.html' || p === '/categories/health') {
+          apiUrl = new URL(`${origin}/api/share`);
+          apiUrl.searchParams.set('page', 'health');
+        } else if (p === '/categories/netsurf.html' || p === '/categories/netsurf') {
+          apiUrl = new URL(`${origin}/api/share`);
+          apiUrl.searchParams.set('page', 'netsurf');
+        } else if (p === '/categories/netsurf-pathfinder.html' || p === '/categories/netsurf-pathfinder') {
+          apiUrl = new URL(`${origin}/api/share`);
+          apiUrl.searchParams.set('page', 'netsurf-pathfinder');
+        } else if (p.startsWith('/health/')) {
+          const slug = p.replace('/health/', '').replace(/\.html$/, '');
+          apiUrl = new URL(`${origin}/api/share`);
+          apiUrl.searchParams.set('page', `health-${slug}`);
+        } else if (p.startsWith('/pashu-palan/') || p.startsWith('/agriculture/')) {
+          const slug = p.split('/').pop().replace(/\.html$/, '');
+          apiUrl = new URL(`${origin}/api/share`);
+          apiUrl.searchParams.set('page', slug);
+        } else {
+          const pageMap = {
+            '/pashu-palan.html': 'pashu-palan',
+            '/pashu-palan': 'pashu-palan',
+            '/krishi-panchang.html': 'krishi-panchang',
+            '/krishi-panchang': 'krishi-panchang',
+            '/mandi.html': 'mandi',
+            '/mandi': 'mandi',
+            '/weather.html': 'weather',
+            '/weather': 'weather',
+            '/aarogyam-sakhi.html': 'aarogyam-sakhi',
+            '/aarogyam-sakhi': 'aarogyam-sakhi',
+            '/ebooks/ebook.html': 'ebook',
+            '/ebooks/ebook': 'ebook',
+            '/ebooks/agriculture.html': 'agriculture',
+            '/ebooks/agriculture': 'agriculture',
+            '/store.html': 'store',
+            '/store': 'store'
+          };
+          if (pageMap[p]) {
+            apiUrl = new URL(`${origin}/api/share`);
+            apiUrl.searchParams.set('page', pageMap[p]);
+          }
+        }
+
+        if (apiUrl) {
+          if (sId) apiUrl.searchParams.set('share_id', sId);
+          return apiUrl.toString();
+        }
+      }
+
+      if (sId) urlObj.searchParams.set('share_id', sId);
+      return urlObj.toString();
+    } catch (_) {
+      return rawUrl;
     }
-    urlObj.searchParams.set('share_id', shareId);
-    urlObj.searchParams.delete('from');
-    urlObj.searchParams.delete('ref');
-    return urlObj.toString();
+  };
+
+  window.generateReferralShareUrl = function (targetUrl) {
+    const shareId = window.getUserShareId();
+    return window.toDirectShareEndpointUrl(targetUrl || window.location.href, shareId);
   };
 
   // -------------------------------------------------------------

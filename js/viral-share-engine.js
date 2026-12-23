@@ -107,10 +107,14 @@
   function buildShareableUrl(customPath = '') {
     let rawUrl = customPath ? (customPath.startsWith('http') ? customPath : (window.location.origin + (customPath.startsWith('/') ? customPath : '/' + customPath))) : window.location.href;
     const myRef = getCurrentUserRefId();
+    if (typeof window.toDirectShareEndpointUrl === 'function') {
+      return window.toDirectShareEndpointUrl(rawUrl, myRef);
+    }
     try {
       const u = new URL(rawUrl, window.location.origin || 'https://aarogyamindia.online');
       u.searchParams.delete('ref');
       u.searchParams.delete('from');
+      u.searchParams.delete('source');
       if (myRef) {
         u.searchParams.set('share_id', myRef);
       }

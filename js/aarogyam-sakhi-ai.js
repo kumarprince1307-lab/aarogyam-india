@@ -18650,7 +18650,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     const waAdvUrl = `https://api.whatsapp.com/send?phone=91${advPhone}&text=${waAdvText}`;
 
     const origin = window.location.origin || 'https://aarogyamindia.online';
-    const personalShareLink = `${origin}/index.html?share_id=${encodeURIComponent(stats.userShareId)}`;
+    const personalShareLink = `${origin}/api/share?page=index&share_id=${encodeURIComponent(stats.userShareId)}`;
     const waShareText = encodeURIComponent(`🌾 *आरोग्यम इंडिया — 24×7 कृषि व स्वास्थ्य सखी AI डॉक्टर*\n\nनमस्ते! अपनी फसलों के रोग, कीट, खाद व संपूर्ण स्प्रे शेड्यूल की मुफ्त सलाह पाने हेतु इस लिंक से जुड़ें:\n👉 ${personalShareLink}\n\n(सलाहकार कोड: ${stats.userShareId})`);
     const waShareUrl = `https://api.whatsapp.com/send?text=${waShareText}`;
 
