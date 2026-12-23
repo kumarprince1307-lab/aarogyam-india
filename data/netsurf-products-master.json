@@ -1,6 +1,6 @@
 {
   "version": "2026.3",
-  "updated_at": "2026-12-23T13:21:49.882Z",
+  "updated_at": "2026-12-23T13:27:34.960Z",
   "total_products": 62,
   "categories": [
     {
@@ -1877,9 +1877,9 @@
       "subcategory": "pain_relief",
       "subcategory_label": "🩹 चोट, मोच, खिंचाव व दर्द निवारक",
       "badge": "⚡ Instant Relief",
-      "mrp": 250,
-      "discount_pct": 10,
-      "discounted_price": 225,
+      "mrp": 175,
+      "discount_pct": 0,
+      "discounted_price": 175,
       "image": "/images/products/product-naturamore-muscular--287893-bs8w.webp",
       "description": "अचानक लगी चोट, मोच (Sprain), खिंचाव, नस चढ़ना, सूजन, कमर-गर्दन का झटका या जानवर (गाय/बैल/बकरी) की लात लगने से हुए अंदरूनी दर्द में तुरंत राहत देने वाला हर्बल जेल।",
       "ingredients": "गंधपुरा तेल (Wintergreen), नीलगिरी (Eucalyptus), पुदीना सत्व (Menthol), कपूर व लौंग का तेल।",
