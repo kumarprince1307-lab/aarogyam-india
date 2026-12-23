@@ -32,10 +32,49 @@ const continueReadingModal = document.getElementById('continueReadingModal');
 const lastSavedPageText = document.getElementById('lastSavedPageText');
 const watermarkUser = document.getElementById('watermarkUser');
 
+function getReaderSupabaseClient() {
+    if (typeof window !== "undefined") {
+        if (window.dbClient && typeof window.dbClient.from === "function") return window.dbClient;
+        if (window.supabase && typeof window.supabase.from === "function") return window.supabase;
+    }
+    if (typeof db !== "undefined" && db && typeof db.from === "function") return db;
+    if (typeof supabaseClient !== "undefined" && supabaseClient && typeof supabaseClient.from === "function") return supabaseClient;
+    return null;
+}
+
+function setReaderAccessState(state) {
+    if (typeof window === "undefined") return;
+    window.__AAROGYAM_READER_GUARD = true;
+    window.__AAROGYAM_READER_ACCESS = state;
+    if (state === "denied") {
+        try {
+            if (window.aoiAudioBookEngine && typeof window.aoiAudioBookEngine.stop === "function") {
+                window.aoiAudioBookEngine.stop();
+            }
+            const abBar = document.getElementById("audioBookBar");
+            if (abBar) {
+                abBar.classList.remove("open");
+                abBar.style.display = "none";
+            }
+            const floatAudio = document.getElementById("floatingAudioTrigger");
+            if (floatAudio) floatAudio.style.display = "none";
+        } catch (_) {}
+    }
+    if (state === "granted" || state === "denied") {
+        try {
+            window.dispatchEvent(new CustomEvent("aarogyam:readerAccessResolved", {
+                detail: { granted: state === "granted" }
+            }));
+        } catch (_) {}
+    }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
     console.log("====================================");
     console.log("AAROGYAM INDIA READER SYSTEM START");
     console.log("====================================");
+
+    setReaderAccessState("pending");
 
     const urlParams = new URLSearchParams(window.location.search);
     aoiBookId = (urlParams.get("book") || urlParams.get("id") || "BK001").trim();
@@ -46,6 +85,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         await verifyUserAccessAndSession(aoiBookId);
     } catch (err) {
         console.error("Reader Initialization Error:", err);
+        setReaderAccessState("denied");
         showErrorScreen();
     }
 });
@@ -55,8 +95,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 // =======================================================
 async function verifyUserAccessAndSession(targetBookId) {
     let attempts = 0;
-    while (typeof supabaseClient === "undefined" && attempts < 20) {
-        await new Promise(resolve => setTimeout(resolve, 200));
+    while (!getReaderSupabaseClient() && attempts < 10) {
+        await new Promise(resolve => setTimeout(resolve, 100));
         attempts++;
     }
 
@@ -68,9 +108,37 @@ async function verifyUserAccessAndSession(targetBookId) {
         ? sessionManager.getCurrentUser() 
         : null;
 
+    let storedAiUser = null;
+    try {
+        storedAiUser = JSON.parse(localStorage.getItem("AI_USER") || localStorage.getItem("AI_PROFILE") || localStorage.getItem("UCAS_USER") || "null");
+    } catch (_) {}
+
+    let storedAiSession = null;
+    try {
+        storedAiSession = JSON.parse(localStorage.getItem("AI_SESSION") || "null");
+    } catch (_) {}
+
+    const urlSearch = new URLSearchParams(window.location.search);
+    const rawMobile = (currentUser && (currentUser.mobile || currentUser.phone)) ||
+        (storedAiUser && (storedAiUser.mobile || storedAiUser.phone)) ||
+        (storedAiSession && (storedAiSession.mobile || storedAiSession.phone)) ||
+        localStorage.getItem("aim_user_mobile") ||
+        localStorage.getItem("user_mobile") ||
+        localStorage.getItem("user_phone") ||
+        localStorage.getItem("aarogyam_user_phone") ||
+        localStorage.getItem("SAKHI_USER_PHONE") ||
+        urlSearch.get("mobile") || "";
+    const cleanMobile = String(rawMobile).replace(/\D/g, "").slice(-10);
+
     if (currentUser) {
-        userId = currentUser.id;
-        userIdentifier = currentUser.email || currentUser.mobile || currentUser.id.substring(0, 8);
+        userId = currentUser.id || (storedAiUser && storedAiUser.id) || (storedAiSession && (storedAiSession.userId || storedAiSession.user_id)) || null;
+        userIdentifier = currentUser.email || currentUser.mobile || cleanMobile || (userId ? String(userId).substring(0, 8) : "User");
+    } else if (storedAiUser) {
+        userId = storedAiUser.id || (storedAiSession && (storedAiSession.userId || storedAiSession.user_id)) || localStorage.getItem("user_id") || localStorage.getItem("profile_id") || null;
+        userIdentifier = storedAiUser.email || cleanMobile || (userId ? String(userId).substring(0, 8) : "User");
+    } else if (cleanMobile.length === 10) {
+        userId = (storedAiSession && (storedAiSession.userId || storedAiSession.user_id)) || localStorage.getItem("user_id") || localStorage.getItem("profile_id") || null;
+        userIdentifier = cleanMobile;
     }
 
     if (watermarkUser) watermarkUser.textContent = userIdentifier;
@@ -221,6 +289,7 @@ async function verifyUserAccessAndSession(targetBookId) {
             readEnabled: true
         };
     }
+    window.aoiCurrentBookData = aoiCurrentBookData;
 
     const urlParams = new URLSearchParams(window.location.search);
     const isDemoMode = urlParams.get("demo") === "1" || 
@@ -375,12 +444,13 @@ async function verifyUserAccessAndSession(targetBookId) {
         }
     } else {
         if (aoiCurrentBookData.readEnabled === false) {
+            setReaderAccessState("denied");
             accessDeniedModal.style.display = "flex";
             return;
         }
 
         let hasAccess = false;
-        const isAdmin = (typeof window.AarogyamDeviceGuard !== 'undefined' && window.AarogyamDeviceGuard.isSuperAdmin(userIdentifier)) ||
+        const isAdmin = (typeof window.AarogyamDeviceGuard !== 'undefined' && window.AarogyamDeviceGuard.isSuperAdmin(cleanMobile || userIdentifier)) ||
                         localStorage.getItem('admin_session') === 'true';
 
         const isFreeBook = !!(aoiCurrentBookData?.isFree || aoiCurrentBookData?.is_free || aoiCurrentBookData?.price === 0 || aoiCurrentBookData?.offerPrice === 0 || aoiCurrentBookData?.category === 'फ्री ई-बुक' || canonicalBookId.startsWith('FREE'));
@@ -397,31 +467,141 @@ async function verifyUserAccessAndSession(targetBookId) {
 
         const isTestPreview = urlParams.get('test') === '1' || urlParams.get('preview') === '1' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
+        const extractBookIdsFromRow = (rawBookId) => String(rawBookId || '')
+            .split(',')
+            .map(s => s.trim().toUpperCase())
+            .filter(Boolean);
+
+        const isValidPaymentStatus = (st) => {
+            if (!st) return true;
+            const norm = String(st).toLowerCase().trim();
+            return norm === 'success' || norm === 'paid' || norm === 'completed';
+        };
+
         if (isAdmin || isFreeBook || isLocalCustomBook || hasLocalStudioData || isTestPreview) {
             hasAccess = true;
             isUserPurchased = true;
-        } else if (userId && typeof supabaseClient !== "undefined") {
+        } else if (userId || cleanMobile.length === 10) {
+            const activeDb = getReaderSupabaseClient();
+            const cacheScope = cleanMobile.length === 10 ? cleanMobile : String(userId);
+            const sessionCacheKey = 'AI_PURCHASED_BOOKS_' + cacheScope;
+
             try {
-                // Zero-Egress Cache Check
-                const localPurchased = JSON.parse(sessionStorage.getItem('AI_PURCHASED_BOOKS_' + userId) || '[]');
-                if (localPurchased.includes(canonicalBookId)) {
+                // 1. Check verified session cache first
+                const sessionCached = JSON.parse(sessionStorage.getItem(sessionCacheKey) || '[]');
+                if (Array.isArray(sessionCached) && sessionCached.some(id => extractBookIdsFromRow(id).includes(canonicalBookId))) {
                     hasAccess = true;
                     isUserPurchased = true;
-                } else {
-                    const { data, error } = await supabaseClient
-                        .from("purchases")
-                        .select("id")
-                        .eq("profile_id", userId)
-                        .eq("book_id", canonicalBookId)
-                        .or("payment_status.eq.success,payment_status.is.null")
-                        .limit(1)
-                        .maybeSingle();
+                }
 
-                    if (data && data.id) {
+                // 2. Check my-library / download local purchase cache synced for logged-in user
+                if (!hasAccess) {
+                    const localPurchases = JSON.parse(
+                        localStorage.getItem('AI_PURCHASES') ||
+                        localStorage.getItem('purchases') ||
+                        localStorage.getItem('aarogyam_purchases') ||
+                        '[]'
+                    );
+                    if (Array.isArray(localPurchases)) {
+                        const matchedLocal = localPurchases.some(p =>
+                            p && isValidPaymentStatus(p.payment_status) &&
+                            extractBookIdsFromRow(p.book_id || p.id).includes(canonicalBookId)
+                        );
+                        if (matchedLocal) {
+                            hasAccess = true;
+                            isUserPurchased = true;
+                        }
+                    }
+                }
+
+                // 3. Query Supabase source of truth (all profiles matching mobile + userId + order/payment ID, expanding bundles)
+                if (!hasAccess && activeDb) {
+                    const profileIds = [];
+                    if (userId && !String(userId).startsWith('UID_') && !String(userId).startsWith('local_usr_')) {
+                        profileIds.push(userId);
+                    }
+
+                    if (cleanMobile.length === 10) {
+                        const { data: profRows } = await activeDb
+                            .from("profiles")
+                            .select("id, full_name, mobile, share_id, is_active")
+                            .or(`mobile.eq.${cleanMobile},mobile.eq.+91${cleanMobile},mobile.eq.91${cleanMobile}`);
+                        if (Array.isArray(profRows) && profRows.length > 0) {
+                            profRows.forEach(p => {
+                                if (p && p.id && !profileIds.includes(p.id)) profileIds.push(p.id);
+                            });
+                            // Heal local login session if browser had mobile without full profile UUID/name
+                            const primaryProf = profRows[0];
+                            if (primaryProf && (!storedAiUser || !storedAiUser.id || String(storedAiUser.id).startsWith("UID_"))) {
+                                try {
+                                    if (typeof createLoginSession === "function") {
+                                        createLoginSession(primaryProf);
+                                    } else {
+                                        localStorage.setItem("AI_USER", JSON.stringify(primaryProf));
+                                        localStorage.setItem("AI_PROFILE", JSON.stringify(primaryProf));
+                                        localStorage.setItem("aim_user_mobile", cleanMobile);
+                                        if (primaryProf.full_name) localStorage.setItem("aim_user_name", primaryProf.full_name);
+                                    }
+                                    if (watermarkUser) {
+                                        watermarkUser.textContent = primaryProf.email || cleanMobile || primaryProf.full_name || userIdentifier;
+                                    }
+                                } catch (_) {}
+                            }
+                        }
+                    }
+
+                    const unlockedSet = new Set(Array.isArray(sessionCached) ? sessionCached.map(x => String(x).toUpperCase().trim()) : []);
+
+                    if (profileIds.length > 0) {
+                        const { data: purRows, error: purErr } = await activeDb
+                            .from("purchases")
+                            .select("id, profile_id, book_id, payment_status")
+                            .in("profile_id", profileIds);
+
+                        if (!purErr && Array.isArray(purRows)) {
+                            purRows.forEach(row => {
+                                if (row && isValidPaymentStatus(row.payment_status)) {
+                                    extractBookIdsFromRow(row.book_id).forEach(bid => unlockedSet.add(bid));
+                                }
+                            });
+                        }
+                    }
+
+                    // Fallback by order_id or payment_id in URL (just like download.js)
+                    if (!unlockedSet.has(canonicalBookId)) {
+                        const orderId = urlParams.get("order_id") || urlParams.get("order");
+                        const paymentId = urlParams.get("payment_id") || urlParams.get("payment");
+                        if (orderId) {
+                            const { data: ordRow } = await activeDb
+                                .from("purchases")
+                                .select("id, book_id, payment_status")
+                                .eq("order_id", orderId)
+                                .limit(1)
+                                .maybeSingle();
+                            if (ordRow && isValidPaymentStatus(ordRow.payment_status)) {
+                                extractBookIdsFromRow(ordRow.book_id).forEach(bid => unlockedSet.add(bid));
+                            }
+                        }
+                        if (!unlockedSet.has(canonicalBookId) && paymentId) {
+                            const { data: payRow } = await activeDb
+                                .from("purchases")
+                                .select("id, book_id, payment_status")
+                                .eq("payment_id", paymentId)
+                                .limit(1)
+                                .maybeSingle();
+                            if (payRow && isValidPaymentStatus(payRow.payment_status)) {
+                                extractBookIdsFromRow(payRow.book_id).forEach(bid => unlockedSet.add(bid));
+                            }
+                        }
+                    }
+
+                    if (unlockedSet.size > 0) {
+                        sessionStorage.setItem(sessionCacheKey, JSON.stringify(Array.from(unlockedSet)));
+                    }
+
+                    if (unlockedSet.has(canonicalBookId)) {
                         hasAccess = true;
                         isUserPurchased = true;
-                        localPurchased.push(canonicalBookId);
-                        sessionStorage.setItem('AI_PURCHASED_BOOKS_' + userId, JSON.stringify(localPurchased));
                     }
                 }
             } catch(e) {
@@ -430,30 +610,97 @@ async function verifyUserAccessAndSession(targetBookId) {
         }
 
         if (!hasAccess) {
+            setReaderAccessState("denied");
             const deniedModal = document.getElementById("accessDeniedModal");
+            const isSessionMissing = !userId && cleanMobile.length !== 10;
             if (deniedModal) {
                 deniedModal.innerHTML = `
                     <div class="modal-box" style="text-align:center; padding: 28px 20px;">
-                        <div style="font-size:2.8rem; margin-bottom:10px;">🔒</div>
-                        <h2 style="color:#ef4444; font-size:1.2rem; font-weight:900; margin-bottom:10px;">ई-बुक सुरक्षित है (Access Locked)</h2>
-                        <p style="color:#475569; font-size:0.9rem; margin-bottom:20px; line-height:1.5;">
-                            आपने यह ई-बुक (<strong>${bookTitle}</strong>) अभी तक नहीं खरीदी है या आपका लॉगिन सत्र अलग है।
+                        <div style="font-size:2.8rem; margin-bottom:10px;">${isSessionMissing ? '📲' : '🔒'}</div>
+                        <h2 style="color:#ef4444; font-size:1.2rem; font-weight:900; margin-bottom:10px;">
+                            ${isSessionMissing ? 'लॉगिन सेशन आवश्यक है (Login Required)' : 'ई-बुक सुरक्षित है (Access Locked)'}
+                        </h2>
+                        <p style="color:#475569; font-size:0.9rem; margin-bottom:16px; line-height:1.5;">
+                            ${isSessionMissing
+                                ? `आपने जिस मोबाइल नंबर से <strong>${bookTitle}</strong> खरीदी है, कृपया यहाँ दर्ज करके लॉगिन करें:`
+                                : `आपने यह ई-बुक (<strong>${bookTitle}</strong>) अभी तक नहीं खरीदी है या आपका लॉगिन सत्र अलग है (${cleanMobile || 'Guest'})।`}
                         </p>
+                        <div style="margin-bottom:14px; text-align:left;">
+                            <input type="tel" id="readerInlineLoginMob" maxlength="10" inputmode="numeric" value="${cleanMobile}" placeholder="10 अंकों का रजिस्टर्ड मोबाइल नंबर दर्ज करें"
+                                style="width:100%; padding:11px 12px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.95rem; font-weight:700; box-sizing:border-box; margin-bottom:8px; outline:none;" />
+                            <button type="button" id="readerInlineLoginBtn" style="width:100%; background:#2563eb; color:#fff; border:none; padding:11px; border-radius:8px; font-weight:800; font-size:0.92rem; cursor:pointer;">
+                                🔓 मोबाइल नंबर से लॉगिन कर अनलॉक करें
+                            </button>
+                            <div id="readerInlineLoginMsg" style="font-size:0.8rem; margin-top:6px; font-weight:700; min-height:16px;"></div>
+                        </div>
                         <div style="display:flex; flex-direction:column; gap:10px;">
                             <a href="/ebooks/checkout.html?product=${encodeURIComponent(canonicalBookId)}" style="background:#16a34a; color:#fff; text-decoration:none; padding:12px; border-radius:8px; font-weight:800; font-size:0.95rem;">
                                 🛒 अभी खरीदें (Buy Now)
                             </a>
-                            <a href="/my-library.html" style="background:#0f172a; color:#94a3b8; text-decoration:none; padding:10px; border-radius:8px; font-weight:700; font-size:0.85rem;">
+                            <a href="/ebooks/my-library.html" style="background:#0f172a; color:#94a3b8; text-decoration:none; padding:10px; border-radius:8px; font-weight:700; font-size:0.85rem;">
                                 📚 My Library में जाएं
                             </a>
                         </div>
                     </div>
                 `;
                 deniedModal.style.display = "flex";
+
+                const inlineBtn = document.getElementById("readerInlineLoginBtn");
+                const inlineInp = document.getElementById("readerInlineLoginMob");
+                const inlineMsg = document.getElementById("readerInlineLoginMsg");
+                if (inlineBtn && inlineInp) {
+                    inlineBtn.addEventListener("click", async () => {
+                        const enteredMob = String(inlineInp.value || "").replace(/\D/g, "").slice(-10);
+                        if (enteredMob.length !== 10) {
+                            if (inlineMsg) { inlineMsg.style.color = "#dc2626"; inlineMsg.textContent = "कृपया सही 10 अंकों का मोबाइल नंबर डालें।"; }
+                            return;
+                        }
+                        inlineBtn.disabled = true;
+                        inlineBtn.textContent = "⏳ जाँच हो रही है...";
+                        try {
+                            const activeDb = getReaderSupabaseClient();
+                            if (!activeDb) throw new Error("डेटाबेस कनेक्शन तैयार नहीं है।");
+                            const { data: profs, error: pErr } = await activeDb
+                                .from("profiles")
+                                .select("id, full_name, mobile, email, share_id, referral_code, is_active, created_at")
+                                .or(`mobile.eq.${enteredMob},mobile.eq.+91${enteredMob},mobile.eq.91${enteredMob}`)
+                                .order("is_active", { ascending: false })
+                                .order("created_at", { ascending: true })
+                                .limit(1);
+                            if (pErr || !profs || !profs.length) {
+                                if (inlineMsg) { inlineMsg.style.color = "#dc2626"; inlineMsg.textContent = "यह मोबाइल नंबर रजिस्टर्ड नहीं मिला।"; }
+                                inlineBtn.disabled = false;
+                                inlineBtn.textContent = "🔓 मोबाइल नंबर से लॉगिन कर अनलॉक करें";
+                                return;
+                            }
+                            const prof = profs[0];
+                            try {
+                                sessionStorage.clear();
+                                localStorage.removeItem("AI_PURCHASES");
+                                localStorage.removeItem("purchases");
+                            } catch (_) {}
+                            if (typeof createLoginSession === "function") {
+                                createLoginSession(prof);
+                            } else {
+                                localStorage.setItem("AI_USER", JSON.stringify(prof));
+                                localStorage.setItem("AI_PROFILE", JSON.stringify(prof));
+                                localStorage.setItem("aim_user_mobile", enteredMob);
+                                if (prof.full_name) localStorage.setItem("aim_user_name", prof.full_name);
+                            }
+                            window.location.reload();
+                        } catch (loginErr) {
+                            if (inlineMsg) { inlineMsg.style.color = "#dc2626"; inlineMsg.textContent = loginErr.message || "लॉगिन त्रुटि हुई, पुनः प्रयास करें।"; }
+                            inlineBtn.disabled = false;
+                            inlineBtn.textContent = "🔓 मोबाइल नंबर से लॉगिन कर अनलॉक करें";
+                        }
+                    });
+                }
             }
             return;
         }
     }
+
+    setReaderAccessState("granted");
 
     // Floating Buy Nudge Pill - Sirf Demo Book me dikhega, Main Book me nahi
     if (isDemoMode && !isUserPurchased) {

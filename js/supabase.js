@@ -592,8 +592,10 @@ async function checkUserLogin() {
         const activeDb = window.dbClient || window.supabase;
         const { data, error } = await activeDb
             .from('profiles')
-            .select('*')
-            .eq('mobile', cleanMobile)
+            .select('id, full_name, mobile, email, share_id, referral_code, is_active, created_at')
+            .or(`mobile.eq.${cleanMobile},mobile.eq.+91${cleanMobile},mobile.eq.91${cleanMobile}`)
+            .order('is_active', { ascending: false })
+            .order('created_at', { ascending: true })
             .limit(1);
 
         if (error || !data || data.length === 0) {
@@ -616,13 +618,21 @@ async function checkUserLogin() {
         localStorage.removeItem('AOI_WALLET_BALANCE');
         try { sessionStorage.clear(); } catch(e) {}
 
-        SessionManager.save({
-            mobile: userData.mobile,
-            name: userData.full_name || 'यूजर',
-            loginTime: new Date().toISOString(),
-            active: true
-        });
-        UserStorage.save(userData);
+        if (typeof createLoginSession === 'function') {
+            createLoginSession(userData);
+        } else {
+            SessionManager.save({
+                userId: userData.id,
+                mobile: userData.mobile || cleanMobile,
+                name: userData.full_name || 'यूजर',
+                loginTime: new Date().toISOString(),
+                active: true
+            });
+            UserStorage.save(userData);
+            ProfileStorage.save(userData);
+            localStorage.setItem('aim_user_mobile', cleanMobile);
+            if (userData.full_name) localStorage.setItem('aim_user_name', userData.full_name);
+        }
 
         const popupOverlay = document.getElementById('login-popup-overlay');
         if (popupOverlay) popupOverlay.style.display = 'none';

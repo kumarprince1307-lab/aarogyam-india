@@ -144,7 +144,33 @@ class ProAudioBookEngine {
         this.init();
     }
 
+    async waitForReaderUnlock() {
+        if (typeof window === 'undefined' || !window.__AAROGYAM_READER_GUARD) return true;
+        if (window.__AAROGYAM_READER_ACCESS === 'granted') return true;
+        if (window.__AAROGYAM_READER_ACCESS === 'denied') return false;
+        return new Promise((resolve) => {
+            let settled = false;
+            const finish = (granted) => {
+                if (settled) return;
+                settled = true;
+                window.removeEventListener('aarogyam:readerAccessResolved', onResolve);
+                clearTimeout(timer);
+                resolve(Boolean(granted));
+            };
+            const onResolve = (ev) => finish(ev && ev.detail ? ev.detail.granted : false);
+            window.addEventListener('aarogyam:readerAccessResolved', onResolve);
+            const timer = setTimeout(() => {
+                finish(window.__AAROGYAM_READER_ACCESS === 'granted');
+            }, 12000);
+        });
+    }
+
     async init() {
+        const accessGranted = await this.waitForReaderUnlock();
+        if (!accessGranted) {
+            console.log("🔒 AudioBookEngine skipped: Reader access locked.");
+            return;
+        }
         this.getUserProfileName();
         if (this.synth) {
             this.loadVoices();
@@ -167,14 +193,15 @@ class ProAudioBookEngine {
                 : null;
             
             if (user) {
-                let name = (user.name || user.fullName || user.first_name || "").trim();
-                if (!name || /\d/.test(name) || name.length < 2) {
+                let name = (user.full_name || user.name || user.fullName || user.first_name || localStorage.getItem('aim_user_name') || localStorage.getItem('user_name') || "").trim();
+                if (!name || /\d/.test(name) || name.length < 2 || name === 'Valued Member') {
                     this.userName = "किसान मित्र";
                 } else {
                     this.userName = name;
                 }
             } else {
-                this.userName = "किसान मित्र";
+                const storedName = (localStorage.getItem('aim_user_name') || localStorage.getItem('user_name') || '').trim();
+                this.userName = (storedName && !/\d/.test(storedName) && storedName.length >= 2) ? storedName : "किसान मित्र";
             }
         } catch (e) {
             this.userName = "किसान मित्र";
@@ -594,6 +621,10 @@ class ProAudioBookEngine {
     // MAIN PLAY ENGINE (ATOMIC & ZERO-DESYNC)
     // =======================================================
     async playCurrentPage() {
+        if (typeof window !== 'undefined' && window.__AAROGYAM_READER_GUARD && window.__AAROGYAM_READER_ACCESS !== 'granted') {
+            this.stopAudioSources();
+            return;
+        }
         const currentPage = window.aoiPageNum || 1;
         const effectivePage = (window.aoiSourcePageMap && window.aoiSourcePageMap[currentPage - 1]) ? window.aoiSourcePageMap[currentPage - 1] : currentPage;
         this.getUserProfileName();

@@ -284,12 +284,12 @@ function initUserData() {
             try {
                 const db = getLibrarySupabaseClient();
                 if (db) {
-                    // 1. Check profile active status
-                    const { data: p } = await db.from('profiles').select('id, full_name, is_active, is_subscriber').or(`mobile.eq.${checkMob},mobile.eq.+91${checkMob},mobile.eq.91${checkMob}`).limit(1).maybeSingle();
+                    // 1. Check profile active status (only real Supabase columns)
+                    const { data: p } = await db.from('profiles').select('id, full_name, mobile, is_active').or(`mobile.eq.${checkMob},mobile.eq.+91${checkMob},mobile.eq.91${checkMob}`).limit(1).maybeSingle();
                     let isUserActive = false;
-                    let pId = p?.id || storedUser.id;
+                    let pId = p?.id || (storedUser.id && !String(storedUser.id).startsWith('UID_') ? storedUser.id : null);
 
-                    if (p && (p.is_active || p.is_subscriber)) {
+                    if (p && p.is_active) {
                         isUserActive = true;
                     }
 
@@ -301,14 +301,23 @@ function initUserData() {
                         }
                     }
 
+                    if (pId && (!storedUser.id || String(storedUser.id).startsWith('UID_'))) {
+                        storedUser.id = pId;
+                    }
+                    if (!storedUser.mobile && checkMob) {
+                        storedUser.mobile = checkMob;
+                    }
+                    if (p?.full_name && !storedUser.full_name) {
+                        storedUser.full_name = p.full_name;
+                    }
+
                     if (isUserActive) {
                         storedUser.is_active = true;
-                        storedUser.is_subscriber = true;
-                        if (p?.full_name && !storedUser.full_name) storedUser.full_name = p.full_name;
                         localStorage.setItem('user_is_active', 'true');
-                        localStorage.setItem('user_is_subscriber', 'true');
                         localStorage.setItem('AI_USER', JSON.stringify(storedUser));
                         updateSubscriptionTimerAndStatus(storedUser);
+                    } else if (storedUser.id || storedUser.mobile) {
+                        localStorage.setItem('AI_USER', JSON.stringify(storedUser));
                     }
                 }
             } catch (_) { }
@@ -791,9 +800,9 @@ async function renderLibrarySections(booksArray) {
     if (!booksArray || booksArray.length === 0) return;
 
     // 1. Gather all purchases (LocalStorage + Supabase Remote Multi-Profile Sync)
-    const localUser = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || '{}');
-    let profileId = localUser.id || null;
-    const rawMobile = localUser.mobile || localUser.phone || '';
+    const localUser = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || localStorage.getItem('UCAS_USER') || '{}');
+    let profileId = (localUser.id && !String(localUser.id).startsWith('UID_') && !String(localUser.id).startsWith('local_usr_')) ? localUser.id : null;
+    const rawMobile = localUser.mobile || localUser.phone || localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_phone') || localStorage.getItem('aarogyam_user_phone') || localStorage.getItem('user_mobile') || '';
     const cleanMobile = rawMobile ? String(rawMobile).replace(/\D/g, '').slice(-10) : '';
     const isLoggedInUser = Boolean(profileId || (cleanMobile && cleanMobile.length === 10));
 
@@ -827,7 +836,7 @@ async function renderLibrarySections(booksArray) {
                     try {
                         const { data: pList } = await activeDb
                             .from('profiles')
-                            .select('id, full_name, mobile, is_active, is_subscriber')
+                            .select('id, full_name, mobile, share_id, is_active')
                             .or(`mobile.eq.${cleanMobile},mobile.eq.+91${cleanMobile},mobile.eq.91${cleanMobile}`);
 
                         if (Array.isArray(pList) && pList.length > 0) {
@@ -836,20 +845,25 @@ async function renderLibrarySections(booksArray) {
                                     profileIds.push(p.id);
                                 }
                             });
-                            const anyActive = pList.some(p => p && (p.is_active || p.is_subscriber));
+                            const anyActive = pList.some(p => p && p.is_active);
                             if (anyActive) {
                                 localUser.is_active = true;
-                                localUser.is_subscriber = true;
                                 localStorage.setItem('user_is_active', 'true');
-                                localStorage.setItem('user_is_subscriber', 'true');
                             }
-                            if (!localUser.id && pList[0].id) {
+                            if (!localUser.id || String(localUser.id).startsWith('UID_')) {
                                 localUser.id = pList[0].id;
-                                if (pList[0].full_name && !localUser.full_name) localUser.full_name = pList[0].full_name;
-                                if (pList[0].is_active) localUser.is_active = true;
-                                if (pList[0].is_subscriber) localUser.is_subscriber = true;
                             }
-                            try { localStorage.setItem('AI_USER', JSON.stringify(localUser)); } catch (_) { }
+                            if (!localUser.mobile && cleanMobile) {
+                                localUser.mobile = cleanMobile;
+                            }
+                            if (pList[0].full_name && !localUser.full_name) localUser.full_name = pList[0].full_name;
+                            if (pList[0].share_id && !localUser.share_id) localUser.share_id = pList[0].share_id;
+                            if (pList[0].is_active) localUser.is_active = true;
+                            try {
+                                localStorage.setItem('AI_USER', JSON.stringify(localUser));
+                                localStorage.setItem('AI_PROFILE', JSON.stringify(localUser));
+                                if (cleanMobile) localStorage.setItem('aim_user_mobile', cleanMobile);
+                            } catch (_) { }
                             updateSubscriptionTimerAndStatus(localUser);
                         }
                     } catch (pe) {
