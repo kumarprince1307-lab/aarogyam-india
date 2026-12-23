@@ -20,6 +20,11 @@ function readJsonSafely(filePath) {
   return null;
 }
 
+const KNOWN_MISSING_IMAGES = new Set([
+  'images/banners/kisan-combo-offer.webp',
+  'images/banners/universal-zoom-webinar-og.jpg'
+]);
+
 function isLocalImageMissing(url) {
   const clean = String(url || '').trim();
   if (!clean || clean.startsWith('data:') || clean.startsWith('/api/')) return false;
@@ -35,6 +40,9 @@ function isLocalImageMissing(url) {
   }
   rel = rel.split('?')[0].split('#')[0];
   if (!rel) return false;
+  if (KNOWN_MISSING_IMAGES.has(rel.toLowerCase())) return true;
+  // Vercel serverless bundles only include data/*.json, NOT static /images/ CDN assets.
+  if (!fs.existsSync(path.join(process.cwd(), 'images'))) return false;
   return !fs.existsSync(path.join(process.cwd(), rel));
 }
 

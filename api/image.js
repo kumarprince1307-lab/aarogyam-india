@@ -119,8 +119,11 @@ module.exports = async function handler(req, res) {
             res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400');
             return res.redirect(302, rawImage);
           } else if (rawImage && rawImage.startsWith('/')) {
+            const rel = rawImage.replace(/^\/+/, '').split('?')[0].toLowerCase();
+            const isKnownMissing = rel === 'images/banners/kisan-combo-offer.webp' || rel === 'images/banners/universal-zoom-webinar-og.jpg';
+            const hasLocalImagesDir = fs.existsSync(path.join(process.cwd(), 'images'));
             const diskImg = path.join(process.cwd(), rawImage.replace(/^\/+/, ''));
-            if (fs.existsSync(diskImg)) {
+            if (!isKnownMissing && (!hasLocalImagesDir || fs.existsSync(diskImg))) {
               return res.redirect(302, `https://aarogyamindia.online${rawImage}`);
             }
           }
