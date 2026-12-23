@@ -119,7 +119,10 @@ module.exports = async function handler(req, res) {
             res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400');
             return res.redirect(302, rawImage);
           } else if (rawImage && rawImage.startsWith('/')) {
-            return res.redirect(302, `https://aarogyamindia.online${rawImage}`);
+            const diskImg = path.join(process.cwd(), rawImage.replace(/^\/+/, ''));
+            if (fs.existsSync(diskImg)) {
+              return res.redirect(302, `https://aarogyamindia.online${rawImage}`);
+            }
           }
         }
       }

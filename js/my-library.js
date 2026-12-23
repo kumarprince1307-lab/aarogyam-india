@@ -96,6 +96,12 @@ function toggleMenu() {
 
 // 2. सुरक्षित लॉगआउट फंक्शन (पूरी तरह से स्टोरेज साफ करने वाला)
 function logoutUser() {
+    try {
+        if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.logoutPurge === 'function') {
+            window.AarogyamTeamSecurity.logoutPurge();
+        }
+        window.dispatchEvent(new CustomEvent('ai:user-logged-out'));
+    } catch (_) { }
     const keysToRemove = [
         'AI_USER', 'AI_PROFILE', 'AI_SESSION', 'AI_LOGIN_STATUS',
         'AI_PURCHASES', 'purchases', 'user_purchases', 'aim_purchases', 'cached_purchases',
@@ -110,7 +116,17 @@ function logoutUser() {
     try {
         for (let i = localStorage.length - 1; i >= 0; i--) {
             const k = localStorage.key(i);
-            if (k && (k.startsWith('aim_') || k.startsWith('ai_') || k.includes('purch'))) {
+            if (k && (
+                k.startsWith('aim_') ||
+                k.startsWith('ai_') ||
+                k.includes('purch') ||
+                k.startsWith('AI_TEAM_SECURITY_UNLOCKED_') ||
+                k.startsWith('AI_TEAM_SECURITY_DEVICE_') ||
+                k.startsWith('AI_TEAM_SECURITY_TIME_') ||
+                k.startsWith('AI_TEAM_SECURITY_VAULT_') ||
+                k.startsWith('AI_TEAM_SECURITY_BOUND_') ||
+                k.startsWith('AI_AUTH_DEV_')
+            )) {
                 localStorage.removeItem(k);
             }
         }

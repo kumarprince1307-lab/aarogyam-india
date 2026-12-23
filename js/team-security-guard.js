@@ -401,7 +401,7 @@
           } catch (_) { }
         }
       }
-      const rawStored = localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_mobile') || localStorage.getItem('mobile') || '';
+      const rawStored = localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_mobile') || localStorage.getItem('user_phone') || localStorage.getItem('aarogyam_user_phone') || localStorage.getItem('SAKHI_USER_PHONE') || localStorage.getItem('mobile') || '';
       return sanitizeMobile(rawStored);
     } catch (_) {
       return '';
@@ -416,36 +416,113 @@
     return digits.length === 10 ? digits : (digits.length > 10 ? digits.slice(-10) : '');
   }
 
-  // 5. Zero-Egress Session Validation
-  // Requires: Matching Mobile + Session Token + Stored Device Token Match
+  // 5. Persistent Login-Bound Session Validation (Asks PIN once per login, not on tab/PWA reopen)
+  // Requires: Active Login Mobile + Persistent Unlock Token + Device Token Match
   function isSessionUnlocked(mobile) {
     if (!mobile) return false;
+    const activeMob = getCleanUserMobile();
+    if (!activeMob || activeMob !== mobile) return false;
+    const currentDevice = getClientDeviceToken();
+    const localToken = localStorage.getItem('AI_TEAM_SECURITY_UNLOCKED_' + mobile);
+    const localDevice = localStorage.getItem('AI_TEAM_SECURITY_DEVICE_' + mobile);
+    if (localToken === 'true' && localDevice === currentDevice) return true;
     const sessionToken = sessionStorage.getItem('AI_TEAM_SECURITY_UNLOCKED_' + mobile);
     const sessionDevice = sessionStorage.getItem('AI_TEAM_SECURITY_DEVICE_' + mobile);
-    const currentDevice = getClientDeviceToken();
     return sessionToken === 'true' && sessionDevice === currentDevice;
   }
 
-  function setSessionUnlocked(mobile) {
+  function setSessionUnlocked(mobile, isBoundToDevice) {
     if (!mobile) return;
-    sessionStorage.setItem('AI_TEAM_SECURITY_UNLOCKED_' + mobile, 'true');
-    sessionStorage.setItem('AI_TEAM_SECURITY_DEVICE_' + mobile, getClientDeviceToken());
-    sessionStorage.setItem('AI_TEAM_SECURITY_TIME_' + mobile, Date.now().toString());
+    const dev = getClientDeviceToken();
+    const nowStr = Date.now().toString();
+    try {
+      localStorage.setItem('AI_TEAM_SECURITY_UNLOCKED_' + mobile, 'true');
+      localStorage.setItem('AI_TEAM_SECURITY_DEVICE_' + mobile, dev);
+      localStorage.setItem('AI_TEAM_SECURITY_TIME_' + mobile, nowStr);
+      localStorage.setItem('AI_TEAM_SECURITY_VAULT_CHECK_' + mobile, nowStr);
+      if (typeof isBoundToDevice === 'boolean') {
+        localStorage.setItem('AI_TEAM_SECURITY_BOUND_' + mobile, isBoundToDevice ? 'true' : 'false');
+      }
+    } catch (_) { }
+    try {
+      sessionStorage.setItem('AI_TEAM_SECURITY_UNLOCKED_' + mobile, 'true');
+      sessionStorage.setItem('AI_TEAM_SECURITY_DEVICE_' + mobile, dev);
+      sessionStorage.setItem('AI_TEAM_SECURITY_TIME_' + mobile, nowStr);
+    } catch (_) { }
   }
 
   function clearAllSecuritySession(mobile) {
     try {
-      if (mobile) {
-        sessionStorage.removeItem('AI_TEAM_SECURITY_UNLOCKED_' + mobile);
-        sessionStorage.removeItem('AI_TEAM_SECURITY_DEVICE_' + mobile);
-        sessionStorage.removeItem('AI_TEAM_SECURITY_TIME_' + mobile);
-        sessionStorage.removeItem('AI_TEAM_SECURITY_VAULT_' + mobile);
-      }
-      for (let i = sessionStorage.length - 1; i >= 0; i--) {
-        const k = sessionStorage.key(i);
-        if (k && k.startsWith('AI_TEAM_SECURITY_')) {
-          sessionStorage.removeItem(k);
+      const clearPrefixFrom = (store) => {
+        if (!store) return;
+        for (let i = store.length - 1; i >= 0; i--) {
+          const k = store.key(i);
+          if (k && (
+            k.startsWith('AI_TEAM_SECURITY_UNLOCKED_') ||
+            k.startsWith('AI_TEAM_SECURITY_DEVICE_') ||
+            k.startsWith('AI_TEAM_SECURITY_TIME_') ||
+            k.startsWith('AI_TEAM_SECURITY_VAULT_') ||
+            k.startsWith('AI_TEAM_SECURITY_BOUND_') ||
+            k.startsWith('AI_AUTH_DEV_')
+          )) {
+            store.removeItem(k);
+          }
         }
+      };
+      if (mobile) {
+        [localStorage, sessionStorage].forEach(s => {
+          s.removeItem('AI_TEAM_SECURITY_UNLOCKED_' + mobile);
+          s.removeItem('AI_TEAM_SECURITY_DEVICE_' + mobile);
+          s.removeItem('AI_TEAM_SECURITY_TIME_' + mobile);
+          s.removeItem('AI_TEAM_SECURITY_VAULT_' + mobile);
+          s.removeItem('AI_TEAM_SECURITY_VAULT_CHECK_' + mobile);
+          s.removeItem('AI_TEAM_SECURITY_BOUND_' + mobile);
+          s.removeItem('AI_AUTH_DEV_' + mobile);
+        });
+      }
+      clearPrefixFrom(sessionStorage);
+      clearPrefixFrom(localStorage);
+    } catch (_) { }
+  }
+
+  async function syncProfileDeviceToken(mobile, deviceToken) {
+    try {
+      if (!mobile || !deviceToken) return;
+      const isAdminHardware = localStorage.getItem('AAROGYAM_SUPERADMIN_HARDWARE') === 'true' || localStorage.getItem('admin_session') === 'true';
+      if (isAdminHardware && !isAdminPhone(mobile)) return; // Never bind customer account to Admin test laptop/phone
+      await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${mobile},mobile.eq.%2B91${mobile},mobile.eq.91${mobile})`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ current_device_id: deviceToken })
+      });
+    } catch (_) { }
+  }
+
+  async function revalidateUnlockedSessionInBackground(mobile) {
+    try {
+      const lastCheck = parseInt(localStorage.getItem('AI_TEAM_SECURITY_VAULT_CHECK_' + mobile) || '0', 10);
+      if (lastCheck && (Date.now() - lastCheck < 300000)) return; // MANAS XXXIII §3: 5-min Zero-Egress guard
+      localStorage.setItem('AI_TEAM_SECURITY_VAULT_CHECK_' + mobile, Date.now().toString());
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?phone=eq.${mobile}&select=pin_code,device_token,locked_until&limit=1`, {
+        cache: 'no-store',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      const v = (rows && rows.length > 0) ? rows[0] : null;
+      if (!v) return;
+      const currentDev = getClientDeviceToken();
+      const isLockedOut = v.locked_until && new Date(v.locked_until).getTime() > Date.now();
+      const pinReset = !v.pin_code || v.pin_code === 'RESET';
+      const devMismatch = !!(v.device_token && !isDeviceAuthorized(v.device_token, currentDev) && !isAdminPhone(mobile));
+      const adminUnboundDev = !v.device_token && localStorage.getItem('AI_TEAM_SECURITY_BOUND_' + mobile) === 'true';
+      if (isLockedOut || pinReset || devMismatch || adminUnboundDev) {
+        clearAllSecuritySession(mobile);
+        runTeamSecurityGuard();
       }
     } catch (_) { }
   }
@@ -616,6 +693,9 @@
         <a href="${waUrl}" target="_blank" class="ai-sec-action-btn ai-btn-wa" style="width:100%;padding:13px;border-radius:12px;font-size:0.95rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;background:#25D366;color:#ffffff;text-decoration:none;box-sizing:border-box;margin-bottom:10px;">
           <i class="fab fa-whatsapp"></i> एडमिन से डिवाइस रीसेट करवाएं
         </a>
+        <button type="button" class="ai-sec-action-btn ai-btn-primary" onclick="try{sessionStorage.removeItem('AI_TEAM_SECURITY_VAULT_${mobile}');}catch(_){}window.location.reload();" style="width:100%;padding:12px;border-radius:12px;font-size:0.92rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;background:#2563eb;color:#ffffff;margin-bottom:10px;">
+          🔄 डिवाइस रीसेट हो गया? पुनः जाँचें
+        </button>
         <button type="button" class="ai-sec-action-btn ai-btn-ghost" onclick="window.location.href='/'" style="width:100%;padding:13px;border-radius:12px;font-size:0.95rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #374151;background:#1f2937;color:#9ca3af;">
           होम पेज पर वापस जाएं
         </button>
@@ -839,8 +919,10 @@
 
           try {
             localStorage.setItem('AI_TEAM_SECURITY_ACTIVE_' + mobile, 'true');
+            localStorage.setItem('AI_AUTH_DEV_' + mobile, deviceToken);
           } catch (_) { }
-          setSessionUnlocked(mobile);
+          syncProfileDeviceToken(mobile, deviceToken);
+          setSessionUnlocked(mobile, true);
           finishUnlock(onUnlocked);
         } catch (err) {
           showError('पिन सुरक्षित करने में त्रुटि। कृपया पुनः प्रयास करें।');
@@ -855,8 +937,12 @@
           const currentDev = getClientDeviceToken();
           const patchPayload = { attempts: 0, locked_until: null };
 
-          // Dual device auto-authorization for Admin on correct PIN
-          if (isAdminPhone(mobile) && vaultRow.device_token) {
+          // Re-bind device_token automatically if Admin previously reset/unbound it (!vaultRow.device_token)
+          if (!vaultRow.device_token) {
+            patchPayload.device_token = currentDev;
+            vaultRow.device_token = currentDev;
+          } else if (isAdminPhone(mobile) && vaultRow.device_token) {
+            // Dual device auto-authorization for Admin on correct PIN (MANAS XXX §2)
             const existingTokens = vaultRow.device_token.split(',').map(t => t.trim()).filter(Boolean);
             if (!existingTokens.includes(currentDev) && existingTokens.length < 3) {
               existingTokens.push(currentDev);
@@ -872,8 +958,10 @@
 
           try {
             localStorage.setItem('AI_TEAM_SECURITY_ACTIVE_' + mobile, 'true');
+            localStorage.setItem('AI_AUTH_DEV_' + mobile, currentDev);
           } catch (_) { }
-          setSessionUnlocked(mobile);
+          syncProfileDeviceToken(mobile, currentDev);
+          setSessionUnlocked(mobile, Boolean(vaultRow.device_token));
           finishUnlock(onUnlocked);
         } else {
           const newAttempts = (vaultRow && vaultRow.attempts ? vaultRow.attempts : 0) + 1;
@@ -1080,15 +1168,16 @@
       }
     } catch (_) { }
 
-    // C. Zero-Egress Session Check (Valid only for same session + same device)
+    // C. Persistent Login-Bound Session Check (Valid until logout or Admin reset)
     if (isSessionUnlocked(mobile)) {
-      console.log('🛡️ [Team Security]: Session verified on current device. Instant access granted.');
+      console.log('🛡️ [Team Security]: Login-bound security verified on current device. Instant access granted.');
       if (document.documentElement) document.documentElement.classList.remove('ai-team-locked');
       if (document.body) document.body.classList.remove('ai-team-locked');
       const concealStyle = document.getElementById('ai-team-strict-conceal');
       if (concealStyle) concealStyle.remove();
       const overlay = document.getElementById('aiTeamSecurityOverlay');
       if (overlay) overlay.remove();
+      revalidateUnlockedSessionInBackground(mobile);
       return;
     }
 

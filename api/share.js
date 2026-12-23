@@ -20,21 +20,102 @@ function readJsonSafely(filePath) {
   return null;
 }
 
+function isLocalImageMissing(url) {
+  const clean = String(url || '').trim();
+  if (!clean || clean.startsWith('data:') || clean.startsWith('/api/')) return false;
+  let rel = '';
+  if (clean.startsWith(HOST_ORIGIN + '/')) {
+    rel = clean.slice(HOST_ORIGIN.length).replace(/^\/+/, '');
+  } else if (clean.startsWith('/')) {
+    rel = clean.replace(/^\/+/, '');
+  } else if (!/^https?:\/\//i.test(clean)) {
+    rel = clean.replace(/^\/+/, '');
+  } else {
+    return false; // External URL
+  }
+  rel = rel.split('?')[0].split('#')[0];
+  if (!rel) return false;
+  return !fs.existsSync(path.join(process.cwd(), rel));
+}
+
+function resolveDiskSafeImage(candidate, fallbackUrl) {
+  const clean = String(candidate || '').trim();
+  if (!clean || clean.startsWith('data:image/') || isLocalImageMissing(clean)) {
+    return fallbackUrl;
+  }
+  return clean;
+}
+
+function getLocalImageInfo(imgUrl) {
+  const fallback = { mime: 'image/jpeg', width: null, height: null };
+  const clean = String(imgUrl || '').trim().split('?')[0].split('#')[0];
+  const lower = clean.toLowerCase();
+  const mime = lower.endsWith('.webp') ? 'image/webp' : (lower.endsWith('.png') ? 'image/png' : 'image/jpeg');
+  let rel = '';
+  if (clean.startsWith(HOST_ORIGIN + '/')) rel = clean.slice(HOST_ORIGIN.length).replace(/^\/+/, '');
+  else if (clean.startsWith('/')) rel = clean.replace(/^\/+/, '');
+  if (!rel) return { ...fallback, mime };
+  const diskPath = path.join(process.cwd(), rel);
+  if (!fs.existsSync(diskPath)) return { ...fallback, mime };
+  try {
+    const buf = fs.readFileSync(diskPath);
+    if (mime === 'image/png' && buf.length >= 24 && buf.toString('ascii', 1, 4) === 'PNG') {
+      return { mime, width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+    }
+    if (mime === 'image/webp' && buf.length >= 30 && buf.toString('ascii', 0, 4) === 'RIFF') {
+      const chunk = buf.toString('ascii', 12, 16);
+      if (chunk === 'VP8 ' && buf.length >= 30) {
+        return { mime, width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+      }
+      if (chunk === 'VP8L' && buf.length >= 25) {
+        const b = buf.readUInt32LE(21);
+        return { mime, width: (b & 0x3fff) + 1, height: ((b >> 14) & 0x3fff) + 1 };
+      }
+      if (chunk === 'VP8X' && buf.length >= 30) {
+        const w = (buf[24] | (buf[25] << 8) | (buf[26] << 16)) + 1;
+        const h = (buf[27] | (buf[28] << 8) | (buf[29] << 16)) + 1;
+        return { mime, width: w, height: h };
+      }
+    }
+    if (mime === 'image/jpeg' && buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+      let i = 2;
+      while (i + 9 < buf.length) {
+        if (buf[i] !== 0xff) { i++; continue; }
+        const marker = buf[i + 1];
+        if (marker >= 0xc0 && marker <= 0xc3 && marker !== 0xc4) {
+          return { mime, width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5) };
+        }
+        const len = buf.readUInt16BE(i + 2);
+        if (len < 2) break;
+        i += 2 + len;
+      }
+    }
+  } catch (_) {}
+  return { mime, width: null, height: null };
+}
+
+function pickValidShareImage(...candidates) {
+  for (const c of candidates) {
+    const val = String(c || '').trim();
+    if (val && !val.startsWith('data:image/') && !isLocalImageMissing(val)) return val;
+  }
+  return '';
+}
+
 function getBookLandingPageData(bId) {
   if (!bId) return null;
   const cleanId = String(bId).trim().toUpperCase();
   const cleanSlug = String(bId).trim().toLowerCase();
+
+  let lpFound = null;
+  let bookFound = null;
 
   try {
     const dataPath = path.join(process.cwd(), 'data', 'universal-book-landing-pages.json');
     const json = readJsonSafely(dataPath);
     if (json) {
       const list = json.bookLandingPages || [];
-      const found = list.find(p => (p.id && p.id.toUpperCase() === cleanId) || (p.slug && p.slug.toLowerCase() === cleanSlug));
-      if (found) {
-        found.og_image = found.og_image_landscape || found.og_image || found.hero?.og_image || found.hero?.banner_image || found.hero?.cover_image || '/images/books/kharif-master-guide-2026-cover.webp';
-        return found;
-      }
+      lpFound = list.find(p => (p.id && p.id.toUpperCase() === cleanId) || (p.slug && p.slug.toLowerCase() === cleanSlug)) || null;
     }
   } catch (e) {}
 
@@ -43,24 +124,52 @@ function getBookLandingPageData(bId) {
     const json = readJsonSafely(booksPath);
     if (json) {
       const list = json.books || [];
-      const found = list.find(p => (p.id && p.id.toUpperCase() === cleanId) || (p.slug && p.slug.toLowerCase() === cleanSlug));
-      if (found) {
-        let ogImg = found.og_image_landscape || found.og_image || found.banner || found.cover || found.thumbnail || '/images/books/kharif-master-guide-2026-cover.webp';
-        return {
-          id: found.id,
-          landingPage: found.landingPage,
-          og_title: found.heading || found.name,
-          og_description: found.description || `${found.heading || found.name} - सम्पूर्ण वैज्ञानिक एवं Practical गाइड।`,
-          og_image: ogImg,
-          hero: {
-            title: found.heading || found.name,
-            description: found.description,
-            cover_image: ogImg
-          }
-        };
-      }
+      bookFound = list.find(p => (p.id && p.id.toUpperCase() === cleanId) || (p.slug && p.slug.toLowerCase() === cleanSlug)) || null;
     }
   } catch (e) {}
+
+  if (lpFound) {
+    const resolvedOg = pickValidShareImage(
+      lpFound.og_image,
+      lpFound.hero?.og_image,
+      bookFound?.og_image,
+      lpFound.og_image_landscape,
+      lpFound.hero?.banner_image,
+      lpFound.hero?.cover_image,
+      bookFound?.cover,
+      bookFound?.cover_image,
+      '/images/books/kharif-master-guide-2026-cover.webp'
+    );
+    return {
+      ...lpFound,
+      landingPage: lpFound.landingPage || bookFound?.landingPage,
+      og_image: resolvedOg
+    };
+  }
+
+  if (bookFound) {
+    const ogImg = pickValidShareImage(
+      bookFound.og_image,
+      bookFound.og_image_landscape,
+      bookFound.banner,
+      bookFound.cover,
+      bookFound.cover_image,
+      bookFound.thumbnail,
+      '/images/books/kharif-master-guide-2026-cover.webp'
+    );
+    return {
+      id: bookFound.id,
+      landingPage: bookFound.landingPage,
+      og_title: bookFound.og_title || bookFound.heading || bookFound.name,
+      og_description: bookFound.og_description || bookFound.description || `${bookFound.heading || bookFound.name} - सम्पूर्ण वैज्ञानिक एवं Practical गाइड।`,
+      og_image: ogImg,
+      hero: {
+        title: bookFound.heading || bookFound.name,
+        description: bookFound.description,
+        cover_image: ogImg
+      }
+    };
+  }
 
   return null;
 }
@@ -86,12 +195,18 @@ function getBookBundleData(targetKey) {
         : list[0];
 
       if (found) {
-        let ogImg = `${HOST_ORIGIN}/images/banners/bundle-kisan-5in1-og.jpg`;
-        if (found.ogImage && !found.ogImage.startsWith('data:')) {
-          ogImg = found.ogImage.startsWith('http') ? found.ogImage : `${HOST_ORIGIN}${found.ogImage}`;
-        } else if (found.bannerImage && !found.bannerImage.startsWith('data:')) {
-          ogImg = found.bannerImage.startsWith('http') ? found.bannerImage : `${HOST_ORIGIN}${found.bannerImage}`;
-        } else if (found.id) {
+        const defaultBundleOg = `${HOST_ORIGIN}/images/banners/bundle-kisan-5in1-og.jpg`;
+        let ogImg = defaultBundleOg;
+        let ogMime = null;
+        const rawOg = String(found.ogImage || '').trim();
+        const rawBanner = String(found.bannerImage || '').trim();
+        const validOgPath = pickValidShareImage(rawOg, rawBanner);
+        if (validOgPath) {
+          ogImg = validOgPath.startsWith('http') ? validOgPath : `${HOST_ORIGIN}${validOgPath.startsWith('/') ? '' : '/'}${validOgPath}`;
+        } else if ((rawOg.startsWith('data:image/') || rawBanner.startsWith('data:image/')) && found.id) {
+          const dataSrc = rawOg.startsWith('data:image/') ? rawOg : rawBanner;
+          const m = dataSrc.match(/^data:(image\/[a-z0-9.+-]+);base64,/i);
+          if (m && m[1]) ogMime = m[1].toLowerCase();
           ogImg = `${HOST_ORIGIN}/api/image?bundle=${encodeURIComponent(found.id)}`;
         }
         return {
@@ -100,7 +215,8 @@ function getBookBundleData(targetKey) {
           destUrl: `${HOST_ORIGIN}/bundle.html?id=${encodeURIComponent(found.id)}`,
           og_title: found.ogTitle || found.title || 'आरोग्यम महाबचत ई-बुक कॉम्बो बंडल',
           og_description: found.ogDescription || found.subtitle || found.description || 'सम्पूर्ण कृषि, फसल सुरक्षा व वैज्ञानिक खेती मास्टर गाइड्स एक साथ विशेष कॉम्बो छूट पर!',
-          og_image: ogImg
+          og_image: ogImg,
+          og_mime: ogMime
         };
       }
     }
@@ -383,6 +499,34 @@ const SITE_PAGES_FALLBACK_MAP = {
     og_title: '🎬 AarogyamTube — कृषि रील्स, शॉर्ट्स एवं वीडियो हब',
     og_description: 'AarogyamTube पर 1-मिनट के प्रैक्टिकल कृषि शॉर्ट्स एवं विशेषज्ञों द्वारा रिकॉर्ड की गई संपूर्ण कृषि मास्टरक्लास देखें।',
     og_image: 'https://aarogyamindia.online/images/banners/aarogyam-home-og.jpg'
+  },
+  'aarogyam-sakhi': {
+    id: 'page_aarogyam_sakhi',
+    destUrl: 'https://aarogyamindia.online/aarogyam-sakhi.html',
+    og_title: 'आरोग्यम सखी AI - फसल रोग पहचान व 24×7 किसान सलाहकार',
+    og_description: 'फसलों के रोग, कीट व सही दवा का तुरंत 24×7 समाधान पाएं। फोटो भेजें और वैज्ञानिक सलाह नि:शुल्क लें।',
+    og_image: 'https://aarogyamindia.online/images/banners/hero-sakhi-ai.webp'
+  },
+  'ebook': {
+    id: 'page_ebook_store',
+    destUrl: 'https://aarogyamindia.online/ebooks/ebook.html',
+    og_title: '📚 ई-बुक स्टोर (eBook Store Marketplace) | Aarogyam India',
+    og_description: 'Aarogyam India Digital eBook Store - कृषि, स्वास्थ्य, व्यवसाय एवं AI डिजिटल पुस्तकों का प्रामाणिक संग्रह।',
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-bk015-sec_audio-ba-436589-2buf.webp'
+  },
+  'agriculture': {
+    id: 'page_agriculture',
+    destUrl: 'https://aarogyamindia.online/ebooks/agriculture.html',
+    og_title: '🌱 कृषि मार्गदर्शिका हब (Agriculture Hub) | Aarogyam India',
+    og_description: 'खरीफ व रबी फसल मास्टर गाइड्स, खेती का डॉक्टर और वैज्ञानिक कृषि ई-बुक्स।',
+    og_image: 'https://aarogyamindia.online/images/banners/og_image-bk015-sec_audio-ba-436589-2buf.webp'
+  },
+  'store': {
+    id: 'page_store',
+    destUrl: 'https://aarogyamindia.online/store.html',
+    og_title: '🛒 Aarogyam India स्टोर | प्रमाणित कृषि एवं स्वास्थ्य उत्पाद',
+    og_description: 'आरोग्यम इंडिया आधिकारिक डिजिटल व ऑर्गेनिक स्टोर — ई-बुक्स, बायो-फिट कृषि उत्पाद व स्वास्थ्य गाइड्स।',
+    og_image: 'https://aarogyamindia.online/images/banners/aarogyam-home-og.jpg'
   }
 };
 
@@ -424,7 +568,7 @@ function getSitePageData(pageTarget) {
         });
         const found = candidates.find(item => (item.og_title || '').trim() && (item.og_description || '').trim() && (item.og_image || '').trim()) || candidates[0];
         if (found && (found.og_image || found.og_title)) {
-          let ogImg = found.og_image || DEFAULT_FALLBACK_IMAGE;
+          let ogImg = resolveDiskSafeImage(found.og_image, '') || (SITE_PAGES_FALLBACK_MAP[target]?.og_image) || DEFAULT_FALLBACK_IMAGE;
           if (ogImg && !ogImg.startsWith('http')) {
             ogImg = `${HOST_ORIGIN}${ogImg.startsWith('/') ? '' : '/'}${ogImg}`;
           }
@@ -599,12 +743,13 @@ function getWebinarOrVideoData(id, type, query) {
         const content = fs.readFileSync(wbPath, 'utf8');
         const json = JSON.parse(content);
         const wm = json.webinarMaster || json || {};
+        const wbImg = resolveDiskSafeImage(wm.og_image, '') || resolveDiskSafeImage(wm.cover_image, '/images/banners/webinar-cover-live.webp');
         return {
           is_webinar: true,
           id: wm.id || 'WB_MASTER',
           title: wm.og_title || wm.title || '🔴 Aarogyam India — लाइव ज़ूम वेबिनार',
           description: wm.og_description || wm.description || 'लाइव ज़ूम ट्रेनिंग में भाग लें और विशेषज्ञ मार्गदर्शन प्राप्त करें।',
-          image: wm.og_image || wm.cover_image || '/images/banners/universal-zoom-webinar-og.jpg',
+          image: wbImg,
           destUrl: `${HOST_ORIGIN}/webinar.html`
         };
       }
@@ -828,7 +973,7 @@ module.exports = async function handler(req, res) {
   const queryPage = (query.page || query.p || '').trim();
 
   // 00. Check if request is for a Book Bundle (Dynamic Combo Landing Page)
-  const bundleKey = queryBundle || (lpId && lpId.toUpperCase().startsWith('BUNDLE_') ? lpId : '');
+  const bundleKey = queryBundle || (lpId && /^(?:BUNDLE_|BUN\d+)/i.test(lpId) ? lpId : '');
   if (bundleKey) {
     const bundleData = getBookBundleData(bundleKey);
     if (bundleData) {
@@ -842,17 +987,19 @@ module.exports = async function handler(req, res) {
       const userAgent = req.headers['user-agent'] || '';
       const isBot = isBotScraper(userAgent);
 
-      if (!isBot) {
+      if (!isBot && !query.debug) {
         return res.redirect(302, destUrl);
       }
 
       res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400');
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
 
-      const isWebp = finalOgImage.toLowerCase().endsWith('.webp');
-      const isPng = finalOgImage.toLowerCase().endsWith('.png');
-      const imgMime = isWebp ? 'image/webp' : (isPng ? 'image/png' : 'image/jpeg');
+      const imgInfo = getLocalImageInfo(finalOgImage);
+      const imgMime = bundleData.og_mime || imgInfo.mime;
+      const ogW = imgInfo.width || 900;
+      const ogH = imgInfo.height || 506;
 
+      const canonicalBundleUrl = `${HOST_ORIGIN}/api/share?bundle=${encodeURIComponent(bundleData.id)}${queryShareId ? '&share_id=' + encodeURIComponent(queryShareId) : ''}`;
       const html = `<!DOCTYPE html>
 <html lang="hi" prefix="og: https://ogp.me/ns#">
 <head>
@@ -867,18 +1014,22 @@ module.exports = async function handler(req, res) {
   <meta property="og:title" content="${escapeHtml(finalTitle)}">
   <meta property="og:description" content="${escapeHtml(finalDesc)}">
   <meta property="og:image" content="${escapeHtml(finalOgImage)}">
+  <meta property="og:image:url" content="${escapeHtml(finalOgImage)}">
   <meta property="og:image:secure_url" content="${escapeHtml(finalOgImage)}">
   <meta property="og:image:type" content="${imgMime}">
-  <meta property="og:image:width" content="900">
-  <meta property="og:image:height" content="506">
+  <meta property="og:image:width" content="${ogW}">
+  <meta property="og:image:height" content="${ogH}">
   <meta property="og:image:alt" content="${escapeHtml(finalTitle)}">
-  <meta property="og:url" content="${escapeHtml(destUrl)}">
+  <meta property="og:url" content="${escapeHtml(canonicalBundleUrl)}">
+  <meta itemprop="image" content="${escapeHtml(finalOgImage)}">
+  <link rel="image_src" href="${escapeHtml(finalOgImage)}">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtml(finalTitle)}">
   <meta name="twitter:description" content="${escapeHtml(finalDesc)}">
   <meta name="twitter:image" content="${escapeHtml(finalOgImage)}">
+  <link rel="canonical" href="${escapeHtml(canonicalBundleUrl)}">
 </head>
 <body>
   <script>window.location.replace('${destUrl}');</script>
@@ -956,7 +1107,7 @@ module.exports = async function handler(req, res) {
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="${escapeHtml(finalTitle)}">
-  <meta property="og:url" content="${escapeHtml(destUrl)}">
+  <meta property="og:url" content="${escapeHtml(canonicalShareUrl)}">
   <link rel="image_src" href="${escapeHtml(resolvedOgImage)}">
 
   <!-- Twitter Card Tags -->
@@ -965,7 +1116,7 @@ module.exports = async function handler(req, res) {
   <meta name="twitter:title" content="${escapeHtml(finalTitle)}">
   <meta name="twitter:description" content="${escapeHtml(finalDesc)}">
   <meta name="twitter:image" content="${escapeHtml(resolvedOgImage)}">
-  <link rel="canonical" href="${escapeHtml(destUrl)}">
+  <link rel="canonical" href="${escapeHtml(canonicalShareUrl)}">
 
   <!-- Instant Redirection for human visitors (No meta-refresh inside noscript so crawlers stay on OG page) -->
   <script>
@@ -1001,7 +1152,7 @@ module.exports = async function handler(req, res) {
   const bookData = getBookLandingPageData(lpId);
   if (bookData) {
     const finalTitle = (bookData.og_title || bookData.hero?.title || queryTitle || 'Aarogyam India eBook Practical Guide').trim();
-    const finalDesc = (bookData.og_description || bookData.whatsapp_share_message || bookData.whatsapp_share_text || bookData.hero?.description || queryDesc || 'सम्पूर्ण Practical Guide। अभी विशेष छूट पर उपलब्ध।').slice(0, 200).trim();
+    const finalDesc = (bookData.og_description || bookData.whatsapp_share_message || bookData.whatsapp_share_text || bookData.hero?.description || queryDesc || 'सम्पूर्ण Practical Guide। अभी विशेष छूट पर उपलब्ध।').replace(/\s+/g, ' ').slice(0, 200).trim();
     const rawImg = bookData.og_image || bookData.hero?.cover_image || bookData.hero?.banner_image || '/images/books/kharif-master-guide-2026-cover.webp';
     let finalOgImage = rawImg.startsWith('http') ? rawImg : `${HOST_ORIGIN}${rawImg.startsWith('/') ? '' : '/'}${rawImg}`;
     
@@ -1010,8 +1161,9 @@ module.exports = async function handler(req, res) {
     let jpgFallbackUrl = null;
     if (rawImg && rawImg.toLowerCase().endsWith('.webp')) {
       const potentialJpg = rawImg.replace(/\.webp$/i, '.jpg');
+      const localWebpPath = path.join(process.cwd(), rawImg.startsWith('/') ? rawImg.slice(1) : rawImg);
       const localJpgPath = path.join(process.cwd(), potentialJpg.startsWith('/') ? potentialJpg.slice(1) : potentialJpg);
-      if (fs.existsSync(localJpgPath)) {
+      if (fs.existsSync(localJpgPath) && (!fs.existsSync(localWebpPath) || fs.statSync(localJpgPath).mtimeMs >= fs.statSync(localWebpPath).mtimeMs)) {
         jpgFallbackUrl = `${HOST_ORIGIN}${potentialJpg.startsWith('/') ? '' : '/'}${potentialJpg}`;
       }
     }
@@ -1044,9 +1196,10 @@ module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400');
     const cleanTitle = finalTitle;
 
-    const isWebp = primaryOgImage.toLowerCase().endsWith('.webp');
-    const isPng = primaryOgImage.toLowerCase().endsWith('.png');
-    const imgMime = isWebp ? 'image/webp' : (isPng ? 'image/png' : 'image/jpeg');
+    const bookImgInfo = getLocalImageInfo(primaryOgImage);
+    const imgMime = bookImgInfo.mime;
+    const ogW = bookImgInfo.width || 1200;
+    const ogH = bookImgInfo.height || 630;
 
     const html = `<!DOCTYPE html>
 <html lang="hi" prefix="og: https://ogp.me/ns#">
@@ -1065,8 +1218,8 @@ module.exports = async function handler(req, res) {
   <meta property="og:image:url" content="${escapeHtml(primaryOgImage)}">
   <meta property="og:image:secure_url" content="${escapeHtml(primaryOgImage)}">
   <meta property="og:image:type" content="${imgMime}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="${ogW}">
+  <meta property="og:image:height" content="${ogH}">
   <meta property="og:image:alt" content="${escapeHtml(finalTitle)}">
   ${jpgFallbackUrl && jpgFallbackUrl !== primaryOgImage ? `<meta property="og:image" content="${escapeHtml(jpgFallbackUrl)}">
   <meta property="og:image:url" content="${escapeHtml(jpgFallbackUrl)}">
@@ -1176,11 +1329,15 @@ module.exports = async function handler(req, res) {
   <meta property="og:title" content="${escapeHtml(finalTitle)}">
   <meta property="og:description" content="${escapeHtml(finalDesc)}">
   <meta property="og:image" content="${escapeHtml(finalOgImage)}">
+  <meta property="og:image:url" content="${escapeHtml(finalOgImage)}">
   <meta property="og:image:secure_url" content="${escapeHtml(finalOgImage)}">
   <meta property="og:image:type" content="${imgMime}">
   <meta property="og:image:width" content="800">
   <meta property="og:image:height" content="800">
+  <meta property="og:image:alt" content="${escapeHtml(finalTitle)}">
   <meta property="og:url" content="${escapeHtml(canonicalShareUrl)}">
+  <meta itemprop="image" content="${escapeHtml(finalOgImage)}">
+  <link rel="image_src" href="${escapeHtml(finalOgImage)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtml(finalTitle)}">
   <meta name="twitter:description" content="${escapeHtml(finalDesc)}">
@@ -1394,7 +1551,7 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  const WEBINAR_FALLBACK_IMAGE = 'https://aarogyamindia.online/images/banners/universal-zoom-webinar-og.jpg';
+  const WEBINAR_FALLBACK_IMAGE = 'https://aarogyamindia.online/images/banners/webinar-cover-live.webp';
 
   if (!finalOgImage || finalOgImage === DEFAULT_FALLBACK_IMAGE) {
     if (finalCategory === 'webinar' || lp?.category === 'webinar' || query.webinar || lpId === 'WB_MASTER' || (lpId && lpId.startsWith('WB'))) {
@@ -1425,6 +1582,10 @@ module.exports = async function handler(req, res) {
   // 6. If Social Crawler (or in-app webview fallback), return Pre-Rendered RAW HTML with real OG tags + instant client redirect
   res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400');
   const cleanTitle = finalTitle.includes('Aarogyam India') ? finalTitle : `${finalTitle} — Aarogyam India`;
+  const ucasImgInfo = getLocalImageInfo(finalOgImage);
+  const ucasImgMime = ucasImgInfo.mime;
+  const ucasW = ucasImgInfo.width || 1200;
+  const ucasH = ucasImgInfo.height || 630;
 
   const html = `<!DOCTYPE html>
 <html lang="hi" prefix="og: https://ogp.me/ns#">
@@ -1440,12 +1601,14 @@ module.exports = async function handler(req, res) {
   <meta property="og:title" content="${escapeHtml(finalTitle)}">
   <meta property="og:description" content="${escapeHtml(finalDesc)}">
   <meta property="og:image" content="${escapeHtml(finalOgImage)}">
+  <meta property="og:image:url" content="${escapeHtml(finalOgImage)}">
   <meta property="og:image:secure_url" content="${escapeHtml(finalOgImage)}">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="${ucasImgMime}">
+  <meta property="og:image:width" content="${ucasW}">
+  <meta property="og:image:height" content="${ucasH}">
   <meta property="og:image:alt" content="${escapeHtml(finalTitle)}">
   <meta property="og:url" content="${escapeHtml(canonicalShareUrl)}">
+  <meta itemprop="image" content="${escapeHtml(finalOgImage)}">
   <link rel="image_src" href="${escapeHtml(finalOgImage)}">
 
   <!-- Twitter Card Tags -->

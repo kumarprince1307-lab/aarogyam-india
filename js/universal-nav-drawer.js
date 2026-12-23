@@ -1041,6 +1041,7 @@
           k.startsWith('AI_DIRECT_') ||
           k.startsWith('AI_CLOUD_') ||
           k.startsWith('AI_TEAM_SECURITY_') ||
+          k.startsWith('AI_AUTH_DEV_') ||
           k.startsWith('aim_') ||
           k.startsWith('aarogyam_')
         )) {

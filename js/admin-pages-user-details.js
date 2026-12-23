@@ -1135,11 +1135,25 @@ export async function initUserDetails() {
           headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
         });
         const vData = await res.json();
+        let profDeviceId = '';
+        if (!vData || vData.length === 0 || !vData[0]?.device_token) {
+          try {
+            const pRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${cleanUserMobile},mobile.eq.%2B91${cleanUserMobile},mobile.eq.91${cleanUserMobile})&select=current_device_id&limit=1`, {
+              cache: 'no-store',
+              headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+            });
+            const pArr = await pRes.json();
+            if (Array.isArray(pArr) && pArr[0] && pArr[0].current_device_id) profDeviceId = pArr[0].current_device_id;
+          } catch (_) {}
+        }
         if (!vData || vData.length === 0) {
-          box.innerHTML = `<div style="color:#94a3b8; font-size:0.86rem;">इस नंबर (+91 ${cleanUserMobile}) पर अभी कोई PIN या डिवाइस लॉक सक्रिय नहीं है।</div>`;
+          box.innerHTML = profDeviceId
+            ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:12px;font-size:0.85rem;"><div><span style="color:#94a3b8;display:block;font-size:0.75rem;">📱 लॉगिन डिवाइस ID (PIN अभी सेट नहीं है):</span><code style="color:#4ade80;font-size:0.8rem;">${profDeviceId}</code></div></div>`
+            : `<div style="color:#94a3b8; font-size:0.86rem;">इस नंबर (+91 ${cleanUserMobile}) पर अभी कोई PIN या डिवाइस लॉक सक्रिय नहीं है।</div>`;
           return;
         }
         const v = vData[0];
+        const effectiveDevToken = v.device_token || profDeviceId;
         const isLocked = v.locked_until && new Date(v.locked_until).getTime() > Date.now();
         const pinDisplay = (v.pin_code && v.pin_code !== 'RESET')
           ? `<strong style="color:#38bdf8; font-size:1.15rem; letter-spacing:2px; font-family:monospace;">${v.pin_code}</strong>`
@@ -1153,7 +1167,7 @@ export async function initUserDetails() {
             </div>
             <div>
               <span style="color:#94a3b8; display:block; font-size:0.75rem;">📱 अधिकृत डिवाइस टोकन:</span>
-              <code style="color:${v.device_token ? '#4ade80' : '#94a3b8'}; font-size:0.76rem;">${v.device_token || 'अनबाउंड (सभी डिवाइस खुले हैं)'}</code>
+              <code style="color:${effectiveDevToken ? '#4ade80' : '#94a3b8'}; font-size:0.76rem;">${effectiveDevToken || 'अनबाउंड (सभी डिवाइस खुले हैं)'}</code>
             </div>
             <div>
               <span style="color:#94a3b8; display:block; font-size:0.75rem;">❌ गलत प्रयास:</span>
@@ -1182,6 +1196,15 @@ export async function initUserDetails() {
           body: JSON.stringify({ pin_code: 'RESET', device_token: null, attempts: 0, locked_until: null, updated_at: new Date().toISOString() })
         });
         if (!res.ok) throw new Error('Status: ' + res.status);
+        await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${cleanUserMobile},mobile.eq.%2B91${cleanUserMobile},mobile.eq.91${cleanUserMobile})`, {
+          method: 'PATCH',
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ current_device_id: null })
+        }).catch(() => {});
+        try {
+          window._adminUsersAggCache = null;
+          if (typeof window.clearAdminCache === 'function') window.clearAdminCache();
+        } catch (_) {}
         alert(`✅ +91 ${cleanUserMobile} का पिन सफलतापूर्वक रीसेट हो गया!\n\nअब यूजर नया 4-अंकीय पिन बना सकेगा।`);
         loadTeamSecurityStatus();
       } catch (e) { alert('त्रुटि: ' + e.message); }
@@ -1195,6 +1218,15 @@ export async function initUserDetails() {
           headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ device_token: null, updated_at: new Date().toISOString() })
         });
+        await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${cleanUserMobile},mobile.eq.%2B91${cleanUserMobile},mobile.eq.91${cleanUserMobile})`, {
+          method: 'PATCH',
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ current_device_id: null })
+        }).catch(() => {});
+        try {
+          window._adminUsersAggCache = null;
+          if (typeof window.clearAdminCache === 'function') window.clearAdminCache();
+        } catch (_) {}
         alert(`✅ +91 ${cleanUserMobile} का डिवाइस लॉक हटा दिया गया है!`);
         loadTeamSecurityStatus();
       } catch (e) { alert('त्रुटि: ' + e.message); }

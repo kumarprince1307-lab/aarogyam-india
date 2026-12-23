@@ -1209,7 +1209,7 @@ export async function fetchUsers(params = {}) {
     if (!db) throw new Error("Supabase client not available.");
 
     // Step 1: Fetch all profiles (explicit lightweight columns)
-    let queryBuilder = db.from('profiles').select('id, full_name, mobile, email, registration_source, is_active, created_at, share_id, referral_code, referral_mobile, referred_by, wallet_balance, pwa_installed, notifications_enabled, push_subscription').limit(2000);
+    let queryBuilder = db.from('profiles').select('id, full_name, mobile, email, registration_source, is_active, created_at, share_id, referral_code, referral_mobile, referred_by, wallet_balance, pwa_installed, notifications_enabled, push_subscription, current_device_id').limit(2000);
 
     if (params.status && params.status !== 'all') {
       if (params.status === 'installed') {
@@ -1258,8 +1258,8 @@ export async function fetchUsers(params = {}) {
     const CACHE_TTL = 10 * 60 * 1000; // 10 Minutes TTL
     let aggData = window[CACHE_KEY];
 
-    if (!aggData || (Date.now() - aggData.ts > CACHE_TTL)) {
-      const [purchasesRes, shareStatsRpcRes, allProfileRelationsRes, downloadLogsRes, surveysRes, sakhiInsightsRes, referralsRes, walletsRes, walletTxnsRes] = await Promise.all([
+    if (params.forceRefresh || !aggData || (Date.now() - aggData.ts > CACHE_TTL)) {
+      const [purchasesRes, shareStatsRpcRes, allProfileRelationsRes, downloadLogsRes, surveysRes, sakhiInsightsRes, referralsRes, walletsRes, walletTxnsRes, vaultSecurityRes] = await Promise.all([
         db.from('purchases').select('profile_id, book_id, amount, download_count').or('payment_status.eq.success,payment_status.is.null').limit(2000),
         // Try zero-egress server-side share_logs summary RPC first; fallback to ordered fetch if RPC not deployed yet
         (async () => {
@@ -1298,6 +1298,14 @@ export async function fetchUsers(params = {}) {
           } catch (_) {
             return { data: [] };
           }
+        })(),
+        // Team Security Vault (Single lightweight batch fetch for Device ID + PIN status)
+        (async () => {
+          try {
+            return await db.from('team_security_vault').select('phone, device_token, pin_code, attempts, locked_until').limit(2000);
+          } catch (_) {
+            return { data: [] };
+          }
         })()
       ]);
 
@@ -1311,12 +1319,19 @@ export async function fetchUsers(params = {}) {
         sakhiInsightsRes,
         referralsRes,
         walletsRes,
-        walletTxnsRes
+        walletTxnsRes,
+        vaultSecurityRes
       };
       window[CACHE_KEY] = aggData;
     }
 
-    const { purchasesRes, shareLogsRes, allProfileRelationsRes, downloadLogsRes, surveysRes, sakhiInsightsRes, referralsRes, walletsRes, walletTxnsRes } = aggData;
+    const { purchasesRes, shareLogsRes, allProfileRelationsRes, downloadLogsRes, surveysRes, sakhiInsightsRes, referralsRes, walletsRes, walletTxnsRes, vaultSecurityRes } = aggData;
+
+    const vaultByPhone = {};
+    (vaultSecurityRes?.data || []).forEach(v => {
+      const cleanM = String(v.phone || '').replace(/\D/g, '').slice(-10);
+      if (cleanM) vaultByPhone[cleanM] = v;
+    });
 
     if (purchasesRes.error) console.error('Error fetching purchases for user aggregation:', purchasesRes.error.message);
     if (shareLogsRes.error) console.error('Error fetching share logs for user aggregation:', shareLogsRes.error.message);
@@ -1580,6 +1595,9 @@ export async function fetchUsers(params = {}) {
         const sakhiLastTopic = sakhiIns ? (sakhiIns.last_query_topic || null) : null;
         const sakhiRecoEbook = sakhiIns ? (sakhiIns.recommended_ebook || 'BK002') : 'BK002';
 
+        const vaultInfo = cleanMob ? vaultByPhone[cleanMob] : null;
+        const resolvedDeviceToken = (vaultInfo && vaultInfo.device_token) || user.current_device_id || null;
+
         return {
           id: user.id,
           name: user.full_name || 'किसान साथी',
@@ -1587,6 +1605,8 @@ export async function fetchUsers(params = {}) {
           email: user.email || '',
           source: user.registration_source || 'Direct',
           status: (user.is_active || (ownPurchases && ownPurchases.totalPurchases > 0)) ? 'active' : 'inactive',
+          deviceToken: resolvedDeviceToken,
+          vaultPinSet: Boolean(vaultInfo && vaultInfo.pin_code && vaultInfo.pin_code !== 'RESET'),
           shareId: currentShareId,
           directReferrals: directRefsCount,
           totalShares: shareStats.shares,

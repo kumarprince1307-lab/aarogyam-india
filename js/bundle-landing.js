@@ -1476,7 +1476,7 @@ window.handleUniversalBookShare = function (event) {
   } catch (_) { }
 
   const origin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://aarogyamindia.online';
-  const shareUrl = `${origin}/bundle.html?id=${encodeURIComponent(currentBundle.id)}&share_id=${encodeURIComponent(userShareId)}`;
+  const shareUrl = `${origin}/api/share?bundle=${encodeURIComponent(currentBundle.id)}&share_id=${encodeURIComponent(userShareId)}`;
 
   let shareText = (currentBundle.whatsappShareText || '').replace('{LINK}', shareUrl);
   if (!shareText) {

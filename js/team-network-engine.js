@@ -4946,6 +4946,9 @@
       if (window.V1_SESSION && typeof window.V1_SESSION.syncAndHealSession === 'function') {
         window.V1_SESSION.syncAndHealSession();
       }
+      if (typeof window.syncLoginDeviceToCloud === 'function') {
+        window.syncLoginDeviceToCloud(userObj, autoMob);
+      }
       if (typeof window.updateUniversalDrawerProfile === 'function') {
         window.updateUniversalDrawerProfile();
       }

@@ -871,6 +871,10 @@
         };
 
         try {
+          const prevMob = String(localStorage.getItem('aim_user_mobile') || '').replace(/\D/g, '').slice(-10);
+          if (prevMob && prevMob !== mobile && window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.logoutPurge === 'function') {
+            window.AarogyamTeamSecurity.logoutPurge();
+          }
           localStorage.setItem('aim_user_name', officialName);
           localStorage.setItem('aim_user_mobile', mobile);
           localStorage.setItem('user_name', officialName);
@@ -907,6 +911,9 @@
 
           if (window.V1_SESSION && typeof window.V1_SESSION.syncAndHealSession === 'function') {
             window.V1_SESSION.syncAndHealSession();
+          }
+          if (typeof window.syncLoginDeviceToCloud === 'function') {
+            window.syncLoginDeviceToCloud(userObj, mobile);
           }
         } catch (err) {
           console.warn('LocalStorage save notice:', err);

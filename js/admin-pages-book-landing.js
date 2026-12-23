@@ -10865,8 +10865,8 @@ Instant Download & Lifetime Access
         return str.slice(commaIdx + 1).trim().length > 50;
       };
 
-      // If input is already an optimized WebP base64, return immediately to prevent lossy re-compression!
-      if (typeof input === 'string' && input.startsWith('data:image/webp;base64,') && isValidImageDataUrl(input)) {
+      // If input is already a lightweight optimized WebP base64 (<= 350KB), return immediately to prevent lossy re-compression!
+      if (typeof input === 'string' && input.startsWith('data:image/webp;base64,') && isValidImageDataUrl(input) && input.length <= 350000) {
         return resolve(input);
       }
 
@@ -11193,7 +11193,7 @@ Instant Download & Lifetime Access
     let finalOgImg = (document.getElementById('blp_og_image')?.value || '').trim();
     if (finalOgImg.startsWith('data:image/')) {
       const ogPath = `images/books/${bId.toLowerCase()}-og.webp`;
-      const b64 = await compressImageFile(finalOgImg, 1600, 1200, 0.90);
+      const b64 = await compressImageFile(finalOgImg, 1200, 900, 0.84);
       uploadedFiles.push({ path: ogPath, base64: b64 });
       finalOgImg = `/${ogPath}`;
     } else if (!finalOgImg) {

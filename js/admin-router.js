@@ -7,14 +7,14 @@
 
 const ROUTES = {
   'dashboard': () => import('./admin-pages-dashboard.js?v=20261207_v86_guest_share').then(m => m.initDashboard()),
-  'team-security': () => import('./admin-pages-team-security.js?v=20261130_v30_both_admin_pins').then(m => m.initTeamSecurity()),
-  'users': () => import('./admin-pages-users.js?v=20261116_v87_live_credit_box').then(m => m.initUsers()),
-  'user-details': () => import('./admin-pages-user-details.js?v=27.5').then(m => m.initUserDetails()),
+  'team-security': () => import('./admin-pages-team-security.js?v=20261223_v31_device_sync').then(m => m.initTeamSecurity()),
+  'users': () => import('./admin-pages-users.js?v=20261223_v88_device_sync').then(m => m.initUsers()),
+  'user-details': () => import('./admin-pages-user-details.js?v=20261223_v28').then(m => m.initUserDetails()),
   'user-permissions': () => import('./admin-pages-user-permissions.js').then(m => m.initUserPermissions()),
   'all-phonebook': () => import('./admin-pages-phonebook.js').then(m => m.initAllPhonebook()),
   'all-surveys': () => import('./admin-pages-surveys.js?v=20261215_v55').then(m => m.initAllSurveys()),
   'all-landing-pages': () => import('./admin-pages-landing-pages.js?v=31.4').then(m => m.initAllLandingPages()),
-  'book-landing-pages': () => import('./admin-pages-book-landing.js?v=46.0_sync_fixed').then(m => m.initBookLandingPages()),
+  'book-landing-pages': () => import('./admin-pages-book-landing.js?v=46.1_og_compress').then(m => m.initBookLandingPages()),
   'book-bundles': () => import('./admin-pages-book-bundle.js?v=20261108_v31_autopick').then(m => (m.renderBookBundlesPage ? m.renderBookBundlesPage() : m.initBookBundles())),
   'book-audio-studio': () => import('./admin-pages-book-audio-studio.js?v=20261111_v5_syntax_fixed').then(m => m.initBookAudioStudio()),
   'page-editor': () => import('./admin-pages-page-editor.js?v=20261127_canva_v99').then(m => m.initPageEditor()),

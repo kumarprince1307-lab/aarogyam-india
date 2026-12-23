@@ -419,12 +419,66 @@ async function createUserProfile(userData) {
     }
 }
 
+async function syncLoginDeviceToCloud(profile, phoneInput) {
+    try {
+        const cleanPhone = String(phoneInput || (profile && (profile.mobile || profile.phone)) || '').replace(/\D/g, '').slice(-10);
+        if (cleanPhone.length !== 10) return;
+
+        // Protect customer accounts when Admin inspects on Admin hardware
+        const isAdminDevice = localStorage.getItem('AAROGYAM_SUPERADMIN_HARDWARE') === 'true' || localStorage.getItem('admin_session') === 'true';
+        const isAdminMob = cleanPhone === '7974422572' || cleanPhone === '7049294111';
+        if (isAdminDevice && !isAdminMob) return;
+
+        let devToken = localStorage.getItem('AI_DEVICE_TOKEN');
+        if (!devToken) {
+            devToken = 'DEV_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+            localStorage.setItem('AI_DEVICE_TOKEN', devToken);
+        }
+
+        const activeDb = (typeof window !== 'undefined' && (window.dbClient || window.supabase)) || (typeof db !== 'undefined' ? db : null);
+        if (!activeDb) return;
+
+        // 1. Always record/sync current_device_id on profiles (unless vault locks it to another device)
+        const { data: vRow } = await activeDb
+            .from('team_security_vault')
+            .select('phone, device_token')
+            .eq('phone', cleanPhone)
+            .limit(1)
+            .maybeSingle();
+
+        // If Admin reset device_token to null (or no mismatch), bind new device on login!
+        const hasVaultOtherDevice = Boolean(vRow && vRow.device_token && !String(vRow.device_token).split(',').map(x => x.trim()).includes(devToken) && !isAdminMob);
+        if (hasVaultOtherDevice) {
+            return; // Keep strict 1-device lock intact until Admin clicks Reset
+        }
+
+        if (vRow && !vRow.device_token) {
+            await activeDb
+                .from('team_security_vault')
+                .update({ device_token: devToken, updated_at: new Date().toISOString() })
+                .eq('phone', cleanPhone);
+        }
+
+        const profId = profile && profile.id && !String(profile.id).startsWith('UID_') && !String(profile.id).startsWith('local_') ? profile.id : null;
+        if (profId) {
+            await activeDb.from('profiles').update({ current_device_id: devToken }).eq('id', profId);
+        } else {
+            await activeDb.from('profiles').update({ current_device_id: devToken }).or(`mobile.eq.${cleanPhone},mobile.eq.+91${cleanPhone},mobile.eq.91${cleanPhone}`);
+        }
+
+        localStorage.setItem('AI_AUTH_DEV_' + cleanPhone, devToken);
+        sessionStorage.setItem('AI_AUTH_DEV_' + cleanPhone, devToken);
+    } catch (e) {
+        console.warn('Device sync on login notice:', e);
+    }
+}
+
 function createLoginSession(profile) {
     if (!profile) return null;
     const cleanPhone = String(profile.mobile || '').replace(/\D/g, '').slice(-10);
     const officialName = String(profile.full_name || profile.name || '').trim();
 
-    // ⚠️ Clear previous user wallet vault & purchases if phone changed
+    // ⚠️ Clear previous user wallet vault, purchases & PIN unlock if phone changed
     try {
         const prevPhone = String(localStorage.getItem('aim_user_mobile') || '').replace(/\D/g, '').slice(-10);
         if (cleanPhone && prevPhone && cleanPhone !== prevPhone) {
@@ -433,6 +487,9 @@ function createLoginSession(profile) {
             localStorage.removeItem('AI_PURCHASES');
             localStorage.removeItem('purchases');
             localStorage.removeItem('user_purchases');
+            if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.logoutPurge === 'function') {
+                window.AarogyamTeamSecurity.logoutPurge();
+            }
         }
     } catch (e) {}
 
@@ -475,6 +532,7 @@ function createLoginSession(profile) {
             window.AarogyamWallet.state = null;
             window.AarogyamWallet.init();
         }
+        syncLoginDeviceToCloud(profile, cleanPhone);
     } catch (e) {
         console.warn("Storage save notice:", e);
     }
@@ -1210,4 +1268,5 @@ if (typeof window !== 'undefined') {
     window.dbClient = window.dbClient || window.supabase;
     window.isMobileRegistered = isMobileRegistered;
     window.createLoginSession = createLoginSession;
+    window.syncLoginDeviceToCloud = syncLoginDeviceToCloud;
 }

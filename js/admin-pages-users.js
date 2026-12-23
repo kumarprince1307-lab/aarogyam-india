@@ -215,7 +215,9 @@ function renderUsersTable(users) {
                       : `<span class="admin-pill" style="white-space:nowrap; display:inline-flex; align-items:center; gap:3px; background:rgba(239,68,68,0.15); border:1px solid #ef4444; color:#f87171; font-weight:800; font-size:0.72rem; padding:2px 6px; border-radius:4px;">🔴 Push: OFF</span>`
                     }
                     <div style="display:flex;align-items:center;gap:4px;margin-top:2px;">
-                      <span id="devStatusPill_${u.id}" class="admin-pill" style="background:#f1f5f9;color:#475569;font-size:0.68rem;padding:2px 5px;font-weight:700;">📱 Active</span>
+                      ${u.deviceToken
+                        ? `<span id="devStatusPill_${u.id}" class="admin-pill" title="${String(u.deviceToken).replace(/"/g, '&quot;')}" style="background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.4);font-size:0.68rem;padding:2px 6px;font-weight:800;font-family:monospace;">📱 ${String(u.deviceToken).split(',')[0].slice(0, 12)}</span>`
+                        : `<span id="devStatusPill_${u.id}" class="admin-pill" style="background:#f1f5f9;color:#64748b;font-size:0.68rem;padding:2px 5px;font-weight:700;">🔓 Unbound</span>`}
                       <button type="button" class="admin-button small-button btn-reset-user-device" onclick="window.resetUserDevice('${u.id}', '${sanitizedMobile}', this)" style="background:#f59e0b;color:#fff;border:1px solid #d97706;font-size:0.68rem;padding:2px 6px;border-radius:4px;font-weight:800;cursor:pointer;white-space:nowrap;" title="उपयोगकर्ता का डिवाइस रीसेट करें ताकि वे नए फोन पर लॉगिन कर सकें">🔄 Reset</button>
                       <button type="button" class="admin-button small-button btn-manage-team-pin" onclick="window.openTeamSecurityModal('${u.id}', '${sanitizedMobile}', '${(u.name || u.fullName || 'User').replace(/'/g, "\\'")}')" style="background:#3b82f6;color:#fff;border:1px solid #2563eb;font-size:0.68rem;padding:2px 6px;border-radius:4px;font-weight:800;cursor:pointer;white-space:nowrap;" title="My Team पिन व डिवाइस लॉक प्रबंधित करें">🔐 PIN</button>
                     </div>
@@ -1326,21 +1328,32 @@ window.resetUserDevice = async function(userId, mobile, btnEl) {
   try {
     const db = window.dbClient || (window.supabase && typeof window.supabase.from === 'function' ? window.supabase : null);
     if (db) {
-      await db.from('surveys').delete().eq('phone_number', cleanMob).eq('event_type', 'device_lock');
-      // Also reset team_security_vault device token
+      await db.from('profiles').update({ current_device_id: null }).or(`mobile.eq.${cleanMob},mobile.eq.+91${cleanMob},mobile.eq.91${cleanMob}`);
       try {
-        await db.from('team_security_vault').update({ device_token: null, attempts: 0, locked_until: null }).eq('phone', cleanMob);
+        await db.from('team_security_vault').update({ device_token: null, attempts: 0, locked_until: null, updated_at: new Date().toISOString() }).eq('phone', cleanMob);
       } catch (_) {}
     }
 
     try {
       sessionStorage.removeItem('AI_AUTH_DEV_' + cleanMob);
       localStorage.removeItem('AI_AUTH_DEV_' + cleanMob);
+      window._adminUsersAggCache = null;
+      if (typeof window.clearAdminCache === 'function') window.clearAdminCache();
+      [masterUsersList, currentUsersData].forEach(arr => {
+        if (Array.isArray(arr)) {
+          arr.forEach(item => {
+            if (item && String(item.mobile || '').replace(/\D/g, '').slice(-10) === cleanMob) {
+              item.deviceToken = null;
+            }
+          });
+        }
+      });
     } catch(_) {}
 
     const pill = document.getElementById('devStatusPill_' + userId);
     if (pill) {
       pill.textContent = '🔓 Reset';
+      pill.removeAttribute('title');
       pill.style.background = '#dcfce7';
       pill.style.color = '#15803d';
     }
@@ -1461,6 +1474,13 @@ window.openTeamSecurityModal = async function(userId, mobile, name) {
         headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
         body: JSON.stringify({ pin_code: 'RESET', device_token: null, attempts: 0, locked_until: null, updated_at: new Date().toISOString() })
       });
+      await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${cleanMob},mobile.eq.%2B91${cleanMob},mobile.eq.91${cleanMob})`, {
+        method: 'PATCH',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ current_device_id: null })
+      }).catch(() => {});
+      window._adminUsersAggCache = null;
+      if (typeof window.clearAdminCache === 'function') window.clearAdminCache();
       alert(`✅ +91 ${cleanMob} का पिन सफलतापूर्वक रीसेट कर दिया गया है!`);
       loadDetails();
     } catch (e) {
@@ -1479,6 +1499,13 @@ window.openTeamSecurityModal = async function(userId, mobile, name) {
         headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ device_token: null, updated_at: new Date().toISOString() })
       });
+      await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${cleanMob},mobile.eq.%2B91${cleanMob},mobile.eq.91${cleanMob})`, {
+        method: 'PATCH',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ current_device_id: null })
+      }).catch(() => {});
+      window._adminUsersAggCache = null;
+      if (typeof window.clearAdminCache === 'function') window.clearAdminCache();
       alert(`✅ +91 ${cleanMob} का डिवाइस लॉक हटा दिया गया है!`);
       loadDetails();
     } catch (e) {

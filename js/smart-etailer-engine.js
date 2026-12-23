@@ -2227,7 +2227,8 @@
       if (isAuthorizedAdminDevice && localStorage.getItem('AI_ADMIN_TEST_BYPASS') === 'true') return true;
       const secActive = localStorage.getItem('AI_TEAM_SECURITY_ACTIVE_' + mob);
       if (secActive === 'false') return true;
-      if (sessionStorage.getItem('AI_TEAM_SECURITY_UNLOCKED_' + mob) === '1') return true;
+      const unlockedFlag = localStorage.getItem('AI_TEAM_SECURITY_UNLOCKED_' + mob) || sessionStorage.getItem('AI_TEAM_SECURITY_UNLOCKED_' + mob);
+      if (unlockedFlag === 'true' || unlockedFlag === '1') return true;
       const overlay = document.getElementById('aiTeamSecurityOverlay');
       if (secActive === null && (!overlay || overlay.style.display === 'none')) return true;
       return false;

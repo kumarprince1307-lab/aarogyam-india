@@ -121,7 +121,11 @@ if (typeof window !== 'undefined') {
       }
 
       if (!userData) {
-        window.closeLoginPopup();
+        if (typeof window.syncLoginDeviceToCloud === 'function') {
+        window.syncLoginDeviceToCloud(userData, cleanMobile);
+      }
+
+      window.closeLoginPopup();
         if (typeof window.openGuestLoginModal === 'function') {
           window.openGuestLoginModal(pendingAuthCallback, { force: true, prefillMobile: cleanMobile });
           pendingAuthCallback = null;
@@ -143,6 +147,10 @@ if (typeof window !== 'undefined') {
         loginTime: new Date().toISOString(),
         active: true
       }));
+
+      if (typeof window.syncLoginDeviceToCloud === 'function') {
+        window.syncLoginDeviceToCloud(userData, cleanMobile);
+      }
 
       window.closeLoginPopup();
       window.updateAuthStatusUI();
@@ -168,6 +176,25 @@ if (typeof window !== 'undefined') {
   };
 
   window.logoutUser = function() {
+    try {
+      if (window.AarogyamTeamSecurity && typeof window.AarogyamTeamSecurity.logoutPurge === 'function') {
+        window.AarogyamTeamSecurity.logoutPurge();
+      }
+      window.dispatchEvent(new CustomEvent('ai:user-logged-out'));
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && (
+          k.startsWith('AI_TEAM_SECURITY_UNLOCKED_') ||
+          k.startsWith('AI_TEAM_SECURITY_DEVICE_') ||
+          k.startsWith('AI_TEAM_SECURITY_TIME_') ||
+          k.startsWith('AI_TEAM_SECURITY_VAULT_') ||
+          k.startsWith('AI_TEAM_SECURITY_BOUND_') ||
+          k.startsWith('AI_AUTH_DEV_')
+        )) {
+          localStorage.removeItem(k);
+        }
+      }
+    } catch (_) {}
     const keysToRemove = [
       'AI_USER', 'AI_PROFILE', 'AI_SESSION', 'aim_user_mobile', 'aim_user_name',
       'user_mobile', 'user_name', 'user_phone', 'user_id', 'profile_id',

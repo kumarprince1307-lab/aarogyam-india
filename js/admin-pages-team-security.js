@@ -673,12 +673,22 @@ window.actResetPin = async function (phone) {
 window.actUnbindDevice = async function (phone) {
   if (!confirm(`क्या आप +91 ${phone} का अधिकृत डिवाइस लॉक हटाना चाहते हैं?\n\nयूजर अब किसी भी नए फोन पर आसानी से लॉगिन कर सकेगा।`)) return;
   try {
-    await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?phone=eq.${phone}`, {
+    const cleanP = String(phone || '').replace(/\D/g, '').slice(-10);
+    await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?phone=eq.${cleanP}`, {
       method: 'PATCH',
       headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ device_token: null, updated_at: new Date().toISOString() })
     });
-    alert(`✅ +91 ${phone} का डिवाइस लॉक हटा दिया गया है!`);
+    await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${cleanP},mobile.eq.%2B91${cleanP},mobile.eq.91${cleanP})`, {
+      method: 'PATCH',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ current_device_id: null })
+    }).catch(() => {});
+    try {
+      window._adminUsersAggCache = null;
+      if (typeof window.clearAdminCache === 'function') window.clearAdminCache();
+    } catch (_) {}
+    alert(`✅ +91 ${cleanP} का डिवाइस लॉक हटा दिया गया है!`);
     loadVaultData();
   } catch (e) {
     alert("त्रुटि: " + e.message);

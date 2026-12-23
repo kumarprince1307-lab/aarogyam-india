@@ -150,20 +150,17 @@
 
     const clientToken = getClientDeviceToken();
 
-    // Fast Cache Check (0ms, Zero Supabase Egress)
+    // Fast Cache Check (5-min bounded TTL so Admin Reset is picked up quickly)
     const cacheKey = 'AI_AUTH_DEV_' + mobile;
+    const cacheTimeKey = 'AI_AUTH_DEV_TIME_' + mobile;
     const cachedToken = sessionStorage.getItem(cacheKey) || localStorage.getItem(cacheKey);
+    const cachedTs = parseInt(sessionStorage.getItem(cacheTimeKey) || localStorage.getItem(cacheTimeKey) || '0', 10);
 
-    if (cachedToken) {
-      if (cachedToken === clientToken) {
-        return { allowed: true, cached: true };
-      } else {
-        showDeviceLockScreen(mobile);
-        return { allowed: false, reason: 'device_mismatch_cached' };
-      }
+    if (cachedToken && cachedToken === clientToken && cachedTs && (Date.now() - cachedTs < 300000)) {
+      return { allowed: true, cached: true };
     }
 
-    // Database Lookup via surveys table (Single row, minimal egress)
+    // Database Lookup via profiles + team_security_vault (verified Supabase columns)
     try {
       const db = window.dbClient || (window.supabase && typeof window.supabase.from === 'function' ? window.supabase : null);
       if (!db) {
@@ -171,57 +168,53 @@
         return { allowed: true, pending: true };
       }
 
-      const { data, error } = await db
-        .from('surveys')
-        .select('id, category_answers')
-        .eq('phone_number', mobile)
-        .eq('event_type', 'device_lock')
-        .limit(1)
-        .maybeSingle();
+      const [vaultRes, profRes] = await Promise.all([
+        db.from('team_security_vault').select('phone, device_token').eq('phone', mobile).limit(1).maybeSingle(),
+        db.from('profiles').select('id, current_device_id').or(`mobile.eq.${mobile},mobile.eq.+91${mobile},mobile.eq.91${mobile}`).limit(1).maybeSingle()
+      ]);
 
-      if (error) {
-        console.warn('[Device Guard] DB query note:', error.message);
+      if (vaultRes.error && profRes.error) {
+        console.warn('[Device Guard] DB query note:', vaultRes.error.message || profRes.error.message);
         return { allowed: true };
       }
 
-      if (!data) {
-        // First-time authorization: Lock this phone as the user's primary authorized device
-        // CRITICAL GUARD: If current hardware is Super Admin and inspecting a customer, DO NOT bind customer to Admin hardware!
+      const vRow = vaultRes && vaultRes.data ? vaultRes.data : null;
+      const pRow = profRes && profRes.data ? profRes.data : null;
+      const boundToken = (vRow && vRow.device_token) || (pRow && pRow.current_device_id) || null;
+
+      if (!boundToken) {
+        // First-time or post-Admin-Reset authorization: Bind this phone cleanly
         if (isSuperAdminDevice(mobile)) {
-          console.log('🛡️ [Device Guard]: Super Admin inspecting new user account. Skipping customer device lock binding.');
+          console.log('🛡️ [Device Guard]: Super Admin inspecting unbound user account. Skipping customer device lock binding.');
           return { allowed: true, isAdminInspect: true };
         }
 
-        const u = JSON.parse(localStorage.getItem('AI_USER') || '{}');
-        const lockPayload = {
-          device_token: clientToken,
-          user_agent: navigator.userAgent.substring(0, 100),
-          locked_at: new Date().toISOString()
-        };
-
-        await db.from('surveys').insert([{
-          phone_number: mobile,
-          name: u.full_name || u.name || 'Aarogyam Member',
-          event_type: 'device_lock',
-          occupation: 'device_lock',
-          source: 'device_guard',
-          category_answers: lockPayload
-        }]);
+        if (pRow && pRow.id) {
+          await db.from('profiles').update({ current_device_id: clientToken }).eq('id', pRow.id);
+        } else {
+          await db.from('profiles').update({ current_device_id: clientToken }).or(`mobile.eq.${mobile},mobile.eq.+91${mobile},mobile.eq.91${mobile}`);
+        }
+        if (vRow && !vRow.device_token) {
+          await db.from('team_security_vault').update({ device_token: clientToken, updated_at: new Date().toISOString() }).eq('phone', mobile);
+        }
 
         sessionStorage.setItem(cacheKey, clientToken);
         localStorage.setItem(cacheKey, clientToken);
+        sessionStorage.setItem(cacheTimeKey, Date.now().toString());
+        localStorage.setItem(cacheTimeKey, Date.now().toString());
         return { allowed: true, initialBound: true };
       }
 
-      const serverToken = data.category_answers?.device_token;
-      if (!serverToken || serverToken === clientToken || isSuperAdminDevice(mobile)) {
-        // Device matched OR Super Admin inspecting user account
+      const tokenList = String(boundToken).split(',').map(t => t.trim()).filter(Boolean);
+      if (tokenList.includes(clientToken) || isSuperAdminDevice(mobile)) {
         if (isSuperAdminDevice(mobile)) {
           console.log('🛡️ [Device Guard]: Super Admin inspecting existing user account. Zero lock applied.');
           return { allowed: true, isAdminInspect: true };
         }
         sessionStorage.setItem(cacheKey, clientToken);
         localStorage.setItem(cacheKey, clientToken);
+        sessionStorage.setItem(cacheTimeKey, Date.now().toString());
+        localStorage.setItem(cacheTimeKey, Date.now().toString());
         return { allowed: true };
       }
 
@@ -259,16 +252,20 @@
       const db = window.dbClient || (window.supabase && typeof window.supabase.from === 'function' ? window.supabase : null);
       if (!db) return { success: false, message: 'डेटाबेस सर्वर कनेक्ट नहीं हो सका।' };
       
-      // 1. Delete old lock entry from surveys
-      await db.from('surveys').delete().eq('phone_number', cleanMob).eq('event_type', 'device_lock');
-      
-      // 2. Clear current_device_id in profiles
-      await db.from('profiles').update({ current_device_id: null }).eq('mobile', cleanMob);
+      // 1. Clear current_device_id in profiles
+      await db.from('profiles').update({ current_device_id: null }).or(`mobile.eq.${cleanMob},mobile.eq.+91${cleanMob},mobile.eq.91${cleanMob}`);
+
+      // 2. Clear device_token in team_security_vault
+      try {
+        await db.from('team_security_vault').update({ device_token: null, attempts: 0, locked_until: null, updated_at: new Date().toISOString() }).eq('phone', cleanMob);
+      } catch (_) {}
       
       // 3. Clear local cache
       try {
         localStorage.removeItem('AI_AUTH_DEV_' + cleanMob);
         sessionStorage.removeItem('AI_AUTH_DEV_' + cleanMob);
+        localStorage.removeItem('AI_AUTH_DEV_TIME_' + cleanMob);
+        sessionStorage.removeItem('AI_AUTH_DEV_TIME_' + cleanMob);
       } catch (_) {}
       
       console.log(`✅ [Device Guard]: Device lock reset successfully for ${cleanMob}!`);
