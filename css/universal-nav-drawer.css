@@ -779,11 +779,11 @@ body:has(.sticky-buy-bar) .universal-sticky-dock-bar {
     justify-content: center !important;
     color: #64748b !important;
     text-decoration: none !important;
-    font-size: 0.68rem !important;
+    font-size: 0.62rem !important;
     font-weight: 800 !important;
     flex: 1 1 0 !important;
     min-width: 0 !important;
-    width: 14.28% !important;
+    width: 12.5% !important;
     padding: 3px 1px !important;
     border-radius: 8px !important;
     transition: all 0.2s ease !important;
@@ -813,7 +813,8 @@ body:has(.sticky-buy-bar) .universal-sticky-dock-bar {
   .u-nav-tab span {
     color: #475569 !important;
     line-height: 1.1 !important;
-    font-size: 0.68rem !important;
+    font-size: 0.60rem !important;
+    white-space: nowrap !important;
   }
 
   /* Active Tab Soft Green Pill (Matches Screenshot) */
@@ -1545,6 +1546,22 @@ body:has(.sticky-buy-bar) .universal-sticky-dock-bar {
   opacity: 1 !important;
   display: inline-block !important;
   white-space: nowrap !important;
+}
+
+.sakhi-floating-pill.sakhi-always-visible {
+  background: linear-gradient(135deg, #0f172a 0%, #831843 100%) !important;
+  border: 2px solid #f472b6 !important;
+  box-shadow: 0 6px 20px rgba(219, 39, 119, 0.42) !important;
+  padding: 4px 12px 4px 4px !important;
+}
+
+.sakhi-floating-pill.sakhi-always-visible .sakhi-pill-label {
+  max-width: 170px !important;
+  opacity: 1 !important;
+  display: inline-block !important;
+  font-size: 0.78rem !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
 }
 
 .sakhi-floating-pill.collapsed .sakhi-pill-label,

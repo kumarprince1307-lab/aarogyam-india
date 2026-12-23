@@ -2075,9 +2075,14 @@
         </div>
       </div>
 
-      <!-- Sticky Floating Actions: Right Docked Bar (Sequence: Gift -> Tube -> Sound -> Share -> Install) -->
+      <!-- Sticky Floating Actions: Right Docked Bar (Sequence: Sakhi AI -> Gift -> Tube -> Sound -> Share -> Install) -->
       ${isBookLanding ? '' : `
       <div class="universal-sticky-dock-bar" id="universal-sticky-dock-bar">
+        <!-- 0. Sakhi AI Direct Assistant Button -->
+        <a href="/aarogyam-sakhi.html" class="dock-pill-btn dock-sakhi-btn" id="universal-sticky-sakhi-btn" title="सखी AI से पूछें" aria-label="Sakhi AI" style="background:linear-gradient(135deg,#ec4899 0%,#db2777 100%) !important;border:2px solid #ffffff !important;box-shadow:0 4px 14px rgba(236,72,153,0.45) !important;">
+          <img src="/images/sakhi/aarogyam-sakhi.webp" alt="Sakhi AI" onerror="this.src='/images/logo/fevicon.png'" style="width:28px;height:28px;border-radius:50%;object-fit:cover;display:block;">
+        </a>
+
         <!-- 1. Gift Promo Button -->
         <button type="button" onclick="if(window.AarogyamPromotionGateway?.openModal){window.AarogyamPromotionGateway.openModal();}else if(window.openGiftPromoModal){window.openGiftPromoModal();}" class="dock-pill-btn dock-gift-btn" id="universal-sticky-gift-btn" title="उपहार / पॉइंट्स कमाएँ" aria-label="Gift Promo">
           <span style="font-size:1.35rem;line-height:1;display:block;">🎁</span>
@@ -2106,15 +2111,20 @@
       `}
 
       ${isBookLanding ? '' : `
-      <!-- Universal Sticky Mobile Bottom 7-Tab Navigation Bar -->
-      <!-- Sequence: HOME -> PROFILE -> LIBRARY -> MY TEAM -> TUBE -> HEALTH -> NETSURF -->
+      <!-- Universal Sticky Mobile Bottom 8-Tab Navigation Bar -->
+      <!-- Sequence: HOME -> SAKHI AI -> PROFILE -> LIBRARY -> MY TEAM -> TUBE -> HEALTH -> NETSURF -->
       <nav class="universal-mobile-bottom-nav" id="universal-mobile-bottom-nav">
         <!-- 1. Home -->
         <a href="/index.html" class="u-nav-tab ${(currentPath === '/' || currentPath.endsWith('index.html')) && !currentPath.includes('ucas') && !currentPath.includes('smart-etailer') && !currentPath.includes('tube') && !currentPath.includes('netsurf') && !currentPath.includes('health') ? 'active' : ''}">
           <div class="u-icon-wrap"><i class="fa-solid fa-house"></i></div>
           <span>Home</span>
         </a>
-        <!-- 2. Profile -->
+        <!-- 2. Sakhi AI -->
+        <a href="/aarogyam-sakhi.html" class="u-nav-tab ${currentPath.includes('aarogyam-sakhi') ? 'active' : ''}">
+          <div class="u-icon-wrap" style="background:#fdf2f8;"><i class="fa-solid fa-robot" style="color:#db2777;"></i></div>
+          <span style="color:#db2777;font-weight:900;">सखी AI</span>
+        </a>
+        <!-- 3. Profile -->
         <a href="/ucas/index.html" class="u-nav-tab ${(currentPath.includes('ucas') || currentPath.includes('profile')) && !currentPath.includes('smart-etailer') ? 'active' : ''}">
           <div class="u-icon-wrap"><i class="fa-solid fa-user" style="color:#7c3aed;"></i></div>
           <span>Profile</span>
@@ -2234,9 +2244,29 @@
   function injectSakhiPillDirectly() {
     if (document.getElementById('sakhiFloatingPill')) return;
     const path = (window.location.pathname || '').toLowerCase();
+
+    // Inject sleek non-overlapping header help chip on MyTeam workspace pages
+    if (path.includes('myteam') || path.includes('smart-etailer')) {
+      const hdrActions = document.querySelector('header .header-actions');
+      if (hdrActions && !document.getElementById('myteamHeaderSakhiBtn')) {
+        let helpQ = 'My Team, बहीखाता व AC Radar कैसे चलाएं';
+        if (path.includes('bahikhata')) helpQ = 'बहीखाता में प्रपोजल और प्रोडक्ट बिल कैसे बनाएं';
+        else if (path.includes('todo')) helpQ = 'My Team To-Do में 819250 मिशन स्कोर कैसे काम करता है';
+        else if (path.includes('followup')) helpQ = 'Follow-up में Power राशि और रिमाइंडर कैसे भेजें';
+        const btn = document.createElement('a');
+        btn.id = 'myteamHeaderSakhiBtn';
+        btn.href = '/aarogyam-sakhi.html?q=' + encodeURIComponent(helpQ);
+        btn.title = 'सखी AI मदद';
+        btn.style.cssText = 'background:linear-gradient(135deg,#ec4899,#db2777);color:#fff !important;border-radius:20px;padding:6px 10px;font-size:0.75rem;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 8px rgba(219,39,119,0.35);white-space:nowrap;';
+        btn.innerHTML = '<span>🌸 सखी मदद</span>';
+        hdrActions.insertBefore(btn, hdrActions.firstChild);
+      }
+      return;
+    }
+
     if (path.includes('aarogyam-sakhi.html') || path.includes('tube') || isBookLandingPage()) return;
 
-    let pillLabel = 'आरोग्यम सखी AI';
+    let pillLabel = 'सखी AI पूछें';
     if (path.includes('hair') || path.includes('skin') || path.includes('beauty')) {
       pillLabel = 'सौंदर्य सखी AI';
     } else if (path.includes('pashu') || path.includes('dairy')) {
@@ -2249,14 +2279,14 @@
 
     const pill = document.createElement('div');
     pill.id = 'sakhiFloatingPill';
-    pill.className = 'sakhi-floating-pill';
+    pill.className = 'sakhi-floating-pill sakhi-always-visible';
     pill.setAttribute('role', 'button');
     pill.setAttribute('aria-label', pillLabel);
     pill.innerHTML = `
       <div class="sakhi-pill-avatar-wrap">
         <img src="/images/sakhi/aarogyam-sakhi.webp" alt="Aarogyam Sakhi" onerror="this.src='/images/logo/fevicon.png'" />
       </div>
-      <span class="sakhi-pill-label">${pillLabel}</span>
+      <span class="sakhi-pill-label">🌸 ${pillLabel}</span>
       <span class="sakhi-pill-live-dot"></span>
     `;
 
@@ -2272,7 +2302,7 @@
     pill.style.setProperty('z-index', '999999', 'important');
     if (window.innerWidth <= 768) {
       pill.style.setProperty('top', '84px', 'important');
-      pill.style.setProperty('left', '12px', 'important');
+      pill.style.setProperty('left', '10px', 'important');
     }
 
     if (document.body) {
@@ -2280,22 +2310,6 @@
     } else {
       document.addEventListener('DOMContentLoaded', () => document.body.appendChild(pill));
     }
-
-    // 5-SECOND SMART AUTO-COLLAPSE (CUT TEXT, KEEP AVATAR COIN)
-    let collapseTimer = setTimeout(() => {
-      if (pill) pill.classList.add('collapsed');
-    }, 5000);
-
-    pill.addEventListener('mouseenter', () => {
-      clearTimeout(collapseTimer);
-      pill.classList.remove('collapsed');
-    });
-
-    pill.addEventListener('mouseleave', () => {
-      collapseTimer = setTimeout(() => {
-        if (pill) pill.classList.add('collapsed');
-      }, 3000);
-    });
   }
 
   function ensureAarogyamSakhiLoaded() {
@@ -2305,14 +2319,26 @@
     if (!document.querySelector('link[href*="aarogyam-sakhi-ai.css"]')) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = '/css/aarogyam-sakhi-ai.css?v=20261029_v15';
+      link.href = '/css/aarogyam-sakhi-ai.css?v=20261224_v20';
       document.head.appendChild(link);
     }
 
     const loadSakhiScript = () => {
+      if (!window.SakhiDesiNLP && !document.querySelector('script[src*="sakhi-desi-nlp.js"]')) {
+        const sNlp = document.createElement('script');
+        sNlp.src = '/js/sakhi-desi-nlp.js?v=20261224_v820_sakhi_upgrade';
+        sNlp.async = false;
+        document.body.appendChild(sNlp);
+      }
+      if (!window.SakhiSmartUpgradeV3 && !document.querySelector('script[src*="sakhi-smart-upgrade-v3.js"]')) {
+        const sV3 = document.createElement('script');
+        sV3.src = '/js/sakhi-smart-upgrade-v3.js?v=20261224_v820_sakhi_upgrade';
+        sV3.async = false;
+        document.body.appendChild(sV3);
+      }
       if (!window.AarogyamSakhi && !document.querySelector('script[src*="aarogyam-sakhi-ai.js"]')) {
         const script = document.createElement('script');
-        script.src = '/js/aarogyam-sakhi-ai.js?v=20261019_v330';
+        script.src = '/js/aarogyam-sakhi-ai.js?v=20261224_v820_sakhi_upgrade';
         script.async = true;
         document.body.appendChild(script);
       }

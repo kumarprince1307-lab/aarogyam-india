@@ -873,7 +873,23 @@
    - **Zero-Egress मानक:** नेटवर्क स्नैपशॉट (`fn_get_radar_tree_snapshot`), Cross-Line बैच चेक (`fn_check_contacts_network_status`), व `profiles` पिकर सभी **5-मिनट कैश** और **बिना `select=*` वाले सीमित कॉलम** पर चलते हैं ताकि Supabase डेटा खर्च (Egress) न्यूनतम रहे।
 6. **साइकिल-वार Power Carry-Forward मैचिंग, मौन शुद्ध पेआउट, एडमिन-मात्र क्लोज़िंग व `💼 My Account` नियम:**
    - **Power मैचिंग व Carry-Forward सूत्र:** किसी साइकिल में उपलब्ध कुल Power = `पिछला Power Carry-Forward + चालू साइकिल Power अचीव`। क्लोज़िंग होने पर जितना Working बिज़नेस होता है, उतना Power से घट (`Matched = min(Total Power, Working)`) जाता है और शेष `बाकी Power CF = max(0, Total Power - Working)` अगले साइकिल में आगे बढ़ता है।
-   - **अंतिम शुद्ध पेआउट व साप्ताहिक Retail अलगाव:** साप्ताहिक **Retail लाभ (5%–15%)** पूरी तरह अलग गिना जाता है और साइकिल कमीशन / `My Account` टोटल में **नहीं जुड़ता**। केवल `Generation 1 + Team Matching` कमीशन के कुल योग से वैधानिक कटौतियाँ अपने-आप (बिना UI पर कोई `%` या कटौती नाम दिखाए) घटकर साइकिल का **अंतिम शुद्ध पेआउट** दिखाती हैं।
+   - **अंतिम शुद्ध पेआउट व साप्ताहिक Retail अलगाव:** साप्ताहिक **Retail लाभ (5%–15%)** पूरी तरह अलग गिना जाता है और साइकिल कमीशन / `My Account` टोटल में **नहीं जुड़ता**। केवल `Generation 1 + Team Matching` कमीशन (`gen1_business_achieved` आधारित, न कि पूरी जनरेशन चेन) के कुल योग से वैधानिक कटौतियाँ अपने-आप (बिना UI पर कोई `%` या कटौती नाम दिखाए) घटकर साइकिल का **अंतिम शुद्ध पेआउट** दिखाती हैं।
    - **एडमिन-मात्र साइकिल क्लोज़िंग (`fn_admin_close_cycle`) व 100% क्लाउड `💼 My Account`:** चालू लाइव साइकिल का पेआउट केवल AC Radar में **अनुमानित** दिखता है — **यह तब तक `My Account` की कुल आय में नहीं जुड़ता जब तक Admin `🏁 साइकिल क्लोज़िंग करें` न दबाएँ।** Admin क्लोज़िंग सीधे सर्वर (Postgres) में 1 Zero-Egress कॉल में सभी सदस्यों की क्लोज़िंग पक्की करती है (`is_closed = true`, `closed_net_payout` सेव) और बचा हुआ Power CF अगले साइकिल में ट्रांसफ़र करती है। यूज़र के `My Account` में केवल **Admin/Cloud पिछली आय (`previous_total_income`, `+ जोड़ें` या `सेट करें`) + सभी Closed साइकिल पेआउट** दिखते हैं (यूज़र स्वयं क्लोज़िंग या फ़्यूचर साइकिल नहीं खोल सकता)।
    - **व्हाट्सएप प्रेरक व लैप्स-बचाव लिंक:** WhatsApp फॉलो-अप व रिमाइंडर संदेश में साथी को *"आपकी Power टीम में ₹... बिज़नेस है — इसको लैप्स (Lapse) न होने दें, Working टीम में मैच कर इसका पूरा कमीशन लें!"* (तथा कार्ड-आधारित साफ़ मोबाइल `My Account` पासबुक) दिखेगा।
+
+---
+
+## XLIII. लाख+ नेटवर्क स्केल Zero-Egress मानक, सर्व-पेज 1-लाइन एक्शन बार एवं ₹8,19,250 To-Do मिशन नियम
+> **लागू तिथि:** 24 दिसंबर 2026 | **डेटाबेस माइग्रेशन:** [27_zero_egress_lakh_scale_and_calc_sync.sql](file:///e:/aarogyam-india/database/27_zero_egress_lakh_scale_and_calc_sync.sql)
+
+1. **लाख+ (Lakh-Scale) टीम पर भी Zero-Egress एवं शून्य 500-सीमा:**
+   - टीम ट्री, AC रडार व गणना (`team1_target`, `team2_target`, `team2_watch_target`, `team1_achieved`, `team2_achieved`, `gen1_business_*`) सीधे Postgres सर्वर पर रीयल-टाइम रोलअप से चलते हैं; क्लाइंट कभी भी 500-रो के लोकल जोड़ से सर्वर के कुल आंकड़ों को ओवरराइट नहीं करेगा।
+   - डाउनलाइन खोज, Follow-up नेटवर्क और Team To-Do (`15/पेज`) सीधे `fn_search_downline_members` (GIN इंडेक्स युक्त सर्वर पेजिनेशन RPC) से केवल 15–50 पंक्तियाँ ही खींचते हैं ताकि लाखों सदस्यों की टीम होने पर भी Supabase Egress न्यूनतम रहे।
+   - सभी कस्टम/बैकअप/एडमिन क्वेरीज़ में अनावश्यक `select=*` और बहीखाता लेज़र का दोहरा बैकअप अपलोड (`khata_ledger_json`) प्रतिबंधित रहेगा; टारगेट सेव सिंक पर 30-सेकंड डिबाउंस लागू रहेगा।
+2. **सभी 5 My Team पेजों पर 1-समान सिंगल-लाइन एक्शन बार (`buildUnifiedCardActionBar`):**
+   - [myteam.html](file:///e:/aarogyam-india/pages/myteam.html), [myteam-dairy.html](file:///e:/aarogyam-india/pages/myteam-dairy.html), [myteam-bahikhata.html](file:///e:/aarogyam-india/pages/myteam-bahikhata.html), [myteam-followup.html](file:///e:/aarogyam-india/pages/myteam-followup.html) व [myteam-todo.html](file:///e:/aarogyam-india/pages/myteam-todo.html) के हर संपर्क/सदस्य/ग्राहक कार्ड के नीचे एक ही लाइन में 4 बराबर बटन (`📞 कॉल` • `📝 रिमार्क` • `📜 हिस्ट्री` • `💬 WhatsApp`) रहेंगे।
+   - Follow-up में 24-घंटे प्रति-संदेश डुप्लीकेट लॉक, रेज़्यूमे मेमोरी, व Remark मोडल में Retail से अलग `⚡ Power राशि / Carry-Forward (₹)` क्लाउड सिंक के साथ सक्रिय रहेगा।
+3. **To-Do कार्य-डायरी (`myteam-todo.html`) अपग्रेड:**
+   - Survey Diary To-Do व Team Network To-Do (`15/पेज` + सर्च + 7 फ़िल्टर चिप्स + Live Sync) अलग-अलग टैब में चलेंगे।
+   - `₹8,19,250` साइकिल मिशन व लाइव स्कोर बोर्ड (`📅 आज | 🔄 साइकिल | 🗓️ महीना | 🏆 साल`) हर कॉल, WhatsApp, SMS, एंट्री व बिज़नेस अपडेट पर लोकल में तुरंत स्कोर व स्ट्रीक अपडेट करेगा।
 

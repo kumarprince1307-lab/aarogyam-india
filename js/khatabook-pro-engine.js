@@ -296,7 +296,36 @@
       payload.id = entry.id;
     }
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/khatabook_entries?on_conflict=id`, {
+      let res = null;
+      if (payload.id && entry._forcePatch) {
+        const patchBody = { ...payload };
+        delete patchBody.id;
+        const pRes = await fetch(`${SUPABASE_URL}/rest/v1/khatabook_entries?id=eq.${encodeURIComponent(payload.id)}`, {
+          method: 'PATCH',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            Prefer: 'return=representation'
+          },
+          body: JSON.stringify(patchBody)
+        });
+        if (pRes.ok) {
+          const pData = await pRes.json();
+          if (Array.isArray(pData) && pData.length > 0) {
+            const savedRow = pData[0];
+            const all = getEntries();
+            const idx = all.findIndex(x => x.id === entry.id || x.short_code === entry.short_code);
+            if (idx >= 0) {
+              all[idx] = Object.assign({}, all[idx], savedRow, { _cloudSynced: true });
+              saveEntries(all);
+            }
+            return { ok: true, status: pRes.status, row: savedRow };
+          }
+        }
+      }
+
+      res = await fetch(`${SUPABASE_URL}/rest/v1/khatabook_entries?on_conflict=id`, {
         method: 'POST',
         headers: {
           apikey: SUPABASE_KEY,
@@ -887,7 +916,9 @@
     activeLocalAttachLabel = '';
     editingEntryId = (opts && opts.editEntry && opts.editEntry.id) ? opts.editEntry.id : null;
     activeProductCategory = 'all';
-    activeTxProposalMode = (opts && opts.editEntry && opts.editEntry.proposal_status) ? opts.editEntry.proposal_status : 'confirmed';
+    activeTxProposalMode = (opts && opts.editEntry && opts.editEntry.proposal_status)
+      ? opts.editEntry.proposal_status
+      : ((opts && opts.defaultProposal) ? 'pending_approval' : 'confirmed');
     const fileInp = document.getElementById('kbTxLocalFileInput');
     if (fileInp) fileInp.value = '';
 
@@ -911,16 +942,31 @@
       if (saveBtn) saveBtn.disabled = false;
       if (footerConfBtn) footerConfBtn.disabled = false;
       if (footerPropBtn) footerPropBtn.disabled = false;
-      if (mode === 'GAVE') {
+      const isEditingProp = Boolean(editingEntryId && activeTxProposalMode !== 'confirmed');
+      if (editingEntryId) {
+        header.style.background = isEditingProp ? '#b45309' : (mode === 'GOT' ? '#15803d' : '#0052cc');
+        title.textContent = isEditingProp ? `✏️ प्रस्ताव एडिट (${cust.name})` : `✏️ बिल/एंट्री एडिट (${cust.name})`;
+        if (footerConfBtn) {
+          footerConfBtn.style.background = mode === 'GOT' ? '#15803d' : '#be123c';
+          footerConfBtn.textContent = isEditingProp ? '📕 पक्का बहीखाता' : '💾 बहीखाता अपडेट';
+        }
+        if (footerPropBtn) footerPropBtn.textContent = '💾 प्रस्ताव अपडेट करें';
+      } else if (activeTxProposalMode === 'pending_approval') {
+        header.style.background = '#d97706';
+        title.textContent = `📩 ${cust.name} के लिए प्रस्ताव`;
+        if (footerConfBtn) { footerConfBtn.style.background = '#be123c'; footerConfBtn.textContent = '📕 पक्का बहीखाता'; }
+        if (footerPropBtn) footerPropBtn.textContent = '📩 प्रस्ताव सेव करें';
+      } else if (mode === 'GAVE') {
         header.style.background = '#be123c';
         title.textContent = `आपने ${cust.name} को दिए / बिल`;
         if (footerConfBtn) { footerConfBtn.style.background = '#be123c'; footerConfBtn.textContent = '📕 Add Bahi Khata'; }
+        if (footerPropBtn) footerPropBtn.textContent = '📩 Add Proposal';
       } else {
         header.style.background = '#15803d';
-        title.textContent = `आपको ${cust.name} से मिले`;
+        title.textContent = `आपने ${cust.name} से लिए`;
         if (footerConfBtn) { footerConfBtn.style.background = '#15803d'; footerConfBtn.textContent = '📕 Add Bahi Khata (जमा)'; }
+        if (footerPropBtn) footerPropBtn.textContent = '📩 Add Proposal';
       }
-      if (footerPropBtn) footerPropBtn.textContent = editingEntryId ? '💾 Update Proposal' : '📩 Add Proposal';
     }
 
     if (amtInput) {
@@ -1040,7 +1086,8 @@
       mrpTotal = Math.round(mrpTotal * 100) / 100;
       const productsNet = billCartItems.reduce((s, i) => s + (Number(i.total) || 0), 0);
       const discTotal = billCartItems.length > 0 ? Math.max(0, Math.round((mrpTotal - productsNet) * 100) / 100) : 0;
-      const existingTx = editingEntryId ? getEntries().find(x => String(x.id) === String(editingEntryId)) : null;
+      const existingTx = editingEntryId ? ([...getEntries(), ...passbookContextEntries].find(x => String(x.id) === String(editingEntryId))) : null;
+      const isExistingUuid = Boolean(existingTx && existingTx.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(existingTx.id));
       const hasBill = billCartItems.length > 0 || delivFee > 0;
       const billNo = (existingTx && existingTx.bill_no) || (hasBill ? ((activeTxProposalMode === 'pending_approval' ? 'PR-' : 'AI-') + Date.now().toString().slice(-6)) : null);
 
@@ -1087,7 +1134,7 @@
       const uniqueTxCode = (existingTx && existingTx.short_code) || (baseCode + '_' + Math.random().toString(36).slice(2, 6).toUpperCase());
 
       const newTx = {
-        id: (existingTx && existingTx.id) || genUUID(),
+        id: isExistingUuid ? existingTx.id : genUUID(),
         distributor_mobile: myMob,
         distributor_name: myName,
         customer_mobile: custMob10,
@@ -1109,21 +1156,29 @@
         proposal_status: activeTxProposalMode,
         proposed_by_mobile: myMob,
         created_at: (existingTx && existingTx.created_at) || new Date().toISOString(),
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
+        _forcePatch: isExistingUuid
       };
 
-      // Clean out empty amount:0 local stub & replace old entry if editing
+      const linkedKey = existingTx ? (existingTx.bill_no || existingTx.short_code) : null;
+      const existingLinkedPay = (existingTx && linkedKey)
+        ? getEntries().find(x => String(x.id) !== String(existingTx.id) && x.tx_type === 'GOT' && x.linked_bill_no === linkedKey)
+        : null;
+
+      // Clean out empty amount:0 local stub & replace old entry (plus linked payment row if updating)
       let list = getEntries().filter(x =>
         !(cleanMob10(x.customer_mobile) === custMob10 && Number(x.amount) === 0 && String(x.id || '').startsWith('kb_')) &&
-        !(existingTx && String(x.id) === String(existingTx.id))
+        !(existingTx && String(x.id) === String(existingTx.id)) &&
+        !(existingLinkedPay && String(x.id) === String(existingLinkedPay.id))
       );
       list.unshift(newTx);
       editingEntryId = null;
 
       let payTx = null;
       if (mode === 'GAVE' && paidNow > 0) {
+        const payIsUuid = Boolean(existingLinkedPay && existingLinkedPay.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(existingLinkedPay.id));
         payTx = {
-          id: genUUID(),
+          id: payIsUuid ? existingLinkedPay.id : genUUID(),
           distributor_mobile: myMob,
           distributor_name: myName,
           customer_mobile: custMob10,
@@ -1135,17 +1190,24 @@
           bill_details: billNo ? `💵 बिल #${billNo} के विरुद्ध प्राप्त भुगतान` : `💵 एंट्री पर तुरंत प्राप्त भुगतान`,
           tx_date: txDate,
           due_date: null,
-          short_code: baseCode + '_P' + Math.random().toString(36).slice(2, 5).toUpperCase(),
+          short_code: (existingLinkedPay && existingLinkedPay.short_code) || (baseCode + '_P' + Math.random().toString(36).slice(2, 5).toUpperCase()),
           linked_bill_no: billNo || newTx.short_code,
           proposal_status: activeTxProposalMode,
           proposed_by_mobile: myMob,
-          created_at: new Date(Date.now() + 50).toISOString(),
-          updated_at: new Date(Date.now() + 50).toISOString()
+          created_at: (existingLinkedPay && existingLinkedPay.created_at) || new Date(Date.now() + 50).toISOString(),
+          updated_at: new Date().toISOString(),
+          _forcePatch: payIsUuid
         };
         list.unshift(payTx);
+      } else if (existingLinkedPay && existingLinkedPay.id) {
+        fetch(`${SUPABASE_URL}/rest/v1/khatabook_entries?id=eq.${encodeURIComponent(existingLinkedPay.id)}`, {
+          method: 'DELETE',
+          headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+        }).catch(() => {});
       }
 
       saveEntries(list);
+      passbookContextEntries = passbookContextEntries.map(x => String(x.id) === String(newTx.id) ? newTx : x);
 
       const res1 = await pushKbEntryToCloudAsync(newTx);
       let res2 = { ok: true };
@@ -1295,24 +1357,36 @@
       const amtColor = isPendingTab ? '#d97706' : (net > 0 ? '#dc2626' : (net < 0 ? '#15803d' : '#475569'));
       const amtVal = isPendingTab ? c.pending_amount : Math.abs(net);
       const amtLabel = isPendingTab ? 'प्रस्तावित अनुमान' : (net > 0 ? 'आपको मिलेंगे' : (net < 0 ? 'आप देंगे' : 'हिसाब चुकता'));
+      const cleanM = cleanMob10(c.mobile);
+      const actionBarHtml = (window.AarogyamETailer && typeof window.AarogyamETailer.buildUnifiedCardActionBar === 'function')
+        ? window.AarogyamETailer.buildUnifiedCardActionBar({
+            contactId: 'kb_' + cleanM,
+            mobile: cleanM,
+            waJs: `window.AarogyamETailer.sendKbWhatsAppReminderForCustomer('${esc(cleanM)}')`,
+            stopPropagation: true
+          })
+        : '';
       return `
         <div onclick="window.AarogyamKbPro.openCustomerLedger('${esc(c.mobile)}')" class="kb-customer-item"
-          style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #e2e8f0;cursor:pointer;background:#ffffff;">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-            <div style="width:40px;height:40px;border-radius:50%;background:#eff6ff;color:#0052cc;border:1.5px solid #bfdbfe;display:flex;align-items:center;justify-content:center;font-size:0.88rem;flex-shrink:0;">${esc(init)}</div>
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:0.94rem;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                ${esc(c.name)} ${c.pending_count > 0 ? `<span style="background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:10px;font-size:0.66rem;">🟠 ${c.pending_count} प्रस्तावित</span>` : ''}
-              </div>
-              <div style="font-size:0.74rem;color:#475569;margin-top:2px;">
-                📱 ${esc(c.mobile)} • 📅 ${formatDateNice(c.last_date)}
+          style="display:flex;flex-direction:column;align-items:stretch;padding:12px 14px;border-bottom:1px solid #e2e8f0;cursor:pointer;background:#ffffff;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+              <div style="width:40px;height:40px;border-radius:50%;background:#eff6ff;color:#0052cc;border:1.5px solid #bfdbfe;display:flex;align-items:center;justify-content:center;font-size:0.88rem;flex-shrink:0;">${esc(init)}</div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:0.94rem;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${esc(c.name)} ${c.pending_count > 0 ? `<span style="background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:10px;font-size:0.66rem;">🟠 ${c.pending_count} प्रस्तावित</span>` : ''}
+                </div>
+                <div style="font-size:0.74rem;color:#475569;margin-top:2px;">
+                  📱 ${esc(c.mobile)} • 📅 ${formatDateNice(c.last_date)}
+                </div>
               </div>
             </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:0.96rem;color:${amtColor};">₹ ${amtVal.toLocaleString('en-IN')}</div>
+              <div style="font-size:0.68rem;color:${amtColor};">${amtLabel}</div>
+            </div>
           </div>
-          <div style="text-align:right;flex-shrink:0;">
-            <div style="font-size:0.96rem;color:${amtColor};">₹ ${amtVal.toLocaleString('en-IN')}</div>
-            <div style="font-size:0.68rem;color:${amtColor};">${amtLabel}</div>
-          </div>
+          ${actionBarHtml}
         </div>
       `;
     }).join('');
@@ -1421,6 +1495,10 @@
               const billTag = (Array.isArray(e.bill_items) && e.bill_items.length > 0)
                 ? `<span style="background:#eff6ff;color:#0052cc;border:1px solid #bfdbfe;padding:1px 5px;border-radius:4px;font-size:0.64rem;">🧾 ${e.bill_items.length} Bill</span>`
                 : '';
+              const canDirectEdit = Boolean(myMob && (cleanMob10(e.distributor_mobile) === myMob || cleanMob10(e.proposed_by_mobile) === myMob) && cleanMob10(e.customer_mobile) !== myMob);
+              const editChip = canDirectEdit
+                ? `<button type="button" onclick="event.stopPropagation(); window.AarogyamKbPro.editProposalEntry('${esc(e.id)}')" style="margin-top:4px;background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;padding:2px 8px;border-radius:5px;font-size:0.68rem;font-weight:800;cursor:pointer;">✏️ ${e.proposal_status === 'pending_approval' || e.proposal_status === 'edited_by_counterparty' ? 'प्रस्ताव एडिट' : 'एडिट'}</button>`
+                : '';
               return `
                 <div onclick="window.AarogyamKbPro.openKbTxDetailModal('${esc(e.id)}')"
                   style="display:grid;grid-template-columns:1.5fr 0.75fr 0.75fr;border-bottom:1px solid #e2e8f0;cursor:pointer;background:#ffffff;align-items:stretch;">
@@ -1430,6 +1508,7 @@
                       ? `<div style="display:inline-block;margin-top:2px;background:#fffbeb;border:1px solid #f59e0b;padding:1px 6px;border-radius:4px;font-size:0.66rem;color:#92400e;">📩 Proposal (उधार से अलग)</div>`
                       : `<div style="display:inline-block;margin-top:2px;background:#f8fafc;border:1px solid #e2e8f0;padding:1px 6px;border-radius:4px;font-size:0.68rem;color:${item.balAfter > 0 ? '#dc2626' : '#15803d'};">बैलेंस ₹${Math.abs(item.balAfter).toLocaleString('en-IN')} ${item.balAfter > 0 ? 'Dr' : (item.balAfter < 0 ? 'Cr' : '')}</div>`}
                     <div style="font-size:0.80rem;color:#0f172a;margin-top:3px;word-break:break-word;">${esc(e.bill_details || '')}</div>
+                    ${editChip}
                   </div>
                   <div style="padding:9px 6px;background:#fef2f2;display:flex;align-items:center;justify-content:flex-end;font-size:0.84rem;color:#dc2626;">
                     ${item.isGaveCol ? `₹${Number(e.amount).toLocaleString('en-IN')}` : ''}
@@ -1597,9 +1676,9 @@
     const uid = esc(e.id) + '_' + scope;
     const myMob = getMobileSafe();
     const netAmt = Number(e.amount) || 0;
-    const isSenderDetail = scope === 'detail' && Boolean(myMob && cleanMob10(e.proposed_by_mobile || e.distributor_mobile) === myMob && cleanMob10(e.customer_mobile) !== myMob);
+    const isSenderDetail = scope === 'detail' && Boolean(myMob && (cleanMob10(e.distributor_mobile) === myMob || cleanMob10(e.proposed_by_mobile) === myMob) && cleanMob10(e.customer_mobile) !== myMob);
     if (isSenderDetail) {
-      if (e.proposal_status === 'pending_approval') {
+      if (e.proposal_status === 'pending_approval' || e.proposal_status === 'edited_by_counterparty' || e.proposal_status === 'rejected') {
         return `
           <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:10px;margin-top:8px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
@@ -1620,7 +1699,7 @@
               </button>
               <button type="button" onclick="window.AarogyamKbPro.editProposalEntry('${esc(e.id)}')"
                 style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;padding:9px 12px;border-radius:8px;font-size:0.78rem;font-weight:800;cursor:pointer;">
-                ✏️ एडिट
+                ✏️ प्रस्ताव एडिट
               </button>
             </div>
           </div>
@@ -1920,6 +1999,8 @@
           <div style="display:flex;gap:8px;margin-top:8px;">
             <button type="button" onclick="window.AarogyamKbPro.printDigitalBillCard('${esc(e.id)}')"
               style="flex:1;background:#0f172a;color:#fff;border:none;padding:9px;border-radius:8px;font-size:0.80rem;font-weight:700;cursor:pointer;">🖨️ प्रिंट / PDF</button>
+            ${canDeleteEntry && e.proposal_status === 'confirmed' ? `<button type="button" onclick="window.AarogyamKbPro.editProposalEntry('${esc(e.id)}')"
+              style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;padding:9px 12px;border-radius:8px;font-size:0.78rem;font-weight:800;cursor:pointer;">✏️ एडिट</button>` : ''}
             ${canDeleteEntry ? `<button type="button" onclick="window.AarogyamKbPro.deleteKbSingleEntry('${esc(e.id)}')"
               style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;padding:9px 12px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;" title="यह एंट्री डिलीट करें">🗑️ डिलीट</button>` : ''}
           </div>

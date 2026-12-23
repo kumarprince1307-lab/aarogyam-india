@@ -78,9 +78,9 @@
     rel="stylesheet">
 
   <!-- Universal Nav Drawer CSS & Home Revamp CSS -->
-  <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261123_v703_final">
+  <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261224_v707_sakhi_upgrade">
   <link rel="stylesheet" href="/css/home-revamp.css?v=20261125_v210">
-  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261217_v106_universal_sharp">
+  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261224_v108_unified_btns">
   <script src="/js/team-security-guard.js?v=20261223_v83_persistent_pin_sync"></script>
 
   <script>
@@ -380,15 +380,21 @@
 
       <!-- TAB 2: TEAM ONLY — CLEAN SEARCH + ADD CONTACT + LIVE SYNC + TREE VIEWER -->
       <div id="tabPanelTeamEntry" style="display:none;">
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
           <input type="text" id="tnEntryTreeSearch" class="game-input" placeholder="🔍 नाम, मोबाइल या Netsurf ID लिखकर Tree खोलें..."
-            onkeydown="if(event.key==='Enter'){event.preventDefault();window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.searchBinaryTreeRef(this.value);}"
+            oninput="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.handleEntryTreeSearchInput(this.value)"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.searchBinaryTreeRef(this.value,'entry');}"
             style="flex:1;min-width:170px;margin:0;background:#ffffff !important;color:#0f172a !important;border:1.5px solid #0284c7 !important;padding:9px 12px;font-family:'Inter',system-ui,sans-serif;font-weight:700;">
+          <button type="button" onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.searchBinaryTreeRef((document.getElementById('tnEntryTreeSearch')||{}).value,'entry')"
+            style="background:#0284c7;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;white-space:nowrap;">🔍 खोलें</button>
+          <button type="button" onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.clearTreeSearch('entry')"
+            style="background:#e2e8f0;color:#0f172a;border:none;padding:9px 10px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;" title="खोज साफ़ करें">✕</button>
           <button type="button" onclick="window.AarogyamETailer && window.AarogyamETailer.openDiaryContactPicker('team_tree', 'all')"
             style="background:#eff6ff;color:#1d4ed8;border:1.5px solid #3b82f6;padding:9px 12px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;white-space:nowrap;">+ Add Contact</button>
           <button type="button" onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.refreshCloudRadarUI(true)"
             style="background:#16a34a;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;white-space:nowrap;">🔄 Live Sync</button>
         </div>
+        <div id="tnEntryTreeSearchMatches" style="margin-bottom:8px;"></div>
 
         <div id="tnEntryTreeMount" style="background:#ffffff;border-radius:10px;padding:4px 2px;min-height:240px;">
           <div style="text-align:center;padding:24px;color:#475569;font-weight:800;font-size:0.86rem;">⏳ Tree लोड हो रहा है...</div>
@@ -1075,10 +1081,10 @@
   <script src="/js/supabase.js?v=20261203_v301_prelogout_backup"></script>
   <script src="/session.js?v=20261203_v3"></script>
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
-  <script src="/js/universal-nav-drawer.js?v=20261203_v706_drawer_backup"></script>
+  <script src="/js/universal-nav-drawer.js?v=20261224_v707_sakhi_upgrade"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261217_v33"></script>
-  <script src="/js/team-network-engine.js?v=20261217_v38"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261224_v37_lakh_zero_egress"></script>
+  <script src="/js/team-network-engine.js?v=20261224_v42_lakh_zero_egress"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Unified Call Remark & Reminder Modal (High-Contrast Bold Black UI) -->
@@ -1145,15 +1151,20 @@
       </div>
       <div id="callRemarkRetailRow" style="display:none; margin-bottom:10px; grid-template-columns:1fr 1fr; gap:10px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; padding:8px;">
         <div>
-          <label style="display:block; font-size:0.78rem; font-weight:900; color:#15803d; margin-bottom:4px;">🛍️ Retail टारगेट (G1 में) ₹:</label>
+          <label style="display:block; font-size:0.78rem; font-weight:800; color:#15803d; margin-bottom:4px;">🛍️ Retail टारगेट (G1 में) ₹:</label>
           <input type="number" id="callRemarkRetailTargetAmount" placeholder="₹ 0" min="0" step="100"
-            style="width:100%; padding:7px 9px; border:1.5px solid #16a34a; border-radius:7px; font-weight:900; box-sizing:border-box; outline:none; color:#15803d; font-size:0.92rem;">
+            style="width:100%; padding:7px 9px; border:1.5px solid #16a34a; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#15803d; font-size:0.92rem;">
         </div>
         <div>
-          <label style="display:block; font-size:0.78rem; font-weight:900; color:#047857; margin-bottom:4px;">🏆 Retail अचीव्ड (₹):</label>
+          <label style="display:block; font-size:0.78rem; font-weight:800; color:#047857; margin-bottom:4px;">🏆 Retail अचीव्ड (₹):</label>
           <input type="number" id="callRemarkRetailAchievedAmount" placeholder="₹ 0" min="0" step="100"
-            style="width:100%; padding:7px 9px; border:1.5px solid #059669; border-radius:7px; font-weight:900; box-sizing:border-box; outline:none; color:#047857; font-size:0.92rem;">
+            style="width:100%; padding:7px 9px; border:1.5px solid #059669; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#047857; font-size:0.92rem;">
         </div>
+      </div>
+      <div id="callRemarkPowerRow" style="display:none; margin-bottom:10px; background:#fffbeb; border:1.5px solid #d97706; border-radius:8px; padding:8px;">
+        <label style="display:block; font-size:0.78rem; font-weight:800; color:#92400e; margin-bottom:4px;">⚡ Power राशि / Carry-Forward (₹) — क्लाउड व संदेश में जुड़ेगा:</label>
+        <input type="number" id="callRemarkPowerAmount" placeholder="₹ 0" min="0" step="100"
+          style="width:100%; padding:7px 9px; border:1.5px solid #d97706; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#92400e; background:#ffffff; font-size:0.92rem;">
       </div>
       <div style="margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
         <div>

@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v283.0';
+const STATIC_CACHE = 'aarogyam-public-static-v294.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v231.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v242.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -59,6 +59,8 @@ const PRECACHE_SHELL = [
   '/js/sakhi-panchang-engine.js?v=20261030_v16_panchang_fix',
   '/js/sakhi-moderation-engine.js',
   '/js/sakhi-desi-nlp.js',
+  '/js/sakhi-smart-upgrade-v3.js',
+  '/data/sakhi-2026-extension.json',
   '/js/aarogyam-sakhi-ai.js',
   '/js/sakhi-persona-engine.js',
   '/js/sakhi-tutorial-guide.js',
@@ -291,9 +293,19 @@ self.addEventListener('fetch', (event) => {
       url.pathname.includes('netsurf-career.css') ||
       url.pathname.includes('netsurf-products-master.json') ||
       url.pathname.includes('aarogyam-sakhi-ai.js') ||
+      url.pathname.includes('sakhi-smart-upgrade-v3.js') ||
+      url.pathname.includes('sakhi-2026-extension.json') ||
+      url.pathname.includes('sakhi-tutorial-guide.js') ||
+      url.pathname.includes('sakhi-persona-engine.js') ||
       url.pathname.includes('sakhi-desi-nlp.js') ||
       url.pathname.includes('sakhi-knowledge-vault-v2.js') ||
       url.pathname.includes('sakhi-vision-engine.js') ||
+      url.pathname.includes('universal-nav-drawer.js') ||
+      url.pathname.includes('universal-nav-drawer.css') ||
+      url.pathname.includes('smart-etailer-engine.js') ||
+      url.pathname.includes('khatabook-pro-engine.js') ||
+      url.pathname.includes('team-network-engine.js') ||
+      url.pathname.includes('smart-etailer.css') ||
       url.pathname.includes('user-notifications.js') ||
       url.pathname.includes('public-pwa.js') ||
       url.pathname.includes('live-toast-engine.js') ||

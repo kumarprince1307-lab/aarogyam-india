@@ -287,10 +287,19 @@
       };
     }
 
-    if ((pair.includes('रैप-अप') || pair.includes('wrapup')) && (pair.includes('शेत') || pair.includes('shet') || pair.includes('npk') || pair.includes('माइकोराइजा'))) {
+    if (pair.includes('रैप-अप') || pair.includes('रैप अप') || pair.includes('wrapup') || pair.includes('wrap-up')) {
+      if (pair.includes('बायो-99') || pair.includes('बायो 99') || pair.includes('bio-99') || pair.includes('bio 99')) {
+        const hasOther = pair.includes('शेत') || pair.includes('shet') || pair.includes('स्टिमरिच') || pair.includes('stimrich') || pair.includes('लार्विसाइड') || pair.includes('larvicide') || pair.includes('एंटीवायरल') || pair.includes('antiviral') || pair.includes('npk') || pair.includes('pro') || pair.includes('mix root');
+        if (!hasOther) {
+          return {
+            safe: true,
+            warning: '✅ **100% सटीक नियम (Biofit Wrap-Up + Bio-99 ONLY):** फफूंद (फंगस/ब्लाइट/रतुआ) नियंत्रण के लिए **Wrap-Up (30ml)** को **केवल Bio-99 (5ml)** प्रति 15 लीटर पंप के साथ ही मिलाएं। यह पूरी तरह सुरक्षित व असरदार है।'
+          };
+        }
+      }
       return {
         safe: false,
-        warning: '⚠️ **सावधानी (Keep 5 Days Gap):** रैप-अप (फफूंद सुरक्षा) और शेत/बायो-NPK (मित्र जीवाणु) को एक ही घोल में न मिलाएं। रैप-अप देने के 5-7 दिन बाद ही शेत या बायो-NPK ड्रिप/सिंचाई से दें।'
+        warning: '⚠️ **सख्त सखी नियम:** **Wrap-Up (रैप-अप) को केवल Bio-99 के साथ ही डालना है** — इसे Stimrich, Shet, NPK, Larvicide या किसी अन्य उत्पाद के साथ एक ही टैंक में न मिलाएं (5-7 दिन का अंतर रखें)।'
       };
     }
 

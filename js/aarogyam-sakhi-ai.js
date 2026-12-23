@@ -3478,8 +3478,8 @@ if (typeof document !== 'undefined') {
     if (/[\u0C00-\u0C7F]/.test(text)) return 'te'; // Telugu
     if (/[\u0B80-\u0BFF]/.test(text)) return 'ta'; // Tamil
     if (/[\u0B00-\u0B7F]/.test(text)) return 'or'; // Odia
-    // Marathi vs Hindi (Devanagari script: DO NOT USE \b on Unicode characters as JS \b fails on Devanagari!)
-    if (/(?:आहे|नाही|पिका|पिक|सांगा|करावे|झाले|केले|कसे|काय|केळी|ऊस|पिकाविषयी|द्या|गव्हाच्या|पाने|पिवळी|करण्यासाठी|कोणते|वापरावे|रोगाविषयी|कीड|औषध|माहिती|उपाय|रोगाचे|निवारण|खत|खते|फवारणी|लागवड|जाती|उत्पादन)/i.test(text)) {
+    // Marathi vs Hindi (Devanagari script: require distinctly Marathi tokens on word boundaries — never hijack Hindi words like 'उपाय', 'उत्पादन', 'केले', 'खत', 'औषध')
+    if (/(?:^|[\s,?.!।])(?:आहे|आहेत|नाहीत|नाही|सांगा|करावे|झाले|केले\s+आहे|कसे\s+आहे|काय\s+करावे|केळी|ऊस|पिकाविषयी|द्यावे|गव्हाच्या|पाने|पिवळी|करण्यासाठी|कोणते|वापरावे|रोगाविषयी|माहिती|रोगाचे|निवारण|फवारणी|लागवड|शेतकरी)(?=$|[\s,?.!।])/i.test(text)) {
       return 'mr';
     }
     if (/[\u0900-\u097F]/.test(text)) return 'hi'; // Hindi
@@ -4221,6 +4221,10 @@ if (typeof document !== 'undefined') {
     if (window.SakhiDesiNLP && typeof window.SakhiDesiNLP.sanitizePreferredAddress === 'function') {
       htmlContent = window.SakhiDesiNLP.sanitizePreferredAddress(htmlContent);
       speechText = window.SakhiDesiNLP.sanitizePreferredAddress(speechText);
+    }
+    if (window.SakhiSmartUpgradeV3 && typeof window.SakhiSmartUpgradeV3.applyManasSafety === 'function') {
+      htmlContent = window.SakhiSmartUpgradeV3.applyManasSafety(htmlContent);
+      speechText = window.SakhiSmartUpgradeV3.applyManasSafety(speechText);
     }
 
     // 🛡️ UNIVERSAL ZERO-BLANK SHIELD (Never let an empty response bubble reach the user)
@@ -6813,7 +6817,7 @@ if (typeof document !== 'undefined') {
         qClean.includes('sab theek') || qClean.includes('sab thik') || qClean.includes('sab badiya') ||
         qClean.includes('sab badhiya') || qClean.includes('kushal mangal') || qClean.includes('सब कुशल मंगल') ||
         qClean.includes('आप कैसी हैं') || qClean.includes('आप कैसे हैं') || qClean.includes('आप कैसी हो') ||
-        qClean.includes('कैसे हो') || qClean.includes('कैसी हो') || qClean.includes('कैसे हैं') ||
+        /(?:^|[\s,?.!।])(?:कैसे\s*हो|कैसी\s*हो|कैसे\s*हैं|कैसी\s*हैं)(?=\s*[?!।]*$|\s+(?:सखी|जी|आप|तुम|भाई|दीदी))/.test(qClean) ||
         qClean.includes('क्या हाल है') || qClean.includes('क्या हाल चाल') || qClean.includes('हाल चाल') ||
         qClean.includes('सब ठीक') || qClean.includes('सब बढ़िया')
       );
@@ -7823,7 +7827,7 @@ if (typeof document !== 'undefined') {
         return true;
       }
       if (isDosage) {
-        const resp = `💊 **नेचुरामोर जॉइंट केयर सेवन विधि व समय:**\n• **खुराक:** 1 कैप्सूल सुबह और 1 कैप्सूल शाम को, भोजन करने के 30 मिनट बाद गुनगुने पानी के साथ लें।\n• **अवधि:** स्थायी व दीर्घकालीन लाभ के लिए इसे कम से कम 3 से 6 महीने नियमित लें।\n• **सर्वोत्तम कॉम्बो:** साथ में 1 चम्मच नेचुरामोर प्लस पाउडर (दूध या पानी में) लेने से शरीर को भरपूर कैल्शियम, ओमेगा व प्रोटीन मिलता है।\n💰 **ऑफर:** फ्लैट 25% डिस्काउंट व 5+1 ऑटो-शिपिंग उपलब्ध है।`;
+        const resp = `💊 **नेचुरामोर जॉइंट केयर सेवन विधि व समय:**\n• **खुराक:** 1 कैप्सूल सुबह और 1 कैप्सूल शाम को, भोजन करने के 30 मिनट बाद गुनगुने पानी के साथ लें।\n• **अवधि:** स्थायी व दीर्घकालीन लाभ के लिए इसे कम से कम 3 से 6 महीने नियमित लें।\n• **सर्वोत्तम कॉम्बो:** साथ में 1 चम्मच नेचुरामोर प्लस पाउडर (दूध या पानी में) लेने से शरीर को भरपूर कैल्शियम, ओमेगा व प्रोटीन मिलता है।\n💰 **विशेष लाभ:** **आधिकारिक उपभोक्ता लाभ व विशेष बचत** व 5+1 ऑटो-शिपिंग उपलब्ध है।`;
         renderCrispSpecialBox('💊 नेचुरामोर जॉइंट केयर — सही खुराक व सेवन नियम', resp, [
           { text: '🌿 इसके अंदर क्या-क्या घटक हैं?', query: 'नेचुरामोर जॉइंट केयर के अंदर क्या है' },
           { text: '🛒 जॉइंट केयर पेज खोलें', query: 'जॉइंट केयर पेज लिंक' }
@@ -7831,8 +7835,8 @@ if (typeof document !== 'undefined') {
         return true;
       }
       if (isPrice) {
-        const resp = `💰 **नेचुरामोर जॉइंट केयर (30 कैप्सूल पैक) ऑफर:**\n• एमआरपी (MRP): मात्र ₹650\n• आरोग्यम इंडिया विशेष ऑफर: **25% फ्लैट डिस्काउंट** (कोई 25-30% का भ्रम नहीं, सीधा 25% डिस्काउंट)!\n• **5+1 ऑटो-शिपिंग:** हर महीने नियमित लेने पर 6वें महीने उत्पाद बिल्कुल मुफ्त!`;
-        renderCrispSpecialBox('💰 नेचुरामोर जॉइंट केयर — 25% फ्लैट डिस्काउंट ऑफर', resp, [
+        const resp = `💰 **नेचुरामोर जॉइंट केयर (30 कैप्सूल पैक) विवरण:**\n• आधिकारिक एमआरपी (MRP): मात्र **₹450**\n• **विशेष लाभ:** **आधिकारिक उपभोक्ता लाभ व विशेष बचत** लागू (अधिकृत सलाहकार / नेट्सर्फ ऐप द्वारा पात्रता जानें)!\n• **5+1 ऑटो-शिपिंग:** नियमित उपभोक्ता लाभ योजना के तहत अतिरिक्त बचत सुविधा उपलब्ध!`;
+        renderCrispSpecialBox('💰 नेचुरामोर जॉइंट केयर — आधिकारिक मूल्य व उपभोक्ता लाभ', resp, [
           { text: '🌿 इसके घटक व कार्य', query: 'नेचुरामोर जॉइंट केयर के अंदर क्या है' },
           { text: '💊 सेवन की सही विधि', query: 'जॉइंट केयर कैसे खाएं' },
           { text: '🛒 विशेष उपभोक्ता बचत पर ऑर्डर करें', query: 'जॉइंट केयर पेज लिंक' }
@@ -8315,7 +8319,7 @@ ${drugDetails}
 4. **पुदीना व कर्पूर:** मुंह की दुर्गंध मिटाकर पूरे 12 घंटे तक ताजा और सुगंधित सांसें देते हैं।
 
 🎯 **प्रमाणित लाभ:** ठंडा-गर्म लगना (Sensitivity), मसूड़ों की सूजन, खून आना और कैविटी में संपूर्ण आयुर्वेदिक कवच।
-💰 **ऑफर:** 25% लाइफटाइम डिस्काउंट व 5+1 फ्री ऑफर उपलब्ध!`;
+💰 **ऑफर:** **आधिकारिक उपभोक्ता लाभ व विशेष बचत** व 5+1 ऑफर उपलब्ध!`;
 
       return renderClinicalHealthCard('100% फ्लोराइड-फ्री हर्बल डेंटल पेस्ट: दांतों व मसूड़ों का कवच', resp, [
         { label: "🦷 ओरल व डेंटल केयर पेज", url: "/health/dental-care.html" },
@@ -8336,7 +8340,7 @@ ${drugDetails}
 • **सक्रिय घटक:** कोकम बटर (Kokum Butter), एलोवेरा, प्राकृतिक मोम (Beeswax) और मंजिष्ठा।
 • **वैज्ञानिक लाभ:** खेतों में काम करने, धूल-मिट्टी व सर्दियों से फटी सख्त, खुरदरी और दरारों से खून निकलने वाली एड़ियों को मात्र 7 दिनों में मखमली कोमल व चिकना बनाती है।
 
-💰 **विशेष छूट:** सभी Herbs & More उत्पादों पर फ्लैट 25% लाइफटाइम छूट उपलब्ध है!`;
+💰 **विशेष छूट:** सभी Herbs & More उत्पादों पर **आधिकारिक उपभोक्ता लाभ व विशेष बचत** उपलब्ध है!`;
 
       return renderClinicalHealthCard('हर्ब्स एंड मोर पेन क्रीम व क्रैक क्रीम', resp, [
         { label: "🦴 जोड़ों व हड्डियों का आधिकारिक पेज", url: "/health/joint-care.html" },
@@ -8537,7 +8541,7 @@ ${drugDetails}
 3. **त्वचा निखार (Skin Care):** Vitamin Therapy Face Wash, De-Tan Scrub, Fairness Cream व Body Lotion (शीया बटर नमी)।
 4. **दैनिक दर्द व दरारें:** Herbs & More Pain Cream (जोड़ व कमर दर्द) और Crack Cream (फटी एड़ियां)।
 
-💰 **विशेष ऑफर:** सभी Herbs & More उत्पादों पर फ्लैट 25% लाइफटाइम डिस्काउंट और 5+1 फ्री ऑफर उपलब्ध है!`;
+💰 **विशेष ऑफर:** सभी Herbs & More उत्पादों पर **आधिकारिक उपभोक्ता लाभ व विशेष बचत** उपलब्ध है!`;
 
       return renderClinicalHealthCard('हर्ब्स एंड मोर (Herbs & More) संपूर्ण उत्पाद सूची व विशेष उपभोक्ता बचत', resp, [
         { label: "✨ सौंदर्य व पर्सनल केयर केंद्र", url: "/categories/beauty.html" },
@@ -8574,7 +8578,7 @@ ${drugDetails}
             <i class="fa-brands fa-whatsapp" style="font-size:1.2rem;"></i>
             <span>दादा अवनीश जी से WhatsApp पर बिजनेस समझें (7974422572) →</span>
           </a>
-          <button type="button" class="sakhi-followup-chip" onclick="window.askSakhiQuick('नेट्सर्फ 25% डिस्काउंट व जॉइनिंग कैसे होती है')">
+          <button type="button" class="sakhi-followup-chip" onclick="window.askSakhiQuick('नेट्सर्फ विशेष उपभोक्ता बचत व जॉइनिंग कैसे होती है')">
             💼 नेट्सर्फ जॉइनिंग प्रक्रिया व विशेष उपभोक्ता बचत समझें
           </button>
         </div>
@@ -8654,7 +8658,7 @@ ${drugDetails}
 
     if (cleanQ.includes('बिज़नेस') || cleanQ.includes('business') || cleanQ.includes('8.19') || cleanQ.includes('कमाई') || cleanQ.includes('प्लान') || cleanQ.includes('कैपिंग')) {
       catTitle = '📺 आरोग्यम ट्यूब: नेट्सर्फ ₹8.19L बिज़नेस व कैपिंग वीडियो';
-      catDesc = 'नेट्सर्फ डायरेक्ट सेलिंग, ₹8,19,250 पाक्षिक (15-दिन) कैपिंग, 25% रिटेल डिस्काउंट और टॉप अर्नर्स की सफलता के वीडियो देखने के लिए नीचे दिए गए लिंक पर क्लिक करें।';
+      catDesc = 'नेट्सर्फ डायरेक्ट सेलिंग, ₹8,19,250 पाक्षिक (15-दिन) कैपिंग, आधिकारिक उपभोक्ता लाभ व विशेष बचत और टॉप अर्नर्स की सफलता के वीडियो देखने के लिए नीचे दिए गए लिंक पर क्लिक करें।';
       activeFilter = 'business';
     } else if (cleanQ.includes('कृषि') || cleanQ.includes('खेती') || cleanQ.includes('फसल') || cleanQ.includes('गेहूं') || cleanQ.includes('चना') || cleanQ.includes('सरसों') || cleanQ.includes('धान') || cleanQ.includes('स्प्रे')) {
       catTitle = '🌾 आरोग्यम ट्यूब: कृषि व फसल डॉक्टर वीडियो';
@@ -8867,9 +8871,10 @@ ${drugDetails}
 
   // 15.9 LIVE WEATHER INTEGRATION & SPRAY GUIDELINES (मौसम की सटीक जानकारी)
   function handleWeatherAndLiveSpray(cleanQ, rawQ) {
-    const isWeatherQ = cleanQ.includes('weather') || cleanQ.includes('मौसम') || cleanQ.includes('mousam') || cleanQ.includes('mausam') || cleanQ.includes('barish') || cleanQ.includes('बारिश') || cleanQ.includes('स्प्रे कब करें') || cleanQ.includes('छिड़काव का सही समय') || cleanQ.includes('aaj ka mausam') ||
+    const hasPestOrDisease = /(?:कुकड़ा|वायरस|मरोड़|इल्ली|सुंडी|माहू|चेपा|फफूंद|रतुआ|झुलसा|उकठा|कीट)/.test(cleanQ);
+    const isWeatherQ = !hasPestOrDisease && (cleanQ.includes('weather') || cleanQ.includes('मौसम') || cleanQ.includes('mousam') || cleanQ.includes('mausam') || cleanQ.includes('barish') || cleanQ.includes('बारिश') || cleanQ.includes('स्प्रे कब करें') || cleanQ.includes('छिड़काव का सही समय') || cleanQ.includes('aaj ka mausam') ||
       cleanQ.includes('chhidkav') || cleanQ.includes('chhidkaw') || cleanQ.includes('छिड़काव') || cleanQ.includes('छिड़क') ||
-      ((cleanQ.includes('spray') || cleanQ.includes('स्प्रे') || cleanQ.includes('dawa') || cleanQ.includes('दवा')) && (cleanQ.includes('aaj') || cleanQ.includes('आज') || cleanQ.includes('karu') || cleanQ.includes('करूं') || cleanQ.includes('kare') || cleanQ.includes('करें') || cleanQ.includes('kab') || cleanQ.includes('कब') || cleanQ.includes('time') || cleanQ.includes('samay') || cleanQ.includes('समय') || cleanQ.includes('karna chahiye')));
+      ((cleanQ.includes('spray') || cleanQ.includes('स्प्रे') || cleanQ.includes('dawa') || cleanQ.includes('दवा')) && (cleanQ.includes('aaj') || cleanQ.includes('आज') || cleanQ.includes('karu') || cleanQ.includes('करूं') || cleanQ.includes('kare') || cleanQ.includes('करें') || cleanQ.includes('kab') || cleanQ.includes('कब') || cleanQ.includes('time') || cleanQ.includes('samay') || cleanQ.includes('समय') || cleanQ.includes('karna chahiye'))));
     if (!isWeatherQ) return false;
 
     const weatherState = window.AIM_CURRENT_WEATHER_STATE || {
@@ -10232,7 +10237,10 @@ ${drugDetails}
       'offer', 'ऑफर', 'gift', 'गिफ्ट', 'discount', 'छूट', 'e-tailer', 'etailer', 'ई-टेलर', 'bc', 'ca', 'cs',
       'saksham', 'सक्षम', 'asmita', 'अस्मिता', 'hall of fame', 'हॉल ऑफ फेम', 'medal', 'मेडल',
       'khad', 'खाद', 'ilaj', 'इलाज', 'upay', 'उपाय', 'rog', 'रोग', 'kit', 'कीट', 'illi', 'इल्ली', 'fungus', 'फंगस',
-      'dudh', 'दूध', 'fat', 'फैट', 'gathia', 'गठिया', 'jhaiyan', 'झाइयां', 'shampoo', 'शैम्पू', 'cream', 'क्रीम'
+      'dudh', 'दूध', 'fat', 'फैट', 'gathia', 'गठिया', 'jhaiyan', 'झाइयां', 'shampoo', 'शैम्पू', 'cream', 'क्रीम',
+      'लोगों', 'लोगो', 'logo', 'logon', 'किस', 'किसी', 'किसे', 'kis', 'kisi', 'kise', 'मैं', 'main', 'mai',
+      'तरबूज', 'tarbuj', 'लोटनल', 'lowtunnel', 'नर्सरी', 'nursery', 'खुले', 'khule', 'पौधे', 'paudhe', 'लगाऊं', 'lagau',
+      'जैविक', 'jaivik', 'समझाऊं', 'samjhau', 'बगैर', 'bagair', 'प्रॉम्प्ट', 'prompt', 'मित्रों', 'ग्राहक', 'टीम', 'team'
     ]);
 
     const prefixStrip = /^(?:mujhe|humko|mera|mere|meri|apne|dost|mitra|bhai|kisan|sathi|farmer)\s+/i;
@@ -10685,7 +10693,7 @@ ${diseaseDetails}
 
 🌾 **फसल का स्वभाव व चक्र:**
 • ${matchedCrop.intro}
-• **ऋतु व मौसम:** ${matchedCrop.season}
+• **ऋतु व मौसम:** ${matchedCrop.season || 'संपूर्ण वर्ष / क्षेत्र व मौसमानुसार'}
 • **बुवाई का सर्वोत्तम समय:** ${matchedCrop.sowingTime}
 • **उपयुक्त मिट्टी:** ${matchedCrop.soil}
 • **औसत पैदावार क्षमता:** **${matchedCrop.avgYield}**
@@ -11706,7 +11714,7 @@ ${matchedCrop.yieldHacks.map(h => `• ${h}`).join('\n')}
 
 NetSurf World App से सीधे खरीदारी करने पर ग्राहकों को 4 महा-लाभ मिलते हैं:
 
-1️⃣ **25% फ्लैट लाइफटाइम छूट:** पहले ही दिन से हर उत्पाद पर 25% की सीधी छूट मिलती है।
+1️⃣ **आधिकारिक उपभोक्ता लाभ व विशेष बचत:** NetSurf World App से अधिकृत उपभोक्ता बनने पर उत्पादों पर विशेष उपभोक्ता बचत प्राप्त होती है।
 2️⃣ **₹100 का वेलकम प्रॉडक्ट वाउचर:** जॉइनिंग पर ₹100 का वाउचर मिलता है, जिसका उपयोग ऑनलाइन ऑर्डर में अधिकतम 10% तक किया जा सकता है (स्टॉक पॉइंट पर लागू नहीं)।
 3️⃣ **₹4,000+ पर मुफ़्त होम डिलीवरी:** पूरे भारत में घर तक डिलीवरी बिल्कुल फ्री।
 4️⃣ **पाँच महीने की खरीदारी और छठे महीने का Free Product Benefit:**
@@ -11744,7 +11752,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
 💡 **ई-टेलर के मुख्य नियम:**
 • **₹0 जॉइनिंग:** रजिस्ट्रेशन का कोई शुल्क नहीं।
 • **₹0 सेल्फ़-परचेज़ बाध्यता:** कमीशन पाने के लिए हर महीने खुद सामान खरीदना अनिवार्य नहीं है।
-• **25% कंज्यूमर छूट:** आपके जुड़े Consumers को विशेष उपभोक्ता बचत और 5 महीने खरीदारी पर 6ठे महीने का फ्री बेनिफिट मिलता है।
+• **उपभोक्ता लाभ:** आपके जुड़े Consumers को **आधिकारिक उपभोक्ता लाभ व विशेष बचत** और 5 महीने खरीदारी पर 6ठे महीने का फ्री बेनिफिट मिलता है।
 • **साप्ताहिक क्लोजिंग:** शनिवार से शुक्रवार चक्र, सोमवार शाम बैंक ट्रांसफर।
 
 📊 **साप्ताहिक रिटेल कमीशन स्लैब:**
@@ -12584,7 +12592,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
           </div>
           ${costFooter}
           <div style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.15);font-size:0.78rem;color:#f59e0b;">
-            💡 <strong>विशेष सूचना:</strong> आरोग्यम अधिकृत उपभोक्ता बनने पर इस किट पर <strong>25% विशेष छूट व 5+1 फ्री ऑफर</strong> उपलब्ध होता है। पात्रता व कूरियर हेतु सीधे बात करें।
+            💡 <strong>विशेष सूचना:</strong> आरोग्यम अधिकृत उपभोक्ता बनने पर इस किट पर <strong>आधिकारिक उपभोक्ता लाभ व विशेष बचत</strong> व 5+1 बेनिफिट उपलब्ध होता है। पात्रता व कूरियर हेतु सीधे बात करें।
           </div>
         </div>
       </div>
@@ -12593,7 +12601,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     // Strict Rule: Offer is unlocked by talking/consulting, not auto-applied click
     const buttons = [
       { text: `📲 WhatsApp पर ${escapeHtml(nameStr)} को डोज़ चार्ट भेजें`, url: waUrl, isExternal: true, style: 'background:#16a34a;color:#fff;border-color:#16a34a;font-weight:800;' },
-      { text: '🎁 25% विशेष छूट व 5+1 ऑफर हेतु बात करें', query: 'नेटसर्फ विशेष उपभोक्ता बचत और 5+1 ऑफर की शर्तें क्या हैं?' },
+      { text: '🎁 विशेष उपभोक्ता बचत व 5+1 ऑफर हेतु बात करें', query: 'नेटसर्फ विशेष उपभोक्ता बचत और 5+1 ऑफर की शर्तें क्या हैं?' },
       { text: '🤝 दादा अवनीश जी से सीधे परामर्श', query: 'दादा अवनीश जी से सीधे संपर्क' }
     ];
 
@@ -13477,8 +13485,8 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     // MIX 1: AGRI + NETSURF (e.g. "धान/गेहूं में पैदावार और नेट्सर्फ प्लान/विशेष उपभोक्ता बचत")
     if (hasAgriKw && hasNetsurfKw) {
       sakhiConversationState.lastActiveDomain = 'agri';
-      const resp = `🌿 **फसल पैदावार एवं नेट्सर्फ विशेष उपभोक्ता बचत/प्लान का समन्वित समाधान:**\n\n🌾 **1. फसल पैदावार फॉर्मूला (Biofit Range):**\n• **कल्ले व बढ़वार:** स्टिमरिच (Stimrich 25ml) + Bio-99 (5ml) प्रति 15L पंप का छिड़काव करें। इससे पौधों में कल्ले और हरी पत्तियां तेजी से बढ़ती हैं।\n• **मिट्टी व जड़ विकास:** पहली सिंचाई पर Biofit Sheth (1L/एकड़) पानी के साथ चलाएं।\n\n💼 **2. नेट्सर्फ विशेष उपभोक्ता बचत व बिजनेस प्लान:**\n• **विशेष उपभोक्ता बचत:** पहले ही ऑर्डर से आपको सभी बायोफिट व नेचुरामोर उत्पादों पर 25% रिटेल छूट मिलती है।\n• **5+1 फ्री ऑफर:** 5 बोतल खरीदने पर 1 बोतल बिल्कुल FREE!\n• **15-दिवसीय वीकली कैपिंग:** बाइनरी मैचिंग व जनरेशन से प्रत्येक 15 दिन में अधिकतम ₹8,19,250 तक की आय अर्जित की जा सकती है।`;
-      renderCrispSpecialBox('🌾 फसल पैदावार व नेट्सर्फ 25% प्लान', resp, [
+      const resp = `🌿 **फसल पैदावार एवं नेट्सर्फ विशेष उपभोक्ता बचत/प्लान का समन्वित समाधान:**\n\n🌾 **1. फसल पैदावार फॉर्मूला (Biofit Range):**\n• **कल्ले, ग्रोथ व पीलापन दूर करने हेतु:** स्टिमरिच (Stimrich 30ml) + Bio-99 (5ml) प्रति 15L पंप का छिड़काव करें।\n• **पैदावार व जड़ विकास:** सिंचाई पर Biofit SHET (1L/एकड़) पानी के साथ चलाएं।\n\n💼 **2. नेट्सर्फ विशेष उपभोक्ता बचत व बिजनेस प्लान:**\n• **विशेष उपभोक्ता बचत:** अधिकृत उपभोक्ता बनने पर सभी बायोफिट व नेचुरामोर उत्पादों पर **आधिकारिक उपभोक्ता लाभ व विशेष बचत** मिलती है।\n• **5+1 लाभ व 15-दिवसीय कैपिंग:** बाइनरी मैचिंग व जनरेशन से प्रत्येक 15 दिन में अधिकतम ₹8,19,250 तक की आय अर्जित की जा सकती है।`;
+      renderCrispSpecialBox('🌾 फसल पैदावार व नेट्सर्फ विशेष उपभोक्ता बचत प्लान', resp, [
         { text: '🌱 बायोफिट कृषि स्प्रे कैलेंडर', query: 'बायोफिट प्रोडक्ट की सही खुराक' },
         { text: '💼 नेट्सर्फ ₹8.19L कैपिंग प्लान', query: 'नेट्सर्फ बिज़नेस प्लान और 15-दिन ₹8.19L कैपिंग' }
       ], 'agri', 'agri_netsurf_mix');
@@ -13718,7 +13726,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     if (q.includes('netsurf sach') || q.includes('कंपनी सच') || q.includes('नेटसर्फ सच') || q.includes('dhokha') || q.includes('धोखा') || q.includes('real or fake') || q.includes('asli hai ya nakli')) {
       const resp = `🇮🇳 **नेटसर्फ कम्युनिकेशंस (Netsurf Communications) — 26 वर्षों का अटूट विश्वास:**\n\n🏢 **कंपनी का प्रामाणिक इतिहास:**\n• स्थापना: **वर्ष 2000 (पुणे, महाराष्ट्र)** — भारत की सबसे पुरानी व प्रतिष्ठित डायरेक्ट सेलिंग कंपनियों में शीर्ष स्थान।\n• **स्वयं की DSIR-प्रमाणित R&D लैब्स** और हिमाचल व महाराष्ट्र में 100% आधुनिक उत्पादन इकाइयाँ।\n• 30 लाख से अधिक संतुष्ट किसान भाई और 25 लाख से अधिक स्वस्थ परिवार।\n\n🛡️ **सरकारी मान्यता:**\n• भारत सरकार के उपभोक्ता मामले मंत्रालय (Ministry of Consumer Affairs) की डायरेक्ट सेलिंग गाइडलाइन्स 2021 के तहत 100% पंजीकृत।\n• सभी उत्पाद FSSAI, जैविक कृषि (NPOP) व ISO प्रमाणित हैं।\n\n💡 **हमारा वचन:** कोई प्रलोभन नहीं, कोई मनी-सर्कुलेशन नहीं — केवल 100% असली परिणाम देने वाले उत्पाद और पारदर्शी रिटेल छूट।`;
       renderCrispSpecialBox('🇮🇳 नेटसर्फ की 26 वर्षों की प्रामाणिकता व सच्चाई', resp, [
-        { text: '💼 25% रिटेल छूट व ई-टेलर प्लान', query: 'नेटसर्फ कंज्यूमर प्लान और 5+1 फ्री ऑफर क्या है' },
+        { text: '💼 विशेष उपभोक्ता बचत व ई-टेलर प्लान', query: 'नेटसर्फ कंज्यूमर प्लान और 5+1 फ्री ऑफर क्या है' },
         { text: '🌾 बायोफिट के असली परिणाम व स्प्रे चार्ट', query: 'गेहूं, सरसों और चना का संपूर्ण स्प्रे शेड्यूल दिखाइए' }
       ], 'netsurf', 'netsurf_reality_card');
       return true;
@@ -16556,6 +16564,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       'hai', 'hain', 'ho', 'hoga', 'hogi', 'rahega', 'rahegi', 'tha', 'thi', 'hoon', 'hu',
       'batao', 'bataiye', 'bataye', 'bata', 'do', 'dikhao', 'dikhaye', 'dekhna', 'janna',
       'aaj', 'kal', 'parso', 'dino', 'din', 'hafte', 'saptah',
+      'जिला', 'जिले', 'जिलें', 'जानकारी', 'अगले', 'jila', 'jile', 'district', 'jankari', 'agle', 'next',
       'live', 'report', 'purvanuman'
     ]);
 
@@ -16605,7 +16614,13 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       'jaipur': { name: 'जयपुर (Jaipur)', lat: 26.9124, lon: 75.7873 },
       'जयपुर': { name: 'जयपुर', lat: 26.9124, lon: 75.7873 },
       'delhi': { name: 'दिल्ली (Delhi)', lat: 28.6139, lon: 77.2090 },
-      'दिल्ली': { name: 'दिल्ली', lat: 28.6139, lon: 77.2090 }
+      'दिल्ली': { name: 'दिल्ली', lat: 28.6139, lon: 77.2090 },
+      'sagar': { name: 'सागर (मध्य प्रदेश)', lat: 23.8388, lon: 78.7378 },
+      'सागर': { name: 'सागर (मध्य प्रदेश)', lat: 23.8388, lon: 78.7378 },
+      'ujjain': { name: 'उज्जैन (मध्य प्रदेश)', lat: 23.1765, lon: 75.7885 },
+      'उज्जैन': { name: 'उज्जैन (मध्य प्रदेश)', lat: 23.1765, lon: 75.7885 },
+      'gwalior': { name: 'ग्वालियर (मध्य प्रदेश)', lat: 26.2183, lon: 78.1828 },
+      'ग्वालियर': { name: 'ग्वालियर (मध्य प्रदेश)', lat: 26.2183, lon: 78.1828 }
     };
 
     // 4. Resolve Coordinates via Live Geocoding APIs (Nominatim OpenStreetMap & Open-Meteo)
@@ -16957,7 +16972,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
         img: '/images/sakhi/netsurf-sakhi.webp',
         desc: 'नेट्सर्फ डायरेक्ट सेलिंग 26 वर्षीय बिज़नेस प्लेटफॉर्म में आपका स्वागत है! 🏆 ₹0 निवेश से आत्मनिर्भर आय बनाने हेतु आप ये जान सकते हैं:',
         points: [
-          '💰 सभी बायोफिट, नेचुरामोर उत्पादों पर फ्लैट 25% रिटेल छूट पाने की विधि',
+          '💰 सभी बायोफिट, नेचुरामोर व हर्ब्स उत्पादों पर आधिकारिक उपभोक्ता लाभ व विशेष बचत पाने की विधि',
           '🏆 15-दिवसीय पाक्षिक ₹8,19,250 बाइनरी मैचिंग कैपिंग का सटीक गणित',
           '📈 90-डे पाथफाइंडर कार्ययोजना (DMO) व रॉकस्टार लेवल्स',
           '🏢 मात्र ₹25,500 में अपने गांव/घर पर ई-स्टॉक पॉइंट (e-Stock) की शुरुआत'
@@ -17765,7 +17780,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       renderCrispSpecialBox(title, finalBody, [
         { text: '🐄 बायोफिट सीएफसी प्लस डिटेल', query: 'बायोफिट सीएफसी प्लस क्या है और इसके फायदे?' },
         { text: '💧 पानी की जांच व pH', query: 'पानी का pH और TDS कैसे चेक करें?' },
-        { text: '💼 नेट्सर्फ विशेष उपभोक्ता बचत पर सीएफसी लें', query: 'सीएफसी प्लस 25% डिस्काउंट पर कैसे लें' }
+        { text: '💼 नेट्सर्फ विशेष उपभोक्ता बचत पर सीएफसी लें', query: 'बायोफिट पेट-वेट (सीएफसी प्लस) की कीमत व उपभोक्ता लाभ बताओ' }
       ], 'pashu', 'fisheries_aquaculture_cfc_plus');
       return true;
     }
@@ -18367,7 +18382,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
 
     sakhiConversationState.lastActiveDomain = 'omni';
     let title = '🛍️ आरोग्यम इंडिया एवं नेट्सर्फ संपूर्ण उत्पाद कैटलॉग (Official Store)';
-    let baseBody = `नमस्ते! 🙏 हमारे सभी 100% प्रामाणिक उत्पाद आधिकारिक 25% विशेष छूट मूल्य और वैज्ञानिक उपयोग विधि के साथ सीधे आरोग्यम स्टोर में उपलब्ध हैं:\n\n🌾 **1. बायोफिट कृषि समाधान (Biofit Agri - विशेष उपभोक्ता बचत):**\n• स्टिमरिच (फुटाव), शेत (जीवाणु खाद), बायो-99 (सिलिकॉन स्टिकर), बायो-NPK, रैप-अप (फफूंद शील्ड)\n\n🥛 **2. नेचुरामोर संपूर्ण स्वास्थ्य (Naturamore Health - विशेष उपभोक्ता बचत):**\n• एक्टिव प्लस, वूमन, जॉइंट केयर (जोड़ों का दर्द), ईज़ी डिटॉक्स, न्यूट्रिलिवर\n\n🐄 **3. पशुपालन उत्पाद (CFC Plus):**\n• सीएफसी प्लस (दूध उत्पादन व 7-8 फैट वृद्धि)\n\n🪥 **4. व्यक्तिगत देखभाल (Herbs & More Personal Care):**\n• हर्बल डेंटल पेस्ट (फ्लोराइड-मुक्त), नीम-हल्दी फेस वॉश, हर्बल शैम्पू\n\n👉 **नीचे दिए गए बटन पर क्लिक करके संपूर्ण कैटलॉग व कीमतें देखें:**\n<div style="margin-top:14px;margin-bottom:8px;">\n  <a href="/store.html" style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);color:#ffffff;padding:12px 24px;border-radius:14px;font-weight:900;text-decoration:none;box-shadow:0 4px 16px rgba(22,163,74,0.4);font-size:0.95rem;">\n    <span>🛍️ संपूर्ण उत्पाद कैटलॉग खोलें (Store)</span>\n    <i class="fa-solid fa-arrow-right"></i>\n  </a>\n</div>`;
+    let baseBody = `नमस्ते! 🙏 हमारे सभी 100% प्रामाणिक उत्पाद **आधिकारिक उपभोक्ता लाभ व विशेष बचत** और वैज्ञानिक उपयोग विधि के साथ सीधे आरोग्यम स्टोर में उपलब्ध हैं:\n\n🌾 **1. बायोफिट कृषि समाधान (Biofit Agri - विशेष उपभोक्ता बचत):**\n• स्टिमरिच (फुटाव), प्रो स्टिमरिच (फूल-फल), शेत (जीवाणु खाद), बायो-99 (सिलिकॉन स्टिकर), बायो-NPK (N, P, K), मिक्स रूट्स (ह्यूमिक), एंटीवायरल (कुकड़ा वायरस), बायो लार्विसाइड (इल्ली) और रैप-अप (फफूंद — केवल Bio-99 के साथ)\n\n🥛 **2. नेचुरामोर संपूर्ण स्वास्थ्य (Naturamore Health - विशेष उपभोक्ता बचत):**\n• एक्टिव, ओरिजिनल, वूमन, किड्स, लाइफ स्टाइल प्लस (शुगर), जॉइंट केयर व मस्कुलर पेन रिलीफ जेल (जोड़ों का दर्द), मेन्स वेलनेस, ईज़ी डिटॉक्स, न्यूट्रिलिवर\n\n🐄 **3. पशुपालन व एक्वा (Pet-Vet & Aqua):**\n• पेट-वेट / सीएफसी प्लस (दूध व फैट वृद्धि), पेट-वेट ब्रीड, एक्वा क्लियर/कल्चर\n\n🪥 **4. व्यक्तिगत व स्किन केयर (Herbs & More & Clean & More - 62 उत्पाद):**\n• एंटी-पॉल्यूशन फेसवॉश, एंटी-एक्ने जेल, स्पॉट इरेज़र क्रीम, एलो टर्मरिक, विटामिन थेरेपी फेशियल किट, हर्बल डेंटल पेस्ट, शैम्पू व होम केयर\n\n👉 **नीचे दिए गए बटन पर क्लिक करके संपूर्ण 62 उत्पादों का कैटलॉग व कीमतें देखें:**\n<div style="margin-top:14px;margin-bottom:8px;">\n  <a href="/store.html" style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);color:#ffffff;padding:12px 24px;border-radius:14px;font-weight:900;text-decoration:none;box-shadow:0 4px 16px rgba(22,163,74,0.4);font-size:0.95rem;">\n    <span>🛍️ संपूर्ण उत्पाद कैटलॉग खोलें (Store)</span>\n    <i class="fa-solid fa-arrow-right"></i>\n  </a>\n</div>`;
 
     const finalBody = formatAnswerAccordingToDirectives(title, baseBody, directives, cleanQ, 'omni');
     renderCrispSpecialBox(title, finalBody, [
@@ -18738,6 +18753,13 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       return;
     }
 
+    // 0.000 SAKHI SMART UPGRADE v3 (62 Products, 18 Books/3 Bundles, Biofit Mix Rules, Smart Estimate, MyTeam/Bahikhata/Library/Security & Mixed Multi Queries)
+    if (window.SakhiSmartUpgradeV3 && typeof window.SakhiSmartUpgradeV3.handleQuery === 'function') {
+      if (window.SakhiSmartUpgradeV3.handleQuery(cleanQ, rawQ, directives)) {
+        return;
+      }
+    }
+
     // 0.00001 MULTI-PRODUCT SPRAY CHART & TANK MIX ROUTER
     if (handleMultiProductSprayChartRouter(cleanQ, rawQ, directives)) {
       return;
@@ -18910,11 +18932,11 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
           'बुवाई से पहले बीज उपचार करना फसल की पहली और सबसे सस्ती जीवन बीमा पॉलिसी है। ₹50 प्रति एकड़ के बीज उपचार से फसल में 30% अधिक फुटाव और उकठा (विल्ट)/जड़ गलन से 100% सुरक्षा मिलती है।\n\n' +
           '🔬 **1. प्रमाणित 3-स्तरीय जैविक बीज उपचार फॉर्मूला:**\n' +
           '• **स्टेप 1 (तेज अंकुरण व फुटाव):** बायोफिट स्टीमरिच (Stimrich) — 5 से 10 मिलीलीटर प्रति किलो बीज।\n' +
-          '• **स्टेप 2 (फफूंद व जड़ गलन सुरक्षा):** बायोफिट रैप-अप (Wrapup) — 5 मिलीलीटर प्रति किलो बीज (या रासायनिक में बाविस्टिन/कार्बेन्डाजिम 2g प्रति किलो बीज)।\n' +
+          '• **स्टेप 2 (जड़ गलन/फफूंद सुरक्षा — अलग से करें):** यदि खेत में उकठा या जड़ गलन का इतिहास रहा हो, तो बायोफिट रैप-अप (Wrap-Up) का प्रयोग **केवल Bio-99 के साथ** अलग से करें (Stimrich या अन्य जैविक उत्पादों के साथ न मिलाएं) या रासायनिक कार्बेन्डाजिम 2g/किग्रा का अलग शोधन करें।\n' +
           '• **स्टेप 3 (दीमक व जमीन के कीड़े):** क्लोरपायरीफॉस 20% EC (2ml प्रति किलो बीज) दीमक प्रभावित खेतों में।\n\n' +
           '🥣 **2. उपचार करने की सही विधि:**\n' +
           '1. बीजों को तिरपाल या पक्के फर्श पर फैलाएं।\n' +
-          '2. स्टीमरिच और रैप-अप को थोड़े से पानी (लगभग 50-100ml प्रति 10kg बीज) में घोलें।\n' +
+          '2. स्टीमरिच को थोड़े से पानी (लगभग 50-100ml प्रति 10kg बीज) में घोलकर हल्के हाथों से लेप करें।\n' +
           '3. बीजों पर घोल छिड़ककर हल्के हाथों से लेप करें ताकि बीज का छिलका न टूटे।\n' +
           '4. उपचारित बीजों को **30 मिनट छाया में सुखाएं** (धूप में बिल्कुल न सुखाएं) और उसी दिन बुवाई करें।\n\n' +
           '🌟 **3. सबसे बड़ा लाभ:** 95%+ तेज अंकुरण, एकसमान पौधे और शुरुआती 30 दिनों तक उकठा व पीलापन से पूरी सुरक्षा!';
@@ -18951,25 +18973,29 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
         return true;
       }
 
-      // F. PRODUCT PRICING, MRP & DISCOUNT (शेत, स्टीमरिच, बायो-99 आदि की सही कीमत व छूट)
-      if (comb.includes('कीमत') || comb.includes('रेट') || comb.includes('price') || comb.includes('mrp') || comb.includes('discount') || comb.includes('डिस्काउंट') || comb.includes('kitne ka hai') || comb.includes('कितने का है')) {
-        const title = '🏷️ आरोग्यम नेट्सर्फ बायोफिट व नेचुरामोर प्रमाणित मूल्य सूची (MRP व डिस्काउंट रेट)';
-        const baseBody = '🏷️ **नेट्सर्फ बायोफिट व नेचुरामोर उत्पादों की अधिकृत रेट लिस्ट व डिस्काउंट:**\n\n' +
-          'आरोग्यम इंडिया पर सभी किसानों व डिस्ट्रीब्यूटरों को 100% ओरिजिनल सीलबंद उत्पाद 25% से 40% तक की भारी छूट पर उपलब्ध कराए जाते हैं:\n\n' +
-          '🌱 **1. कृषि बायोफिट उत्पाद (Biofit Agricultural Products):**\n' +
-          '• **बायोफिट शेत (SHET 1 Litre):** MRP ₹1,695 ➔ **छूट पर ₹1,271** (बचत ₹424)\n' +
-          '• **बायोफिट स्टीमरिच (Stimrich 1 Litre):** MRP ₹1,695 ➔ **छूट पर ₹1,271** (बचत ₹424) | 250ml: MRP ₹475 (छूट पर ₹356)\n' +
-          '• **बायोफिट बायो-99 (Bio-99 1 Litre):** MRP ₹2,325 ➔ **छूट पर ₹1,744** | 300ml: MRP ₹825 (छूट पर ₹619)\n' +
-          '• **बायोफिट रैप-अप (Wrapup 1 Litre):** MRP ₹1,695 ➔ **छूट पर ₹1,271**\n' +
-          '• **बायो-NPK कॉम्बो (Bio-NPK 1L×3 Set):** MRP ₹1,695 ➔ **छूट पर ₹1,271**\n\n' +
-          '🐄 **2. पशु आहार व स्वास्थ्य (Livestock Care):**\n' +
-          '• **सीएफसी प्लस (CFC Plus 500g):** MRP ₹700 ➔ **छूट पर ₹525** (दूध व फैट वृद्धि)\n' +
-          '• **नेचुरामोर कैल-डी (Pet/Cattle Cal-D):** MRP ₹450 ➔ **छूट पर ₹338**\n\n' +
-          '🩸 **3. मानव स्वास्थ्य (Naturamore Health Care):**\n' +
-          '• **नेचुरामोर लाइफ स्टाइल प्लस (60 कैप्सूल):** MRP ₹800 ➔ **छूट पर ₹600** (डायबिटीज शुगर)\n' +
-          '• **नेचुरामोर जॉइंट केयर (30 कैप्सूल):** MRP ₹450 ➔ **छूट पर ₹338** (जोड़ों का दर्द)\n' +
-          '• **हर्ब्स एंड मोर हर्बल डेंटल पेस्ट (125g):** MRP ₹140 ➔ **छूट पर ₹105**\n\n' +
-          '📦 **ऑर्डर विधि:** आप सीधे ऐप से ऑर्डर कर सकते हैं या अवनीश दादा (📞 7049294111) से संपर्क करके फ्री होम डिलीवरी प्राप्त कर सकते हैं।';
+      // F. PRODUCT PRICING, MRP & DISCOUNT (शेत, स्टीमरिच, बायो-99 आदि की सही कीमत व उपभोक्ता लाभ — किताबों को न रोके!)
+      const isBookPriceAsk = /(?:ई-बुक|ebook|book|किताब|पुस्तक|बंडल|bundle|कॉम्बो|combo|bk0|sub001)/i.test(comb);
+      if (!isBookPriceAsk && (comb.includes('कीमत') || comb.includes('रेट') || comb.includes('price') || comb.includes('mrp') || comb.includes('discount') || comb.includes('डिस्काउंट') || comb.includes('kitne ka hai') || comb.includes('कितने का है'))) {
+        const title = '🏷️ आरोग्यम नेट्सर्फ बायोफिट व नेचुरामोर प्रमाणित एमआरपी सूची (62 उत्पाद)';
+        const baseBody = '🏷️ **नेट्सर्फ बायोफिट व नेचुरामोर उत्पादों की अधिकृत एमआरपी (MRP) सूची:**\n\n' +
+          'आरोग्यम इंडिया व नेट्सर्फ के सभी 100% ओरिजिनल सीलबंद उत्पादों पर अधिकृत उपभोक्ता बनने पर **आधिकारिक उपभोक्ता लाभ व विशेष बचत** मिलती है:\n\n' +
+          '🌱 **1. कृषि बायोफिट उत्पाद (Biofit Agricultural Range):**\n' +
+          '• **बायोफिट शेत (SHET):** 1L MRP **₹1,200** | 500ml MRP **₹655**\n' +
+          '• **बायोफिट स्टीमरिच (Stimrich):** 1L MRP **₹1,695** | 500ml MRP **₹1,000** | 250ml MRP **₹600**\n' +
+          '• **बायोफिट प्रो स्टिमरिच (Pro Stimrich):** MRP **₹1,450**\n' +
+          '• **बायोफिट बायो-99 (Bio-99):** 500ml MRP **₹1,399** | 100ml MRP **₹299**\n' +
+          '• **बायोफिट रैप-अप (Wrapup — केवल Bio-99 के साथ):** MRP **₹1,350**\n' +
+          '• **बायो लार्विसाइड (इल्ली) / एंटीवायरल (कुकड़ा वायरस):** प्रत्येक MRP **₹890**\n' +
+          '• **बायोफिट NPK (N, P, K सेट):** MRP **₹1,800** (या एकल N/P/K/Zn/VAM ₹600 प्रति बोतल)\n' +
+          '• **मिक्स रूट्स पाउच (Mix Roots - ह्यूमिक):** MRP **₹925**\n\n' +
+          '🐄 **2. पशु आहार व स्वास्थ्य (Pet-Vet):**\n' +
+          '• **पेट-वेट (पूर्व CFC Plus):** 1kg MRP **₹1,275** | 500g MRP **₹699**\n\n' +
+          '🩸 **3. मानव स्वास्थ्य व स्किन केयर (Naturamore & Herbs & More):**\n' +
+          '• **नेचुरामोर लाइफ स्टाइल प्लस (शुगर) / जॉइंट केयर / हार्ट केयर:** प्रत्येक MRP **₹450**\n' +
+          '• **मस्कुलर पेन रिलीफ जेल:** MRP **₹175**\n' +
+          '• **नेचुरामोर ओरिजिनल / एक्टिव (400g):** MRP **₹1,425–₹1,450** | विमेन **₹1,425** | किड्स **₹1,225**\n' +
+          '• **हर्ब्स एंड मोर फेस वॉश:** ₹250 | एंटी-एक्ने जेल ₹120 | स्पॉट इरेज़र ₹150 | फेशियल किट ₹1,400\n\n' +
+          '📦 **ऑर्डर विधि:** आप सीधे ऐप स्टोर से या अधिकृत सलाहकार (**7974422572 / 7049294111**) से संपर्क कर विशेष उपभोक्ता लाभ प्राप्त कर सकते हैं।';
 
         const finalBody = formatAnswerAccordingToDirectives(title, baseBody, directives, cleanQ, 'business');
         renderCrispSpecialBox(title, finalBody, [
@@ -20710,7 +20736,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       cleanQ.includes('पशु') || cleanQ.includes('किड्स') || cleanQ.includes('बच्चे');
 
     if (prevName && isPronounFollowUp && !touchesDifferentTopic && !hasDistinctiveNewSubject) {
-      const resp = `🌸 **${prevName} — उपयोग, खुराक व परामर्श:**\n\n1. **खुराक व सही विधि:**\n• यदि कृषि/बायोफिट उत्पाद है: 30ml प्रति 15 लीटर पंप (स्प्रे) अथवा 1 लीटर प्रति एकड़ (जमीन में शेत)।\n• यदि स्वास्थ्य/नेचुरामोर है: 1 चम्मच गुनगुने पानी/दूध के साथ अथवा 1 कैप्सूल सुबह-शाम भोजन उपरांत।\n\n2. **परिणाम व प्रभाव:**\n• नियमित 7 से 15 दिनों में स्पष्ट सकारात्मक परिणाम व सुधार दिखाई देता है।\n\n3. **कीमत व विशेष छूट:**\n• कंपनी के अधिकृत जीएसटी बिल के साथ **फ्लैट 25% रिटेल छूट** पर उपलब्ध है। 5 माह लगातार खरीद पर 6ठे माह 5+1 फ्री ऑफर!`;
+      const resp = `🌸 **${prevName} — उपयोग, खुराक व परामर्श:**\n\n1. **खुराक व सही विधि:**\n• यदि कृषि/बायोफिट उत्पाद है: स्टीमरिच/लार्विसाइड/एंटीवायरल 30ml + Bio-99 5ml प्रति 15 लीटर पंप (स्प्रे); **रैप-अप केवल Bio-99 के साथ** अलग स्प्रे करें; जमीन में शेत 1L/एकड़ या NPK सेट दें।\n• यदि स्वास्थ्य/नेचुरामोर है: 1 चम्मच गुनगुने पानी/दूध के साथ अथवा 1 कैप्सूल सुबह-शाम भोजन नियम अनुसार।\n\n2. **परिणाम व प्रभाव:**\n• नियमित 7 से 15 दिनों में स्पष्ट सकारात्मक परिणाम व सुधार दिखाई देता है।\n\n3. **कीमत व विशेष लाभ:**\n• कंपनी के अधिकृत जीएसटी बिल के साथ **आधिकारिक उपभोक्ता लाभ व विशेष बचत** उपलब्ध है!`;
 
       renderCrispSpecialBox(`🌸 ${prevName} — विस्तृत जानकारी व खुराक`, resp, [
         { text: `📲 ${prevName} का WhatsApp मैसेज बनाएं`, query: `${prevName} का व्हाट्सएप मैसेज बनाओ` },

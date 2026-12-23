@@ -62,9 +62,9 @@
     rel="stylesheet">
 
   <!-- Universal Nav Drawer CSS & Home Revamp CSS -->
-  <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261123_v703_final">
+  <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261224_v707_sakhi_upgrade">
   <link rel="stylesheet" href="/css/home-revamp.css?v=20261125_v210">
-  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261217_v106_universal_sharp">
+  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261224_v108_unified_btns">
   <script src="/js/team-security-guard.js?v=20261223_v83_persistent_pin_sync"></script>
 
   <style>
@@ -1048,10 +1048,10 @@
   <script src="/js/supabase.js?v=20261203_v301_prelogout_backup"></script>
   <script src="/session.js?v=20261203_v3"></script>
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
-  <script src="/js/universal-nav-drawer.js?v=20261203_v706_drawer_backup"></script>
+  <script src="/js/universal-nav-drawer.js?v=20261224_v707_sakhi_upgrade"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261217_v33"></script>
-  <script src="/js/team-network-engine.js?v=20261217_v38"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261224_v37_lakh_zero_egress"></script>
+  <script src="/js/team-network-engine.js?v=20261224_v42_lakh_zero_egress"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->
@@ -1221,15 +1221,20 @@
       </div>
       <div id="callRemarkRetailRow" style="display:none; margin-bottom:10px; grid-template-columns:1fr 1fr; gap:10px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; padding:8px;">
         <div>
-          <label style="display:block; font-size:0.78rem; font-weight:900; color:#15803d; margin-bottom:4px;">🛍️ Retail टारगेट (G1 में) ₹:</label>
+          <label style="display:block; font-size:0.78rem; font-weight:800; color:#15803d; margin-bottom:4px;">🛍️ Retail टारगेट (G1 में) ₹:</label>
           <input type="number" id="callRemarkRetailTargetAmount" placeholder="₹ 0" min="0" step="100"
-            style="width:100%; padding:7px 9px; border:1.5px solid #16a34a; border-radius:7px; font-weight:900; box-sizing:border-box; outline:none; color:#15803d; font-size:0.92rem;">
+            style="width:100%; padding:7px 9px; border:1.5px solid #16a34a; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#15803d; font-size:0.92rem;">
         </div>
         <div>
-          <label style="display:block; font-size:0.78rem; font-weight:900; color:#047857; margin-bottom:4px;">🏆 Retail अचीव्ड (₹):</label>
+          <label style="display:block; font-size:0.78rem; font-weight:800; color:#047857; margin-bottom:4px;">🏆 Retail अचीव्ड (₹):</label>
           <input type="number" id="callRemarkRetailAchievedAmount" placeholder="₹ 0" min="0" step="100"
-            style="width:100%; padding:7px 9px; border:1.5px solid #059669; border-radius:7px; font-weight:900; box-sizing:border-box; outline:none; color:#047857; font-size:0.92rem;">
+            style="width:100%; padding:7px 9px; border:1.5px solid #059669; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#047857; font-size:0.92rem;">
         </div>
+      </div>
+      <div id="callRemarkPowerRow" style="display:none; margin-bottom:10px; background:#fffbeb; border:1.5px solid #d97706; border-radius:8px; padding:8px;">
+        <label style="display:block; font-size:0.78rem; font-weight:800; color:#92400e; margin-bottom:4px;">⚡ Power राशि / Carry-Forward (₹) — क्लाउड व संदेश में जुड़ेगा:</label>
+        <input type="number" id="callRemarkPowerAmount" placeholder="₹ 0" min="0" step="100"
+          style="width:100%; padding:7px 9px; border:1.5px solid #d97706; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#92400e; background:#ffffff; font-size:0.92rem;">
       </div>
       <div style="margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
         <div>

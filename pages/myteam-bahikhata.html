@@ -77,9 +77,9 @@
     rel="stylesheet">
 
   <!-- Universal Nav Drawer CSS & Home Revamp CSS -->
-  <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261123_v703_final">
+  <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261224_v707_sakhi_upgrade">
   <link rel="stylesheet" href="/css/home-revamp.css?v=20261125_v210">
-  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261217_v106_universal_sharp">
+  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261224_v108_unified_btns">
   <script src="/js/team-security-guard.js?v=20261223_v83_persistent_pin_sync"></script>
 
   <script>
@@ -475,17 +475,25 @@
                 title="बंद करें (Close)">✕</button>
             </div>
           </div>
-          <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.18);">
-            <button type="button" onclick="window.AarogyamETailer.openEditPartyModal()"
-              style="background:#ffffff; border:none; color:#0052cc; padding:5px 11px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;"
-              title="पार्टी एडिट करें">
-              ✏️ एडिट
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.18);">
+            <button type="button"
+              onclick="if(window.AarogyamKbPro && window.AarogyamKbPro.openAddTxModal){window.AarogyamKbPro.openAddTxModal('GAVE',{openBillBuilder:true,defaultProposal:true});}else{window.AarogyamETailer.openAddTxModal('GAVE');}"
+              style="background:#f59e0b; border:none; color:#ffffff; padding:5px 11px; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,0.2);"
+              title="नया उत्पाद प्रस्ताव बनाएँ">
+              📩 प्रस्ताव बनाएँ
             </button>
-            <button type="button" onclick="window.AarogyamETailer.deleteCurrentKbCustomer()"
-              style="background:#fee2e2; border:1px solid #fecaca; color:#b91c1c; padding:5px 11px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;"
-              title="खाता डिलीट करें">
-              🗑️ डिलीट
-            </button>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" onclick="window.AarogyamETailer.openEditPartyModal()"
+                style="background:#ffffff; border:none; color:#0052cc; padding:5px 10px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer; white-space:nowrap;"
+                title="ग्राहक का नाम, गाँव या खाता प्रकार बदलें">
+                ✏️ ग्राहक एडिट
+              </button>
+              <button type="button" onclick="window.AarogyamETailer.deleteCurrentKbCustomer()"
+                style="background:#fee2e2; border:1px solid #fecaca; color:#b91c1c; padding:5px 10px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer; white-space:nowrap;"
+                title="खाता डिलीट करें">
+                🗑️ डिलीट
+              </button>
+            </div>
           </div>
         </div>
 
@@ -527,16 +535,16 @@
           <!-- Entries rendered dynamically via JS -->
         </div>
 
-        <!-- Fixed Bottom Action Bar: [आपने दिए ₹] [आपको मिले ₹] -->
+        <!-- Fixed Bottom Action Bar: [आपने दिया] [आपने लिया] -->
         <div
           style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:12px 14px; background:#ffffff; border-top:1px solid #e2e8f0; flex-shrink:0;">
           <button type="button" onclick="window.AarogyamETailer.openAddTxModal('GAVE')"
             style="background:#be123c; color:#ffffff; border:none; border-radius:8px; padding:12px; font-size:0.95rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 3px 10px rgba(190,18,60,0.3);">
-            <span>🔴</span> <span>आपने दिए ₹</span>
+            <span>🔴</span> <span>आपने दिया</span>
           </button>
           <button type="button" onclick="window.AarogyamETailer.openAddTxModal('GOT')"
             style="background:#15803d; color:#ffffff; border:none; border-radius:8px; padding:12px; font-size:0.95rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 3px 10px rgba(21,128,61,0.3);">
-            <span>🟢</span> <span>आपको मिले ₹</span>
+            <span>🟢</span> <span>आपने लिया</span>
           </button>
         </div>
 
@@ -1421,11 +1429,11 @@
   <script src="/js/supabase.js?v=20261203_v301_prelogout_backup"></script>
   <script src="/session.js?v=20261203_v3"></script>
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
-  <script src="/js/universal-nav-drawer.js?v=20261203_v706_drawer_backup"></script>
+  <script src="/js/universal-nav-drawer.js?v=20261224_v707_sakhi_upgrade"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261217_v33"></script>
-  <script src="/js/khatabook-pro-engine.js?v=20261215_v7"></script>
-  <script src="/js/team-network-engine.js?v=20261217_v38"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261224_v37_lakh_zero_egress"></script>
+  <script src="/js/khatabook-pro-engine.js?v=20261224_v9_unified_btns"></script>
+  <script src="/js/team-network-engine.js?v=20261224_v42_lakh_zero_egress"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->
@@ -1595,15 +1603,20 @@
       </div>
       <div id="callRemarkRetailRow" style="display:none; margin-bottom:10px; grid-template-columns:1fr 1fr; gap:10px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; padding:8px;">
         <div>
-          <label style="display:block; font-size:0.78rem; font-weight:900; color:#15803d; margin-bottom:4px;">🛍️ Retail टारगेट (G1 में) ₹:</label>
+          <label style="display:block; font-size:0.78rem; font-weight:800; color:#15803d; margin-bottom:4px;">🛍️ Retail टारगेट (G1 में) ₹:</label>
           <input type="number" id="callRemarkRetailTargetAmount" placeholder="₹ 0" min="0" step="100"
-            style="width:100%; padding:7px 9px; border:1.5px solid #16a34a; border-radius:7px; font-weight:900; box-sizing:border-box; outline:none; color:#15803d; font-size:0.92rem;">
+            style="width:100%; padding:7px 9px; border:1.5px solid #16a34a; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#15803d; font-size:0.92rem;">
         </div>
         <div>
-          <label style="display:block; font-size:0.78rem; font-weight:900; color:#047857; margin-bottom:4px;">🏆 Retail अचीव्ड (₹):</label>
+          <label style="display:block; font-size:0.78rem; font-weight:800; color:#047857; margin-bottom:4px;">🏆 Retail अचीव्ड (₹):</label>
           <input type="number" id="callRemarkRetailAchievedAmount" placeholder="₹ 0" min="0" step="100"
-            style="width:100%; padding:7px 9px; border:1.5px solid #059669; border-radius:7px; font-weight:900; box-sizing:border-box; outline:none; color:#047857; font-size:0.92rem;">
+            style="width:100%; padding:7px 9px; border:1.5px solid #059669; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#047857; font-size:0.92rem;">
         </div>
+      </div>
+      <div id="callRemarkPowerRow" style="display:none; margin-bottom:10px; background:#fffbeb; border:1.5px solid #d97706; border-radius:8px; padding:8px;">
+        <label style="display:block; font-size:0.78rem; font-weight:800; color:#92400e; margin-bottom:4px;">⚡ Power राशि / Carry-Forward (₹) — क्लाउड व संदेश में जुड़ेगा:</label>
+        <input type="number" id="callRemarkPowerAmount" placeholder="₹ 0" min="0" step="100"
+          style="width:100%; padding:7px 9px; border:1.5px solid #d97706; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#92400e; background:#ffffff; font-size:0.92rem;">
       </div>
       <div style="margin-bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
         <div>

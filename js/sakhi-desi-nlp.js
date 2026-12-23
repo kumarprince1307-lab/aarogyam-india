@@ -94,14 +94,22 @@
     'jhadna': 'hairfall', 'jhadte': 'hairfall', 'झड़ना': 'hairfall', 'गिरना': 'hairfall',
     'chehra': 'skin', 'face': 'skin', 'muhase': 'acne', 'pimples': 'acne', 'कील': 'acne', 'मुंहासे': 'acne', 'झाइयां': 'pigmentation', 'jhaiya': 'pigmentation',
 
-    // Netsurf Business & Plan (Require explicit Netsurf / Capping / Earning context — never hijack crop 'प्लान')
+    // Netsurf Business & Plan (Require explicit Netsurf Business / Capping / Earning context — never hijack product/disease asks!)
     'capping': 'netsurf_plan', 'कैपिंग': 'netsurf_plan', '819250': 'netsurf_plan', '819000': 'netsurf_plan', '8.19': 'netsurf_plan',
-    'netsurf': 'netsurf_plan', 'नेट्सर्फ': 'netsurf_plan', 'नेटसर्फ': 'netsurf_plan',
+    'direct selling': 'netsurf_plan', 'डायरेक्ट सेलिंग': 'netsurf_plan', 'कमाई': 'biz_income', 'income': 'biz_income', 'इनकम': 'biz_income',
+    'netsurf': 'netsurf_brand', 'नेट्सर्फ': 'netsurf_brand', 'नेटसर्फ': 'netsurf_brand', 'natesurf': 'netsurf_brand', 'netsuraf': 'netsurf_brand',
     'saving': 'consumer_saving', 'discount': 'consumer_saving', 'बचत': 'consumer_saving', 'छूट': 'consumer_saving',
 
-    // Products
-    'stimrich': 'stimrich', 'स्टिमरिच': 'stimrich', 'bio99': 'bio99', 'bio-99': 'bio99', 'बायो99': 'bio99', 'बायो-99': 'bio99',
-    'shet': 'shet', 'शेत': 'shet', 'शेट': 'shet', 'wrapup': 'wrapup', 'wrap-up': 'wrapup', 'रैपअप': 'wrapup', 'intact': 'intact', 'इंटैक्ट': 'intact'
+    // Products & Voice-Typing Normalization
+    'stimrich': 'stimrich', 'स्टिमरिच': 'stimrich', 'steam reach': 'stimrich', 'strim rich': 'stimrich', 'स्टीमरिच': 'stimrich',
+    'prostimrich': 'pro_stimrich', 'pro stimrich': 'pro_stimrich', 'प्रो स्टिमरिच': 'pro_stimrich',
+    'bio99': 'bio99', 'bio-99': 'bio99', 'बायो99': 'bio99', 'बायो-99': 'bio99',
+    'shet': 'shet', 'शेत': 'shet', 'शेट': 'shet', 'sheth': 'shet',
+    'wrapup': 'wrapup', 'wrap-up': 'wrapup', 'रैपअप': 'wrapup', 'रैप-अप': 'wrapup', 'intact': 'intact', 'इंटैक्ट': 'intact',
+    'larvicide': 'larvicide', 'लार्विसाइड': 'larvicide', 'antiviral': 'antiviral', 'एंटीवायरल': 'antiviral',
+    'kukda': 'leaf_curl', 'कुकड़ा': 'leaf_curl', 'मरोड़िया': 'leaf_curl', 'curl': 'leaf_curl',
+    'mix root': 'mix_roots', 'mix roots': 'mix_roots', 'मिक्स रूट': 'mix_roots', 'मिक्स रूट्स': 'mix_roots', 'humic': 'mix_roots', 'ह्यूमिक': 'mix_roots',
+    'npk': 'soil_npk', 'एनपीके': 'soil_npk', 'hector': 'soil_npk', 'हेक्टर': 'soil_npk', 'hectare': 'soil_npk', 'हेक्टेयर': 'soil_npk'
   };
 
   // 3. MASTER AAROGYAM KNOWLEDGE REGISTRY (High Accuracy Certified Responses)
@@ -470,6 +478,20 @@
     return `SAKHI_ADDRESS_PREFERENCE_${safeIdentity}`;
   }
 
+  const RX_HAS_DEVANAGARI = /[\u0900-\u097F]/;
+  const RX_HAS_DIGIT = /\d/;
+  const RX_TWIST_MULTI_HI = /(?:छोड़|बाद\s*में|पहले\s+|नहीं\s*चाहिए|मत\s+बता|दोनों|साथ\s*में|एक\s*साथ|दो\s*हिस्सों|2\s*हिस्से|उल्टा\s*दावा|निष्कर्ष|और\s+(?:मेरी|मेरे|मुझे|हमारा|हमारे|सास|पति|पत्नी|बेटा|बेटी|फसल|गाय|भैंस|शुगर|घुटने|चेहरे|बाल)|तथा\s+)/;
+  const RX_TWIST_MULTI_EN = /(?:chhodo|chhod\s*do|baad\s*me|pehle\s+|nahi\s+chahiye)/i;
+  const RX_CTX_FOLLOWUP_HI = /(?:इसका|इसकी|इसके|इसको|इससे|इसपर|उसका|उसकी|उसके|उसको|उससे|उसपर|यह|ये|वह|वो|उसे)/;
+  const RX_CTX_FOLLOWUP_EN = /(?:^|\s)(?:iska|iski|iske|isko|isse|ispar|isake|isaki|uska|uski|uske|usko|usse|uspar|ye|yeh|wo|woh|this|that|it)(?:\s|$)/i;
+  const RX_ESTIMATE_HI = /(?:एस्टीमेट|अनुमान|अंदाज़ा|अंदाजा|लागत|खर्च|बजट|कीमत|दाम)/;
+  const RX_ESTIMATE_EN = /\b(?:estimate|estimet|istimet|istmet|estimete|cost|budget|price|pricing)\b/i;
+  const RX_NETSURF_WORD = /(?:नेट्सर्फ|नेटसर्फ|netsurf|natesurf|netsuraf)/i;
+  const RX_PROD_ASK_WORD = /(?:प्रोडक्ट|product|pruduct|produta|दवा|dawa|सभी|62)/i;
+  const RX_CLINICAL_OR_FEATURE_HI = /(?:बवासीर|स्वप्नदोष|हेक्टर|फूल\s*फल|फूलों|स्किन\s*केयर|पिम्पल|झाइयां|मेडिकल|रिपोर्ट|बहीखाता|पिन|डिवाइस\s*रीसेट|ई-बुक|बुक|बंडल|कॉम्बो|जेनरेशन|खुल\s*नहीं|ओपन\s*नहीं|खरीदी\s*है|खरीदने\s*के\s*बाद|रीडर)/;
+  const RX_CLINICAL_OR_FEATURE_EN = /(?:babasir|swapna|sawpana|mix\s*root|pro\s*stimrich|antiviral|larvicide|wrap-?up|\bnpk\b|hector|hba1c|\bcbc\b|ac\s*radar|power\s*carry|cross\s*line|to-?do|\bpin\b|ebook|\bbook\b|bundle|generation|open\s*nahi|reader)/i;
+  const RX_LAB_NUM_EN = /\b(?:hb|sugar|sgpt)\s*\d/i;
+
   // 4. DESI NLP CLASSIFIER & CONFIDENCE SCORER
   const SakhiDesiNLP = {
     getAddressPreference: function () {
@@ -568,12 +590,11 @@
     classify: function (rawQuery) {
       const tokenized = this.tokenize(rawQuery);
       const qClean = tokenized.clean;
+      const hasDeva = RX_HAS_DEVANAGARI.test(qClean);
 
       // Never intercept Twist, Exclusion, Priority, or Multi-Topic / Multi-Domain queries!
       // Let processKnowledgeQuery's handleMultiTopicAndTwistQueries & handleDualQueryResolver handle them.
-      const hasTwistOrMultiMarker = /(?:छोड़|छोड़ो|छोड़िए|बाद\s*में|पहले\s+|नहीं\s*चाहिए|मत\s+बता|chhodo|chhod\s*do|baad\s*me|pehle\s+|nahi\s+chahiye|दोनों|साथ\s*में|एक\s*साथ|दो\s*हिस्सों|2\s*हिस्से|उल्टा\s*दावा|निष्कर्ष|और\s+(?:मेरी|मेरे|मुझे|हमारा|हमारे|सास|पति|पत्नी|बेटा|बेटी|फसल|गाय|भैंस|शुगर|घुटने|चेहरे|बाल)|तथा\s+)/i.test(qClean);
-
-      if (hasTwistOrMultiMarker) {
+      if (RX_TWIST_MULTI_EN.test(qClean) || (hasDeva && RX_TWIST_MULTI_HI.test(qClean))) {
         return {
           query: rawQuery,
           tokenized: tokenized,
@@ -584,8 +605,7 @@
         };
       }
 
-      const hasContextualFollowUp = /(?:^|\s)(?:iska|iski|iske|isko|isse|ispar|isake|isaki|uska|uski|uske|usko|usse|uspar|ye|yeh|wo|woh|this|that|it)(?:\s|$)|(?:इसका|इसकी|इसके|इसको|इससे|इसपर|उसका|उसकी|उसके|उसको|उससे|उसपर|यह|ये|वह|वो|उसे)/i.test(qClean);
-      if (hasContextualFollowUp) {
+      if (RX_CTX_FOLLOWUP_EN.test(qClean) || (hasDeva && RX_CTX_FOLLOWUP_HI.test(qClean))) {
         return {
           query: rawQuery,
           tokenized: tokenized,
@@ -596,9 +616,7 @@
         };
       }
 
-      const hasEstimateIntent = /\b(?:estimate|estimet|istimet|istmet|estimete|cost|budget|price|pricing)\b/i.test(qClean) ||
-        /(?:एस्टीमेट|अनुमान|अंदाज़ा|अंदाजा|लागत|खर्च|बजट|कीमत|दाम)/i.test(qClean);
-      if (hasEstimateIntent) {
+      if (RX_ESTIMATE_EN.test(qClean) || (hasDeva && RX_ESTIMATE_HI.test(qClean))) {
         return {
           query: rawQuery,
           tokenized: tokenized,
@@ -609,7 +627,18 @@
         };
       }
 
-      if (tokenized.tags.includes('purchase')) {
+      if ((RX_NETSURF_WORD.test(qClean) && RX_PROD_ASK_WORD.test(qClean)) || RX_CLINICAL_OR_FEATURE_EN.test(qClean) || (RX_HAS_DIGIT.test(qClean) && RX_LAB_NUM_EN.test(qClean)) || (hasDeva && RX_CLINICAL_OR_FEATURE_HI.test(qClean))) {
+        return {
+          query: rawQuery,
+          tokenized: tokenized,
+          match: null,
+          confidence: 0,
+          isSovereignMatch: false,
+          bypassReason: 'product_or_feature_ask'
+        };
+      }
+
+      if (tokenized.tags.includes('purchase') && !/(?:book|बुक|किताब|ई-बुक|बंडल|bundle)/i.test(qClean)) {
         const solution = CERTIFIED_SOLUTIONS.general_purchase;
         return {
           query: rawQuery,

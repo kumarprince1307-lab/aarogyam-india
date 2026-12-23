@@ -213,7 +213,7 @@
       table.style.display = 'none';
 
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?select=*&order=created_at.desc`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/team_security_vault?select=id,user_mobile,pin_hash,active_device_id,device_info,device_reset_count,last_login_at,created_at,updated_at&order=created_at.desc&limit=500`, {
           cache: 'no-store',
           headers: {
             'apikey': SUPABASE_KEY,

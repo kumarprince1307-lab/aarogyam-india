@@ -3692,7 +3692,7 @@ button[onclick*="openTutorialModal"] * {
 
 #tab-diary-followup .followup-item-card * {
   color: #000000 !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   text-shadow: none !important;
 }
 
@@ -3704,7 +3704,76 @@ button[onclick*="openTutorialModal"] * {
 #tab-diary-followup .followup-item-card button,
 #tab-diary-followup .followup-item-card button * {
   color: #ffffff !important;
-  font-weight: 900 !important;
+  font-weight: 700 !important;
+}
+
+#tab-diary-followup .followup-item-card button[style*="background:#eff6ff"],
+#tab-diary-followup .followup-item-card button[style*="background:#eff6ff"] * {
+  color: #0052cc !important;
+}
+
+/* Unified Single-Line 4-Button Action Bar (Call | Remark | History | WhatsApp) Across All 5 My Team Pages */
+.ai-card-action-bar {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  width: 100% !important;
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+  border-top: 1px solid #e2e8f0 !important;
+  box-sizing: border-box !important;
+}
+
+.ai-card-action-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  min-height: 34px !important;
+  padding: 6px 3px !important;
+  border: none !important;
+  border-radius: 7px !important;
+  font-size: clamp(10.2px, 2.65vw, 12.2px) !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  box-sizing: border-box !important;
+}
+
+.ai-card-action-btn--call,
+#tab-diary-followup .followup-item-card .ai-card-action-btn--call {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+.ai-card-action-btn--remark,
+#tab-diary-followup .followup-item-card .ai-card-action-btn--remark {
+  background: #d97706 !important;
+  color: #ffffff !important;
+}
+
+.ai-card-action-btn--history,
+#tab-diary-followup .followup-item-card .ai-card-action-btn--history {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+
+.ai-card-action-btn--wa,
+#tab-diary-followup .followup-item-card .ai-card-action-btn--wa {
+  background: #16a34a !important;
+  color: #ffffff !important;
+}
+
+.ai-card-action-btn *,
+#tab-diary-followup .followup-item-card .ai-card-action-btn * {
+  color: #ffffff !important;
+  font-weight: 700 !important;
 }
 
 /* 6. Gaming Arcade Card in Todo */

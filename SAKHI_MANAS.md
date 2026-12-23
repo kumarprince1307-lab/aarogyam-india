@@ -314,5 +314,25 @@ Vercel की 100 GB फ्री लिमिट और ब्राउज़�
 * **दो-तरफ़ा संज्ञान (2-Way Cognitive Link):** `js/aarogyam-sakhi-ai.js` में `hydrateSakhiFromCentralBrain()` (`window.AarogyamSakhiBrainSync`) सखी के प्रारंभ होने पर (सखी पेज या लॉग-इन यूज़र होने पर 15-मिनट `sessionStorage` कैश `SAKHI_BRAIN_CTX_V1` के साथ Zero-Egress रहते हुए) `user_ai_brain` (`getCloudBrain()`) से यूज़र का `primary_domain`, `brain_nature` (`user_nature`), `buyer_temperature`, `brain_topics` (`top_topics`) और `recommended_book_id` पढ़कर `SAKHI_USER_PERSONA` में मर्ज करता है।
 * **ब्रेन को रीयल-टाइम सिग्नल लेखन:** सखी में हर सवाल या संवाद पर `saveSakhiUserPersona()` (`sakhi_question_ask`) और `syncSakhiInsightsToSupabase()` के माध्यम से `sakhi_user_insights` टेबल अप्डेट होती है तथा `upsert_user_brain_signal` RPC (`p_points: 5`) से सेंट्रल AI ब्रेन को तुरंत अपडेट किया जाता है।
 * **नई किताबें, नए पेज व 100-200+ वीडियो (Motivation सहित) लाइव ज्ञान:** सखी अब पुरानी हार्डकोड किताबों तक सीमित नहीं रहती; `isCurrentBooksQuery` और `getPersonaRecommendationChips` के ज़रिये `/data/books.json` से सभी सक्रिय नई किताबें, `/data/webinar-recordings.json` से विषय-आधारित वीडियो (Motivation, Business, Dairy, Health, Agri) और `page_visit_stats` (`limit=60`) से पेज जानकारी डायनामिक रूप से लाती है।
-* **मोबाइल/PWA सिंक व टाइम टेलीमेट्री:** सखी पेज/चैट पर सक्रिय रहने के दौरान `js/aarogyam-telemetry.js` हर 60 सेकंड में `upsert_page_visit_ping` से रीयल समय दर्ज करता है, और नवीनतम PWA कैश `sw.js` (`aarogyam-public-static-v222.0`) से मोबाइल यूज़र तुरंत ताज़ा अपडेट पाते हैं।
+* **मोबाइल/PWA सिंक व टाइम टेलीमेट्री:** सखी पेज/चैट पर सक्रिय रहने दौरान `js/aarogyam-telemetry.js` हर 60 सेकंड में `upsert_page_visit_ping` से रीयल समय दर्ज करता है, और नवीनतम PWA कैश `sw.js` (`aarogyam-public-static-v222.0`) से मोबाइल यूज़र तुरंत ताज़ा अपडेट पाते हैं।
+
+---
+
+## 🌟 अध्याय 12: 24 दिसंबर 2026 सखी AI v3.0 मास्टर अपग्रेड, बायोफिट फॉर्मूला नियम, 62 उत्पाद व दृश्यता सुधार
+> **लागू तिथि:** 24 दिसंबर 2026 | **मुख्य मॉड्यूल:** `js/sakhi-smart-upgrade-v3.js`, `data/sakhi-2026-extension.json`, `js/sakhi-vision-engine.js`, `js/sakhi-desi-nlp.js`
+
+1. **संवैधानिक मॉड्यूलर विस्तार (Rule 1 & Rule 2 सुरक्षित):** `aarogyam-sakhi-ai.js` में कोई नया ज्ञान हार्डकोड न करके सारा नया ज्ञान `data/sakhi-2026-extension.json` एवं डायनामिक कैटलॉग (`netsurf-products-master.json` — **62 उत्पाद**, `books.json` — **18 किताबें**, `book-bundles.json` — **3 बंडल**) से `js/sakhi-smart-upgrade-v3.js` के माध्यम से चलाया गया।
+2. **बायोफिट कृषि व विज़न मिक्सिंग के सख्त नियम (Text + Photo Vision दोनों में):**
+   - **कमजोर ग्रोथ व पीलापन:** `Stimrich (30ml) + Bio-99 (5ml)` प्रति 15L पंप (+ बंपर पैदावार हेतु जमीन में **बायोफिट शेत `SHET 1L/एकड़`**)।
+   - **शेत (`SHET`) नियम:** शेत में इल्ली वाली अनावश्यक चेतावनी नहीं दी जाएगी।
+   - **रैप-अप (`Wrap-Up`) नियम:** **रैप-अप को केवल `Bio-99` के साथ ही डालें**, इसे `Stimrich`, `Larvicide`, `Antiviral`, `SHET` या `NPK` आदि किसी अन्य उत्पाद के साथ एक टैंक में न मिलाएं।
+   - **लक्षित बायोफिट समाधान:** कुकड़ा वायरस में **Biofit Antiviral**, कीट/इल्ली में **Bio Larvicide**, फफूंद में **Wrap-Up (+ Bio-99 ONLY)**, जमीन में N-P-K उपलब्धता हेतु **Biofit NPK** (`1L/एकड़` या `2.5 सेट/हेक्टेयर`), ह्यूमिक व जड़ों के लिए **Mix Roots (`250g/हेक्टेयर`)**, व फूल-फल बढ़ाने हेतु **Pro Stimrich (`1.5–2ml/L`)**।
+3. **स्मार्ट किसान एस्टीमेट, स्वास्थ्य, स्किन केयर व मेडिकल रिपोर्ट विश्लेषक:**
+   - एकड़/हेक्टेयर व पंप के अनुसार स्मार्ट एस्टीमेट (आधिकारिक MRP + उपभोक्ता बचत, बिना `25% छूट` लीक के)।
+   - मधुमेह (`Life Style Plus`), जोड़ों का दर्द (`Joint Care + Muscular Pain Relief Gel / Pain Cream`), पुरुष स्वास्थ्य/स्वप्नदोष (`Men's Wellness`), स्किन केयर (`Herbs & More` रेंज), एवं **CBC / HbA1c / LFT / KFT / Lipid / Thyroid** मेडिकल रिपोर्ट पहचान।
+4. **लाइव ऑडिट से पकड़े गए 5 प्रोडक्शन बग्स का सुधार:**
+   - `Netsurf` शब्द से ₹8.19L प्लान हाइजैक बंद (`product`/`दवा` पूछने पर सही उत्पाद मिलेगा); `कैसे हो` सीमा सख्त; `"श्री लोगों जी"`/`"श्री तरबूज जी"` फर्जी नाम पर्ची बंद; हिंदी पर झूठा `[🇲🇷 मराठी]` अनुवाद और `सागर (MP)` मौसम गड़बड़ी ठीक; वॉइस-टाइपिंग (`Steam reach`, `शेर आईडी`, `sawpana dosa`, `poatar`, `dawon`, `mix root`) एवं मिश्रित (Mix/Multi) सवाल सपोर्ट।
+5. **My Team, बहीखाता प्रो व My Library सहायता + सखी बटन दृश्यता:**
+   - **AC Radar दोनों घड़ियाँ**, **Cross-Line लॉक**, **Power Carry-Forward**, **To-Do ₹8,19,250 मिशन स्कोर**, **बहीखाता 62-प्रोडक्ट बिल/प्रस्ताव**, **PIN लॉगिन नियम**, व **My Library रीडर सहायता** जोड़े गए।
+   - `#sakhiFloatingPill` का 5-सेकंड ऑटो-छुपाव हटाकर स्पष्ट **"🌸 सखी AI पूछें"** चिप, दाएँ डॉक बार में **सखी AI बटन**, `index.html` हेडर में **🌸 सखी AI**, व MyTeam पेजों के हेडर में **🌸 सखी मदद** पिल जोड़ी गई (`v=20261224_v820_sakhi_upgrade`, `sw.js` `v292.0`)।
 

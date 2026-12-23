@@ -259,7 +259,7 @@ export async function initAllSurveys() {
         fetchAllPagedRows(db, 'surveys', 'id, profile_id, name, mobile, village, district, category_answers, created_at'),
         fetchAllPagedRows(db, 'myteam_cycle_closings', 'user_mobile, cycle_key, fy_label, fy_quarter, final_achieved_amount, closing_date', 'closing_date'),
         fetchAllPagedRows(db, 'team_network_nodes', 'member_mobile, member_name, member_share_id, company_distributor_id, upline_mobile, team_side, upline_chain, gen1_sponsor_mobile, gen_chain, team_category, is_cabinet, created_at'),
-        db.from('team_cycle_targets').select('*').eq('cycle_key', activeCycle).limit(2500).then(r => (r && Array.isArray(r.data)) ? r.data : []).catch(() => []),
+        db.from('team_cycle_targets').select('member_mobile,cycle_key,self_target,consumer_target,assigned_by_upline_target,downline_target_sum,effective_total_target,team1_target,team2_target,team2_watch_target,gen1_business_target,self_achieved,consumer_achieved,team_achieved_sum,team1_achieved,team2_achieved,gen1_business_achieved,power_carry_forward,is_frozen,is_closed,closed_net_payout,target_status,confirmed_at').eq('cycle_key', activeCycle).limit(2500).then(r => (r && Array.isArray(r.data)) ? r.data : []).catch(() => []),
         db.from('site_configs').select('key, value').eq('key', 'smart_etailer_config').limit(1)
       ]);
 
