@@ -12,7 +12,7 @@ const ROUTES = {
   'user-details': () => import('./admin-pages-user-details.js?v=20261223_v28').then(m => m.initUserDetails()),
   'user-permissions': () => import('./admin-pages-user-permissions.js').then(m => m.initUserPermissions()),
   'all-phonebook': () => import('./admin-pages-phonebook.js').then(m => m.initAllPhonebook()),
-  'all-surveys': () => import('./admin-pages-surveys.js?v=20261215_v55').then(m => m.initAllSurveys()),
+  'all-surveys': () => import('./admin-pages-surveys.js?v=20261224_v57').then(m => m.initAllSurveys()),
   'all-landing-pages': () => import('./admin-pages-landing-pages.js?v=31.4').then(m => m.initAllLandingPages()),
   'book-landing-pages': () => import('./admin-pages-book-landing.js?v=46.1_og_compress').then(m => m.initBookLandingPages()),
   'book-bundles': () => import('./admin-pages-book-bundle.js?v=20261108_v31_autopick').then(m => (m.renderBookBundlesPage ? m.renderBookBundlesPage() : m.initBookBundles())),
@@ -39,7 +39,7 @@ const ROUTES = {
   'landing-page-control': () => import('./admin-pages-landing-page-control.js?v=2.0').then(m => m.initLandingPageControl()),
   'admin-app': () => import('./admin-pages-admin-app.js').then(m => m.initAdminApp()),
   'smart-etailer': () => import('./admin-pages-smart-etailer.js?v=20261203_v43').then(m => m.initSmartEtailerAdmin()),
-  'team-network': () => import('./admin-pages-team-network.js?v=20261217_v13').then(m => m.initTeamNetwork()),
+  'team-network': () => import('./admin-pages-team-network.js?v=20261224_v17').then(m => m.initTeamNetwork()),
   'sakhi-ai-hub': () => import('./admin-pages-sakhi-ai-hub.js?v=20261115_v83_user_credit_live').then(m => m.initSakhiAiHub()),
   'ai-brain': () => {
     const content = document.getElementById('page-content');

@@ -175,10 +175,12 @@
 
   <main class="container" style="max-width:700px; margin:0 auto; padding:12px 14px;">
 
-    <section class="smart-form-card" id="myTeamFormCard" style="font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;">
+    <section class="smart-form-card" id="myTeamFormCard"
+      style="font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;">
 
       <!-- 2 GLASS TOP TABS: SURVEY VS TEAM ONLY -->
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; padding:5px; border-radius:14px; background:rgba(15,23,42,0.12); backdrop-filter:blur(10px); border:1px solid rgba(15,23,42,0.16);">
+      <div
+        style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; padding:5px; border-radius:14px; background:rgba(15,23,42,0.12); backdrop-filter:blur(10px); border:1px solid rgba(15,23,42,0.16);">
         <button type="button" id="btnMainTabSurvey"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.switchEntryPageTab('survey')"
           style="padding:11px 10px;border-radius:10px;font-weight:800;font-size:0.95rem;cursor:pointer;background:rgba(255,255,255,0.94);color:#0f172a;border:1.5px solid #0284c7;letter-spacing:0.2px;box-shadow:0 2px 8px rgba(2,132,199,0.18);">
@@ -193,211 +195,231 @@
 
       <!-- TAB 1: CONSUMER / KISAN / AUTOSHIP SURVEY FORM -->
       <div id="tabPanelSurveyEntry">
-      <form id="smartDiaryForm" onsubmit="window.AarogyamETailer.handleDiaryFormSubmit(event)">
+        <form id="smartDiaryForm" onsubmit="window.AarogyamETailer.handleDiaryFormSubmit(event)">
 
-        <!-- 1. Entity Type Toggle (ONLY Kisan/Grahak & Auto Consumer) -->
-        <div class="entity-toggle-wrap" style="margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" class="entity-toggle-btn active" id="btnEntityCustomer"
-            onclick="window.AarogyamETailer.setEntityType('customer')"
-            style="padding:11px 10px; font-size:0.92rem; font-weight:800; border-radius:10px; cursor:pointer;">
-            किसान / ग्राहक
-          </button>
-          <button type="button" class="entity-toggle-btn" id="btnEntityAutoship"
-            onclick="window.AarogyamETailer.setEntityType('autoship')"
-            style="padding:11px 10px; font-size:0.92rem; font-weight:800; border-radius:10px; cursor:pointer;">
-            ऑटो कंज्यूमर (AC)
-          </button>
-        </div>
-
-        <!-- Single Contact Picker Dock -->
-        <div class="contact-dock-box" style="margin-bottom:12px;">
-          <button type="button" class="contact-dock-btn"
-            onclick="if(window.AarogyamETailer && window.AarogyamETailer.openDiaryContactPicker){window.AarogyamETailer.openDiaryContactPicker('main', 'all');}else{const m=document.getElementById('diaryContactPickerModal');if(m){m.style.removeProperty('display');m.style.setProperty('display','flex','important');}}"
-            style="width:100%; padding:10px 14px; font-size:0.90rem; font-weight:800; background:#eff6ff; color:#1d4ed8; border:1.5px solid #3b82f6; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; font-family:'Inter',system-ui,sans-serif;">
-            <span>+ Add Contact</span>
-          </button>
-        </div>
-
-        <!-- Essential Contact Details - Clean Sharp English Labels -->
-        <div
-          style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:12px;">
-          <div>
-            <label for="diaryInputName" style="font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:0.86rem;color:#0f172a;letter-spacing:0.1px;">
-              Full Name *
-            </label>
-            <input type="text" id="diaryInputName" class="game-input" placeholder="Enter Full Name"
-              required style="width:100%; margin:4px 0 0 0; font-family:'Inter',system-ui,sans-serif; font-weight:700;">
-          </div>
-          <div>
-            <label for="diaryInputMobile" style="font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:0.86rem;color:#0f172a;letter-spacing:0.1px;">
-              Mobile No *
-            </label>
-            <input type="tel" id="diaryInputMobile" class="game-input" placeholder="10 Digit Mobile No" maxlength="16"
-              required oninput="window.AarogyamETailer.handleMobileInputSanitize(this)"
-              onblur="window.AarogyamETailer.handleMobileInputSanitize(this)"
-              onpaste="setTimeout(() => window.AarogyamETailer.handleMobileInputSanitize(this), 20)"
-              style="width:100%; margin:4px 0 0 0; font-family:'Inter',system-ui,sans-serif; font-weight:700;">
-          </div>
-          <div>
-            <label for="diaryInputPlace" style="font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:0.86rem;color:#0f172a;letter-spacing:0.1px;">
-              Address
-            </label>
-            <input type="text" id="diaryInputPlace" class="game-input" placeholder="Village / City / Pin"
-              style="width:100%; margin:4px 0 0 0; font-family:'Inter',system-ui,sans-serif; font-weight:700;">
-          </div>
-        </div>
-
-        <!-- Clean Category Selector (Health, Agri, Pashupalan, Beauty, All + New Probable Team) -->
-        <div
-          style="margin-bottom:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px;">
-          <label style="color:#0f172a; margin-bottom:7px; font-weight:800; font-size:0.84rem; display:block; font-family:'Inter',system-ui,sans-serif;">
-            Category
-          </label>
-          <div style="display:flex; gap:7px; flex-wrap:wrap;" id="diaryNeedPillsWrap">
-            <button type="button" class="status-pill-btn active" data-need="कृषि व फसल रोग"
-              onclick="window.AarogyamETailer.setNeedCategory('कृषि व फसल रोग')"
-              style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
-              Agri
+          <!-- 1. Entity Type Toggle (ONLY Kisan/Grahak & Auto Consumer) -->
+          <div class="entity-toggle-wrap"
+            style="margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="entity-toggle-btn active" id="btnEntityCustomer"
+              onclick="window.AarogyamETailer.setEntityType('customer')"
+              style="padding:11px 10px; font-size:0.92rem; font-weight:800; border-radius:10px; cursor:pointer;">
+              किसान / ग्राहक
             </button>
-            <button type="button" class="status-pill-btn" data-need="पशुपालन व दूध वृद्धि"
-              onclick="window.AarogyamETailer.setNeedCategory('पशुपालन व दूध वृद्धि')"
-              style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
-              Pashupalan
-            </button>
-            <button type="button" class="status-pill-btn" data-need="स्वास्थ्य व पोषण"
-              onclick="window.AarogyamETailer.setNeedCategory('स्वास्थ्य व पोषण')"
-              style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
-              Health
-            </button>
-            <button type="button" class="status-pill-btn" data-need="महिला सौंदर्य व स्किनकेयर"
-              onclick="window.AarogyamETailer.setNeedCategory('महिला सौंदर्य व स्किनकेयर')"
-              style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
-              Beauty
-            </button>
-            <button type="button" class="status-pill-btn" data-need="सभी जैविक उत्पाद"
-              onclick="window.AarogyamETailer.setNeedCategory('सभी जैविक उत्पाद')"
-              style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
-              All
-            </button>
-            <button type="button" class="status-pill-btn" data-need="डायरेक्ट बिज़नेस प्लान"
-              onclick="window.AarogyamETailer.setNeedCategory('डायरेक्ट बिज़नेस प्लान')"
-              style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
-              New Probable Team
+            <button type="button" class="entity-toggle-btn" id="btnEntityAutoship"
+              onclick="window.AarogyamETailer.setEntityType('autoship')"
+              style="padding:11px 10px; font-size:0.92rem; font-weight:800; border-radius:10px; cursor:pointer;">
+              ऑटो कंज्यूमर (AC)
             </button>
           </div>
-        </div>
 
-        <!-- Clean Filter (New Probable Team + Custom Filters Only) -->
-        <div
-          style="margin-bottom:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px; padding:6px 10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:0;">
-              <span style="font-size:0.80rem; font-weight:800; color:#0f172a; white-space:nowrap;">Filter:</span>
-              <select id="diaryEntryCustomFilter" class="game-input"
-                style="flex:1; margin:0; padding:6px 8px; background:#ffffff; color:#0f172a; font-weight:800; border:1px solid #94a3b8; border-radius:6px; font-size:0.82rem; height:34px;">
-                <option value="">All / General</option>
-                <option value="new_probable_team">New Probable Team</option>
-              </select>
-            </div>
-            <button type="button" onclick="window.AarogyamETailer.openAddCustomFilterModal()"
-              style="background:#16a34a; color:#ffffff; border:1px solid #15803d; border-radius:6px; padding:6px 10px; font-size:0.76rem; font-weight:800; cursor:pointer; white-space:nowrap; height:34px;">
-              + Custom Filter
+          <!-- Single Contact Picker Dock -->
+          <div class="contact-dock-box" style="margin-bottom:12px;">
+            <button type="button" class="contact-dock-btn"
+              onclick="if(window.AarogyamETailer && window.AarogyamETailer.openDiaryContactPicker){window.AarogyamETailer.openDiaryContactPicker('main', 'all');}else{const m=document.getElementById('diaryContactPickerModal');if(m){m.style.removeProperty('display');m.style.setProperty('display','flex','important');}}"
+              style="width:100%; padding:10px 14px; font-size:0.90rem; font-weight:800; background:#eff6ff; color:#1d4ed8; border:1.5px solid #3b82f6; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; font-family:'Inter',system-ui,sans-serif;">
+              <span>+ Add Contact</span>
             </button>
           </div>
-        </div>
 
-
-        <!-- Contextual Field: Kisan Crop & Problem Details -->
-        <div id="diaryKisanCropWrap"
-          style="background:#f8fafc; border:1.5px solid #bfdbfe; border-radius:10px; padding:12px; margin-bottom:14px;">
-          <label style="color:#0f172a; margin-bottom:8px;">
-            🌱 फसल व समस्या का त्वरित चयन:
-          </label>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <!-- Essential Contact Details - Clean Sharp English Labels -->
+          <div
+            style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:12px;">
             <div>
-              <input type="text" id="diaryCropName" class="game-input" placeholder="फसल (उदा. गेहूं, चना, सोयाबीन)"
-                style="width:100%; margin:0;">
+              <label for="diaryInputName"
+                style="font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:0.86rem;color:#0f172a;letter-spacing:0.1px;">
+                Full Name *
+              </label>
+              <input type="text" id="diaryInputName" class="game-input" placeholder="Enter Full Name" required
+                style="width:100%; margin:4px 0 0 0; font-family:'Inter',system-ui,sans-serif; font-weight:700;">
             </div>
             <div>
-              <select id="diaryCropProblem" class="game-input" style="width:100%; margin:0;">
-                <option value="कीट व इल्ली नियंत्रण">🐛 कीट व इल्ली नियंत्रण</option>
-                <option value="फसल पीलापन व टॉनिक">🌿 पीलापन व टॉनिक/ग्रोथ</option>
-                <option value="फंगस व फफूंद रोग">🍄 फंगस व फफूंद रोग</option>
-                <option value="मिट्टी सुधार व जड़ विकास">🌱 मिट्टी सुधार व जड़ विकास</option>
-                <option value="फूल-फल झड़ना रोकना">🌸 फूल-फल वृद्धि व पोषण</option>
-                <option value="खरपतवार नियंत्रण">🌾 खरपतवार नियंत्रण</option>
-              </select>
+              <label for="diaryInputMobile"
+                style="font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:0.86rem;color:#0f172a;letter-spacing:0.1px;">
+                Mobile No *
+              </label>
+              <input type="tel" id="diaryInputMobile" class="game-input" placeholder="10 Digit Mobile No" maxlength="16"
+                required oninput="window.AarogyamETailer.handleMobileInputSanitize(this)"
+                onblur="window.AarogyamETailer.handleMobileInputSanitize(this)"
+                onpaste="setTimeout(() => window.AarogyamETailer.handleMobileInputSanitize(this), 20)"
+                style="width:100%; margin:4px 0 0 0; font-family:'Inter',system-ui,sans-serif; font-weight:700;">
+            </div>
+            <div>
+              <label for="diaryInputPlace"
+                style="font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:0.86rem;color:#0f172a;letter-spacing:0.1px;">
+                Address
+              </label>
+              <input type="text" id="diaryInputPlace" class="game-input" placeholder="Village / City / Pin"
+                style="width:100%; margin:4px 0 0 0; font-family:'Inter',system-ui,sans-serif; font-weight:700;">
             </div>
           </div>
-        </div>
 
-        <!-- Contextual Field: Autoship 6-Month Plan Details -->
-        <div id="diaryAutoshipDetailsWrap"
-          style="display:none; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:10px; padding:12px; margin-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <span style="font-size:0.86rem; font-weight:800; color:#0052cc;">🎁 6-महीने ऑटोशिप लॉयल्टी प्लान:</span>
-            <span
-              style="font-size:0.74rem; background:#0052cc; color:#fff; font-weight:900; padding:2px 8px; border-radius:10px;">6th
-              Month FREE</span>
-          </div>
-          <div style="margin-bottom:10px;">
-            <label for="diaryAutoshipFreeMrp"
-              style="font-size:0.82rem; color:#0f172a; margin-bottom:4px; display:block;">
-              🎁 6वें महीने मुफ़्त उत्पाद का मूल्य (MRP ₹):
+          <!-- Clean Category Selector (Health, Agri, Pashupalan, Beauty, All + New Probable Team) -->
+          <div
+            style="margin-bottom:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px;">
+            <label
+              style="color:#0f172a; margin-bottom:7px; font-weight:800; font-size:0.84rem; display:block; font-family:'Inter',system-ui,sans-serif;">
+              Category
             </label>
-            <input type="number" id="diaryAutoshipFreeMrp" class="game-input"
-              placeholder="₹ मुफ़्त उत्पाद MRP (उदा. 2000)" style="width:100%; margin:0;" value="2000">
+            <div style="display:flex; gap:7px; flex-wrap:wrap;" id="diaryNeedPillsWrap">
+              <button type="button" class="status-pill-btn active" data-need="कृषि व फसल रोग"
+                onclick="window.AarogyamETailer.setNeedCategory('कृषि व फसल रोग')"
+                style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+                Agri
+              </button>
+              <button type="button" class="status-pill-btn" data-need="पशुपालन व दूध वृद्धि"
+                onclick="window.AarogyamETailer.setNeedCategory('पशुपालन व दूध वृद्धि')"
+                style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+                Pashupalan
+              </button>
+              <button type="button" class="status-pill-btn" data-need="स्वास्थ्य व पोषण"
+                onclick="window.AarogyamETailer.setNeedCategory('स्वास्थ्य व पोषण')"
+                style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+                Health
+              </button>
+              <button type="button" class="status-pill-btn" data-need="महिला सौंदर्य व स्किनकेयर"
+                onclick="window.AarogyamETailer.setNeedCategory('महिला सौंदर्य व स्किनकेयर')"
+                style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+                Beauty
+              </button>
+              <button type="button" class="status-pill-btn" data-need="सभी जैविक उत्पाद"
+                onclick="window.AarogyamETailer.setNeedCategory('सभी जैविक उत्पाद')"
+                style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+                All
+              </button>
+              <button type="button" class="status-pill-btn" data-need="डायरेक्ट बिज़नेस प्लान"
+                onclick="window.AarogyamETailer.setNeedCategory('डायरेक्ट बिज़नेस प्लान')"
+                style="padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+                New Probable Team
+              </button>
+            </div>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
-            <div><label style="font-size:0.75rem; color:#475569; display:block;">माह 1 (₹):</label><input type="number"
-                id="asMonth1" class="game-input" value="2000" style="width:100%; margin:0; padding:8px;"></div>
-            <div><label style="font-size:0.75rem; color:#475569; display:block;">माह 2 (₹):</label><input type="number"
-                id="asMonth2" class="game-input" value="2000" style="width:100%; margin:0; padding:8px;"></div>
-            <div><label style="font-size:0.75rem; color:#475569; display:block;">माह 3 (₹):</label><input type="number"
-                id="asMonth3" class="game-input" value="2000" style="width:100%; margin:0; padding:8px;"></div>
-            <div><label style="font-size:0.75rem; color:#475569; display:block;">माह 4 (₹):</label><input type="number"
-                id="asMonth4" class="game-input" value="2000" style="width:100%; margin:0; padding:8px;"></div>
-            <div><label style="font-size:0.75rem; color:#475569; display:block;">माह 5 (₹):</label><input type="number"
-                id="asMonth5" class="game-input" value="2000" style="width:100%; margin:0; padding:8px;"></div>
-            <div><label style="font-size:0.75rem; color:#0052cc; font-weight:800; display:block;">माह 6 (🎁
-                FREE):</label><input type="number" id="asMonth6" class="game-input" value="0"
-                style="width:100%; margin:0; padding:8px; border-color:#0052cc;"></div>
+
+          <!-- Clean Filter (New Probable Team + Custom Filters Only) -->
+          <div
+            style="margin-bottom:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px; padding:6px 10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:0;">
+                <span style="font-size:0.80rem; font-weight:800; color:#0f172a; white-space:nowrap;">Filter:</span>
+                <select id="diaryEntryCustomFilter" class="game-input"
+                  style="flex:1; margin:0; padding:6px 8px; background:#ffffff; color:#0f172a; font-weight:800; border:1px solid #94a3b8; border-radius:6px; font-size:0.82rem; height:34px;">
+                  <option value="">All / General</option>
+                  <option value="new_probable_team">New Probable Team</option>
+                </select>
+              </div>
+              <button type="button" onclick="window.AarogyamETailer.openAddCustomFilterModal()"
+                style="background:#16a34a; color:#ffffff; border:1px solid #15803d; border-radius:6px; padding:6px 10px; font-size:0.76rem; font-weight:800; cursor:pointer; white-space:nowrap; height:34px;">
+                + Custom Filter
+              </button>
+            </div>
           </div>
-        </div>
 
-        <!-- Big Sharp SAVE Button -->
-        <button type="submit" id="btnSubmitDiaryEntry"
-          style="width:100%; padding:15px; font-size:1.12rem; font-weight:900; letter-spacing:0.6px; background:#0052cc; color:#ffffff; border:none; border-radius:10px; cursor:pointer; margin-top:6px; font-family:'Inter',system-ui,sans-serif;">
-          SAVE
-        </button>
 
-        <div style="text-align:center; margin-top:8px; font-size:0.74rem; color:#64748b; font-weight:600;"
-          id="diaryFormQuotaNotice">
-          Offline &amp; Cloud Sync Ready
-        </div>
-      </form>
+          <!-- Contextual Field: Kisan Crop & Problem Details -->
+          <div id="diaryKisanCropWrap"
+            style="background:#f8fafc; border:1.5px solid #bfdbfe; border-radius:10px; padding:12px; margin-bottom:14px;">
+            <label style="color:#0f172a; margin-bottom:8px;">
+              🌱 फसल व समस्या का त्वरित चयन:
+            </label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div>
+                <input type="text" id="diaryCropName" class="game-input" placeholder="फसल (उदा. गेहूं, चना, सोयाबीन)"
+                  style="width:100%; margin:0;">
+              </div>
+              <div>
+                <select id="diaryCropProblem" class="game-input" style="width:100%; margin:0;">
+                  <option value="कीट व इल्ली नियंत्रण">🐛 कीट व इल्ली नियंत्रण</option>
+                  <option value="फसल पीलापन व टॉनिक">🌿 पीलापन व टॉनिक/ग्रोथ</option>
+                  <option value="फंगस व फफूंद रोग">🍄 फंगस व फफूंद रोग</option>
+                  <option value="मिट्टी सुधार व जड़ विकास">🌱 मिट्टी सुधार व जड़ विकास</option>
+                  <option value="फूल-फल झड़ना रोकना">🌸 फूल-फल वृद्धि व पोषण</option>
+                  <option value="खरपतवार नियंत्रण">🌾 खरपतवार नियंत्रण</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contextual Field: Autoship 6-Month Plan Details -->
+          <div id="diaryAutoshipDetailsWrap"
+            style="display:none; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:10px; padding:12px; margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="font-size:0.86rem; font-weight:800; color:#0052cc;">🎁 6-महीने ऑटोशिप लॉयल्टी प्लान:</span>
+              <span
+                style="font-size:0.74rem; background:#0052cc; color:#fff; font-weight:900; padding:2px 8px; border-radius:10px;">6th
+                Month FREE</span>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label for="diaryAutoshipFreeMrp"
+                style="font-size:0.82rem; color:#0f172a; margin-bottom:4px; display:block;">
+                🎁 6वें महीने मुफ़्त उत्पाद का मूल्य (MRP ₹):
+              </label>
+              <input type="number" id="diaryAutoshipFreeMrp" class="game-input"
+                placeholder="₹ मुफ़्त उत्पाद MRP (उदा. 2000)" style="width:100%; margin:0;" value="2000">
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+              <div><label style="font-size:0.75rem; color:#475569; display:block;">माह 1 (₹):</label><input
+                  type="number" id="asMonth1" class="game-input" value="2000"
+                  style="width:100%; margin:0; padding:8px;"></div>
+              <div><label style="font-size:0.75rem; color:#475569; display:block;">माह 2 (₹):</label><input
+                  type="number" id="asMonth2" class="game-input" value="2000"
+                  style="width:100%; margin:0; padding:8px;"></div>
+              <div><label style="font-size:0.75rem; color:#475569; display:block;">माह 3 (₹):</label><input
+                  type="number" id="asMonth3" class="game-input" value="2000"
+                  style="width:100%; margin:0; padding:8px;"></div>
+              <div><label style="font-size:0.75rem; color:#475569; display:block;">माह 4 (₹):</label><input
+                  type="number" id="asMonth4" class="game-input" value="2000"
+                  style="width:100%; margin:0; padding:8px;"></div>
+              <div><label style="font-size:0.75rem; color:#475569; display:block;">माह 5 (₹):</label><input
+                  type="number" id="asMonth5" class="game-input" value="2000"
+                  style="width:100%; margin:0; padding:8px;"></div>
+              <div><label style="font-size:0.75rem; color:#0052cc; font-weight:800; display:block;">माह 6 (🎁
+                  FREE):</label><input type="number" id="asMonth6" class="game-input" value="0"
+                  style="width:100%; margin:0; padding:8px; border-color:#0052cc;"></div>
+            </div>
+          </div>
+
+          <!-- Big Sharp SAVE Button -->
+          <button type="submit" id="btnSubmitDiaryEntry"
+            style="width:100%; padding:15px; font-size:1.12rem; font-weight:900; letter-spacing:0.6px; background:#0052cc; color:#ffffff; border:none; border-radius:10px; cursor:pointer; margin-top:6px; font-family:'Inter',system-ui,sans-serif;">
+            SAVE
+          </button>
+
+          <div style="text-align:center; margin-top:8px; font-size:0.74rem; color:#64748b; font-weight:600;"
+            id="diaryFormQuotaNotice">
+            Offline &amp; Cloud Sync Ready
+          </div>
+        </form>
       </div>
 
       <!-- TAB 2: TEAM ONLY — CLEAN SEARCH + ADD CONTACT + LIVE SYNC + TREE VIEWER -->
       <div id="tabPanelTeamEntry" style="display:none;">
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
-          <input type="text" id="tnEntryTreeSearch" class="game-input" placeholder="🔍 नाम, मोबाइल या Netsurf ID लिखकर Tree खोलें..."
+          <input type="text" id="tnEntryTreeSearch" class="game-input"
+            placeholder="🔍 नाम, मोबाइल या Netsurf ID लिखकर Tree खोलें..."
             oninput="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.handleEntryTreeSearchInput(this.value)"
             onkeydown="if(event.key==='Enter'){event.preventDefault();window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.searchBinaryTreeRef(this.value,'entry');}"
             style="flex:1;min-width:170px;margin:0;background:#ffffff !important;color:#0f172a !important;border:1.5px solid #0284c7 !important;padding:9px 12px;font-family:'Inter',system-ui,sans-serif;font-weight:700;">
-          <button type="button" onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.searchBinaryTreeRef((document.getElementById('tnEntryTreeSearch')||{}).value,'entry')"
-            style="background:#0284c7;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;white-space:nowrap;">🔍 खोलें</button>
-          <button type="button" onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.clearTreeSearch('entry')"
-            style="background:#e2e8f0;color:#0f172a;border:none;padding:9px 10px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;" title="खोज साफ़ करें">✕</button>
-          <button type="button" onclick="window.AarogyamETailer && window.AarogyamETailer.openDiaryContactPicker('team_tree', 'all')"
-            style="background:#eff6ff;color:#1d4ed8;border:1.5px solid #3b82f6;padding:9px 12px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;white-space:nowrap;">+ Add Contact</button>
-          <button type="button" onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.refreshCloudRadarUI(true)"
-            style="background:#16a34a;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;white-space:nowrap;">🔄 Live Sync</button>
+          <button type="button"
+            onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.searchBinaryTreeRef((document.getElementById('tnEntryTreeSearch')||{}).value,'entry')"
+            style="background:#0284c7;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;white-space:nowrap;">🔍
+            खोलें</button>
+          <button type="button"
+            onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.clearTreeSearch('entry')"
+            style="background:#e2e8f0;color:#0f172a;border:none;padding:9px 10px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;"
+            title="खोज साफ़ करें">✕</button>
+          <button type="button"
+            onclick="window.AarogyamETailer && window.AarogyamETailer.openDiaryContactPicker('team_tree', 'all')"
+            style="background:#eff6ff;color:#1d4ed8;border:1.5px solid #3b82f6;padding:9px 12px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;white-space:nowrap;">+
+            Add Contact</button>
+          <button type="button"
+            onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.refreshCloudRadarUI(true)"
+            style="background:#16a34a;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;white-space:nowrap;">🔄
+            Live Sync</button>
         </div>
         <div id="tnEntryTreeSearchMatches" style="margin-bottom:8px;"></div>
 
         <div id="tnEntryTreeMount" style="background:#ffffff;border-radius:10px;padding:4px 2px;min-height:240px;">
-          <div style="text-align:center;padding:24px;color:#475569;font-weight:800;font-size:0.86rem;">⏳ Tree लोड हो रहा है...</div>
+          <div style="text-align:center;padding:24px;color:#475569;font-weight:800;font-size:0.86rem;">⏳ Tree लोड हो रहा
+            है...</div>
         </div>
       </div>
     </section>
@@ -1083,8 +1105,8 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261224_v707_sakhi_upgrade"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261224_v37_lakh_zero_egress"></script>
-  <script src="/js/team-network-engine.js?v=20261224_v42_lakh_zero_egress"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261224_v42_tds_admin_retail_lifecycle"></script>
+  <script src="/js/team-network-engine.js?v=20261224_v47_onboard_independent_iso"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Unified Call Remark & Reminder Modal (High-Contrast Bold Black UI) -->
@@ -1149,20 +1171,25 @@
             style="width:100%; padding:8px 10px; border:2px solid #000000; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; color:#0284c7; font-size:0.95rem;">
         </div>
       </div>
-      <div id="callRemarkRetailRow" style="display:none; margin-bottom:10px; grid-template-columns:1fr 1fr; gap:10px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; padding:8px;">
+      <div id="callRemarkRetailRow"
+        style="display:none; margin-bottom:10px; grid-template-columns:1fr 1fr; gap:10px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; padding:8px;">
         <div>
-          <label style="display:block; font-size:0.78rem; font-weight:800; color:#15803d; margin-bottom:4px;">🛍️ Retail टारगेट (G1 में) ₹:</label>
+          <label style="display:block; font-size:0.78rem; font-weight:800; color:#15803d; margin-bottom:4px;">🛍️ Retail
+            टारगेट (G1 में) ₹:</label>
           <input type="number" id="callRemarkRetailTargetAmount" placeholder="₹ 0" min="0" step="100"
             style="width:100%; padding:7px 9px; border:1.5px solid #16a34a; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#15803d; font-size:0.92rem;">
         </div>
         <div>
-          <label style="display:block; font-size:0.78rem; font-weight:800; color:#047857; margin-bottom:4px;">🏆 Retail अचीव्ड (₹):</label>
+          <label style="display:block; font-size:0.78rem; font-weight:800; color:#047857; margin-bottom:4px;">🏆 Retail
+            अचीव्ड (₹):</label>
           <input type="number" id="callRemarkRetailAchievedAmount" placeholder="₹ 0" min="0" step="100"
             style="width:100%; padding:7px 9px; border:1.5px solid #059669; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#047857; font-size:0.92rem;">
         </div>
       </div>
-      <div id="callRemarkPowerRow" style="display:none; margin-bottom:10px; background:#fffbeb; border:1.5px solid #d97706; border-radius:8px; padding:8px;">
-        <label style="display:block; font-size:0.78rem; font-weight:800; color:#92400e; margin-bottom:4px;">⚡ Power राशि / Carry-Forward (₹) — क्लाउड व संदेश में जुड़ेगा:</label>
+      <div id="callRemarkPowerRow"
+        style="display:none; margin-bottom:10px; background:#fffbeb; border:1.5px solid #d97706; border-radius:8px; padding:8px;">
+        <label style="display:block; font-size:0.78rem; font-weight:800; color:#92400e; margin-bottom:4px;">⚡ Power राशि
+          / Carry-Forward (₹) — क्लाउड व संदेश में जुड़ेगा:</label>
         <input type="number" id="callRemarkPowerAmount" placeholder="₹ 0" min="0" step="100"
           style="width:100%; padding:7px 9px; border:1.5px solid #d97706; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#92400e; background:#ffffff; font-size:0.92rem;">
       </div>

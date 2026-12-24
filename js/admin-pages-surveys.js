@@ -259,7 +259,7 @@ export async function initAllSurveys() {
         fetchAllPagedRows(db, 'surveys', 'id, profile_id, name, mobile, village, district, category_answers, created_at'),
         fetchAllPagedRows(db, 'myteam_cycle_closings', 'user_mobile, cycle_key, fy_label, fy_quarter, final_achieved_amount, closing_date', 'closing_date'),
         fetchAllPagedRows(db, 'team_network_nodes', 'member_mobile, member_name, member_share_id, company_distributor_id, upline_mobile, team_side, upline_chain, gen1_sponsor_mobile, gen_chain, team_category, is_cabinet, created_at'),
-        db.from('team_cycle_targets').select('member_mobile,cycle_key,self_target,consumer_target,assigned_by_upline_target,downline_target_sum,effective_total_target,team1_target,team2_target,team2_watch_target,gen1_business_target,self_achieved,consumer_achieved,team_achieved_sum,team1_achieved,team2_achieved,gen1_business_achieved,power_carry_forward,is_frozen,is_closed,closed_net_payout,target_status,confirmed_at').eq('cycle_key', activeCycle).limit(2500).then(r => (r && Array.isArray(r.data)) ? r.data : []).catch(() => []),
+        db.from('team_cycle_targets').select('member_mobile,cycle_key,self_target,consumer_target,assigned_by_upline_target,downline_target_sum,effective_total_target,team1_target,team2_target,team2_watch_target,watch_total_target,gen1_business_target,self_achieved,consumer_achieved,team_achieved_sum,team1_achieved,team2_achieved,gen1_business_achieved,power_carry_forward,is_frozen,is_closed,closed_net_payout,closed_matched_amount,closed_remaining_power_cf,target_status,confirmed_at').eq('cycle_key', activeCycle).limit(2500).then(r => (r && Array.isArray(r.data)) ? r.data : []).catch(() => []),
         db.from('site_configs').select('key, value').eq('key', 'smart_etailer_config').limit(1)
       ]);
 
@@ -341,26 +341,27 @@ export async function initAllSurveys() {
           u.genTeamTarget = Number(tr.gen_team_target) || 0;
           u.genTeamAchieved = Number(tr.gen_team_achieved) || 0;
           u.isFrozen = Boolean(tr.is_frozen);
-          const cloudEff = Number(tr.effective_total_target) || (u.selfTarget + u.consumerRetailTarget + (Number(tr.downline_target_sum) || 0));
+          const cloudEff = Number(tr.watch_total_target) || Number(tr.effective_total_target) || (u.selfTarget + u.consumerRetailTarget + (Number(tr.team2_watch_target) || Number(tr.downline_target_sum) || 0));
           if (cloudEff > 0) u.universalTarget = cloudEff;
-          u.allocatedTotal = Math.max(u.allocatedTotal, Number(tr.downline_target_sum) || 0);
-          const cloudAch = u.selfAchieved + u.consumerRetailAchieved + (Number(tr.team_achieved_sum) || 0);
+          u.allocatedTotal = Math.max(u.allocatedTotal, Number(tr.team2_watch_target) || Number(tr.downline_target_sum) || 0);
+          const cloudAch = u.selfAchieved + u.consumerRetailAchieved + (Number(tr.team2_achieved) || Number(tr.team_achieved_sum) || 0);
           if (cloudAch > 0) u.personalAchieved = Math.max(u.personalAchieved, cloudAch);
         }
         return Object.assign({}, n, {
           member_mobile: cm,
-          effective_total_target: Number(tr.effective_total_target) || 0,
+          effective_total_target: Number(tr.watch_total_target) || Number(tr.effective_total_target) || 0,
           self_target: Number(tr.self_target) || 0,
           consumer_target: Number(tr.consumer_target) || 0,
           self_achieved: Number(tr.self_achieved) || 0,
           consumer_achieved: Number(tr.consumer_achieved) || 0,
-          team_achieved_sum: Number(tr.team_achieved_sum) || 0,
+          team_achieved_sum: Number(tr.team2_achieved) || Number(tr.team_achieved_sum) || 0,
           team1_target: Number(tr.team1_target) || 0,
           team2_target: Number(tr.team2_target) || 0,
           is_frozen: Boolean(tr.is_frozen)
         });
       });
 
+      const teamNodeMobs = new Set((Array.isArray(tnNodesRows) ? tnNodesRows : []).map(n => cleanMob10(n.member_mobile)).filter(Boolean));
       diaryRows.forEach(dv => {
         const u = ensureU(dv.mobile, '', '');
         if (!u) return;
@@ -381,20 +382,24 @@ export async function initAllSurveys() {
             activity_log: Array.isArray(e.activity_log) ? e.activity_log.slice(0, 15) : []
           }));
           u.totalContacts = u.entries.length;
-          let alloc = 0, given = 0, memAch = 0, retT = 0, retA = 0;
+          let alloc = 0, given = 0, nonTeamAch = 0, retT = 0, retA = 0;
           u.entries.forEach(e => {
-            if (e.target_amount > 0) { alloc += e.target_amount; given++; }
-            memAch += e.achieved_amount;
-            if (e.type !== 'team') {
+            const em = cleanMob10(e.mobile);
+            const isNetMem = e.type === 'team' || (em && teamNodeMobs.has(em));
+            if (e.target_amount > 0 && !isNetMem) { alloc += e.target_amount; given++; }
+            if (!isNetMem) {
+              nonTeamAch += e.achieved_amount;
               retT += e.target_amount;
               retA += e.achieved_amount;
             }
           });
-          u.allocatedTotal = Math.max(u.allocatedTotal, alloc);
+          if (!u.inTeamNetwork) {
+            u.allocatedTotal = Math.max(u.allocatedTotal, alloc);
+            u.personalAchieved = Math.max(u.personalAchieved, nonTeamAch);
+          }
           u.targetsGivenCount = given;
           u.consumerRetailTarget = Math.max(u.consumerRetailTarget, retT);
           u.consumerRetailAchieved = Math.max(u.consumerRetailAchieved, retA);
-          u.personalAchieved += memAch;
         }
         if (dv.updated_at && (!u.lastSyncedAt || dv.updated_at > u.lastSyncedAt)) u.lastSyncedAt = dv.updated_at;
       });

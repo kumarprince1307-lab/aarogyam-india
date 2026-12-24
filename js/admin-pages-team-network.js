@@ -143,6 +143,7 @@ export async function initTeamNetwork() {
 
   let cycleKey = getActiveCycleKey();
   let cachedState = null;
+  let activeTeamWorkspace = 'aarogyam'; // 'aarogyam' | <independentRootMobile>
   try { cachedState = JSON.parse(localStorage.getItem(ADMIN_TN_CACHE_KEY) || 'null'); } catch (_) { }
 
   content.innerHTML = `
@@ -159,14 +160,27 @@ export async function initTeamNetwork() {
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <input type="text" id="admTnCycleInput" value="${escHtml(cycleKey)}" style="background:#1e293b;border:1.5px solid #475569;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800;width:115px;">
             <button type="button" id="btnAdmTnRefresh" style="background:#16a34a;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:900;cursor:pointer;">🔄 Refresh Live Network</button>
+            <button type="button" id="btnAdmTnPayoutList" style="background:#059669;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:900;cursor:pointer;">🏆 इनकम व बधाई सूची</button>
             <button type="button" id="btnAdmTnCloseCycle" style="background:#dc2626;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:900;cursor:pointer;">🏁 साइकिल क्लोज़िंग करें</button>
             <button type="button" id="btnAdmTnRebuildChains" style="background:#7c3aed;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:900;cursor:pointer;">🔧 Repair Chains</button>
             <button type="button" id="btnAdmTnExportExcel" style="background:#f59e0b;color:#000;border:none;padding:9px 14px;border-radius:8px;font-weight:900;cursor:pointer;">📊 Admin Excel (.xlsx)</button>
           </div>
         </div>
 
+        <!-- Top Team Workspace Switcher (Aarogyam India vs Independent Teams) -->
+        <div id="admTeamWorkspaceBar" style="margin-top:12px;background:#1e293b;border:1.5px solid #475569;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div style="font-size:0.78rem;font-weight:900;color:#fde047;">🌐 सक्रिय टीम चुनें (खोलने हेतु):</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1;justify-content:flex-end;">
+            <select id="admTeamWorkspaceSelect" style="background:#0f172a;border:1.5px solid #38bdf8;color:#fff;padding:7px 10px;border-radius:8px;font-weight:900;font-size:0.82rem;min-width:210px;max-width:100%;width:100%;box-sizing:border-box;">
+              <option value="aarogyam">🌟 मुख्य टीम: Aarogyam India</option>
+            </select>
+          </div>
+        </div>
+        <div id="admTeamWorkspaceTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+        <div id="admActiveIndepWorkspaceBanner" style="display:none;margin-top:8px;"></div>
+
         <!-- KPI Row -->
-        <div id="admTnKpiGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px;"></div>
+        <div id="admTnKpiGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px;"></div>
       </div>
 
       <!-- Admin Search-to-Visual-Binary-Tree Viewer (PRIMARY COCKPIT) -->
@@ -350,9 +364,18 @@ export async function initTeamNetwork() {
             <label style="display:block;font-size:0.74rem;color:#86efac;font-weight:800;margin-bottom:4px;">💼 कुल पिछली / अतिरिक्त आय (₹):</label>
             <input type="number" id="admQuickPrevIncomeInput" min="0" step="100" placeholder="उदा. 10000" style="width:100%;background:#1e293b;border:1.5px solid #10b981;color:#86efac;padding:8px 10px;border-radius:8px;font-weight:900;font-size:0.95rem;box-sizing:border-box;">
           </div>
+          <div>
+            <label style="display:block;font-size:0.74rem;color:#c4b5fd;font-weight:800;margin-bottom:4px;">📊 टीम कमीशन स्लैब % (स्थायी):</label>
+            <select id="admQuickTeamRateSelect" style="width:100%;background:#1e293b;border:1.5px solid #8b5cf6;color:#fff;padding:8px 10px;border-radius:8px;font-weight:900;font-size:0.88rem;box-sizing:border-box;">
+              <option value="auto">🤖 ऑटो (आय: &gt;25k=4%, &gt;50k=5%, डिफ़ॉल्ट 3%)</option>
+              <option value="3">3% (3+3 = 6%)</option>
+              <option value="4">4% (4+4 = 8%)</option>
+              <option value="5">5% (5+5 = 10%)</option>
+            </select>
+          </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" id="btnAdmQuickPrevAdd" style="flex:1;background:#047857;color:#fff;border:none;padding:10px 10px;border-radius:8px;font-weight:900;font-size:0.82rem;cursor:pointer;">➕ आय में जोड़ें</button>
-            <button type="button" id="btnAdmQuickPowerSave" style="flex:1;background:#d97706;color:#fff;border:none;padding:10px 10px;border-radius:8px;font-weight:900;font-size:0.82rem;cursor:pointer;">💾 Power व आय सेट करें</button>
+            <button type="button" id="btnAdmQuickPowerSave" style="flex:1;background:#d97706;color:#fff;border:none;padding:10px 10px;border-radius:8px;font-weight:900;font-size:0.82rem;cursor:pointer;">💾 Power, आय व % सेट करें</button>
           </div>
         </div>
       </div>
@@ -364,7 +387,9 @@ export async function initTeamNetwork() {
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <input type="text" id="admTnDirSearch" placeholder="🔍 नाम / मोबाइल / Netsurf ID..." style="background:#1e293b;border:1px solid #475569;color:#fff;padding:7px 10px;border-radius:8px;font-size:0.82rem;">
             <select id="admTnDirFilter" style="background:#1e293b;border:1px solid #475569;color:#fff;padding:7px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;">
-              <option value="all">🌟 सभी सदस्य</option>
+              <option value="all">🌟 मुख्य Aarogyam टीम (No Other Team)</option>
+              <option value="other_independent">🛡️ केवल Other Team / Independent (अलग)</option>
+              <option value="neutral_auto">🆕 Neutral / Pending Upline (ऑटो जुड़े)</option>
               <option value="frozen">🔒 केवल Frozen (Unlock हेतु)</option>
               <option value="cabinet">👑 केवल Cabinet</option>
               <option value="team_1">💪 केवल Team 1 (Power)</option>
@@ -385,16 +410,41 @@ export async function initTeamNetwork() {
   async function refreshFromCloud() {
     const btn = document.getElementById('btnAdmTnRefresh');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ लोड हो रहा है...'; }
-    cycleKey = (document.getElementById('admTnCycleInput')?.value || getActiveCycleKey()).trim();
     try {
       const headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
-      const [nodesRes, targetsRes] = await Promise.all([
-        fetch(`${SUPABASE_URL}/rest/v1/team_network_nodes?select=member_mobile,member_name,member_share_id,company_distributor_id,upline_mobile,upline_netsurf_id,upline_chain,gen1_sponsor_mobile,gen1_sponsor_netsurf_id,gen_chain,team_side,team_category,is_cabinet,is_generation,node_status,previous_total_income,created_at&order=created_at.desc&limit=2000`, { headers }),
-        fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(cycleKey)}&select=member_mobile,cycle_key,self_target,consumer_target,assigned_by_upline_target,downline_target_sum,effective_total_target,team1_target,team2_target,gen1_business_target,self_achieved,consumer_achieved,team_achieved_sum,team1_achieved,team2_achieved,gen1_business_achieved,power_carry_forward,is_frozen,is_closed,closed_net_payout,target_status,confirmed_at&limit=2000`, { headers })
+      const cfgRes = await fetch(`${SUPABASE_URL}/rest/v1/site_configs?key=eq.smart_etailer_config&select=value&limit=1`, { headers, cache: 'no-store' }).catch(() => null);
+      if (cfgRes && cfgRes.ok) {
+        const cfgRows = await cfgRes.json().catch(() => []);
+        if (Array.isArray(cfgRows) && cfgRows[0] && cfgRows[0].value) {
+          localStorage.setItem('AI_ADMIN_SMART_ETAILER_CONFIG', JSON.stringify(cfgRows[0].value));
+          const cycInp = document.getElementById('admTnCycleInput');
+          if (cycInp && cfgRows[0].value.active_cycle_key) cycInp.value = String(cfgRows[0].value.active_cycle_key);
+        }
+      }
+      cycleKey = (document.getElementById('admTnCycleInput')?.value || getActiveCycleKey()).trim();
+      const baseNodeCols = 'member_mobile,member_name,member_share_id,company_distributor_id,upline_mobile,upline_netsurf_id,upline_chain,gen1_sponsor_mobile,gen1_sponsor_netsurf_id,gen_chain,team_side,team_category,is_cabinet,is_generation,node_status,previous_total_income,created_at';
+      const [nodesResWithRate, targetsRes, closedRes] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/team_network_nodes?select=${baseNodeCols},team_rate_pct,network_origin,declared_upline_info&order=created_at.desc&limit=2000`, { headers, cache: 'no-store' }),
+        fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(cycleKey)}&select=member_mobile,cycle_key,self_target,consumer_target,assigned_by_upline_target,downline_target_sum,effective_total_target,team1_target,team2_target,team2_watch_target,watch_total_target,gen1_business_target,gen_team_target,self_achieved,consumer_achieved,team_achieved_sum,team1_achieved,team2_achieved,gen1_business_achieved,gen_team_achieved,power_carry_forward,is_frozen,is_closed,closed_net_payout,closed_matched_amount,closed_remaining_power_cf,closed_at,target_status,confirmed_at&limit=2000`, { headers, cache: 'no-store' }),
+        fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?is_closed=eq.true&select=member_mobile,cycle_key,closed_net_payout&limit=4000`, { headers, cache: 'no-store' }).catch(() => null)
       ]);
+      let nodesRes = nodesResWithRate;
+      if (!nodesRes.ok) {
+        // Graceful fallback before Migration 29/30 SQL adds optional columns
+        nodesRes = await fetch(`${SUPABASE_URL}/rest/v1/team_network_nodes?select=${baseNodeCols},team_rate_pct&order=created_at.desc&limit=2000`, { headers, cache: 'no-store' });
+        if (!nodesRes.ok) {
+          nodesRes = await fetch(`${SUPABASE_URL}/rest/v1/team_network_nodes?select=${baseNodeCols}&order=created_at.desc&limit=2000`, { headers, cache: 'no-store' });
+        }
+      }
       const nodes = nodesRes.ok ? await nodesRes.json() : [];
       const targets = targetsRes.ok ? await targetsRes.json() : [];
-      cachedState = { fetchedAt: new Date().toISOString(), cycleKey, nodes: Array.isArray(nodes) ? nodes : [], targets: Array.isArray(targets) ? targets : [] };
+      const closedRows = (closedRes && closedRes.ok) ? await closedRes.json().catch(() => []) : [];
+      const closedByMob = {};
+      (Array.isArray(closedRows) ? closedRows : []).forEach(cr => {
+        const cm = cr && cr.member_mobile;
+        if (cm) closedByMob[cm] = (closedByMob[cm] || 0) + (Number(cr.closed_net_payout) || 0);
+      });
+      cachedState = { fetchedAt: new Date().toISOString(), cycleKey, nodes: Array.isArray(nodes) ? nodes : [], targets: Array.isArray(targets) ? targets : [], closedByMob };
       localStorage.setItem(ADMIN_TN_CACHE_KEY, JSON.stringify(cachedState));
       renderDirectory();
     } catch (err) {
@@ -424,28 +474,123 @@ export async function initTeamNetwork() {
     (cachedState.targets || []).forEach(t => tMap.set(t.member_mobile, t));
 
     const nodes = cachedState.nodes;
-    refreshRestructureDropdowns(nodes);
+    // Split Aarogyam Main Team vs Each Independent Team Workspace (Zero Mixing!)
+    const aarogyamNodes = nodes.filter(n => n.network_origin !== 'other_independent');
+    const indepAllNodes = nodes.filter(n => n.network_origin === 'other_independent');
+    const indepRoots = indepAllNodes.filter(n => {
+      const up = String(n.upline_mobile || '').toUpperCase();
+      return up === 'ROOT' || !indepAllNodes.some(p => p.member_mobile === n.upline_mobile);
+    });
+    const getIndepSubtreeNodes = (rootMob) => indepAllNodes.filter(n =>
+      n.member_mobile === rootMob ||
+      n.upline_mobile === rootMob ||
+      n.gen1_sponsor_mobile === rootMob ||
+      (Array.isArray(n.upline_chain) && n.upline_chain.some(c => cleanMob10(c && c.mobile) === cleanMob10(rootMob)))
+    );
+
+    if (activeTeamWorkspace !== 'aarogyam' && !indepRoots.some(r => r.member_mobile === activeTeamWorkspace)) {
+      activeTeamWorkspace = 'aarogyam';
+    }
+    const activeIndepRoot = activeTeamWorkspace === 'aarogyam' ? null : (indepRoots.find(r => r.member_mobile === activeTeamWorkspace) || null);
+    const wsNodes = activeIndepRoot ? getIndepSubtreeNodes(activeIndepRoot.member_mobile) : aarogyamNodes;
+
+    // Populate Top Team Workspace Dropdown + Quick Pill Tabs
+    const wsSel = document.getElementById('admTeamWorkspaceSelect');
+    const wsTabs = document.getElementById('admTeamWorkspaceTabs');
+    const wsBanner = document.getElementById('admActiveIndepWorkspaceBanner');
+    if (wsSel) {
+      const optsHtml = [
+        `<option value="aarogyam" ${activeTeamWorkspace === 'aarogyam' ? 'selected' : ''}>🌟 मुख्य टीम: Aarogyam India (${aarogyamNodes.length} सदस्य)</option>`,
+        ...indepRoots.map(r => {
+          const subLen = getIndepSubtreeNodes(r.member_mobile).length;
+          return `<option value="${escHtml(r.member_mobile)}" ${activeTeamWorkspace === r.member_mobile ? 'selected' : ''}>🛡️ स्वतंत्र टीम: ${escHtml(r.member_name)} (${escHtml(r.company_distributor_id || r.member_mobile)} • ${subLen} सदस्य)</option>`;
+        })
+      ].join('');
+      wsSel.innerHTML = optsHtml;
+      wsSel.value = activeTeamWorkspace;
+    }
+    if (wsTabs) {
+      const mkWsTab = (val, lbl, actBg) => {
+        const isAct = activeTeamWorkspace === val;
+        return `<button type="button" data-adm-ws="${escHtml(val)}" style="padding:6px 11px;border-radius:8px;font-size:0.75rem;font-weight:900;cursor:pointer;border:1.5px solid ${isAct ? actBg : '#334155'};background:${isAct ? actBg : '#1e293b'};color:#ffffff;">${lbl}</button>`;
+      };
+      const indepTabsHtml = indepRoots.length > 0
+        ? indepRoots.map(r => mkWsTab(r.member_mobile, `🛡️ ${escHtml(r.member_name)} (${getIndepSubtreeNodes(r.member_mobile).length})`, '#7c3aed')).join('')
+        : `<span style="font-size:0.72rem;color:#c084fc;padding:6px 8px;background:#1e1b4b;border:1px dashed #7c3aed;border-radius:8px;font-weight:700;">🛡️ स्वतंत्र Other Teams (0) — बनते ही यहीं टैब जुड़ जाएँगे</span>`;
+      wsTabs.innerHTML = mkWsTab('aarogyam', `🌟 Aarogyam India (${aarogyamNodes.length})`, '#0284c7') + indepTabsHtml;
+      wsTabs.querySelectorAll('button[data-adm-ws]')?.forEach(b => {
+        b.addEventListener('click', () => {
+          activeTeamWorkspace = b.getAttribute('data-adm-ws') || 'aarogyam';
+          admTreeFocusMob = activeTeamWorkspace === 'aarogyam'
+            ? ((aarogyamNodes.find(x => String(x.upline_mobile || '').toUpperCase() === 'ROOT')?.member_mobile) || '7974422572')
+            : activeTeamWorkspace;
+          renderDirectory();
+        });
+      });
+    }
+    if (wsBanner) {
+      if (activeIndepRoot) {
+        wsBanner.style.display = 'flex';
+        wsBanner.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;background:#2e1065;border:1.5px solid #a855f7;border-radius:10px;padding:9px 12px;';
+        wsBanner.innerHTML = `
+          <div style="font-size:0.76rem;color:#f3e8ff;font-weight:800;">
+            🛡️ <strong>स्वतंत्र टीम सक्रिय:</strong> ${escHtml(activeIndepRoot.member_name)} (${escHtml(activeIndepRoot.company_distributor_id || activeIndepRoot.member_mobile)}) • कुल सदस्य: ${wsNodes.length}
+            ${activeIndepRoot.declared_upline_info ? ` • <span style="color:#fde047;">📝 घोषित Upline: ${escHtml(activeIndepRoot.declared_upline_info)}</span>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="btnAdmConnectIndepToMain" style="background:#16a34a;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-size:0.74rem;font-weight:900;cursor:pointer;">🔗 मुख्य टीम में Connect/Shift करें</button>
+            <button type="button" id="btnAdmBackToMainWs" style="background:#334155;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-size:0.74rem;font-weight:800;cursor:pointer;">⬅️ Aarogyam मुख्य टीम</button>
+          </div>
+        `;
+        document.getElementById('btnAdmConnectIndepToMain')?.addEventListener('click', () => {
+          openAdminEditModal(activeIndepRoot, tMap.get(activeIndepRoot.member_mobile) || {});
+        });
+        document.getElementById('btnAdmBackToMainWs')?.addEventListener('click', () => {
+          activeTeamWorkspace = 'aarogyam';
+          admTreeFocusMob = (aarogyamNodes.find(x => String(x.upline_mobile || '').toUpperCase() === 'ROOT')?.member_mobile) || '7974422572';
+          renderDirectory();
+        });
+      } else {
+        wsBanner.style.display = 'none';
+        wsBanner.innerHTML = '';
+      }
+    }
+
+    refreshRestructureDropdowns(wsNodes);
     const pwrSel = document.getElementById('admQuickPowerUserSelect');
     const pwrInput = document.getElementById('admQuickPowerAmtInput');
     const prevIncInput = document.getElementById('admQuickPrevIncomeInput');
+    const rateSel = document.getElementById('admQuickTeamRateSelect');
     if (pwrSel) {
       const prevPwrMob = pwrSel.value;
-      pwrSel.innerHTML = nodes.map(n => {
+      pwrSel.innerHTML = wsNodes.map(n => {
         const cf = Number(tMap.get(n.member_mobile)?.power_carry_forward) || 0;
         const pInc = Number(n.previous_total_income) || 0;
-        return `<option value="${escHtml(n.member_mobile)}">${escHtml(n.member_name)} (${escHtml(n.company_distributor_id || n.member_mobile)}) • CF: ₹${cf.toLocaleString('hi-IN')} • आय: ₹${pInc.toLocaleString('hi-IN')}</option>`;
+        const rInfo = getAdmMemberRateInfo(n);
+        return `<option value="${escHtml(n.member_mobile)}">${escHtml(n.member_name)} (${escHtml(n.company_distributor_id || n.member_mobile)}) • CF: ₹${cf.toLocaleString('hi-IN')} • आय: ₹${pInc.toLocaleString('hi-IN')} • ${rInfo.effectiveRate}%</option>`;
       }).join('');
-      if (prevPwrMob && nodes.some(n => n.member_mobile === prevPwrMob)) pwrSel.value = prevPwrMob;
+      if (prevPwrMob && wsNodes.some(n => n.member_mobile === prevPwrMob)) pwrSel.value = prevPwrMob;
       if (pwrInput && pwrSel.value) pwrInput.value = Number(tMap.get(pwrSel.value)?.power_carry_forward) || 0;
-      const selNode = nodes.find(x => x.member_mobile === pwrSel.value);
+      const selNode = wsNodes.find(x => x.member_mobile === pwrSel.value);
       if (prevIncInput && pwrSel.value) prevIncInput.value = Number(selNode?.previous_total_income) || 0;
+      if (rateSel && pwrSel.value) {
+        const savedR = Number(selNode?.team_rate_pct);
+        rateSel.value = [3, 4, 5].includes(savedR) ? String(savedR) : 'auto';
+      }
     }
-    renderAdmVisualTree(admTreeFocusMob || (nodes.find(x => String(x.upline_mobile || '').toUpperCase() === 'ROOT')?.member_mobile) || '7974422572');
+    const defaultWsFocus = activeIndepRoot
+      ? activeIndepRoot.member_mobile
+      : ((wsNodes.find(x => String(x.upline_mobile || '').toUpperCase() === 'ROOT')?.member_mobile) || '7974422572');
+    const focusValidInWs = admTreeFocusMob && wsNodes.some(x => x.member_mobile === admTreeFocusMob);
+    renderAdmVisualTree(focusValidInWs ? admTreeFocusMob : defaultWsFocus);
     refreshAdmFormResolvers();
-    const nodeMobSet = new Set(nodes.map(n => n.member_mobile));
-    const rootNodes = nodes.filter(n => String(n.upline_mobile || '').toUpperCase() === 'ROOT' || !nodeMobSet.has(n.upline_mobile));
-    let frozenCount = 0, t1Sum = 0, t2Sum = 0, g1Sum = 0, selfConsTotal = 0;
-    nodes.forEach(n => {
+    // STRICT ISOLATION: Metrics calculated ONLY from active workspace nodes!
+    const mainNodes = wsNodes;
+    const otherNodes = indepAllNodes;
+    const nodeMobSet = new Set(mainNodes.map(n => n.member_mobile));
+    const rootNodes = activeIndepRoot ? [activeIndepRoot] : mainNodes.filter(n => String(n.upline_mobile || '').toUpperCase() === 'ROOT' || !nodeMobSet.has(n.upline_mobile));
+    let frozenCount = 0, t1Sum = 0, t2Sum = 0, t2WatchSum = 0, t2AchSum = 0, g1Sum = 0, selfConsTotal = 0;
+    mainNodes.forEach(n => {
       const t = tMap.get(n.member_mobile) || {};
       if (t.is_frozen) frozenCount++;
       selfConsTotal += (Number(t.self_target) || 0) + (Number(t.consumer_target) || 0);
@@ -455,41 +600,52 @@ export async function initTeamNetwork() {
       const rt = tMap.get(rn.member_mobile) || {};
       t1Sum += Number(rt.team1_target) || 0;
       t2Sum += Number(rt.team2_target) || 0;
+      t2WatchSum += Number(rt.watch_total_target) || Number(rt.team2_watch_target) || Number(rt.team2_target) || 0;
+      t2AchSum += (Number(rt.self_achieved) || 0) + (Number(rt.consumer_achieved) || 0) + (Number(rt.team2_achieved) || 0);
     });
 
     if (kpiGrid) {
       kpiGrid.innerHTML = `
-        <div style="background:#1e293b;border-left:4px solid #38bdf8;border-radius:10px;padding:10px;">
-          <div style="font-size:0.72rem;color:#94a3b8;">कुल नेटवर्क नोड्स</div>
-          <div style="font-size:1.25rem;font-weight:900;color:#38bdf8;">${nodes.length}</div>
+        <div style="background:#1e293b;border-left:4px solid ${activeIndepRoot ? '#a855f7' : '#38bdf8'};border-radius:10px;padding:10px;">
+          <div style="font-size:0.72rem;color:#94a3b8;">${activeIndepRoot ? '🛡️ स्वतंत्र टीम सदस्य' : 'मुख्य Aarogyam नोड्स'}</div>
+          <div style="font-size:1.25rem;font-weight:900;color:${activeIndepRoot ? '#c084fc' : '#38bdf8'};">${mainNodes.length}${!activeIndepRoot && otherNodes.length > 0 ? ` <span style="font-size:0.72rem;color:#c084fc;">(+${otherNodes.length} Other अलग)</span>` : ''}</div>
         </div>
         <div style="background:#1e293b;border-left:4px solid #ef4444;border-radius:10px;padding:10px;">
           <div style="font-size:0.72rem;color:#94a3b8;">🔒 Frozen टारगेट</div>
           <div style="font-size:1.25rem;font-weight:900;color:#f87171;">${frozenCount}</div>
         </div>
         <div style="background:#1e293b;border-left:4px solid #f59e0b;border-radius:10px;padding:10px;">
-          <div style="font-size:0.72rem;color:#94a3b8;">💪 Team 1 टारगेट (Root Rollup)</div>
+          <div style="font-size:0.72rem;color:#94a3b8;">💪 Team 1 टारगेट (Power)</div>
           <div style="font-size:1.25rem;font-weight:900;color:#fbbf24;">₹${t1Sum.toLocaleString('hi-IN')}</div>
         </div>
         <div style="background:#1e293b;border-left:4px solid #60a5fa;border-radius:10px;padding:10px;">
-          <div style="font-size:0.72rem;color:#94a3b8;">⚡ Team 2 टारगेट (Root Rollup)</div>
-          <div style="font-size:1.25rem;font-weight:900;color:#60a5fa;">₹${t2Sum.toLocaleString('hi-IN')}</div>
+          <div style="font-size:0.72rem;color:#94a3b8;">🎯 Watch / T2 टारगेट • 🏆 अचीव</div>
+          <div style="font-size:1.15rem;font-weight:900;color:#60a5fa;">₹${t2WatchSum.toLocaleString('hi-IN')} <span style="color:#4ade80;font-size:0.92rem;">• 🏆 ₹${t2AchSum.toLocaleString('hi-IN')}</span></div>
         </div>
       `;
     }
 
     const q = (document.getElementById('admTnDirSearch')?.value || '').trim().toLowerCase();
     const fMode = document.getElementById('admTnDirFilter')?.value || 'all';
-    const filtered = nodes.filter(n => {
+    const dirPool = (fMode === 'other_independent' && activeTeamWorkspace === 'aarogyam') ? indepAllNodes : wsNodes;
+    const filtered = dirPool.filter(n => {
       const t = tMap.get(n.member_mobile) || {};
-      if (fMode === 'frozen' && !t.is_frozen) return false;
-      if (fMode === 'cabinet' && !n.is_cabinet) return false;
-      if (fMode === 'team_1' && n.team_side !== 'team_1') return false;
-      if (fMode === 'team_2' && n.team_side !== 'team_2') return false;
+      const orig = n.network_origin || 'aarogyam';
+      if (fMode === 'other_independent') {
+        if (orig !== 'other_independent') return false;
+      } else if (fMode === 'neutral_auto') {
+        if (orig !== 'neutral_auto' && orig !== 'pending_upline_match') return false;
+      } else {
+        if (fMode === 'frozen' && !t.is_frozen) return false;
+        if (fMode === 'cabinet' && !n.is_cabinet) return false;
+        if (fMode === 'team_1' && n.team_side !== 'team_1') return false;
+        if (fMode === 'team_2' && n.team_side !== 'team_2') return false;
+      }
       if (q) {
         const hit = (n.member_name || '').toLowerCase().includes(q)
           || (n.member_mobile || '').includes(q)
           || (n.company_distributor_id || '').toLowerCase().includes(q)
+          || (n.declared_upline_info || '').toLowerCase().includes(q)
           || (n.member_share_id || '').toLowerCase().includes(q);
         if (!hit) return false;
       }
@@ -517,19 +673,28 @@ export async function initTeamNetwork() {
         <tbody>
           ${filtered.map(n => {
       const t = tMap.get(n.member_mobile) || {};
-      const effT = Number(t.effective_total_target) || 0;
+      const effT = Number(t.watch_total_target) || Number(t.effective_total_target) || 0;
       const selfT = Number(t.self_target) || 0;
       const consT = Number(t.consumer_target) || 0;
       const propT = Number(t.assigned_by_upline_target) || 0;
-      const totA = (Number(t.self_achieved) || 0) + (Number(t.consumer_achieved) || 0) + (Number(t.team_achieved_sum) || 0);
+      const t1Ach = Number(t.team1_achieved) || 0;
+      const totA = (Number(t.self_achieved) || 0) + (Number(t.consumer_achieved) || 0) + (Number(t.team2_achieved) || 0);
+      const origTag = n.network_origin === 'other_independent'
+        ? `<div style="font-size:0.66rem;color:#c084fc;font-weight:800;">🛡️ Other Independent</div>`
+        : (n.network_origin === 'neutral_auto' || n.network_origin === 'pending_upline_match')
+          ? `<div style="font-size:0.66rem;color:#38bdf8;font-weight:800;">🆕 ${n.network_origin === 'pending_upline_match' ? 'Pending Upline' : 'Neutral Auto-Bottom'}</div>`
+          : '';
+      const declaredTag = n.declared_upline_info
+        ? `<div style="font-size:0.66rem;color:#fde047;">📝 Upline: ${escHtml(n.declared_upline_info)}</div>`
+        : '';
       return `
               <tr style="border-bottom:1px solid #334155;">
-                <td style="padding:9px;font-weight:800;">${escHtml(n.member_name)}<div style="font-size:0.72rem;color:#38bdf8;">📱 ${escHtml(n.member_mobile)}</div></td>
+                <td style="padding:9px;font-weight:800;">${escHtml(n.member_name)}<div style="font-size:0.72rem;color:#38bdf8;">📱 ${escHtml(n.member_mobile)}</div>${origTag}${declaredTag}</td>
                 <td style="padding:9px;">💼 ${escHtml(n.company_distributor_id)}<div style="font-size:0.70rem;color:#94a3b8;">🆔 ${escHtml(n.member_share_id || '-')}</div></td>
                 <td style="padding:9px;font-size:0.74rem;">Up: ${escHtml(n.upline_mobile)}<div style="color:#4ade80;">G1: ${escHtml(n.gen1_sponsor_mobile)}</div></td>
                 <td style="padding:9px;">${n.team_side === 'team_2' ? '⚡ Team 2' : '💪 Team 1'}<div style="font-size:0.70rem;color:#fde047;">${n.is_cabinet ? '👑 Cabinet' : escHtml(n.team_category)}</div></td>
                 <td style="padding:9px;text-align:right;font-weight:900;color:#facc15;">₹${effT.toLocaleString('hi-IN')}<div style="font-size:0.66rem;color:#cbd5e1;font-weight:700;">Self ₹${selfT.toLocaleString('hi-IN')} • Cons ₹${consT.toLocaleString('hi-IN')}</div>${propT > effT ? `<div style="font-size:0.68rem;color:#fb923c;font-weight:700;">📩 Prop: ₹${propT.toLocaleString('hi-IN')}</div>` : ''}</td>
-                <td style="padding:9px;text-align:right;font-weight:900;color:#4ade80;">₹${totA.toLocaleString('hi-IN')}<div style="font-size:0.68rem;color:#fbbf24;font-weight:800;">⚡ CF: ₹${(Number(t.power_carry_forward) || 0).toLocaleString('hi-IN')}</div></td>
+                <td style="padding:9px;text-align:right;font-weight:900;color:#4ade80;">₹${totA.toLocaleString('hi-IN')}${t1Ach > 0 ? `<div style="font-size:0.66rem;color:#93c5fd;">T1 Ach: ₹${t1Ach.toLocaleString('hi-IN')}</div>` : ''}<div style="font-size:0.68rem;color:#fbbf24;font-weight:800;">⚡ CF: ₹${(Number(t.power_carry_forward) || 0).toLocaleString('hi-IN')}</div></td>
                 <td style="padding:9px;text-align:center;">
                   <div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap;">
                     <button type="button" class="btnAdmViewTree" data-mob="${escHtml(n.member_mobile)}" style="background:#0284c7;color:#fff;border:none;padding:5px 8px;border-radius:6px;font-weight:800;font-size:0.72rem;cursor:pointer;">🌳 Tree</button>
@@ -870,6 +1035,15 @@ export async function initTeamNetwork() {
         }
       }
       if (!res || res.ok === false) return alert('⚠️ ' + (res?.message || 'त्रुटि'));
+      if (String(upVal || '').toUpperCase() !== 'ROOT') {
+        const targetUp = (cachedState.nodes || []).find(x => cleanMob10(x.member_mobile) === cleanMob10(upVal));
+        const nextOrigin = (targetUp && targetUp.network_origin === 'other_independent') ? 'other_independent' : 'aarogyam';
+        await callRpc('fn_admin_sync_subtree_origin', {
+          p_root_mobile: node.member_mobile,
+          p_new_origin: nextOrigin,
+          p_admin_mobile: getAdminActorMobile()
+        }).catch(() => { });
+      }
       modal.style.display = 'none';
       alert(res.status === 'swapped' ? '🔄 दोनों सदस्यों की जगह आपस में बदल दी गई व पूरी चेन अपडेट हो गई!' : '✅ प्लेसमेंट व पूरी डाउनलाइन चेन सफलतापूर्वक अपडेट हो गई!');
       await refreshFromCloud();
@@ -910,6 +1084,15 @@ export async function initTeamNetwork() {
         p_confirm_freeze: freezeFlag
       });
       if (!res || res.ok === false) return alert('⚠️ ' + (res?.message || 'त्रुटि'));
+      if (String(upVal || '').toUpperCase() !== 'ROOT') {
+        const targetUp = (cachedState.nodes || []).find(x => cleanMob10(x.member_mobile) === cleanMob10(upVal));
+        const nextOrigin = (targetUp && targetUp.network_origin === 'other_independent') ? 'other_independent' : 'aarogyam';
+        await callRpc('fn_admin_sync_subtree_origin', {
+          p_root_mobile: node.member_mobile,
+          p_new_origin: nextOrigin,
+          p_admin_mobile: getAdminActorMobile()
+        }).catch(() => { });
+      }
       modal.style.display = 'none';
       alert(freezeFlag ? '🔒 टारगेट व Power Business सेव व फ़्रीज़ हो गया!' : '✅ टारगेट व Power Business अपडेट हो गया!');
       await refreshFromCloud();
@@ -1585,17 +1768,281 @@ export async function initTeamNetwork() {
     }
   });
 
+  function getAdmMemberRateInfo(node) {
+    const n = node || {};
+    const prevInc = Math.max(0, Number(n.previous_total_income) || 0);
+    const closedSum = Math.max(0, Number(cachedState?.closedByMob?.[n.member_mobile]) || 0);
+    // Strict Rule: Weekly Sat-Fri Retail income is NEVER added into Total Income
+    const effIncome = prevInc + closedSum;
+    const autoRate = effIncome > 50000 ? 5 : (effIncome > 25000 ? 4 : 3);
+    const saved = Number(n.team_rate_pct);
+    const hasSaved = [3, 4, 5].includes(saved);
+    return {
+      savedRate: hasSaved ? saved : null,
+      autoRate,
+      effectiveRate: hasSaved ? saved : autoRate,
+      effectiveTotalIncome: effIncome,
+      isManual: hasSaved
+    };
+  }
+
+  function getAdmRetailSlab(amt) {
+    const a = Math.max(0, Number(amt) || 0);
+    if (a <= 0) return { amt: 0, pct: 0, income: 0 };
+    const pct = a <= 2000 ? 5 : a <= 4000 ? 10 : a <= 8000 ? 12 : 15;
+    return { amt: a, pct, income: Math.round((a * pct) / 100) };
+  }
+
+  function calcAdmCyclePayout(t, node) {
+    const prevCF = Math.max(0, Number(t.power_carry_forward) || 0);
+    const pwrNew = Math.max(0, Number(t.team1_achieved) || 0);
+    const totPwr = prevCF + pwrNew;
+    const wrk = Math.max(0, Number(t.team2_achieved) || 0);
+    const matched = Math.min(totPwr, wrk);
+    const remCF = Math.max(0, totPwr - wrk);
+    const g1Ach = Math.max(0, Number(t.gen1_business_achieved) || 0);
+    const gPct = g1Ach >= 160000 ? 8 : g1Ach >= 120000 ? 7 : g1Ach >= 80000 ? 6 : g1Ach >= 40000 ? 5 : g1Ach >= 20000 ? 4 : g1Ach >= 10000 ? 3 : 0;
+    const rInfo = getAdmMemberRateInfo(node);
+    const tRate = rInfo.effectiveRate;
+    const gross = Math.round((g1Ach * gPct) / 100) + Math.round((matched * (tRate * 2)) / 100);
+    const tdsAmt = Math.round(gross * 0.02);
+    const adminChargeAmt = Math.round(gross * 0.12);
+    const estNet = Math.round(gross * 0.86);
+    const officialNet = t.is_closed ? (Number(t.closed_net_payout) || estNet) : estNet;
+    const retailSlab = getAdmRetailSlab(t.consumer_achieved);
+    return {
+      prevCF, pwrNew, totPwr, wrk, matched, remCF, g1Ach, gross, tdsAmt, adminChargeAmt,
+      teamPct: tRate, savedRate: rInfo.savedRate, autoRate: rInfo.autoRate, rateIsManual: rInfo.isManual,
+      prevIncome: Math.max(0, Number(node?.previous_total_income) || 0),
+      totalOfficialIncome: rInfo.effectiveTotalIncome + (t.is_closed && !(Number(cachedState?.closedByMob?.[node?.member_mobile]) > 0) ? officialNet : 0),
+      retailAmt: retailSlab.amt, retailPct: retailSlab.pct, retailIncome: retailSlab.income,
+      payout: officialNet, isClosed: Boolean(t.is_closed)
+    };
+  }
+
+  function openAdmClosingPayoutModal(cycleOverride) {
+    const modal = document.getElementById('admTnActionModal');
+    const body = document.getElementById('admTnActionModalBody');
+    if (!modal || !body || !cachedState) return;
+    const nodes = cachedState.nodes || [];
+    const tMap = new Map();
+    (cachedState.targets || []).forEach(t => tMap.set(t.member_mobile, t));
+
+    const PAYOUT_DISCLAIMER_TEXT = 'ℹ️ नोट: साइकिल ग्रॉस आय पर 2% TDS + 12% Admin Charge (कुल 14%) कटौती के बाद यह शुद्ध आय बनती है (नियम अनुसार थोड़ा बहुत +/− संभव है)। क्लोज़िंग के लगभग 7 दिन बाद NEFT द्वारा बैंक खाते में भेजी जाएगी। साप्ताहिक Retail स्लैब आय कुल आय में नहीं जुड़ती।';
+    let filterTeam = 'all';
+    let searchQ = '';
+
+    const renderPayoutBody = () => {
+      const cycLbl = cycleOverride || cachedState.cycleKey || cycleKey;
+      const nodes = cachedState.nodes || [];
+      const wsScopedNodes = activeTeamWorkspace === 'aarogyam'
+        ? nodes.filter(n => n.network_origin !== 'other_independent')
+        : nodes.filter(n =>
+            n.network_origin === 'other_independent' && (
+              n.member_mobile === activeTeamWorkspace ||
+              n.upline_mobile === activeTeamWorkspace ||
+              n.gen1_sponsor_mobile === activeTeamWorkspace ||
+              (Array.isArray(n.upline_chain) && n.upline_chain.some(c => cleanMob10(c && c.mobile) === cleanMob10(activeTeamWorkspace)))
+            )
+          );
+      const payoutPool = (filterTeam === 'other_independent' && activeTeamWorkspace === 'aarogyam')
+        ? nodes.filter(n => n.network_origin === 'other_independent')
+        : wsScopedNodes;
+      const rows = payoutPool.map(n => {
+        const t = tMap.get(n.member_mobile) || {};
+        const p = calcAdmCyclePayout(t, n);
+        return { node: n, target: t, payoutInfo: p };
+      }).filter(item => {
+        const p = item.payoutInfo;
+        const orig = item.node.network_origin || 'aarogyam';
+        const hasBiz = p.payout > 0 || p.wrk > 0 || p.g1Ach > 0 || p.totPwr > 0 || p.retailAmt > 0;
+        if (filterTeam === 'other_independent') {
+          if (orig !== 'other_independent') return false;
+        } else {
+          // Strict Isolation: Keep Other Team out of main Aarogyam income list unless explicitly filtered or searched
+          if (!searchQ && filterTeam !== 'all_nodes' && orig === 'other_independent') return false;
+          if (filterTeam !== 'all_nodes' && !hasBiz) return false;
+          if (filterTeam === 'team_1' && item.node.team_side !== 'team_1') return false;
+          if (filterTeam === 'team_2' && item.node.team_side !== 'team_2') return false;
+          if (filterTeam === 'paid_only' && p.payout <= 0) return false;
+          if (filterTeam === 'retail_only' && p.retailAmt <= 0) return false;
+        }
+        if (searchQ) {
+          const q = searchQ.trim().toLowerCase();
+          const hit = (item.node.member_name || '').toLowerCase().includes(q)
+            || (item.node.company_distributor_id || '').toLowerCase().includes(q)
+            || (item.node.member_mobile || '').includes(q);
+          if (!hit) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.payoutInfo.payout - a.payoutInfo.payout) || (b.payoutInfo.wrk - a.payoutInfo.wrk) || (b.payoutInfo.retailIncome - a.payoutInfo.retailIncome));
+
+      const totSum = rows.reduce((s, x) => s + x.payoutInfo.payout, 0);
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;margin-bottom:10px;">
+          <div>
+            <strong style="color:#4ade80;font-size:0.98rem;">🏆 साइकिल क्लोज़िंग इनकम, एडमिन सुधार व बधाई सूची (${escHtml(cycLbl)})</strong>
+            <div style="font-size:0.72rem;color:#cbd5e1;">दिखाए जा रहे: <strong>${rows.length}</strong> सदस्य • कुल साइकिल पेआउट: <strong style="color:#fde047;">₹${totSum.toLocaleString('hi-IN')}</strong></div>
+          </div>
+          <button type="button" id="btnCloseAdmPayoutModal" style="background:#dc2626;color:#fff;border:none;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <div style="background:#14532d;border:1px solid #22c55e;border-radius:8px;padding:8px 10px;font-size:0.72rem;color:#dcfce7;font-weight:700;margin-bottom:9px;line-height:1.45;">
+          ${PAYOUT_DISCLAIMER_TEXT}
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <input type="text" id="admPayoutSearchInp" value="${escHtml(searchQ)}" placeholder="🔍 नाम / मोबाइल / Netsurf ID..."
+            style="flex:1;min-width:150px;background:#1e293b;border:1px solid #475569;color:#fff;padding:6px 9px;border-radius:7px;font-size:0.78rem;">
+          <select id="admPayoutFilterSel" style="background:#1e293b;border:1px solid #475569;color:#fff;padding:6px 9px;border-radius:7px;font-size:0.78rem;font-weight:800;">
+            <option value="all" ${filterTeam === 'all' ? 'selected' : ''}>🌟 मुख्य Aarogyam पात्र</option>
+            <option value="all_nodes" ${filterTeam === 'all_nodes' ? 'selected' : ''}>👥 सभी नेटवर्क सदस्य (${nodes.length})</option>
+            <option value="other_independent" ${filterTeam === 'other_independent' ? 'selected' : ''}>🛡️ Other Team / Independent</option>
+            <option value="paid_only" ${filterTeam === 'paid_only' ? 'selected' : ''}>💰 केवल साइकिल पेआउट > 0</option>
+            <option value="retail_only" ${filterTeam === 'retail_only' ? 'selected' : ''}>🛍️ केवल Retail स्लैब वाले</option>
+            <option value="team_1" ${filterTeam === 'team_1' ? 'selected' : ''}>💪 Team 1 (Power)</option>
+            <option value="team_2" ${filterTeam === 'team_2' ? 'selected' : ''}>⚡ Team 2 (Working)</option>
+          </select>
+        </div>
+
+        <div style="max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+          ${rows.length === 0 ? `<div style="padding:18px;text-align:center;color:#94a3b8;font-size:0.80rem;">इस फ़िल्टर में कोई सदस्य नहीं मिला। Power/आय जोड़ने के लिए "👥 सभी नेटवर्क सदस्य" चुनें।</div>` : rows.map(item => {
+            const n = item.node;
+            const p = item.payoutInfo;
+            const mob = cleanMob10(n.member_mobile);
+            const retailWa = p.retailIncome > 0
+              ? `\n• 🛍️ साप्ताहिक Retail आय (₹${p.retailAmt.toLocaleString('hi-IN')} पर ${p.retailPct}% स्लैब): *₹${p.retailIncome.toLocaleString('hi-IN')}* *(अलग साप्ताहिक — कुल आय में नहीं जुड़ती)*`
+              : '';
+            const dedWa = p.payout > 0
+              ? `\n• 🧾 ग्रॉस ₹${p.gross.toLocaleString('hi-IN')} में से 2% TDS (₹${p.tdsAmt.toLocaleString('hi-IN')}) + 12% Admin Charge (₹${p.adminChargeAmt.toLocaleString('hi-IN')}) कटौती बाद *शुद्ध आय: ₹${p.payout.toLocaleString('hi-IN')}*`
+              : `\n• 💰 साइकिल पेआउट: *₹0* (Team 1/2 मैचिंग शेष)`;
+            const waMsg = `🎉 *हार्दिक बधाई हो ${n.member_name} जी!*\n\n💼 *Netsurf ID:* ${n.company_distributor_id || mob}\n📅 *साइकिल:* ${cycLbl} ${p.isClosed ? '(✅ क्लोज़िंग पूर्ण)' : '(⏳ चालू/अनुमानित आय)'}\n• 🤝 पेयर मैचिंग (${p.teamPct}%): ₹${p.matched.toLocaleString('hi-IN')}\n• 🌱 G1 बिज़नेस: ₹${p.g1Ach.toLocaleString('hi-IN')}\n• ⚡ बाकी Power CF: ₹${p.remCF.toLocaleString('hi-IN')}${dedWa}${retailWa}\n• 🏦 *कुल संचयी आय (क्लाउड):* *₹${p.totalOfficialIncome.toLocaleString('hi-IN')}*\n\n${PAYOUT_DISCLAIMER_TEXT}\n\nशानदार प्रदर्शन के लिए बहुत-बहुत शुभकामनाएँ! 💪\n— *Aarogyam India Admin Team*`;
+            return `
+              <div style="background:#1e293b;border:1px solid #334155;border-left:4px solid #22c55e;border-radius:9px;padding:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+                  <div>
+                    <strong style="font-size:0.86rem;color:#fff;">${escHtml(n.member_name)} <span style="color:#38bdf8;font-size:0.74rem;">(${escHtml(n.company_distributor_id || mob)})</span></strong>
+                    <div style="font-size:0.71rem;color:#cbd5e1;margin-top:2px;">📱 ${escHtml(mob)} • ${n.team_side === 'team_2' ? '⚡ Team 2' : '💪 Team 1'} • 📊 टीम स्लैब: <strong>${p.teamPct}%</strong> (${p.rateIsManual ? 'सेट' : 'ऑटो'}) • ${p.isClosed ? '✅ Closed' : '⏳ Live Est.'}</div>
+                    <div style="font-size:0.70rem;color:#94a3b8;margin-top:2px;">Power: ₹${p.totPwr.toLocaleString('hi-IN')} (CF ₹${p.prevCF.toLocaleString('hi-IN')}) • Working: ₹${p.wrk.toLocaleString('hi-IN')} • Match: ₹${p.matched.toLocaleString('hi-IN')} • G1: ₹${p.g1Ach.toLocaleString('hi-IN')}</div>
+                    <div style="font-size:0.70rem;color:#86efac;margin-top:2px;">🏦 कुल संचयी आय: <strong>₹${p.totalOfficialIncome.toLocaleString('hi-IN')}</strong> (पिछली ₹${p.prevIncome.toLocaleString('hi-IN')}) ${p.payout > 0 ? `• 2% TDS: ₹${p.tdsAmt.toLocaleString('hi-IN')} • 12% Admin: ₹${p.adminChargeAmt.toLocaleString('hi-IN')}` : ''}</div>
+                    ${p.retailIncome > 0 ? `<div style="font-size:0.70rem;color:#fde047;margin-top:2px;">🛍️ Retail ₹${p.retailAmt.toLocaleString('hi-IN')} (${p.retailPct}% स्लैब) ➔ ₹${p.retailIncome.toLocaleString('hi-IN')} (साप्ताहिक अलग • कुल में नहीं जुड़ती)</div>` : ''}
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:0.65rem;color:#cbd5e1;">${p.isClosed ? 'पक्का साइकिल पेआउट' : 'चालू अनुमानित आय'}</div>
+                    <div style="font-size:1.05rem;font-weight:900;color:#4ade80;">💰 ₹${p.payout.toLocaleString('hi-IN')}</div>
+                    <a href="https://wa.me/91${escHtml(mob)}?text=${encodeURIComponent(waMsg)}" target="_blank"
+                      style="display:inline-block;margin-top:4px;background:#16a34a;color:#fff;text-decoration:none;padding:4px 9px;border-radius:6px;font-size:0.72rem;font-weight:900;">🎉 बधाई भेजें (WA)</a>
+                  </div>
+                </div>
+
+                <!-- Inline Admin Quick Actions: Team Turnover %, Add Prev Income, Add Power (especially if Power=0 & Working>0) -->
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed #334155;">
+                  <div style="display:flex;gap:4px;align-items:center;">
+                    <select id="admIncRateSel_${mob}" style="flex:1;min-width:0;background:#0f172a;color:#fff;border:1px solid #6366f1;border-radius:6px;padding:4px 6px;font-size:0.72rem;font-weight:800;">
+                      <option value="auto" ${!p.rateIsManual ? 'selected' : ''}>🤖 ऑटो (${p.autoRate}%)</option>
+                      <option value="3" ${p.savedRate === 3 ? 'selected' : ''}>3%</option>
+                      <option value="4" ${p.savedRate === 4 ? 'selected' : ''}>4%</option>
+                      <option value="5" ${p.savedRate === 5 ? 'selected' : ''}>5%</option>
+                    </select>
+                    <button type="button" data-adm-act="rate" data-mob="${mob}" style="background:#4f46e5;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:0.71rem;font-weight:900;cursor:pointer;">% सेट</button>
+                  </div>
+                  <div style="display:flex;gap:4px;align-items:center;">
+                    <input type="number" min="0" step="100" id="admIncPrevAdd_${mob}" placeholder="+पिछली आय ₹"
+                      style="flex:1;min-width:0;background:#0f172a;color:#86efac;border:1px solid #10b981;border-radius:6px;padding:4px 6px;font-size:0.72rem;font-weight:800;">
+                    <button type="button" data-adm-act="add_prev" data-mob="${mob}" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:0.71rem;font-weight:900;cursor:pointer;">+आय</button>
+                  </div>
+                  <div style="display:flex;gap:4px;align-items:center;">
+                    <input type="number" min="0" step="500" id="admIncPwrAdd_${mob}" placeholder="+Power ₹ (${p.totPwr === 0 && p.wrk > 0 ? 'मिलाएँ!' : 'जोड़ें'})"
+                      style="flex:1;min-width:0;background:#0f172a;color:#fde047;border:1px solid #f59e0b;border-radius:6px;padding:4px 6px;font-size:0.72rem;font-weight:800;">
+                    <button type="button" data-adm-act="add_pwr" data-mob="${mob}" data-curcf="${p.prevCF}" style="background:#d97706;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:0.71rem;font-weight:900;cursor:pointer;">+Power</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      modal.style.display = 'flex';
+      document.getElementById('btnCloseAdmPayoutModal')?.addEventListener('click', () => { modal.style.display = 'none'; });
+      document.getElementById('admPayoutSearchInp')?.addEventListener('input', (e) => { searchQ = e.target.value || ''; renderPayoutBody(); });
+      document.getElementById('admPayoutFilterSel')?.addEventListener('change', (e) => { filterTeam = e.target.value || 'all'; renderPayoutBody(); });
+
+      body.querySelectorAll('button[data-adm-act]')?.forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const act = btn.getAttribute('data-adm-act');
+          const mob = btn.getAttribute('data-mob');
+          if (!mob) return;
+          btn.disabled = true;
+          try {
+            if (act === 'rate') {
+              const selVal = document.getElementById('admIncRateSel_' + mob)?.value || 'auto';
+              const cleanPct = [3, 4, 5].includes(Number(selVal)) ? Number(selVal) : null;
+              const r = await callRpc('fn_set_member_team_rate', {
+                p_member_mobile: mob,
+                p_actor_mobile: getAdminActorMobile(),
+                p_actor_role: 'admin',
+                p_team_rate_pct: cleanPct
+              });
+              if (!r || r.ok === false) return alert('⚠️ ' + (r?.message || 'रेट सेव त्रुटि'));
+              const nodeHit = (cachedState.nodes || []).find(x => cleanMob10(x.member_mobile) === mob);
+              if (nodeHit) nodeHit.team_rate_pct = cleanPct;
+            } else if (act === 'add_prev') {
+              const addAmt = Math.max(0, Number(document.getElementById('admIncPrevAdd_' + mob)?.value || 0) || 0);
+              if (addAmt <= 0) return alert('जोड़ने वाली आय की राशि लिखें।');
+              const r = await callRpc('fn_set_member_previous_income', {
+                p_member_mobile: mob,
+                p_actor_mobile: getAdminActorMobile(),
+                p_actor_role: 'admin',
+                p_previous_income: addAmt,
+                p_mode: 'add'
+              });
+              if (!r || r.ok === false) return alert('⚠️ ' + (r?.message || 'आय जोड़ने में त्रुटि'));
+              const nodeHit = (cachedState.nodes || []).find(x => cleanMob10(x.member_mobile) === mob);
+              if (nodeHit) nodeHit.previous_total_income = Number(r.previous_total_income) || ((Number(nodeHit.previous_total_income) || 0) + addAmt);
+            } else if (act === 'add_pwr') {
+              const addAmt = Math.max(0, Number(document.getElementById('admIncPwrAdd_' + mob)?.value || 0) || 0);
+              if (addAmt <= 0) return alert('जोड़ने वाला Power बिज़नेस लिखें।');
+              const curCf = Math.max(0, Number(btn.getAttribute('data-curcf') || 0) || 0);
+              const nextCf = curCf + addAmt;
+              const r = await callRpc('fn_upsert_cycle_target_and_rollup', {
+                p_cycle_key: cycLbl,
+                p_member_mobile: mob,
+                p_actor_mobile: getAdminActorMobile(),
+                p_actor_role: 'admin',
+                p_power_carry_forward: nextCf
+              });
+              if (!r || r.ok === false) return alert('⚠️ ' + (r?.message || 'Power जोड़ने में त्रुटि'));
+              let tHit = (cachedState.targets || []).find(x => cleanMob10(x.member_mobile) === mob);
+              if (!tHit) {
+                tHit = { member_mobile: mob, cycle_key: cycLbl };
+                cachedState.targets.push(tHit);
+              }
+              tHit.power_carry_forward = nextCf;
+            }
+            localStorage.setItem(ADMIN_TN_CACHE_KEY, JSON.stringify(cachedState));
+            renderDirectory();
+            renderPayoutBody();
+          } catch (err) {
+            alert('⚠️ त्रुटि: ' + (err.message || err));
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    };
+    renderPayoutBody();
+  }
+
+  document.getElementById('btnAdmTnPayoutList')?.addEventListener('click', () => openAdmClosingPayoutModal());
+
   document.getElementById('btnAdmTnCloseCycle')?.addEventListener('click', async () => {
     const curCyc = (document.getElementById('admTnCycleInput')?.value || cycleKey).trim();
     const m = curCyc.match(/^(\d{4})-(\d{2})-(C1|C2)$/i);
     const nextCycDefault = m
       ? (m[3].toUpperCase() === 'C1' ? `${m[1]}-${m[2]}-C2` : `${Number(m[2]) === 12 ? Number(m[1]) + 1 : m[1]}-${String(Number(m[2]) === 12 ? 1 : Number(m[2]) + 1).padStart(2, '0')}-C1`)
       : '';
-    const nextCyc = prompt(`साइकिल ${curCyc} की आधिकारिक क्लोज़िंग चलाई जा रही है।\nबचा हुआ Power Carry-Forward किस अगले साइकिल कोड में भेजना है?`, nextCycDefault);
+    const nextCyc = prompt(`साइकिल ${curCyc} की आधिकारिक क्लोज़िंग चलाई जा रही है।\n(प्रत्येक सदस्य का कमीशन उनके स्वयं/Admin सेट % या कुल आय स्लैब [3%/4%/5%] से ऑटो लागू होगा — कोई % पूछने की आवश्यकता नहीं!)\nबचा हुआ Power Carry-Forward किस अगले साइकिल कोड में भेजना है?`, nextCycDefault);
     if (nextCyc === null) return;
-    const rateStr = prompt('टीम मैचिंग कमीशन स्लैब % (3, 4, या 5 लिखें — डिफ़ॉल्ट 3):', '3');
-    if (rateStr === null) return;
-    const teamPct = [3, 4, 5].includes(Number(rateStr)) ? Number(rateStr) : 3;
     const btn = document.getElementById('btnAdmTnCloseCycle');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ क्लोज़िंग हो रही है...'; }
     try {
@@ -1603,11 +2050,12 @@ export async function initTeamNetwork() {
         p_cycle_key: curCyc,
         p_next_cycle_key: nextCyc.trim(),
         p_admin_mobile: getAdminActorMobile(),
-        p_team_pct: teamPct
+        p_team_pct: null
       });
       if (!res || res.ok === false) return alert('⚠️ ' + (res?.message || 'क्लोज़िंग त्रुटि'));
-      alert(`🏁 साइकिल ${curCyc} क्लोज़िंग पूर्ण!\n• कुल ${res.closed_count ?? 0} सदस्यों का हिसाब क्लोज़ हुआ\n• कुल साइकिल पेआउट: ₹${(Number(res.total_payout_distributed) || 0).toLocaleString('hi-IN')}\n• बचा Power Carry-Forward अगले साइकिल (${nextCyc.trim()}) में भेज दिया गया!`);
+      alert(`🏁 साइकिल ${curCyc} क्लोज़िंग पूर्ण!\n• कुल ${res.closed_count ?? 0} सदस्यों का हिसाब क्लोज़ हुआ\n• कुल साइकिल पेआउट: ₹${(Number(res.total_payout_distributed) || 0).toLocaleString('hi-IN')}\n• बचा Power Carry-Forward व अनफ़्रीज़ टारगेट अगले साइकिल (${nextCyc.trim()}) में भेज दिए गए!`);
       await refreshFromCloud();
+      openAdmClosingPayoutModal(curCyc);
     } catch (err) {
       alert(formatRestructureSqlError(err));
     } finally {
@@ -1637,19 +2085,26 @@ export async function initTeamNetwork() {
     const n = (cachedState?.nodes || []).find(x => x.member_mobile === mob);
     const inp = document.getElementById('admQuickPowerAmtInput');
     const prevIncInp = document.getElementById('admQuickPrevIncomeInput');
+    const rateSel = document.getElementById('admQuickTeamRateSelect');
     if (inp) inp.value = Number(t?.power_carry_forward) || 0;
     if (prevIncInp) prevIncInp.value = Number(n?.previous_total_income) || 0;
+    if (rateSel) {
+      const sr = Number(n?.team_rate_pct);
+      rateSel.value = [3, 4, 5].includes(sr) ? String(sr) : 'auto';
+    }
   });
 
   document.getElementById('btnAdmQuickPowerSave')?.addEventListener('click', async () => {
     const mob = document.getElementById('admQuickPowerUserSelect')?.value;
     const amt = Math.max(0, Number(document.getElementById('admQuickPowerAmtInput')?.value || 0) || 0);
     const prevIncAmt = Math.max(0, Number(document.getElementById('admQuickPrevIncomeInput')?.value || 0) || 0);
+    const rateValRaw = document.getElementById('admQuickTeamRateSelect')?.value || 'auto';
+    const rateVal = [3, 4, 5].includes(Number(rateValRaw)) ? Number(rateValRaw) : null;
     if (!mob) return alert('कृपया पहले यूज़र चुनें।');
     const btn = document.getElementById('btnAdmQuickPowerSave');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ सेव हो रहा है...'; }
     try {
-      const [res, incRes] = await Promise.all([
+      const [res, incRes, rateRes] = await Promise.all([
         callRpc('fn_upsert_cycle_target_and_rollup', {
           p_cycle_key: (document.getElementById('admTnCycleInput')?.value || cycleKey).trim(),
           p_member_mobile: mob,
@@ -1662,16 +2117,25 @@ export async function initTeamNetwork() {
           p_actor_mobile: getAdminActorMobile(),
           p_actor_role: 'admin',
           p_previous_income: prevIncAmt
-        })
+        }),
+        callRpc('fn_set_member_team_rate', {
+          p_member_mobile: mob,
+          p_actor_mobile: getAdminActorMobile(),
+          p_actor_role: 'admin',
+          p_team_rate_pct: rateVal
+        }).catch(() => ({ ok: false, fallback: true }))
       ]);
       if (!res || res.ok === false) return alert('⚠️ ' + (res?.message || 'Power सेव नहीं हो सका।'));
       if (incRes && incRes.ok === false) return alert('⚠️ Power सेव हुआ, पर पिछली आय त्रुटि: ' + (incRes.message || ''));
-      alert(`✅ Power Business ₹${amt.toLocaleString('hi-IN')} व पिछली कुल आय ₹${prevIncAmt.toLocaleString('hi-IN')} सफलतापूर्वक क्लाउड में सेव हो गईं!`);
+      const rateMsg = (rateRes && rateRes.ok)
+        ? (rateVal ? ` • टीम कमीशन: ${rateVal}% (स्थायी)` : ' • टीम कमीशन: ऑटो (आय अनुसार)')
+        : ' (कमीशन % हेतु Supabase में Migration 29 SQL चलाएँ)';
+      alert(`✅ Power Business ₹${amt.toLocaleString('hi-IN')} व पिछली कुल आय ₹${prevIncAmt.toLocaleString('hi-IN')}${rateMsg} सेव हो गई!`);
       await refreshFromCloud();
     } catch (err) {
       alert('⚠️ त्रुटि: ' + err.message);
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = '💾 Power व आय सेट करें'; }
+      if (btn) { btn.disabled = false; btn.textContent = '💾 Power, आय व % सेट करें'; }
     }
   });
 
@@ -1700,12 +2164,22 @@ export async function initTeamNetwork() {
     }
   });
 
+  document.getElementById('admTeamWorkspaceSelect')?.addEventListener('change', (e) => {
+    activeTeamWorkspace = e.target.value || 'aarogyam';
+    const allN = cachedState?.nodes || [];
+    admTreeFocusMob = activeTeamWorkspace === 'aarogyam'
+      ? ((allN.find(x => String(x.upline_mobile || '').toUpperCase() === 'ROOT' && x.network_origin !== 'other_independent')?.member_mobile) || '7974422572')
+      : activeTeamWorkspace;
+    renderDirectory();
+  });
+
   document.getElementById('btnAdmPathTrackerOpen')?.addEventListener('click', openAdmPathTrackerModal);
   document.getElementById('btnAdmTnRefresh')?.addEventListener('click', refreshFromCloud);
   document.getElementById('admTnDirSearch')?.addEventListener('input', renderDirectory);
   document.getElementById('admTnDirFilter')?.addEventListener('change', renderDirectory);
   renderDirectory();
-  if (!cachedState || !Array.isArray(cachedState.nodes) || cachedState.nodes.length === 0) {
+  const cacheAgeMs = cachedState?.fetchedAt ? (Date.now() - new Date(cachedState.fetchedAt).getTime()) : Infinity;
+  if (!cachedState || !Array.isArray(cachedState.nodes) || cachedState.nodes.length === 0 || cachedState.cycleKey !== cycleKey || cacheAgeMs > 120000) {
     refreshFromCloud();
   }
 }
