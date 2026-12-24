@@ -2643,9 +2643,9 @@
       ? `\n• 🛍️ साप्ताहिक Retail आय (₹${row.retailAmt.toLocaleString('hi-IN')} पर ${row.retailPct}% स्लैब): *₹${row.retailIncome.toLocaleString('hi-IN')}* *(यह अलग साप्ताहिक लाभ है — कुल आय में नहीं जुड़ता)*`
       : '';
     const dedLine = row.netPay > 0
-      ? `\n• 🧾 2% TDS (₹${row.tdsAmt.toLocaleString('hi-IN')}) + 12% Admin Charge (₹${row.adminChargeAmt.toLocaleString('hi-IN')}) कटौती बाद शुद्ध आय: *₹${row.netPay.toLocaleString('hi-IN')}*`
+      ? `\n• 🧾 *अनुमानित शुद्ध साइकिल आय:* *₹${row.netPay.toLocaleString('hi-IN')}*`
       : `\n• 💰 साइकिल पेआउट: *₹0* (Team 1/2 मैचिंग या G1 बाकी)`;
-    const msg = `🎉 *हार्दिक बधाई ${row.name} जी${cidLbl}!* 🏆\n\n*Netsurf साइकिल इनकम (${legLbl}) — ${statusHead}:*\n• 💪 Team 1 (Power): *₹${row.team1_achieved.toLocaleString('hi-IN')}*\n• ⚡ Team 2 (Working): *₹${row.team2_achieved.toLocaleString('hi-IN')}*\n• 🤝 मैचिंग बिज़नेस (${row.teamPct}% स्लैब): *₹${row.matched.toLocaleString('hi-IN')}*\n• 🌱 G1 बिज़नेस: *₹${row.g1Ach.toLocaleString('hi-IN')}*${dedLine}${retailLine}\n• 🏦 कुल संचयी आय (क्लोज़्ड): *₹${row.totalOfficialIncome.toLocaleString('hi-IN')}*${graceLine}\n\n⚠️ *कटौती व भुगतान नियम:* साइकिल ग्रॉस आय में *2% TDS व 12% Admin Charge* (कुल 14%) कटौती होती है। क्लोज़िंग पूरी होने के लगभग *7 दिन बाद* आपके बैंक खाते में NEFT द्वारा राशि ट्रांसफर होगी।\n\nशानदार प्रदर्शन के लिए पुनः बधाई! 🚀 — *${getUserDisplayName()}* (${getUserMobile()})`;
+    const msg = `🎉 *हार्दिक बधाई ${row.name} जी${cidLbl}!* 🏆\n\n*Netsurf साइकिल इनकम (${legLbl}) — ${statusHead}:*\n• 💪 Team 1 (Power): *₹${row.team1_achieved.toLocaleString('hi-IN')}*\n• ⚡ Team 2 (Working): *₹${row.team2_achieved.toLocaleString('hi-IN')}*\n• 🤝 मैचिंग बिज़नेस (${row.teamPct}% स्लैब): *₹${row.matched.toLocaleString('hi-IN')}*\n• 🌱 G1 बिज़नेस: *₹${row.g1Ach.toLocaleString('hi-IN')}*${dedLine}${retailLine}\n• 🏦 कुल संचयी आय (क्लोज़्ड): *₹${row.totalOfficialIncome.toLocaleString('hi-IN')}*${graceLine}\n\n⚠️ *Settlement Note:* Standard TDS and Admin Charge apply on gross cycle income. Net cycle payout is transferred to your bank account via NEFT around 7 working days after closing.\n\nशानदार प्रदर्शन के लिए पुनः बधाई! 🚀 — *${getUserDisplayName()}* (${getUserMobile()})`;
     window.open(`https://wa.me/91${cleanM}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
@@ -2733,7 +2733,7 @@
         </div>
         ${ctx.lastClosedKey ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${mkCycBtn(ctx.curKey, `Live: ${ctx.curKey}`)}${mkCycBtn(ctx.lastClosedKey, `Closed: ${ctx.lastClosedKey}`)}</div>` : ''}
         <div style="background:#fefce8;border:1.5px solid #fde047;border-radius:9px;padding:8px 10px;font-size:0.74rem;font-weight:700;color:#854d0e;line-height:1.45;margin-bottom:10px;">
-          ⚠️ <b>नियम नोट:</b> साइकिल ग्रॉस आय पर <b>2% TDS + 12% Admin Charge (कुल 14%)</b> कटौती के बाद शुद्ध पेआउट बनता है और क्लोज़िंग के लगभग <b>7 दिन बाद</b> खाते में NEFT होता है। साप्ताहिक (शुक्रवार–शुक्रवार) Retail स्लैब आय कुल आय में नहीं जुड़ती, पर बधाई व स्लैब सूची में अलग दिखती है।
+          ⚠️ <b>नियम नोट:</b> साइकिल ग्रॉस आय पर नियमानुसार <b>TDS व Admin Charge</b> कटौती के बाद शुद्ध पेआउट बनता है और क्लोज़िंग के लगभग <b>7 दिन बाद</b> खाते में NEFT होता है। साप्ताहिक (शुक्रवार–शुक्रवार) Retail स्लैब आय कुल आय में नहीं जुड़ती, पर बधाई व स्लैब सूची में अलग दिखती है।
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -2761,7 +2761,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <div style="text-align:right;">
-                <div style="font-size:0.66rem;font-weight:800;color:#64748b;">${r.is_closed ? 'पक्का शुद्ध आय' : 'अनुमानित आय (TDS/Adm बाद)'}</div>
+                <div style="font-size:0.66rem;font-weight:800;color:#64748b;">${r.is_closed ? 'पक्का शुद्ध आय' : 'अनुमानित शुद्ध आय'}</div>
                 <div style="font-size:0.96rem;font-weight:900;color:#15803d;">₹${r.netPay.toLocaleString('hi-IN')}</div>
               </div>
               <button type="button" onclick="window.AarogyamTeamNetwork.sendAcPayoutCongratsWhatsApp('${r.mobile}')"
@@ -3377,7 +3377,7 @@
               <div style="background:#fff;border:1px solid #f59e0b;border-radius:7px;padding:6px 8px;">बाकी Power CF (बचा)<br><strong style="color:#92400e;">₹${curSum.carryForwardLeft.toLocaleString('hi-IN')}</strong></div>
               <div style="background:#f0fdf4;border:1px solid #16a34a;border-radius:7px;padding:6px 8px;">${curIsClosed ? 'साइकिल पक्का पेआउट' : 'अनुमानित शुद्ध आय'}<br><strong style="color:#15803d;">₹${(curIsClosed ? curClosedOfficial : curSum.netCyclePayout).toLocaleString('hi-IN')}</strong></div>
             </div>
-            <div style="font-size:0.70rem;color:#78350f;line-height:1.4;">ℹ️ ग्रॉस ₹${curSum.grossTotal.toLocaleString('hi-IN')} में से <b>2% TDS (−₹${curSum.tdsAmt.toLocaleString('hi-IN')}) + 12% Admin Charge (−₹${curSum.adminChargeAmt.toLocaleString('hi-IN')})</b> कटौती के बाद शुद्ध पेआउट क्लोज़िंग होने पर ऊपर कुल आय में जुड़ता है और ~7 दिन बाद NEFT होता है।</div>
+            <div style="font-size:0.70rem;color:#78350f;line-height:1.4;">ℹ️ ग्रॉस ₹${curSum.grossTotal.toLocaleString('hi-IN')} में से नियमानुसार <b>TDS व Admin Charge</b> कटौती के बाद शुद्ध पेआउट क्लोज़िंग होने पर ऊपर कुल आय में जुड़ता है और ~7 दिन बाद NEFT होता है।</div>
           </div>
 
           <!-- Passbook Cycle Cards -->
@@ -6649,7 +6649,22 @@
     if (!latestSnapshot || forceCloud) {
       await fetchMyRadarSnapshot(Boolean(forceCloud)).catch(() => null);
     }
-    const allDesc = await fetchAllDescendantsWithTargets(Boolean(forceCloud));
+    const curKey = getActiveCycleMeta().cycleKey;
+    const closedCycles = (latestSnapshot && Array.isArray(latestSnapshot.fy_cycles))
+      ? latestSnapshot.fy_cycles.filter(x => x && x.is_closed && x.cycle_key)
+      : [];
+    const lastClosedKey = closedCycles[0] ? String(closedCycles[0].cycle_key) : getPreviousCycleKey(curKey);
+    const [allDesc, prevDesc] = await Promise.all([
+      fetchAllDescendantsWithTargets(Boolean(forceCloud)),
+      (lastClosedKey && lastClosedKey !== curKey)
+        ? fetchCycleDescendantsForPayouts(lastClosedKey).catch(() => [])
+        : Promise.resolve([])
+    ]);
+    const prevByMob = new Map();
+    (Array.isArray(prevDesc) ? prevDesc : []).forEach(pr => {
+      const pm = cleanMob10(pr && pr.member_mobile);
+      if (pm.length === 10) prevByMob.set(pm, pr);
+    });
     ensureDiaryPromotesJoinedNetworkMembers();
     const diaryByMob = new Map();
     getDiaryEntriesLocal().forEach(d => {
@@ -6659,6 +6674,7 @@
     const g1Set = new Set((latestSnapshot?.g1_members || []).map(g => cleanMob10(g.member_mobile)));
     return (Array.isArray(allDesc) ? allDesc : []).map(r => {
       const mMob = cleanMob10(r.member_mobile);
+      const prevRow = prevByMob.get(mMob) || null;
       const tgt = getTeamOnlyTargetAmount(r);
       const prop = Number(r.assigned_by_upline_target) || 0;
       const ach = getTeamOnlyAchievementAmount(r);
@@ -6693,6 +6709,14 @@
         closed_net_payout: Number(r.closed_net_payout) || 0,
         closed_matched_amount: Number(r.closed_matched_amount) || 0,
         closed_remaining_power_cf: Number(r.closed_remaining_power_cf) || 0,
+        prev_cycle_key: lastClosedKey || '',
+        prev_closed_net_payout: prevRow ? (Number(prevRow.closed_net_payout) || 0) : 0,
+        prev_closed_matched_amount: prevRow ? (Number(prevRow.closed_matched_amount) || 0) : 0,
+        prev_team1_achieved: prevRow ? (Number(prevRow.team1_achieved) || 0) : 0,
+        prev_team2_achieved: prevRow ? getTeamOnlyAchievementAmount(prevRow) : 0,
+        prev_gen1_achieved: prevRow ? (Number(prevRow.gen1_business_achieved) || 0) : 0,
+        prev_retail_achieved: prevRow ? (Number(prevRow.consumer_achieved) || 0) : 0,
+        prev_is_closed: Boolean(prevRow && (prevRow.is_closed || Number(prevRow.closed_net_payout) > 0)),
         total_power_available: (Number(r.power_carry_forward) || 0) + (Number(r.team1_achieved) || 0),
         previous_total_income: Number(r.previous_total_income) || 0,
         target_start_date: r.target_start_date || dHit?.target_start_date || '',

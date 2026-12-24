@@ -3610,11 +3610,13 @@
       let customGroup = sel.querySelector('optgroup[data-custom="true"]') || sel.querySelector('optgroup[label*="कस्टम"]');
       if (!customGroup) {
         customGroup = document.createElement('optgroup');
-        customGroup.label = 'कस्टम फ़िल्टर (आपके द्वारा बनाए गए)';
+        customGroup.label = 'Custom Filters';
         customGroup.setAttribute('data-custom', 'true');
         sel.appendChild(customGroup);
+      } else {
+        customGroup.label = 'Custom Filters';
       }
-      customGroup.innerHTML = list.map(f => `<option value="custom_${f}">🏷️ ${f}</option>`).join('');
+      customGroup.innerHTML = list.map(f => `<option value="custom_${f}">${f}</option>`).join('');
       if (curVal) {
         try { sel.value = curVal; } catch (_) { }
       }
@@ -3871,17 +3873,8 @@
 
     if (catEl) {
       const val = catEl.value || 'all';
-      if (val === 'all') {
-        followupMultiFilter.categories = ['all'];
-        followupMultiFilter.category = 'all';
-      } else {
-        if (!followupMultiFilter.categories) followupMultiFilter.categories = [];
-        followupMultiFilter.categories = followupMultiFilter.categories.filter(c => c !== 'all');
-        if (!followupMultiFilter.categories.includes(val)) {
-          followupMultiFilter.categories.push(val);
-        }
-        followupMultiFilter.category = val;
-      }
+      followupMultiFilter.categories = [val];
+      followupMultiFilter.category = val;
     }
     if (subjEl) followupMultiFilter.subject = subjEl.value || 'all';
     if (statEl) followupMultiFilter.status = statEl.value || 'all';
@@ -4494,6 +4487,9 @@ ${link}
     if (followupSourceMode === 'network' && networkFollowupMsgMode === 'payout') {
       return 'net:payout';
     }
+    if (followupSourceMode === 'network' && networkFollowupMsgMode === 'zero_target') {
+      return 'net:zero_target';
+    }
     const mainSubj = document.getElementById('hubMainSubjectSelect')?.value || 'crop_doctor';
     const subId = document.getElementById('hubSubItemSelect')?.value || 'default';
     const customBox = document.getElementById('hubCustomMsgBox');
@@ -4574,19 +4570,33 @@ ${link}
     }
   }
 
+  function hasMemberIncomeOrRetail(x) {
+    if (!x) return false;
+    return (Number(x.closed_net_payout) > 0) ||
+      (Number(x.prev_closed_net_payout) > 0) ||
+      (Number(x.retail_achieved) > 0) ||
+      (Number(x.prev_retail_achieved) > 0) ||
+      (Number(x.gen1_business_achieved) > 0) ||
+      (Number(x.prev_gen1_achieved) > 0) ||
+      (Number(x.achieved_amount) > 0 && Number(x.total_power_available) > 0) ||
+      Number(x.achieved_amount) > 0 ||
+      (Number(x.prev_team2_achieved) > 0);
+  }
+
   function populateNetworkScopeDropdown(list) {
     const sel = document.getElementById('fuNetworkScopeSelect');
     if (!sel) return;
     const prevVal = sel.value || networkFollowupScope || 'all';
     const baseList = getLeaderScopedNetworkPool(list);
     sel.innerHTML = `
-      <option value="all">🌟 पूरी नेटवर्क टीम (All Network • ${baseList.length})</option>
-      <option value="g1">🌱 केवल Direct G1 (${baseList.filter(x => x.is_g1).length})</option>
-      <option value="team_1">💪 केवल Team 1 (Power • ${baseList.filter(x => x.root_side === 'team_1').length})</option>
-      <option value="team_2">⚡ केवल Team 2 (Weaker • ${baseList.filter(x => x.root_side === 'team_2').length})</option>
-      <option value="no_target">🔴 बिना टारगेट वाले (${baseList.filter(x => !(Number(x.target_amount) > 0)).length})</option>
-      <option value="target_pending">⏳ टारगेट अधूरा वाले (${baseList.filter(x => Number(x.target_amount) > Number(x.achieved_amount)).length})</option>
-      <option value="payout_achievers">🏆 क्लोज़िंग इनकम / Retail बधाई (${baseList.filter(x => (Number(x.closed_net_payout) > 0) || (Number(x.achieved_amount) > 0 && Number(x.total_power_available) > 0) || Number(x.achieved_amount) > 0 || Number(x.retail_achieved) > 0).length})</option>
+      <option value="all">All Team (${baseList.length})</option>
+      <option value="g1">Direct G1 (${baseList.filter(x => x.is_g1).length})</option>
+      <option value="team_1">Team 1 (${baseList.filter(x => x.root_side === 'team_1').length})</option>
+      <option value="team_2">Team 2 (${baseList.filter(x => x.root_side === 'team_2').length})</option>
+      <option value="no_target">Without Target (${baseList.filter(x => !(Number(x.target_amount) > 0)).length})</option>
+      <option value="with_target">With Target (${baseList.filter(x => Number(x.target_amount) > 0).length})</option>
+      <option value="target_pending">Incomplete Target (${baseList.filter(x => Number(x.target_amount) > 0 && Number(x.target_amount) > Number(x.achieved_amount)).length})</option>
+      <option value="payout_achievers">Income (${baseList.filter(hasMemberIncomeOrRetail).length})</option>
     `;
     if (Array.from(sel.options).some(o => o.value === prevVal)) sel.value = prevVal;
     const oldSummary = document.getElementById('fuRetailG1SummaryBar');
@@ -4759,8 +4769,9 @@ ${link}
     else if (scope === 'team_1') pool = pool.filter(x => x.root_side === 'team_1');
     else if (scope === 'team_2') pool = pool.filter(x => x.root_side === 'team_2');
     else if (scope === 'no_target') pool = pool.filter(x => !(Number(x.target_amount) > 0));
-    else if (scope === 'target_pending') pool = pool.filter(x => Number(x.target_amount) > Number(x.achieved_amount));
-    else if (scope === 'payout_achievers') pool = pool.filter(x => (Number(x.closed_net_payout) > 0) || (Number(x.achieved_amount) > 0 && Number(x.total_power_available) > 0) || Number(x.achieved_amount) > 0 || Number(x.retail_achieved) > 0);
+    else if (scope === 'with_target') pool = pool.filter(x => Number(x.target_amount) > 0);
+    else if (scope === 'target_pending') pool = pool.filter(x => Number(x.target_amount) > 0 && Number(x.target_amount) > Number(x.achieved_amount));
+    else if (scope === 'payout_achievers') pool = pool.filter(hasMemberIncomeOrRetail);
 
     if (networkSearchQuery && networkSearchQuery.length >= 1 && !pinnedLeaderMobile) {
       const low = networkSearchQuery.toLowerCase();
@@ -4793,13 +4804,13 @@ ${link}
       }
     }
     if (netStrip) netStrip.style.display = followupSourceMode === 'network' ? 'block' : 'none';
-    if (netMsgModeWrap) netMsgModeWrap.style.display = followupSourceMode === 'network' ? 'flex' : 'none';
+    if (netMsgModeWrap) netMsgModeWrap.style.display = followupSourceMode === 'network' ? 'grid' : 'none';
     if (diaryWrap) diaryWrap.style.display = followupSourceMode === 'diary' ? 'block' : 'none';
     if (diaryDateBar) diaryDateBar.style.display = followupSourceMode === 'diary' ? 'flex' : 'none';
 
     const builderFields = document.getElementById('hubSubjectBuilderFields');
     if (builderFields) {
-      builderFields.style.display = (followupSourceMode === 'network' && (networkFollowupMsgMode === 'reminder' || networkFollowupMsgMode === 'payout')) ? 'none' : 'block';
+      builderFields.style.display = (followupSourceMode === 'network' && networkFollowupMsgMode !== 'general') ? 'none' : 'block';
     }
     if (followupSourceMode === 'network') {
       networkSearchQuery = universalFollowupSearchQuery || '';
@@ -4813,7 +4824,7 @@ ${link}
 
     if (followupSourceMode === 'network' && cachedNetworkFollowupList.length === 0 && window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.getNetworkMembersForFollowupAndTodo === 'function') {
       const wrap = document.getElementById('diaryFollowupList');
-      if (wrap) wrap.innerHTML = '<div style="text-align:center; padding:22px; background:#0f172a; color:#93c5fd; border-radius:10px; font-weight:700;">⏳ लाइव नेटवर्क टीम लोड हो रही है...</div>';
+      if (wrap) wrap.innerHTML = '<div style="text-align:center; padding:22px; background:#f8fafc; color:#0f172a; border:1.5px solid #cbd5e1; border-radius:10px; font-weight:700;">Loading Network Team...</div>';
       try {
         cachedNetworkFollowupList = await window.AarogyamTeamNetwork.getNetworkMembersForFollowupAndTodo(false);
         populateNetworkScopeDropdown(cachedNetworkFollowupList);
@@ -4831,24 +4842,31 @@ ${link}
     hubCurrentQueueIndex = 0;
     lastAlignedTargetId = null;
     followupCurrentPage = 1;
+    if (val === 'no_target') {
+      setNetworkMessageMode('zero_target');
+    } else if (val === 'payout_achievers') {
+      setNetworkMessageMode('payout');
+    }
     updateQueueBadge();
     renderDiaryFollowups();
     updateHubQueueProgressUI();
   }
 
   function setNetworkMessageMode(mode) {
-    networkFollowupMsgMode = (mode === 'general' || mode === 'payout') ? mode : 'reminder';
+    networkFollowupMsgMode = (mode === 'general' || mode === 'payout' || mode === 'zero_target') ? mode : 'reminder';
     const bR = document.getElementById('btnFuNetMsgReminder');
     const bG = document.getElementById('btnFuNetMsgGeneral');
     const bP = document.getElementById('btnFuNetMsgPayout');
+    const bZ = document.getElementById('btnFuNetMsgZeroTarget');
     const builderFields = document.getElementById('hubSubjectBuilderFields');
-    const activeStyle = (bg, bdr) => `background:${bg}; color:#ffffff; border:1px solid ${bdr}; padding:6px 12px; border-radius:7px; font-size:0.80rem; font-weight:800; cursor:pointer;`;
-    const idleStyle = 'background:#ffffff; color:#0f172a; border:1px solid #94a3b8; padding:6px 12px; border-radius:7px; font-size:0.80rem; font-weight:700; cursor:pointer;';
-    if (bR) bR.style.cssText = networkFollowupMsgMode === 'reminder' ? activeStyle('#16a34a', '#15803d') : idleStyle;
-    if (bG) bG.style.cssText = networkFollowupMsgMode === 'general' ? activeStyle('#0284c7', '#0369a1') : idleStyle;
-    if (bP) bP.style.cssText = networkFollowupMsgMode === 'payout' ? activeStyle('#d97706', '#b45309') : idleStyle;
+    const activeStyle = 'background:#0f172a; color:#ffffff; border:1.5px solid #0f172a; padding:9px 8px; border-radius:9px; font-size:0.86rem; font-weight:800; cursor:pointer;';
+    const idleStyle = 'background:#e0f2fe; color:#0f172a; border:1.5px solid #93c5fd; padding:9px 8px; border-radius:9px; font-size:0.86rem; font-weight:800; cursor:pointer;';
+    if (bR) bR.style.cssText = networkFollowupMsgMode === 'reminder' ? activeStyle : idleStyle;
+    if (bG) bG.style.cssText = networkFollowupMsgMode === 'general' ? activeStyle : idleStyle;
+    if (bP) bP.style.cssText = networkFollowupMsgMode === 'payout' ? activeStyle : idleStyle;
+    if (bZ) bZ.style.cssText = networkFollowupMsgMode === 'zero_target' ? activeStyle : idleStyle;
     if (builderFields) {
-      builderFields.style.display = (followupSourceMode === 'network' && (networkFollowupMsgMode === 'reminder' || networkFollowupMsgMode === 'payout')) ? 'none' : 'block';
+      builderFields.style.display = (followupSourceMode === 'network' && networkFollowupMsgMode !== 'general') ? 'none' : 'block';
     }
     if (followupSourceMode === 'network') {
       networkSearchQuery = universalFollowupSearchQuery || '';
@@ -4859,39 +4877,69 @@ ${link}
     updateHubQueueProgressUI();
   }
 
+  function buildNetworkZeroTargetMsg(target, sName, sMob) {
+    const t = target || {};
+    const cidLbl = t.cid ? ` (${t.cid})` : '';
+    const legLbl = t.root_side === 'team_2' ? 'Team 2 (Working)' : 'Team 1 (Power)';
+    const pwrAvail = Math.max(0, Number(t.total_power_available) || ((Number(t.power_cf) || 0) + (Number(t.team1_achieved) || 0)));
+    const shareId = getAppUserShareId();
+    const tMob = sanitize10DigitMobile(t.mobile || '');
+    const tCid = String(t.cid || '').trim().toUpperCase();
+    const treeLink = (tMob.length === 10 && tCid)
+      ? `https://aarogyamindia.online/pages/myteam-dairy.html?go=${encodeURIComponent(tCid)}.${tMob.slice(-4)}`
+      : `https://aarogyamindia.online/pages/myteam-dairy.html?share_id=${encodeURIComponent(shareId || '')}`;
+    return `🙏 *नमस्ते ${t.name || 'लीडर'} जी${cidLbl}!*\n\n⚡ *सिस्टम अलर्ट: आपका ऑटोमैटिक Lead Generation व डिजिटल सपोर्ट सिस्टम शुरू किया जा रहा है!*\n\n📊 *आपकी लाइव नेटवर्क स्थिति (${legLbl}):*\n• 💪 उपलब्ध Power बिज़नेस: *₹${pwrAvail.toLocaleString('en-IN')}*\n• 🎯 चालू साइकिल टारगेट: *₹0 (सेट करना बाकी)*\n\n🚀 *जल्द से जल्द अपना टारगेट क्यों सेट करें?*\n1️⃣ टारगेट सेट करते ही हमारा *Automatic Lead Generation System* व डिजिटल मार्केटिंग टूल्स आपके लिए सक्रिय हो जाते हैं।\n2️⃣ आपकी *₹${pwrAvail.toLocaleString('en-IN')}* Power पोजीशन का पूरा लाभ लेने के लिए सही टारगेट सेट होना जरूरी है ताकि मैचिंग व साइकिल पेआउट बन सके।\n\n👉 *अभी नीचे दिए लिंक पर क्लिक करके अपनी लाइव Power देखें और अपना साइकिल टारगेट सेट करें:*\n${treeLink}\n\n— *${sName || 'NetSurf डिजिटल लीडर'}* (${sMob || ''})`;
+  }
+
   function buildNetworkPayoutCongratsMsg(target, sName, sMob) {
     const t = target || {};
     const cidLbl = t.cid ? ` (${t.cid})` : '';
-    const legLbl = t.root_side === 'team_2' ? 'Team 2' : 'Team 1';
+    const legLbl = t.root_side === 'team_2' ? 'Team 2 (Working)' : 'Team 1 (Power)';
     const tn = window.AarogyamTeamNetwork;
     const calcFn = tn && typeof tn.calcCyclePayoutSummary === 'function' ? tn.calcCyclePayoutSummary : null;
-    const pRow = {
-      member_mobile: t.mobile || '',
-      power_carry_forward: Number(t.power_cf) || 0,
-      team1_achieved: Number(t.team1_achieved) || 0,
-      team2_achieved: Number(t.achieved_amount) || Number(t.team2_achieved) || 0,
-      gen1_business_achieved: Number(t.gen1_business_achieved) || 0,
-      consumer_achieved: Number(t.retail_achieved) || 0,
-      previous_total_income: Number(t.previous_total_income) || 0
-    };
-    const pSum = calcFn ? calcFn(pRow) : { matched: Math.min(pRow.power_carry_forward + pRow.team1_achieved, pRow.team2_achieved), netCyclePayout: 0, tdsAmt: 0, adminChargeAmt: 0, grossTotal: 0 };
-    const netPay = Number(t.closed_net_payout) > 0 ? Number(t.closed_net_payout) : (Number(pSum.netCyclePayout) || 0);
-    const matchedAmt = Number(t.closed_matched_amount) > 0 ? Number(t.closed_matched_amount) : (Number(pSum.matched) || 0);
-    const t1Ach = Number(t.team1_achieved) || 0;
-    const t2Ach = Number(t.achieved_amount) || Number(t.team2_achieved) || 0;
-    const retAmt = Math.max(0, Number(t.retail_achieved) || 0);
+
+    const liveHasData = (Number(t.closed_net_payout) > 0) || (Number(t.achieved_amount) > 0) || (Number(t.retail_achieved) > 0) || (Number(t.gen1_business_achieved) > 0);
+    const usePrev = !liveHasData && (
+      (Number(t.prev_closed_net_payout) > 0) ||
+      (Number(t.prev_retail_achieved) > 0) ||
+      (Number(t.prev_team2_achieved) > 0) ||
+      (Number(t.prev_gen1_achieved) > 0)
+    );
+
+    const t1Ach = usePrev ? (Number(t.prev_team1_achieved) || 0) : (Number(t.team1_achieved) || 0);
+    const t2Ach = usePrev ? (Number(t.prev_team2_achieved) || 0) : (Number(t.achieved_amount) || Number(t.team2_achieved) || 0);
+    const g1Ach = usePrev ? (Number(t.prev_gen1_achieved) || 0) : (Number(t.gen1_business_achieved) || 0);
+    const retAmt = Math.max(0, usePrev ? (Number(t.prev_retail_achieved) || 0) : (Number(t.retail_achieved) || 0));
+    const retTargetAmt = Math.max(0, Number(t.retail_target) || 0);
     const retPct = getRetailPctForWeek(retAmt);
     const retIncome = Math.round((retAmt * retPct) / 100);
+
+    const pRow = {
+      member_mobile: t.mobile || '',
+      power_carry_forward: usePrev ? 0 : (Number(t.power_cf) || 0),
+      team1_achieved: t1Ach,
+      team2_achieved: t2Ach,
+      gen1_business_achieved: g1Ach,
+      consumer_achieved: retAmt,
+      previous_total_income: Number(t.previous_total_income) || 0
+    };
+    const pSum = calcFn ? calcFn(pRow) : { matched: Math.min(pRow.power_carry_forward + t1Ach, t2Ach), netCyclePayout: 0 };
+    const closedNet = usePrev ? (Number(t.prev_closed_net_payout) || 0) : (Number(t.closed_net_payout) || 0);
+    const closedMatched = usePrev ? (Number(t.prev_closed_matched_amount) || 0) : (Number(t.closed_matched_amount) || 0);
+    const netPay = closedNet > 0 ? closedNet : (Number(pSum.netCyclePayout) || 0);
+    const matchedAmt = closedMatched > 0 ? closedMatched : (Number(pSum.matched) || 0);
+
+    const isClosedView = usePrev ? Boolean(t.prev_is_closed || closedNet > 0) : Boolean(t.is_closed);
+    const cycTag = usePrev && t.prev_cycle_key ? ` (${t.prev_cycle_key})` : '';
+    const statusHead = isClosedView ? `Closed Cycle Verified Payout${cycTag}` : 'Active Cycle Estimated Income';
     const grace = getCycleGracePeriodInfo();
-    const graceNote = (!t.is_closed && grace.isGrace) ? grace.line : '';
-    const statusHead = t.is_closed ? '✅ साइकिल क्लोज़्ड (पक्की आय)' : '⏳ चालू साइकिल अनुमानित आय';
+    const graceNote = (!isClosedView && grace.isGrace) ? `\nNote: Cycle closing grace period is active.` : '';
+
     const retailLine = retIncome > 0
-      ? `\n• 🛍️ साप्ताहिक Retail आय (₹${retAmt.toLocaleString('hi-IN')} पर ${retPct}% स्लैब): *₹${retIncome.toLocaleString('hi-IN')}* *(अलग साप्ताहिक — कुल आय में नहीं जुड़ती)*`
-      : '';
-    const dedLine = netPay > 0
-      ? `\n• 🧾 *शुद्ध आय (2% TDS + 12% Admin Charge कटौती बाद):* *₹${netPay.toLocaleString('hi-IN')}*`
-      : `\n• 💰 *साइकिल पेआउट:* *₹0* (Team 1/2 मैचिंग शेष)`;
-    return `🎉 *हार्दिक बधाई ${t.name || 'लीडर'} जी${cidLbl}!* 🏆\n\n*Netsurf साइकिल इनकम (${legLbl}) — ${statusHead}:*\n• 💪 Team 1 (Power): *₹${t1Ach.toLocaleString('hi-IN')}*\n• ⚡ Team 2 (Working): *₹${t2Ach.toLocaleString('hi-IN')}*\n• 🤝 कुल मैचिंग बिज़नेस: *₹${matchedAmt.toLocaleString('hi-IN')}*${dedLine}${retailLine}${graceNote}\n\n⚠️ *कटौती व भुगतान नियम:* साइकिल ग्रॉस आय में से *2% TDS व 12% Admin Charge (कुल 14%)* कटौती होती है (नियम अनुसार थोड़ा +/− संभव है)।\n🏦 *भुगतान समय:* क्लोज़िंग पूरी होने के लगभग *7 दिन बाद* आपके रजिस्टर्ड खाते में NEFT द्वारा राशि ट्रांसफर होगी।\n\nशानदार प्रदर्शन के लिए पुनः बधाई! 🚀 — *${sName || 'आरोग्यम लीडर'}* (${sMob || ''})`;
+      ? `\n- Weekly Retail Commission (${retPct}% on Rs.${retAmt.toLocaleString('en-IN')}): *Rs.${retIncome.toLocaleString('en-IN')}* (Separate weekly Friday-to-Friday payout)`
+      : (retTargetAmt > 0 ? `\n- Weekly Retail Target: *Rs.${retTargetAmt.toLocaleString('en-IN')}* (Achieved: Rs.${retAmt.toLocaleString('en-IN')})` : '');
+
+    return `Congratulations *${t.name || 'Leader'}*${cidLbl}!\n\n*NetSurf Income Summary (${legLbl} — ${statusHead}):*\n- Team 1 (Power): *Rs.${t1Ach.toLocaleString('en-IN')}*\n- Team 2 (Working): *Rs.${t2Ach.toLocaleString('en-IN')}*\n- Matched Business: *Rs.${matchedAmt.toLocaleString('en-IN')}*\n- G1 Business: *Rs.${g1Ach.toLocaleString('en-IN')}*\n- *Net Cycle Payout:* *Rs.${netPay.toLocaleString('en-IN')}*${retailLine}${graceNote}\n\n*Settlement Note:* Standard TDS and Admin Charge apply on gross cycle income. Net cycle payout is transferred to your bank account via NEFT around 7 working days after closing.\n\nKeep growing and leading your team!\n— *${sName || 'Team Leader'}* (${sMob || ''})`;
   }
 
   function openNetworkCardWhatsApp(mob) {
@@ -4908,12 +4956,14 @@ ${link}
       const sMob = getUserMobile();
       const msg = buildNetworkPayoutCongratsMsg(hit || { mobile: cleanM, name: cleanM }, sName, sMob);
       window.open(`https://api.whatsapp.com/send?phone=91${cleanM}&text=${encodeURIComponent(msg)}`, '_blank');
+    } else if (followupSourceMode === 'network' && networkFollowupMsgMode === 'zero_target') {
+      const sName = getUserDisplayName();
+      const sMob = getUserMobile();
+      const msg = buildNetworkZeroTargetMsg(hit || { mobile: cleanM, name: cleanM }, sName, sMob);
+      window.open(`https://api.whatsapp.com/send?phone=91${cleanM}&text=${encodeURIComponent(msg)}`, '_blank');
     } else if (followupSourceMode === 'network' && networkFollowupMsgMode === 'general') {
       const idx = (Array.isArray(cachedNetworkFollowupList) ? cachedNetworkFollowupList : []).findIndex(x => sanitize10DigitMobile(x.mobile) === cleanM);
       if (idx >= 0) {
-        const previewEl = document.getElementById('hubMessagePreviewText');
-        const oldIdx = hubCurrentQueueIndex;
-        // Generate individualized general message for this member without altering queue state
         const sName = getUserDisplayName();
         const sMob = getUserMobile();
         const shareId = getAppUserShareId();
@@ -4924,7 +4974,7 @@ ${link}
         const baseUrl = item.link || 'https://aarogyamindia.online';
         const sep = baseUrl.includes('?') ? '&' : '?';
         const link = baseUrl + sep + 'share_id=' + encodeURIComponent(shareId);
-        const msg = `🙏 *नमस्ते ${hit?.name || 'साथी'} जी!*\n\n${item.title || 'आरोग्यम इंडिया विशेष जानकारी'}\n👉 ${link}\n\n— *${sName}* (${sMob})`;
+        const msg = `🙏 *नमस्ते ${hit?.name || 'साथी'} जी!*\n\n${item.title || 'NetSurf विशेष जानकारी'}\n👉 ${link}\n\n— *${sName}* (${sMob})`;
         window.open(`https://api.whatsapp.com/send?phone=91${cleanM}&text=${encodeURIComponent(msg)}`, '_blank');
       }
     } else if (window.AarogyamTeamNetwork && typeof window.AarogyamTeamNetwork.sendMemberTargetWhatsApp === 'function') {
@@ -4979,7 +5029,7 @@ ${link}
                   ${sent24hTs > 0 ? '<span style="background:#dcfce7;color:#15803d;font-size:0.70rem;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid #86efac;">✅ भेजा गया (24h)</span>' : ''}
                 </div>
                 <div style="font-size:0.78rem; color:#0f172a; font-weight:700;">
-                  📱 <span style="color:#0052cc;font-weight:800;">${e.mobile}</span> • L${e.depth} • 🎯 टीम: ₹${(e.target_amount || 0).toLocaleString('hi-IN')} • 🏆 ₹${(e.achieved_amount || 0).toLocaleString('hi-IN')}${e.retail_target > 0 ? ` • 🛍️ Retail: ₹${e.retail_target.toLocaleString('hi-IN')}` : ''}${pwrAvail > 0 ? ` • ⚡ पावर: ₹${pwrAvail.toLocaleString('hi-IN')}` : ''}
+                  📱 <span style="color:#0052cc;font-weight:800;">${e.mobile}</span> • L${e.depth} • 🎯 टीम: ₹${(e.target_amount || 0).toLocaleString('hi-IN')} • 🏆 ₹${(e.achieved_amount || 0).toLocaleString('hi-IN')}${(e.retail_target > 0 || e.retail_achieved > 0 || e.prev_retail_achieved > 0) ? ` • 🛍️ Retail T: ₹${(e.retail_target || 0).toLocaleString('hi-IN')} / A: ₹${((e.retail_achieved > 0 ? e.retail_achieved : e.prev_retail_achieved) || 0).toLocaleString('en-IN')}` : ''}${(e.closed_net_payout > 0 || e.prev_closed_net_payout > 0) ? ` • 💰 Payout: ₹${((e.closed_net_payout > 0 ? e.closed_net_payout : e.prev_closed_net_payout) || 0).toLocaleString('en-IN')}` : ''}${pwrAvail > 0 ? ` • ⚡ पावर: ₹${pwrAvail.toLocaleString('hi-IN')}` : ''}
                 </div>
                 ${lastLog ? `<div style="font-size:0.74rem;color:#334155;font-weight:600;margin-top:4px;background:#f8fafc;padding:4px 8px;border-radius:6px;border-left:3px solid #0052cc;">📜 ${lastLog.remark || 'संपर्क अपडेट'}${e.next_followup_date ? ` • ⏰ अगली: ${e.next_followup_date}` : ''}</div>` : ''}
               </div>
@@ -6609,7 +6659,7 @@ ${link}
               <span id="calcSumRetail" style="color:#4ade80;">₹${metrics.retailTotal.toLocaleString('hi-IN')} (अलग साप्ताहिक)</span>
             </div>
             <div style="display:flex; justify-content:space-between;">
-              <span style="color:#cbd5e1;">• चालू साइकिल अनुमानित शुद्ध आय (2% TDS + 12% Admin बाद):</span>
+              <span style="color:#cbd5e1;">• चालू साइकिल अनुमानित शुद्ध आय:</span>
               <span id="calcSumGenTeamNet" style="color:#facc15;">+ ₹${(metrics.netGenTeamPayout || 0).toLocaleString('hi-IN')}</span>
             </div>
             <div style="display:flex; justify-content:space-between;">
@@ -8723,64 +8773,41 @@ ${link}
   }
 
   function setAutomationMode(mode) {
-    currentAutomationMode = mode;
+    currentAutomationMode = mode === 'sms' ? 'sms' : 'whatsapp';
     const btnWa = document.getElementById('btnModeWhatsApp');
     const btnSms = document.getElementById('btnModeSms');
     const badge = document.getElementById('hubPreviewModeBadge');
-    const sendBtnSpan = document.querySelector('#btnHubSendAndNext span');
 
-    if (mode === 'whatsapp') {
+    if (currentAutomationMode === 'whatsapp') {
       if (btnWa) {
-        btnWa.style.setProperty('background', '#16a34a', 'important');
+        btnWa.style.setProperty('background', '#0f172a', 'important');
         btnWa.style.setProperty('color', '#ffffff', 'important');
-        btnWa.style.setProperty('border', '2px solid #15803d', 'important');
-        btnWa.style.setProperty('box-shadow', '0 3px 12px rgba(22,163,74,0.4)', 'important');
-        const span = btnWa.querySelector('span');
-        if (span) { span.style.setProperty('color', '#ffffff', 'important'); span.style.setProperty('font-weight', '900', 'important'); }
-        const icon = btnWa.querySelector('i');
-        if (icon) icon.style.setProperty('color', '#ffffff', 'important');
+        btnWa.style.setProperty('border', '1.5px solid #0f172a', 'important');
       }
       if (btnSms) {
-        btnSms.style.setProperty('background', '#ffffff', 'important');
-        btnSms.style.setProperty('color', '#0369a1', 'important');
-        btnSms.style.setProperty('border', '2px solid #0284c7', 'important');
-        btnSms.style.setProperty('box-shadow', 'none', 'important');
-        const span = btnSms.querySelector('span');
-        if (span) { span.style.setProperty('color', '#0369a1', 'important'); span.style.setProperty('font-weight', '900', 'important'); }
-        const icon = btnSms.querySelector('i');
-        if (icon) icon.style.setProperty('color', '#0369a1', 'important');
+        btnSms.style.setProperty('background', '#e0f2fe', 'important');
+        btnSms.style.setProperty('color', '#0f172a', 'important');
+        btnSms.style.setProperty('border', '1.5px solid #93c5fd', 'important');
       }
       if (badge) {
         badge.textContent = 'WHATSAPP';
         badge.style.color = '#15803d';
       }
-      if (sendBtnSpan) sendBtnSpan.textContent = '📱 1-Tap WhatsApp भेजें & Next ➔';
     } else {
       if (btnWa) {
-        btnWa.style.setProperty('background', '#ffffff', 'important');
-        btnWa.style.setProperty('color', '#15803d', 'important');
-        btnWa.style.setProperty('border', '2px solid #16a34a', 'important');
-        btnWa.style.setProperty('box-shadow', 'none', 'important');
-        const span = btnWa.querySelector('span');
-        if (span) { span.style.setProperty('color', '#15803d', 'important'); span.style.setProperty('font-weight', '900', 'important'); }
-        const icon = btnWa.querySelector('i');
-        if (icon) icon.style.setProperty('color', '#15803d', 'important');
+        btnWa.style.setProperty('background', '#e0f2fe', 'important');
+        btnWa.style.setProperty('color', '#0f172a', 'important');
+        btnWa.style.setProperty('border', '1.5px solid #93c5fd', 'important');
       }
       if (btnSms) {
-        btnSms.style.setProperty('background', '#0284c7', 'important');
+        btnSms.style.setProperty('background', '#0f172a', 'important');
         btnSms.style.setProperty('color', '#ffffff', 'important');
-        btnSms.style.setProperty('border', '2px solid #0369a1', 'important');
-        btnSms.style.setProperty('box-shadow', '0 3px 12px rgba(2,132,199,0.4)', 'important');
-        const span = btnSms.querySelector('span');
-        if (span) { span.style.setProperty('color', '#ffffff', 'important'); span.style.setProperty('font-weight', '900', 'important'); }
-        const icon = btnSms.querySelector('i');
-        if (icon) icon.style.setProperty('color', '#ffffff', 'important');
+        btnSms.style.setProperty('border', '1.5px solid #0f172a', 'important');
       }
       if (badge) {
         badge.textContent = 'TEXT SMS';
         badge.style.color = '#0284c7';
       }
-      if (sendBtnSpan) sendBtnSpan.textContent = '💬 1-Tap Text SMS भेजें & Next ➔';
     }
     updateHubPreviewText();
   }
@@ -9093,6 +9120,31 @@ ${link}
     return 'crop_doctor';
   }
 
+  function resumeHubQueue() {
+    hubCurrentQueueIndex = 0;
+    lastAlignedTargetId = null;
+    const btnC = document.getElementById('btnFuQueueContinue');
+    const btnS = document.getElementById('btnFuQueueStartOver');
+    if (btnC) {
+      btnC.classList.add('is-active');
+      btnC.style.background = '#0f172a';
+      btnC.style.color = '#ffffff';
+      btnC.style.borderColor = '#0f172a';
+    }
+    if (btnS) {
+      btnS.classList.remove('is-active');
+      btnS.style.background = '#e0f2fe';
+      btnS.style.color = '#0f172a';
+      btnS.style.borderColor = '#93c5fd';
+    }
+    updateHubQueueProgressUI();
+    renderDiaryFollowups();
+    if (typeof showToast === 'function') {
+      const stats = getHubQueueWithSentStats();
+      showToast(`Continue active: ${stats.unsentQueue.length} unsent remaining`, 'info');
+    }
+  }
+
   function resetHubQueue(clearSelection = false, clear24hForMsg = false) {
     hubCurrentQueueIndex = 0;
     hubSentCount = 0;
@@ -9110,10 +9162,16 @@ ${link}
       if (selectAllCb) selectAllCb.checked = false;
       updateQueueBadge();
     }
+    const btnC = document.getElementById('btnFuQueueContinue');
+    const btnS = document.getElementById('btnFuQueueStartOver');
+    if (btnC && btnS) {
+      btnC.classList.add('is-active');
+      btnS.classList.remove('is-active');
+    }
     updateHubQueueProgressUI();
     renderDiaryFollowups();
     if (typeof showToast === 'function') {
-      showToast(clearSelection ? '🧹 सभी चयन हटाए गए!' : '🔄 लिस्ट रीसेट हो गई! अब 1 से दोबारा भेज सकते हैं।', 'info');
+      showToast(clearSelection ? 'All selections cleared.' : 'Start Over: list reset to #1!', 'info');
     }
   }
 
@@ -9180,28 +9238,33 @@ ${link}
     if (progressEl) progressEl.textContent = `${overallTotal > 0 ? currentPos : 0} / ${overallTotal} (${pct}%)`;
     if (sentEl) sentEl.textContent = doneOrSent;
     if (remEl) remEl.textContent = remainingCount;
-    if (badge24El) badge24El.textContent = `✅ 24h भेजे: ${sent24h}`;
+    if (badge24El) badge24El.textContent = `Sent 24h: ${sent24h}`;
 
     if (overallTotal === 0) {
-      if (nameEl) nameEl.textContent = 'कोई संपर्क उपलब्ध नहीं है';
+      if (nameEl) nameEl.textContent = 'No contact in this filter';
       if (mobEl) mobEl.textContent = '';
-      if (subjEl) subjEl.textContent = 'लिस्ट खाली';
+      if (subjEl) subjEl.textContent = 'Empty list';
       lastAlignedTargetId = null;
+      updateHubPreviewText();
       return;
     }
 
     if (total === 0) {
-      if (nameEl) nameEl.textContent = `🎉 सभी ${overallTotal} संपर्कों को यह संदेश (24h में) जा चुका है!`;
-      if (mobEl) mobEl.textContent = 'दोबारा भेजने के लिए ऊपर "🔁 लिस्ट रीसेट" दबाएँ';
-      if (subjEl) subjEl.textContent = '24h पूर्ण';
+      if (nameEl) nameEl.textContent = `All ${overallTotal} contacts sent (24h)`;
+      if (mobEl) mobEl.textContent = 'Click Start Over to send again';
+      if (subjEl) subjEl.textContent = '24h Complete';
       lastAlignedTargetId = null;
+      updateHubPreviewText();
       return;
     }
 
     const target = list[hubCurrentQueueIndex];
-    if (nameEl) nameEl.textContent = target.name || 'किसान साथी';
-    if (mobEl) mobEl.textContent = `📞 +91 ${target.mobile}`;
-    if (subjEl) subjEl.textContent = target.sub_item_title || target.need || (target.type === 'team' ? 'टीम बिजनेस' : 'सामान्य कृषि');
+    const tgtLabel = (followupSourceMode === 'network' && target.cid) ? `${target.name || target.mobile} (${target.cid})` : (target.name || target.mobile || 'Member');
+    if (nameEl) nameEl.textContent = tgtLabel;
+    if (mobEl) mobEl.textContent = `+91 ${target.mobile}`;
+    if (subjEl) subjEl.textContent = (followupSourceMode === 'network')
+      ? `Target Rs.${(Number(target.target_amount) || 0).toLocaleString('en-IN')} | Retail Rs.${(Number(target.retail_achieved > 0 ? target.retail_achieved : target.prev_retail_achieved) || 0).toLocaleString('en-IN')}`
+      : (target.sub_item_title || target.need || 'General Followup');
 
     // Queue Message Retention Rule:
     // Once a message/template is selected or prepared for the queue, KEEP IT LOCKED for the entire queue!
@@ -9237,6 +9300,12 @@ ${link}
     // Individualized Network Closing Income Congratulations Mode
     if (followupSourceMode === 'network' && networkFollowupMsgMode === 'payout') {
       previewEl.value = buildNetworkPayoutCongratsMsg(target, sName, sMob);
+      return;
+    }
+
+    // Individualized Network Zero-Target / Set-Target Motivational Mode
+    if (followupSourceMode === 'network' && networkFollowupMsgMode === 'zero_target') {
+      previewEl.value = buildNetworkZeroTargetMsg(target, sName, sMob);
       return;
     }
 
@@ -14847,6 +14916,7 @@ ${link}
     checkIncomingKhataShortCode: checkIncomingKhataShortCode,
     setFollowupSourceMode: setFollowupSourceMode,
     setNetworkMessageMode: setNetworkMessageMode,
+    resumeHubQueue: resumeHubQueue,
     handleNetworkScopeChange: handleNetworkScopeChange,
     handleUniversalFollowupSearch: handleUniversalFollowupSearch,
     clearUniversalFollowupSearch: clearUniversalFollowupSearch,

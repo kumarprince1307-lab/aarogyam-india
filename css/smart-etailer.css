@@ -3564,26 +3564,17 @@ button[onclick*="openTutorialModal"] * {
   font-weight: 800 !important;
 }
 
-/* 2. Follow-up Radar Top Card */
+/* 2. Follow-up Radar Top Card (Keep Dark Top/Bottom Horizontal Frame, Reclaim Side Space) */
 #tab-diary-followup .smart-form-card {
   background: linear-gradient(135deg, #091224 0%, #0f172a 100%) !important;
   border: 1.5px solid #1e3a8a !important;
   border-radius: 14px !important;
-  padding: 16px !important;
+  padding: 14px 10px !important;
   color: #ffffff !important;
 }
 
 #tab-diary-followup .smart-form-card h2,
-#tab-diary-followup .smart-form-card h2 *,
-#tab-diary-followup .smart-form-card > div:first-child h2,
-#tab-diary-followup .smart-form-card > div:first-child h2 * {
-  color: #ffffff !important;
-  font-weight: 900 !important;
-  text-shadow: none !important;
-}
-
-#tab-diary-followup .smart-form-card > div:first-child span,
-#tab-diary-followup .smart-form-card > div:first-child p {
+#tab-diary-followup .smart-form-card h2 * {
   color: #ffffff !important;
   font-weight: 800 !important;
   text-shadow: none !important;
@@ -3592,27 +3583,27 @@ button[onclick*="openTutorialModal"] * {
 /* 3. Follow-up Multi-Filter Dropdowns Bar */
 .fu-multi-filter-bar {
   background: #ffffff !important;
-  border: 2px solid #000000 !important;
+  border: 1.5px solid #cbd5e1 !important;
   border-radius: 10px !important;
-  padding: 12px !important;
-  margin-bottom: 12px !important;
+  padding: 10px !important;
+  margin-bottom: 10px !important;
 }
 
 .fu-multi-filter-bar select {
   background: #ffffff !important;
-  color: #000000 !important;
-  border: 1.5px solid #000000 !important;
+  color: #0f172a !important;
+  border: 1.5px solid #0f172a !important;
   border-radius: 8px !important;
-  padding: 8px 10px !important;
-  font-size: 0.88rem !important;
+  padding: 9px 11px !important;
+  font-size: 0.90rem !important;
   font-weight: 800 !important;
   outline: none !important;
 }
 
 .fu-multi-filter-bar label {
-  color: #000000 !important;
-  font-weight: 900 !important;
-  font-size: 0.82rem !important;
+  color: #0f172a !important;
+  font-weight: 800 !important;
+  font-size: 0.84rem !important;
   margin-bottom: 4px !important;
   display: block !important;
 }
@@ -3620,29 +3611,42 @@ button[onclick*="openTutorialModal"] * {
 /* 4. Queue Controller Strip & Progress Counters */
 #followupQueueStrip {
   background: #ffffff !important;
-  border: 2px solid #000000 !important;
+  border: 1.5px solid #cbd5e1 !important;
   border-radius: 10px !important;
-  padding: 10px 14px !important;
-  margin-bottom: 14px !important;
+  padding: 8px 10px !important;
+  margin-bottom: 10px !important;
 }
 
-#followupQueueStrip,
-#followupQueueStrip *,
 #followupQueueStrip label,
-#followupQueueStrip span {
-  color: #000000 !important;
-  font-weight: 900 !important;
+#followupQueueStrip label span {
+  color: #0f172a !important;
+  font-weight: 800 !important;
   text-shadow: none !important;
+}
+
+#followupQueueStrip button.fu-queue-mode-btn.is-active {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
 }
 
 #selectedQueueCountBadge {
   background: #dcfce7 !important;
   color: #15803d !important;
   font-size: 0.78rem !important;
-  font-weight: 900 !important;
-  padding: 3px 10px !important;
-  border-radius: 12px !important;
-  border: 1.5px solid #16a34a !important;
+  font-weight: 800 !important;
+  padding: 3px 9px !important;
+  border-radius: 8px !important;
+  border: 1px solid #86efac !important;
+}
+
+.fu-net-msg-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+@media (min-width: 640px) {
+  .fu-net-msg-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
 }
 
 #hubQueueProgressText,
@@ -4289,4 +4293,36 @@ body.light-theme button.ns-tree-light-btn:active {
   background: #0f172a !important;
   color: #ffffff !important;
   border-color: #0f172a !important;
+}
+
+/* Edge-to-Edge Horizontal Mobile Fit across All 5 My Team Pages (reclaims left/right side space while keeping dark top/bottom borders) */
+@media (max-width: 639px) {
+  body.light-theme main.container {
+    padding: 6px 3px !important;
+    max-width: 100% !important;
+  }
+  body.light-theme .smart-form-card,
+  html[data-theme="light"] .smart-form-card,
+  body.light-theme #myTeamFormCard {
+    padding: 10px 4px !important;
+    border-radius: 10px !important;
+    margin-bottom: 10px !important;
+  }
+  body.light-theme #tab-diary-followup .smart-form-card {
+    background: linear-gradient(135deg, #091224 0%, #0f172a 100%) !important;
+    border: 1.5px solid #1e3a8a !important;
+    padding: 10px 4px !important;
+    border-radius: 10px !important;
+    margin-bottom: 10px !important;
+  }
+  body.light-theme #tab-diary-followup .smart-form-card .fu-composer-card,
+  body.light-theme .fu-multi-filter-bar,
+  body.light-theme #followupQueueStrip {
+    padding: 8px 6px !important;
+  }
+  body.light-theme #diaryFollowupList .followup-item-card,
+  body.light-theme #todoTodayList .followup-item-card,
+  body.light-theme #todoNetworkListMount .followup-item-card {
+    padding: 10px 8px !important;
+  }
 }

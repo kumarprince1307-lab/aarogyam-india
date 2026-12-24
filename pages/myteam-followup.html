@@ -77,7 +77,7 @@
   <!-- Universal Nav Drawer CSS & Home Revamp CSS -->
   <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261224_v707_sakhi_upgrade">
   <link rel="stylesheet" href="/css/home-revamp.css?v=20261125_v210">
-  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261224_v111_tree_light_blue_btns">
+  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261224_v113_keep_dark_hbar">
   <script src="/js/team-security-guard.js?v=20261223_v83_persistent_pin_sync"></script>
 
   <script>
@@ -208,13 +208,15 @@
             style="display:none; background:#eff6ff; border:1.5px solid #3b82f6; border-radius:8px; padding:7px 9px; margin-bottom:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
           </div>
           <select id="fuNetworkScopeSelect" onchange="window.AarogyamETailer.handleNetworkScopeChange(this.value)"
-            style="width:100%; padding:9px 11px; border-radius:8px; border:1.5px solid #0284c7; background:#ffffff; color:#0f172a; font-weight:800; font-size:0.88rem; box-sizing:border-box; outline:none;">
-            <option value="all" style="color:#0f172a;background:#fff;">🌟 पूरी नेटवर्क टीम (All Network)</option>
-            <option value="g1" style="color:#0f172a;background:#fff;">🌱 केवल Direct G1</option>
-            <option value="team_1" style="color:#0f172a;background:#fff;">💪 केवल Team 1 (Power)</option>
-            <option value="team_2" style="color:#0f172a;background:#fff;">⚡ केवल Team 2 (Weaker)</option>
-            <option value="no_target" style="color:#0f172a;background:#fff;">🔴 बिना टारगेट वाले</option>
-            <option value="target_pending" style="color:#0f172a;background:#fff;">⏳ टारगेट अधूरा वाले</option>
+            style="width:100%; padding:10px 12px; border-radius:8px; border:1.5px solid #0284c7; background:#ffffff; color:#0f172a; font-weight:800; font-size:0.92rem; box-sizing:border-box; outline:none;">
+            <option value="all" style="color:#0f172a;background:#fff;">All Team</option>
+            <option value="g1" style="color:#0f172a;background:#fff;">Direct G1</option>
+            <option value="team_1" style="color:#0f172a;background:#fff;">Team 1</option>
+            <option value="team_2" style="color:#0f172a;background:#fff;">Team 2</option>
+            <option value="no_target" style="color:#0f172a;background:#fff;">Without Target</option>
+            <option value="with_target" style="color:#0f172a;background:#fff;">With Target</option>
+            <option value="target_pending" style="color:#0f172a;background:#fff;">Incomplete Target</option>
+            <option value="payout_achievers" style="color:#0f172a;background:#fff;">Income</option>
           </select>
         </div>
 
@@ -222,190 +224,146 @@
         <div id="fuDiaryDateBar"
           style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size:0.80rem; font-weight:700; color:#ffffff;">📅 तारीख:</span>
+            <span style="font-size:0.84rem; font-weight:800; color:#ffffff;">Date:</span>
             <input type="date" id="diaryFollowupDateFilter" class="game-input"
-              style="padding:5px 9px; font-size:0.82rem; width:auto; margin:0; border:1px solid #cbd5e1; border-radius:6px; background:#fff; color:#0f172a; font-weight:700;"
+              style="padding:6px 10px; font-size:0.84rem; width:auto; margin:0; border:1.5px solid #cbd5e1; border-radius:8px; background:#fff; color:#0f172a; font-weight:700;"
               onchange="window.AarogyamETailer.handleDateFilter(this.value)">
           </div>
           <button type="button"
             onclick="document.getElementById('diaryFollowupDateFilter').value=''; window.AarogyamETailer.handleDateFilter('');"
-            style="background:rgba(255,255,255,0.92); color:#0f172a; border:1px solid #cbd5e1; padding:5px 10px; border-radius:6px; font-size:0.76rem; font-weight:700; cursor:pointer;">
-            सभी तारीखें
+            style="background:#e0f2fe; color:#0f172a; border:1.5px solid #93c5fd; padding:6px 12px; border-radius:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+            All Dates
           </button>
         </div>
 
         <!-- Diary Category Filter Bar (Inside Section 1 Selection Area) -->
         <div id="fuDiaryFiltersWrap" class="fu-multi-filter-bar"
-          style="background:rgba(255,255,255,0.95); border:1.5px solid rgba(15,23,42,0.22); border-radius:10px; padding:10px 12px; margin-bottom:8px; backdrop-filter:blur(8px);">
+          style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:8px;">
           <div
-            style="font-size:0.84rem; font-weight:800; color:#0f172a; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <span>🔍 किसे मैसेज या कॉल भेजना है:</span>
+            style="font-size:0.86rem; font-weight:800; color:#0f172a; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span>Select Audience</span>
             <button type="button" onclick="window.AarogyamETailer.resetFollowupMultiFilters()"
-              style="background:#f1f5f9; color:#0f172a; border:1px solid #94a3b8; padding:4px 10px; border-radius:6px; font-size:0.76rem; font-weight:700; cursor:pointer;">
-              🔄 फ़िल्टर रीसेट
+              style="background:#e0f2fe; color:#0f172a; border:1.5px solid #93c5fd; padding:5px 11px; border-radius:8px; font-size:0.80rem; font-weight:800; cursor:pointer;">
+              Reset Filters
             </button>
           </div>
           <div>
             <select id="fuFilterCategory" class="game-input"
               onchange="window.AarogyamETailer.applyFollowupMultiFilters()"
-              style="width:100%; margin:0; padding:9px 11px; background:#ffffff; color:#0f172a; font-weight:800; border:1.5px solid #0f172a; border-radius:8px; font-size:0.88rem;">
-              <option value="all">🌟 All Contacts (सभी)</option>
-              <option value="new_probable_team">🌱 New Probable Team</option>
-              <option value="crop_doctor">🌾 Agri</option>
-              <option value="pashupalan">🐄 Pashupalan / Pashu</option>
-              <option value="health_wellness">❤️ Health</option>
-              <option value="beauty_care">✨ Beauty</option>
-              <option value="autoship">🎁 Auto Consumer (AC)</option>
-              <option value="pending">⏳ Pending Followup</option>
-              <option value="done">✅ Done</option>
-              <option value="dues">💳 Dues / उधारी</option>
+              style="width:100%; margin:0; padding:10px 12px; background:#ffffff; color:#0f172a; font-weight:800; border:1.5px solid #0f172a; border-radius:8px; font-size:0.92rem;">
+              <option value="all">All Contacts</option>
+              <option value="new_probable_team">New Probable Team</option>
+              <option value="crop_doctor">Agri</option>
+              <option value="pashupalan">Pashupalan / Livestock</option>
+              <option value="health_wellness">Health</option>
+              <option value="beauty_care">Beauty</option>
+              <option value="autoship">Auto Consumer (AC)</option>
+              <option value="pending">Pending Followup</option>
+              <option value="done">Done</option>
+              <option value="dues">Dues</option>
             </select>
-          </div>
-          <div id="fuActiveFilterBadgesContainer"
-            style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:7px; min-height:24px;">
-            <span style="font-size:0.74rem; color:#64748b; font-weight:700;">🌟 All Categories Active</span>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:7px;">
-            <button type="button" class="fu-quick-pill" data-filter="all"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('all')" data-bg="#0f172a" data-color="#ffffff"
-              data-border="#0f172a"
-              style="padding:5px 10px; border-radius:18px; font-size:0.74rem; font-weight:700; background:#0f172a; color:#ffffff; border:1px solid #0f172a; cursor:pointer;">All</button>
-            <button type="button" class="fu-quick-pill" data-filter="new_probable_team"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('new_probable_team')" data-bg="#eff6ff"
-              data-color="#1e40af" data-border="#3b82f6"
-              style="padding:5px 10px; border-radius:18px; font-size:0.74rem; font-weight:700; background:#eff6ff; color:#1e40af; border:1px solid #3b82f6; cursor:pointer;">New
-              Probable Team</button>
-            <button type="button" class="fu-quick-pill" data-filter="crop_doctor"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('crop_doctor')" data-bg="#ecfdf5"
-              data-color="#065f46" data-border="#16a34a"
-              style="padding:5px 10px; border-radius:18px; font-size:0.74rem; font-weight:700; background:#ecfdf5; color:#065f46; border:1px solid #16a34a; cursor:pointer;">Agri</button>
-            <button type="button" class="fu-quick-pill" data-filter="pashupalan"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('pashupalan')" data-bg="#fffbeb"
-              data-color="#92400e" data-border="#f59e0b"
-              style="padding:5px 10px; border-radius:18px; font-size:0.74rem; font-weight:700; background:#fffbeb; color:#92400e; border:1px solid #f59e0b; cursor:pointer;">Pashupalan</button>
-            <button type="button" class="fu-quick-pill" data-filter="health_wellness"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('health_wellness')" data-bg="#fef2f2"
-              data-color="#991b1b" data-border="#ef4444"
-              style="padding:5px 10px; border-radius:18px; font-size:0.74rem; font-weight:700; background:#fef2f2; color:#991b1b; border:1px solid #ef4444; cursor:pointer;">Health</button>
-            <button type="button" class="fu-quick-pill" data-filter="beauty_care"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('beauty_care')" data-bg="#faf5ff"
-              data-color="#6b21a8" data-border="#a855f7"
-              style="padding:5px 10px; border-radius:18px; font-size:0.74rem; font-weight:700; background:#faf5ff; color:#6b21a8; border:1px solid #a855f7; cursor:pointer;">Beauty</button>
-            <button type="button" class="fu-quick-pill" data-filter="pending"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('pending')" data-bg="#fef3c7"
-              data-color="#b45309" data-border="#f59e0b"
-              style="padding:5px 10px; border-radius:18px; font-size:0.74rem; font-weight:700; background:#fef3c7; color:#b45309; border:1px solid #f59e0b; cursor:pointer;">Pending</button>
-            <button type="button" class="fu-quick-pill" data-filter="dues"
-              onclick="window.AarogyamETailer.toggleFollowupMultiFilter('dues')" data-bg="#fee2e2" data-color="#991b1b"
-              data-border="#fca5a5"
-              style="padding:5px 10px; border-radius:18px; font-size:0.74rem; font-weight:700; background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; cursor:pointer;">Dues</button>
           </div>
           <input type="hidden" id="fuFilterSubject" value="all">
           <input type="hidden" id="fuFilterStatus" value="all">
         </div>
 
-        <!-- Single-Row Responsive Queue Control Bar -->
+        <!-- Clean Wrap Queue Control Bar (Zero Horizontal Clipping — Continue Default + Start Over) -->
         <div id="followupQueueStrip"
-          style="background:rgba(255,255,255,0.96); border:1.5px solid #86efac; border-radius:10px; padding:7px 9px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; backdrop-filter:blur(8px);">
-          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:10px; padding:8px 10px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
             <label
-              style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; font-weight:700; font-size:0.76rem; color:#0f172a; margin:0; white-space:nowrap;">
+              style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.84rem; color:#0f172a; margin:0;">
               <input type="checkbox" id="selectAllFollowupCheckbox"
                 onchange="window.AarogyamETailer.toggleSelectAll(this.checked)"
-                style="width:16px; height:16px; cursor:pointer; accent-color:#16a34a; margin:0;">
-              <span>सभी चुनें</span>
+                style="width:17px; height:17px; cursor:pointer; accent-color:#0f172a; margin:0;">
+              <span>Select All</span>
             </label>
-            <span id="selectedQueueCountBadge"
-              style="background:#dcfce7; color:#15803d; font-size:0.70rem; font-weight:700; padding:2px 7px; border-radius:10px; border:1px solid #86efac; white-space:nowrap;">0</span>
-            <span id="fuSent24hCountBadge"
-              style="background:#eff6ff; color:#1d4ed8; font-size:0.70rem; font-weight:700; padding:2px 7px; border-radius:10px; border:1px solid #93c5fd; white-space:nowrap;">✅
-              24h: 0</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span id="selectedQueueCountBadge"
+                style="background:#dcfce7; color:#15803d; font-size:0.78rem; font-weight:800; padding:3px 9px; border-radius:8px; border:1px solid #86efac;">0 Selected</span>
+              <span id="fuSent24hCountBadge"
+                style="background:#e0f2fe; color:#0f172a; font-size:0.78rem; font-weight:800; padding:3px 9px; border-radius:8px; border:1px solid #93c5fd;">Sent 24h: 0</span>
+            </div>
           </div>
-          <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-            <button type="button" onclick="window.AarogyamETailer.resetHubQueue(false, true)"
-              style="background:#eff6ff; color:#1d4ed8; border:1px solid #3b82f6; padding:5px 8px; border-radius:7px; font-size:0.72rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;"
-              title="इस संदेश की 24 घंटे की भेजी गई गिनती रीसेट करके शुरू से चलाएं">
-              <span>🔁</span> <span>रीसेट</span>
+          <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">
+            <button type="button" id="btnFuQueueContinue" class="fu-queue-mode-btn is-active"
+              onclick="window.AarogyamETailer.resumeHubQueue()"
+              style="background:#0f172a; color:#ffffff; border:1.5px solid #0f172a; padding:8px 6px; border-radius:9px; font-size:0.84rem; font-weight:800; cursor:pointer;"
+              title="Where you stopped, continue from the next unsent person">
+              Continue
+            </button>
+            <button type="button" id="btnFuQueueStartOver" class="fu-queue-mode-btn"
+              onclick="window.AarogyamETailer.resetHubQueue(false, true)"
+              style="background:#e0f2fe; color:#0f172a; border:1.5px solid #93c5fd; padding:8px 6px; border-radius:9px; font-size:0.84rem; font-weight:800; cursor:pointer;"
+              title="Reset 24h log for this message and start from #1">
+              Start Over
             </button>
             <button type="button" onclick="window.AarogyamETailer.resetHubQueue(true, false)"
-              style="background:#fef2f2; color:#b91c1c; border:1px solid #fca5a5; padding:5px 8px; border-radius:7px; font-size:0.72rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;"
-              title="सभी चुने हुए टिक हटाएं">
-              <span>🧹</span> <span>चयन हटाएँ</span>
+              style="background:#fef2f2; color:#b91c1c; border:1.5px solid #fca5a5; padding:8px 6px; border-radius:9px; font-size:0.84rem; font-weight:800; cursor:pointer;"
+              title="Clear all checkboxes">
+              Clear
             </button>
           </div>
         </div>
 
         <!-- SECTION 2: MESSAGE BUILDER + 1-TAP SEND ENGINE -->
-        <div
-          style="background:rgba(255,255,255,0.96); border:1.5px solid #86efac; margin-bottom:14px; padding:14px; border-radius:12px; backdrop-filter:blur(8px);">
+        <div class="fu-composer-card"
+          style="background:#ffffff; border:1.5px solid #cbd5e1; margin-bottom:10px; padding:10px; border-radius:12px;">
 
-          <div style="margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
-              <div style="flex:1; min-width:220px;">
-                <h3
-                  style="margin:0; font-size:1.08rem; font-weight:800; color:#15803d; display:flex; align-items:center; gap:8px;">
-                  <i class="fa-solid fa-bolt"></i> <span>मैसेज चुनें व भेजें (1-Tap Send ➔ Next)</span>
-                </h3>
-                <p style="margin:3px 0 0 0; font-size:0.78rem; color:#334155; font-weight:600;">
-                  भेजा गया संदेश 24 घंटे तक याद रहेगा — जहाँ छोड़ा था वहीं से आगे शुरू होगा!
-                </p>
-              </div>
-              <div style="display:flex; gap:8px; flex-shrink:0;">
-                <button type="button" id="btnModeWhatsApp"
-                  onclick="window.AarogyamETailer.setAutomationMode('whatsapp')"
-                  style="font-weight:800; font-size:0.84rem; background:#16a34a; color:#ffffff; border:1.5px solid #15803d; padding:7px 14px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-                  <i class="fa-brands fa-whatsapp" style="font-size:1.05rem; color:#ffffff;"></i> <span
-                    style="color:#ffffff; font-weight:800;">WhatsApp मोड</span>
-                </button>
-                <button type="button" id="btnModeSms" onclick="window.AarogyamETailer.setAutomationMode('sms')"
-                  style="font-weight:800; font-size:0.84rem; background:#ffffff; color:#0369a1; border:1.5px solid #0284c7; padding:7px 14px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-                  <i class="fa-solid fa-comment-sms" style="font-size:1.05rem; color:#0369a1;"></i> <span
-                    style="color:#0369a1; font-weight:800;">SMS मोड</span>
-                </button>
-              </div>
-            </div>
+          <!-- Clean Channel Mode Switcher -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <button type="button" id="btnModeWhatsApp"
+              onclick="window.AarogyamETailer.setAutomationMode('whatsapp')"
+              style="font-weight:800; font-size:0.90rem; background:#0f172a; color:#ffffff; border:1.5px solid #0f172a; padding:9px 10px; border-radius:9px; cursor:pointer;">
+              WhatsApp Mode
+            </button>
+            <button type="button" id="btnModeSms" onclick="window.AarogyamETailer.setAutomationMode('sms')"
+              style="font-weight:800; font-size:0.90rem; background:#e0f2fe; color:#0f172a; border:1.5px solid #93c5fd; padding:9px 10px; border-radius:9px; cursor:pointer;">
+              SMS Mode
+            </button>
           </div>
 
-          <!-- Network Message Mode Strip (Shown inside Section 2 ONLY when Network List active) -->
-          <div id="fuNetworkMsgModeWrap"
-            style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:8px 10px; margin-bottom:10px; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span style="font-size:0.82rem; font-weight:800; color:#0f172a;">📩 नेटवर्क संदेश प्रकार चुनें:</span>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" id="btnFuNetMsgReminder"
-                onclick="window.AarogyamETailer.setNetworkMessageMode('reminder')"
-                style="background:#16a34a; color:#ffffff; border:1px solid #15803d; padding:6px 12px; border-radius:7px; font-size:0.80rem; font-weight:800; cursor:pointer;">
-                Reminder Msg
-              </button>
-              <button type="button" id="btnFuNetMsgGeneral"
-                onclick="window.AarogyamETailer.setNetworkMessageMode('general')"
-                style="background:#ffffff; color:#0f172a; border:1px solid #94a3b8; padding:6px 12px; border-radius:7px; font-size:0.80rem; font-weight:700; cursor:pointer;">
-                General Msg
-              </button>
-              <button type="button" id="btnFuNetMsgPayout"
-                onclick="window.AarogyamETailer.setNetworkMessageMode('payout')"
-                style="background:#ffffff; color:#0f172a; border:1px solid #94a3b8; padding:6px 12px; border-radius:7px; font-size:0.80rem; font-weight:700; cursor:pointer;">
-                🎉 इनकम बधाई Msg
-              </button>
-            </div>
+          <!-- Network Message Mode Strip (Clean uniform 2x2 / 4-col grid when Network List active) -->
+          <div id="fuNetworkMsgModeWrap" class="fu-net-msg-grid"
+            style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px; margin-bottom:10px; gap:6px;">
+            <button type="button" id="btnFuNetMsgReminder"
+              onclick="window.AarogyamETailer.setNetworkMessageMode('reminder')"
+              style="background:#0f172a; color:#ffffff; border:1.5px solid #0f172a; padding:9px 8px; border-radius:9px; font-size:0.86rem; font-weight:800; cursor:pointer;">
+              Reminder Msg
+            </button>
+            <button type="button" id="btnFuNetMsgGeneral"
+              onclick="window.AarogyamETailer.setNetworkMessageMode('general')"
+              style="background:#e0f2fe; color:#0f172a; border:1.5px solid #93c5fd; padding:9px 8px; border-radius:9px; font-size:0.86rem; font-weight:800; cursor:pointer;">
+              General Msg
+            </button>
+            <button type="button" id="btnFuNetMsgPayout"
+              onclick="window.AarogyamETailer.setNetworkMessageMode('payout')"
+              style="background:#e0f2fe; color:#0f172a; border:1.5px solid #93c5fd; padding:9px 8px; border-radius:9px; font-size:0.86rem; font-weight:800; cursor:pointer;">
+              Income Congrats
+            </button>
+            <button type="button" id="btnFuNetMsgZeroTarget"
+              onclick="window.AarogyamETailer.setNetworkMessageMode('zero_target')"
+              style="background:#e0f2fe; color:#0f172a; border:1.5px solid #93c5fd; padding:9px 8px; border-radius:9px; font-size:0.86rem; font-weight:800; cursor:pointer;">
+              Set Target Msg
+            </button>
           </div>
 
-          <!-- Dynamic Cascading Dropdown Message Builder -->
+          <!-- Subject & Template Chooser ONLY (Hidden in Reminder/Income/Zero-Target Network Modes) -->
           <div id="hubSubjectBuilderFields"
-            style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:14px;">
+            style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-bottom:10px;">
             <div
               style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <div style="font-size:0.88rem; font-weight:800; color:#15803d;">🎯 मैसेज का मुख्य विषय व सब-कैटेगरी चुनें:
-              </div>
+              <div style="font-size:0.86rem; font-weight:800; color:#0f172a;">Select Topic &amp; Template</div>
               <button type="button" onclick="window.AarogyamETailer.openWriteCustomMessageMode()"
-                style="background:#0052cc; color:#ffffff; font-weight:800; font-size:0.82rem; padding:7px 12px; border:1px solid #003d99; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-                ✍️ नया मैसेज खुद बनाएं (कस्टम)
+                style="background:#e0f2fe; color:#0f172a; font-weight:800; font-size:0.84rem; padding:7px 12px; border:1.5px solid #93c5fd; border-radius:8px; cursor:pointer;">
+                Custom Message
               </button>
             </div>
             <div
               style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:8px;">
               <div>
                 <label
-                  style="font-size:0.90rem !important; font-weight:900 !important; color:#000000 !important; display:block !important; margin-bottom:6px !important;">1.
+                  style="font-size:0.88rem !important; font-weight:800 !important; color:#0f172a !important; display:block !important; margin-bottom:5px !important;">1.
                   Subject:</label>
                 <select id="hubMainSubjectSelect"
                   style="width:100%; margin:0; padding:10px 12px; background:#ffffff; color:#000000; font-weight:800; border:1.5px solid #0f172a; border-radius:8px; outline:none; font-size:0.90rem; font-family:inherit; letter-spacing:0; line-height:1.35; -webkit-font-smoothing:antialiased;"
@@ -436,11 +394,11 @@
                   <div style="display:flex; gap:6px;">
                     <button type="button" onclick="window.AarogyamETailer.saveCurrentCustomMessage()"
                       style="background:#16a34a; color:#ffffff; border:1px solid #15803d; border-radius:6px; padding:5px 12px; font-size:0.80rem; font-weight:900; cursor:pointer;">
-                      💾 यह मैसेज सेव करें
+                      Save Message
                     </button>
                     <button type="button" onclick="document.getElementById('hubCustomMsgBox').style.display='none'"
                       style="background:#fee2e2; color:#dc2626; border:1px solid #f87171; border-radius:6px; padding:5px 10px; font-size:0.80rem; font-weight:900; cursor:pointer;">
-                      ✕ बंद करें
+                      Close
                     </button>
                   </div>
                 </div>
@@ -481,7 +439,7 @@
               </div>
               <div>
                 <label
-                  style="font-size:0.90rem !important; font-weight:900 !important; color:#000000 !important; display:block !important; margin-bottom:6px !important;">2.
+                  style="font-size:0.88rem !important; font-weight:800 !important; color:#0f172a !important; display:block !important; margin-bottom:5px !important;">2.
                   Sub-Category:</label>
                 <select id="hubSubItemSelect"
                   style="width:100%; margin:0; padding:10px 12px; background:#ffffff; color:#000000; font-weight:800; border:1.5px solid #0f172a; border-radius:8px; outline:none; font-size:0.90rem; font-family:inherit; letter-spacing:0; line-height:1.35; text-overflow:ellipsis; -webkit-font-smoothing:antialiased;"
@@ -491,16 +449,14 @@
               </div>
             </div>
 
-
             <details
-              style="margin-top:8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px 12px;">
+              style="margin-top:8px; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px 12px;">
               <summary
                 style="cursor:pointer; font-weight:800; font-size:0.84rem; color:#0f172a; list-style:none; display:flex; justify-content:space-between; align-items:center;">
-                <span>🖼️ WhatsApp फ़ोटो व संदेश पूर्वावलोकन (Know More)</span>
-                <span style="font-size:0.75rem; color:#2563eb;">क्लिक करें ▼</span>
+                <span>Attach Photo / Product Image</span>
+                <span style="font-size:0.75rem; color:#2563eb;">Open ▼</span>
               </summary>
               <div style="margin-top:8px;">
-                <!-- Auto Item Image Suggest + Manual Image Selection Option for WhatsApp -->
                 <div id="hubItemSuggestedImageBar"
                   style="display:none; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding:8px 10px; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:8px; flex-wrap:wrap;">
                   <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
@@ -510,135 +466,119 @@
                     <div style="min-width:0;">
                       <div id="hubSuggestedItemTitle"
                         style="font-size:0.80rem; font-weight:900; color:#1e3a8a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                        उत्पाद फ़ोटो</div>
-                      <div style="font-size:0.72rem; font-weight:700; color:#475569;">मेसेज के साथ इमेज भेजने हेतु दबाएं
-                      </div>
+                        Product Image</div>
+                      <div style="font-size:0.72rem; font-weight:700; color:#475569;">Tap to attach product image</div>
                     </div>
                   </div>
                   <button type="button" onclick="window.AarogyamETailer.attachSuggestedItemImage()"
-                    style="background:#1d4ed8; color:#ffffff; border:none; border-radius:7px; padding:6px 12px; font-size:0.78rem; font-weight:900; cursor:pointer; white-space:nowrap;">
-                    🖼️ यह फ़ोटो अटैच करें
+                    style="background:#e0f2fe; color:#0f172a; border:1.5px solid #93c5fd; border-radius:8px; padding:6px 12px; font-size:0.80rem; font-weight:800; cursor:pointer; white-space:nowrap;">
+                    Attach Photo
                   </button>
                 </div>
                 <div id="hubImageAttachRow"
-                  style="display:flex; align-items:center; gap:10px; margin-top:8px; padding-top:8px; border-top:1.5px dashed #94a3b8; flex-wrap:wrap;">
-                  <span
-                    style="font-size:0.85rem; color:#0f172a !important; font-weight:900 !important; display:inline-flex; align-items:center; gap:4px;">
-                    🖼️ <span>फ़ोटो/इमेज अटैच करें (वैकल्पिक):</span>
-                  </span>
+                  style="display:flex; align-items:center; gap:10px; margin-top:8px; padding-top:8px; border-top:1px dashed #94a3b8; flex-wrap:wrap;">
+                  <span style="font-size:0.84rem; color:#0f172a !important; font-weight:800 !important;">Gallery Photo:</span>
                   <label
-                    style="display:inline-flex; align-items:center; gap:6px; background:#0f172a !important; color:#ffffff !important; border:1.5px solid #1e293b; border-radius:8px; padding:7px 14px; font-size:0.82rem; font-weight:900 !important; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.18);">
-                    <span style="color:#ffffff !important; font-weight:900 !important;">📁 गैलरी से चुनें</span>
+                    style="display:inline-flex; align-items:center; gap:6px; background:#0f172a !important; color:#ffffff !important; border:1.5px solid #0f172a; border-radius:8px; padding:7px 14px; font-size:0.82rem; font-weight:800 !important; cursor:pointer;">
+                    <span style="color:#ffffff !important; font-weight:800 !important;">Choose Photo</span>
                     <input type="file" id="hubAttachmentFileInput" accept="image/*" style="display:none;"
                       onchange="window.AarogyamETailer.handleImageAttach(this)">
                   </label>
                   <span id="hubImageAttachedLabel"
-                    style="font-size:0.80rem; color:#15803d !important; font-weight:900 !important;"></span>
+                    style="font-size:0.80rem; color:#15803d !important; font-weight:800 !important;"></span>
                 </div>
               </div>
             </details>
+          </div>
 
-            <!-- Queue Progress Counter Strip -->
+          <!-- ALWAYS-VISIBLE Queue Progress + Active User Name + Live Message Preview -->
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:10px;">
             <div
-              style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div style="font-size:0.88rem; font-weight:800; color:#0f172a;">
-                फॉलो-अप प्रगति: <span id="hubQueueProgressText" style="color:#15803d; font-weight:900;">0 / 0
-                  (0%)</span>
+              style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <div style="font-size:0.84rem; font-weight:800; color:#0f172a;">
+                Queue: <span id="hubQueueProgressText" style="color:#15803d; font-weight:800;">0 / 0 (0%)</span>
                 •
-                <span style="color:#16a34a;">✅ भेजे गए: <strong id="hubQueueSentCount">0</strong></span> •
-                <span style="color:#d97706;">⏳ बाकी: <strong id="hubQueueRemainingCount">0</strong></span>
+                <span style="color:#16a34a;">Sent: <strong id="hubQueueSentCount">0</strong></span> •
+                <span style="color:#d97706;">Left: <strong id="hubQueueRemainingCount">0</strong></span>
               </div>
-              <button type="button" onclick="window.AarogyamETailer.resetHubQueue(false)"
-                style="background:#ffffff; color:#0f172a; border:1.5px solid #94a3b8; border-radius:6px; padding:4px 10px; font-size:0.78rem; font-weight:800; cursor:pointer;"
-                title="लिस्ट को शुरू से फिर से चलाएं">
-                🔄 शुरू से चलाएं
-              </button>
             </div>
 
-            <!-- Active Contact Card in Queue -->
+            <!-- Active Contact Card in Queue (ALWAYS visible in Reminder / Payout / Zero-Target / General / Diary) -->
             <div id="hubActiveTargetCard"
-              style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:12px; margin-bottom:12px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <div>
+              style="background:#ffffff; border:1.5px solid #16a34a; border-radius:10px; padding:10px; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <div style="min-width:0;">
                   <strong id="hubTargetName"
-                    style="font-size:1.1rem; color:#0f172a; font-weight:900; display:block;">संपर्क लोड हो रहा
-                    है...</strong>
-                  <span style="font-size:0.82rem; color:#475569; font-weight:700;">🎯 विषय: <span id="hubTargetSubject"
-                      style="color:#15803d; font-weight:900;">सामान्य कृषि</span></span>
+                    style="font-size:1.02rem; color:#0f172a; font-weight:800; display:block;">Loading member...</strong>
+                  <span style="font-size:0.80rem; color:#475569; font-weight:700;">Status: <span id="hubTargetSubject"
+                      style="color:#15803d; font-weight:800;">Active</span></span>
                 </div>
-                <div style="font-size:1.0rem; font-weight:900; color:#15803d;" id="hubTargetMobile">
-                  📞 +91 ----------
+                <div style="font-size:0.94rem; font-weight:800; color:#15803d;" id="hubTargetMobile">
+                  +91 ----------
                 </div>
               </div>
             </div>
 
             <!-- Image Attachment Thumbnail Preview Card -->
             <div id="hubImagePreviewContainer"
-              style="display:none; margin-bottom:12px; background:#eff6ff; border:1.5px dashed #3b82f6; border-radius:10px; padding:10px 12px; align-items:center; justify-content:space-between; gap:10px;">
+              style="display:none; margin-bottom:10px; background:#eff6ff; border:1.5px dashed #3b82f6; border-radius:10px; padding:8px 10px; align-items:center; justify-content:space-between; gap:10px;">
               <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                <img id="hubImagePreviewImg" src="" alt="पूर्वावलोकन"
-                  style="width:52px; height:52px; object-fit:cover; border-radius:8px; border:1.5px solid #bfdbfe; background:#ffffff; flex-shrink:0;">
+                <img id="hubImagePreviewImg" src="" alt="Preview"
+                  style="width:48px; height:48px; object-fit:cover; border-radius:8px; border:1.5px solid #bfdbfe; background:#ffffff; flex-shrink:0;">
                 <div style="min-width:0;">
                   <strong id="hubImagePreviewTitle"
-                    style="font-size:0.86rem; color:#1e3a8a; display:block; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">इमेज
-                    संलग्न है</strong>
-                  <span id="hubImagePreviewSize" style="font-size:0.74rem; color:#2563eb; font-weight:700;">WhatsApp
-                    पर
-                    संदेश के साथ भेजी जाएगी</span>
+                    style="font-size:0.84rem; color:#1e3a8a; display:block; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Image attached</strong>
+                  <span id="hubImagePreviewSize" style="font-size:0.74rem; color:#2563eb; font-weight:700;">Ready to attach with WhatsApp</span>
                 </div>
               </div>
               <button type="button" onclick="window.AarogyamETailer.removeAttachedImage()"
-                style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:6px; padding:5px 10px; font-size:0.75rem; font-weight:800; cursor:pointer; flex-shrink:0;"
-                title="इमेज हटाएं">
-                ✕ हटाएं
+                style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; border-radius:8px; padding:5px 10px; font-size:0.78rem; font-weight:800; cursor:pointer; flex-shrink:0;">
+                Remove
               </button>
             </div>
 
             <!-- Compiled Message Preview Textarea -->
-            <div style="margin-bottom:12px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <label style="font-size:0.84rem; font-weight:900; color:#0f172a; margin:0;">
-                  💬 तैयार संदेश पूर्वावलोकन (<span id="hubPreviewModeBadge" style="color:#15803d;">WHATSAPP</span>):
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; gap:8px;">
+                <label style="font-size:0.84rem; font-weight:800; color:#0f172a; margin:0;">
+                  Message Preview (<span id="hubPreviewModeBadge" style="color:#15803d;">WHATSAPP</span>):
                 </label>
                 <button type="button" onclick="window.AarogyamETailer.copyMessageText()"
-                  style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; padding:3px 10px; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">
-                  📋 कॉपी
+                  style="background:#e0f2fe; color:#0f172a; border:1px solid #93c5fd; padding:4px 10px; border-radius:8px; font-size:0.78rem; font-weight:800; cursor:pointer;">
+                  Copy
                 </button>
               </div>
               <textarea id="hubMessagePreviewText" rows="6"
-                style="width:100%; margin:0; font-size:0.92rem; font-weight:700; color:#0f172a; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px; line-height:1.5; font-family:inherit; outline:none; box-sizing:border-box;"></textarea>
+                style="width:100%; margin:0; font-size:0.90rem; font-weight:700; color:#0f172a; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px; line-height:1.5; font-family:inherit; outline:none; box-sizing:border-box;"></textarea>
             </div>
           </div>
 
 
-          <!-- 1-Tap Action Buttons (Clean Responsive Grid with Previous & Next) -->
-          <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <!-- 1-Tap Action Buttons (Uniform Flat Responsive Grid) -->
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
               <button type="button" id="btnHubSendWa" onclick="window.AarogyamETailer.sendAndNext('whatsapp')"
-                style="padding:13px 8px !important; font-weight:900 !important; background:#15803d !important; color:#ffffff !important; border:none !important; border-radius:10px !important; font-size:0.95rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:8px !important; text-shadow:none !important; box-shadow:0 4px 14px rgba(21,128,61,0.4) !important;">
-                <i class="fa-brands fa-whatsapp" style="font-size:1.25rem; color:#ffffff !important;"></i>
-                <span style="color:#ffffff !important; font-weight:900 !important;">WhatsApp & Next ➔</span>
+                style="min-height:46px; padding:10px 8px !important; font-weight:800 !important; background:#15803d !important; color:#ffffff !important; border:1.5px solid #15803d !important; border-radius:10px !important; font-size:0.90rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important;">
+                WhatsApp &amp; Next
               </button>
               <button type="button" id="btnHubSendSms" onclick="window.AarogyamETailer.sendAndNext('sms')"
-                style="padding:13px 8px !important; font-weight:900 !important; background:#0369a1 !important; color:#ffffff !important; border:none !important; border-radius:10px !important; font-size:0.95rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:8px !important; text-shadow:none !important; box-shadow:0 4px 14px rgba(3,105,161,0.4) !important;">
-                <i class="fa-solid fa-comment-sms" style="font-size:1.25rem; color:#ffffff !important;"></i>
-                <span style="color:#ffffff !important; font-weight:900 !important;">SMS & Next ➔</span>
+                style="min-height:46px; padding:10px 8px !important; font-weight:800 !important; background:#0369a1 !important; color:#ffffff !important; border:1.5px solid #0369a1 !important; border-radius:10px !important; font-size:0.90rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important;">
+                SMS &amp; Next
               </button>
             </div>
 
             <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
               <button type="button" onclick="window.AarogyamETailer.prevTarget()"
-                style="padding:12px 6px !important; font-weight:900 !important; background:#e2e8f0 !important; color:#0f172a !important; border:2px solid #94a3b8 !important; border-radius:8px !important; font-size:0.84rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:5px !important;">
-                <span style="color:#0f172a !important; font-weight:900 !important;">◀️ पिछला</span>
+                style="min-height:42px; padding:9px 6px !important; font-weight:800 !important; background:#e0f2fe !important; color:#0f172a !important; border:1.5px solid #93c5fd !important; border-radius:10px !important; font-size:0.84rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important;">
+                Previous
               </button>
               <button type="button" onclick="window.AarogyamETailer.callAndRemarkActiveTarget()"
-                style="padding:12px 6px !important; font-weight:900 !important; background:#b45309 !important; color:#ffffff !important; border:none !important; border-radius:8px !important; font-size:0.84rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:5px !important; text-shadow:none !important;">
-                <i class="fa-solid fa-phone" style="color:#ffffff !important;"></i>
-                <span style="color:#ffffff !important; font-weight:900 !important;">कॉल & रिमार्क</span>
+                style="min-height:42px; padding:9px 6px !important; font-weight:800 !important; background:#b45309 !important; color:#ffffff !important; border:1.5px solid #b45309 !important; border-radius:10px !important; font-size:0.84rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important;">
+                Call &amp; Remark
               </button>
               <button type="button" onclick="window.AarogyamETailer.skipToNextTarget()"
-                style="padding:12px 6px !important; font-weight:900 !important; background:#f1f5f9 !important; color:#0f172a !important; border:2px solid #cbd5e1 !important; border-radius:8px !important; font-size:0.84rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:5px !important; text-shadow:none !important;">
-                <span style="color:#0f172a !important; font-weight:900 !important;">अगला ⏭️</span>
+                style="min-height:42px; padding:9px 6px !important; font-weight:800 !important; background:#e0f2fe !important; color:#0f172a !important; border:1.5px solid #93c5fd !important; border-radius:10px !important; font-size:0.84rem !important; cursor:pointer !important; display:flex !important; align-items:center !important; justify-content:center !important;">
+                Next
               </button>
             </div>
           </div>
@@ -1294,8 +1234,8 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261224_v709_no_hdr_btm_sakhi"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261224_v42_tds_admin_retail_lifecycle"></script>
-  <script src="/js/team-network-engine.js?v=20261224_v52_tree_light_blue_btns"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261224_v61_no_tds_pct_msg"></script>
+  <script src="/js/team-network-engine.js?v=20261224_v54_no_tds_pct_msg"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->
