@@ -64,7 +64,7 @@
   <!-- Universal Nav Drawer CSS & Home Revamp CSS -->
   <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261224_v707_sakhi_upgrade">
   <link rel="stylesheet" href="/css/home-revamp.css?v=20261125_v210">
-  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261224_v108_unified_btns">
+  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261224_v111_tree_light_blue_btns">
   <script src="/js/team-security-guard.js?v=20261223_v83_persistent_pin_sync"></script>
 
   <style>
@@ -378,48 +378,41 @@
         </div>
       </div>
 
-      <!-- UNIFIED 6-BUTTON STRIP DOCK (CLEAN ORDER 1 TO 6 — CLICK ANY TO OPEN ONE PANEL AT A TIME) -->
+      <!-- UNIFIED 7-BUTTON CLEAN ACTION BAR (NO EMOJI, NO NUMBERS, NO SUBTITLE, NO SHADOW) -->
       <div id="acUnifiedStripDock">
-        <button type="button" id="acStripBtn_tree" class="ac-strip-btn is-active" style="border-left-color:#7e22ce !important;"
+        <button type="button" id="acStripBtn_tree" class="ac-strip-btn is-active"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.toggleAcSectionStrip('tree')">
-          <div style="font-size:0.84rem;font-weight:900;">1. 🌳 Team Tree</div>
-          <div id="acStripSub_tree" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">Binary, Generation &amp; FY</div>
+          <span>Team Tree</span>
         </button>
 
-        <button type="button" id="acStripBtn_reports" class="ac-strip-btn" style="border-left-color:#1d4ed8 !important;"
+        <button type="button" id="acStripBtn_reports" class="ac-strip-btn"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.toggleAcSectionStrip('reports')">
-          <div style="font-size:0.84rem;font-weight:900;">2. 📊 Team Turnover</div>
-          <div id="acStripSub_reports" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">T1 • T2 • G1 • Retail</div>
+          <span>Team Turnover</span>
         </button>
 
-        <button type="button" id="acStripBtn_retail" class="ac-strip-btn is-active" style="border-left-color:#15803d !important;"
+        <button type="button" id="acStripBtn_retail" class="ac-strip-btn is-active"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.toggleAcSectionStrip('retail')">
-          <div style="font-size:0.84rem;font-weight:900;">3. 💰 इनकम कैलकुलेटर</div>
-          <div id="acStripSub_retail" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">Retail 5–15% • G1 • Team</div>
+          <span>Income Calculator</span>
         </button>
 
-        <button type="button" id="acStripBtn_autoship" class="ac-strip-btn" style="border-left-color:#9333ea !important;"
+        <button type="button" id="acStripBtn_autoship" class="ac-strip-btn"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.toggleAcSectionStrip('autoship')">
-          <div style="font-size:0.84rem;font-weight:900;">4. 🎁 AC 6-माह लॉयल्टी</div>
-          <div id="acStripSub_autoship" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">Auto Consumer व गिफ़्ट</div>
+          <span>AC 6-Month Loyalty</span>
         </button>
 
-        <button type="button" id="acStripBtn_cashflow" class="ac-strip-btn" style="border-left-color:#0284c7 !important;"
+        <button type="button" id="acStripBtn_cashflow" class="ac-strip-btn"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.toggleAcSectionStrip('cashflow')">
-          <div style="font-size:0.84rem;font-weight:900;">5. ⛽ खर्च, बैकअप व बहीखाता</div>
-          <div id="acStripSub_cashflow" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">पेट्रोल डायरी व उधारी कार्ड</div>
+          <span>Expense &amp; Bahikhata</span>
         </button>
 
-        <button type="button" id="acStripBtn_suggestions" class="ac-strip-btn" style="border-left-color:#d97706 !important;"
+        <button type="button" id="acStripBtn_suggestions" class="ac-strip-btn"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.toggleAcSectionStrip('suggestions')">
-          <div style="font-size:0.84rem;font-weight:900;">6. 💡 स्मार्ट सुझाव</div>
-          <div id="acStripSub_suggestions" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">टीम बैलेंस व रन-रेट सलाह</div>
+          <span>Smart Insights</span>
         </button>
 
-        <button type="button" id="acStripBtn_payouts" class="ac-strip-btn" style="border-left-color:#7e22ce !important;"
+        <button type="button" id="acStripBtn_payouts" class="ac-strip-btn"
           onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.toggleAcSectionStrip('payouts')">
-          <div style="font-size:0.84rem;font-weight:900;">7. 🏆 क्लोज़िंग इनकम व टीम बधाई</div>
-          <div id="acStripSub_payouts" class="ac-strip-sub" style="font-size:0.70rem;font-weight:700;color:#475569;">Team 1 / Team 2 पेआउट व 1-क्लिक बधाई</div>
+          <span>Closing Income</span>
         </button>
       </div>
 
@@ -1055,10 +1048,10 @@
   <script src="/js/supabase.js?v=20261203_v301_prelogout_backup"></script>
   <script src="/session.js?v=20261203_v3"></script>
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
-  <script src="/js/universal-nav-drawer.js?v=20261224_v707_sakhi_upgrade"></script>
+  <script src="/js/universal-nav-drawer.js?v=20261224_v709_no_hdr_btm_sakhi"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
   <script src="/js/smart-etailer-engine.js?v=20261224_v42_tds_admin_retail_lifecycle"></script>
-  <script src="/js/team-network-engine.js?v=20261224_v47_onboard_independent_iso"></script>
+  <script src="/js/team-network-engine.js?v=20261224_v52_tree_light_blue_btns"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->

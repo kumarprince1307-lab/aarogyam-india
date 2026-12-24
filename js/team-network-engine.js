@@ -28,6 +28,8 @@
   let activeTreeFilter = 'all';
   let activeTreeSearch = '';
   let g1SearchQuery = '';
+  let g1TablePage = 1;
+  const G1_PAGE_SIZE = 10;
   let turnoverSearchQuery = '';
   let lookupTimer = null;
   let allDescendantsCache = null; // Lightweight cached descendant tree for dropdown & side modals
@@ -471,6 +473,8 @@
     descendantsCacheRevision++;
     descendantsLoadPromise = null;
     treeCacheByParent.clear();
+    acPayoutCycleCache.clear();
+    acPayoutLoadingKey = '';
     allDescendantsCache = null;
     allDescendantsCompleteLoaded = false;
     allDescendantsTargetCycle = '';
@@ -1630,12 +1634,31 @@
     return '';
   }
 
+  function purgeAllCycleSnapshotCaches() {
+    try {
+      const killLocal = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('AI_TN_SNAP_')) killLocal.push(k);
+      }
+      killLocal.forEach(k => localStorage.removeItem(k));
+    } catch (_) { }
+    try {
+      const killSess = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith('AI_TN_SNAP_')) killSess.push(k);
+      }
+      killSess.forEach(k => sessionStorage.removeItem(k));
+    } catch (_) { }
+  }
+
   let adminCycleSyncPromise = null;
   async function ensureRemoteAdminCycleSynced(forceRefresh) {
     try {
       const hasCachedCfg = Boolean(localStorage.getItem('AI_ADMIN_SMART_ETAILER_CONFIG'));
       const lastTs = Number(sessionStorage.getItem('AI_TN_SITE_CFG_SYNC_TS') || 0);
-      if (!forceRefresh && hasCachedCfg && lastTs && (Date.now() - lastTs < 300000)) {
+      if (!forceRefresh && hasCachedCfg && lastTs && (Date.now() - lastTs < 30000)) {
         return false;
       }
       if (adminCycleSyncPromise) return adminCycleSyncPromise;
@@ -1652,7 +1675,10 @@
           if (Array.isArray(rows) && rows[0] && rows[0].value) {
             localStorage.setItem('AI_ADMIN_SMART_ETAILER_CONFIG', JSON.stringify(rows[0].value));
             const nextKey = String(rows[0].value.active_cycle_key || '');
-            if (nextKey && nextKey !== prevKey) changed = true;
+            if (nextKey && nextKey !== prevKey) {
+              changed = true;
+              purgeAllCycleSnapshotCaches();
+            }
           }
           try { sessionStorage.setItem('AI_TN_SITE_CFG_SYNC_TS', String(Date.now())); } catch (_) { }
         }
@@ -2209,10 +2235,10 @@
       <div style="margin-top:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${freezeBadge}${originBadge}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${!isFrozen ? `<button type="button" onclick="window.AarogyamTeamNetwork.confirmAndFreezeOwnTarget()" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:900;font-size:0.76rem;cursor:pointer;">🔒 Confirm & Freeze करें</button>` : ''}
-            <button type="button" onclick="window.AarogyamTeamNetwork.refreshCloudRadarUI(true)" style="background:#0f172a;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:900;font-size:0.76rem;cursor:pointer;">🔄 Live Team Sync</button>
-            <button type="button" onclick="window.AarogyamTeamNetwork.downloadTeamExcelWorkbook()" style="background:#16a34a;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:900;font-size:0.76rem;cursor:pointer;">📊 Excel (.xlsx)</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${!isFrozen ? `<button type="button" class="ns-ui-flat-btn ns-ui-danger-btn" onclick="window.AarogyamTeamNetwork.confirmAndFreezeOwnTarget()" style="background:#dc2626;color:#fff;border:1.5px solid #dc2626;padding:8px 14px;border-radius:10px;font-weight:800;font-size:0.9rem;cursor:pointer;">Confirm &amp; Freeze</button>` : ''}
+            <button type="button" class="ns-ui-flat-btn" onclick="window.AarogyamTeamNetwork.refreshCloudRadarUI(true)" style="background:#0f172a;color:#fff;border:1.5px solid #0f172a;padding:8px 14px;border-radius:10px;font-weight:800;font-size:0.9rem;cursor:pointer;">Live Team Sync</button>
+            <button type="button" class="ns-ui-flat-btn ns-ui-green-btn" onclick="window.AarogyamTeamNetwork.downloadTeamExcelWorkbook()" style="background:#16a34a;color:#fff;border:1.5px solid #16a34a;padding:8px 14px;border-radius:10px;font-weight:800;font-size:0.9rem;cursor:pointer;">Excel (.xlsx)</button>
           </div>
         </div>
         ${uplineAssignNote}
@@ -2222,28 +2248,28 @@
 
     const treeSectionHtml = `
       <div id="tnTeamTreeSection" style="background:#ffffff;border:2px solid #0f172a;border-radius:12px;padding:10px;">
-        <div style="display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-          <button type="button" onclick="window.AarogyamTeamNetwork.downloadTeamExcelWorkbook()" style="background:#0f172a;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:0.74rem;cursor:pointer;">📥 Download</button>
-          <button type="button" onclick="window.AarogyamTeamNetwork.toggleAcQueuePanel()" style="background:${acQueueOpen ? '#6d28d9' : '#16a34a'};color:#fff;border:none;padding:6px 11px;border-radius:8px;font-weight:900;font-size:0.74rem;cursor:pointer;">⚡ रिमाइंडर भेजें</button>
-          <button type="button" onclick="window.location.href='/pages/myteam-followup.html'" style="background:#1e293b;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:900;font-size:0.74rem;cursor:pointer;">📢 Followup</button>
+        <div style="display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <button type="button" id="tnTreeDownloadBtn" class="ns-ui-flat-btn ns-tree-light-btn" onclick="this.classList.add('is-active');setTimeout(()=>this.classList.remove('is-active'),900);window.AarogyamTeamNetwork.downloadTeamExcelWorkbook()" style="background:#e0f2fe;color:#0f172a;border:1.5px solid #93c5fd;padding:8px 14px;border-radius:10px;font-weight:800;font-size:0.9rem;cursor:pointer;">Download</button>
+          <button type="button" id="tnSendReminderBtn" class="ns-ui-flat-btn ns-tree-light-btn ${acQueueOpen ? 'is-active' : ''}" onclick="window.AarogyamTeamNetwork.toggleAcQueuePanel()" style="background:${acQueueOpen ? '#0f172a' : '#e0f2fe'};color:${acQueueOpen ? '#ffffff' : '#0f172a'};border:1.5px solid ${acQueueOpen ? '#0f172a' : '#93c5fd'};padding:8px 14px;border-radius:10px;font-weight:800;font-size:0.9rem;cursor:pointer;">Send Reminder</button>
+          <button type="button" id="tnTreeFollowupBtn" class="ns-ui-flat-btn ns-tree-light-btn" onclick="this.classList.add('is-active');window.location.href='/pages/myteam-followup.html'" style="background:#e0f2fe;color:#0f172a;border:1.5px solid #93c5fd;padding:8px 14px;border-radius:10px;font-weight:800;font-size:0.9rem;cursor:pointer;">Followup</button>
         </div>
         <div id="acQueueReminderMount" style="display:${acQueueOpen ? 'block' : 'none'};margin-bottom:10px;"></div>
 
-        <!-- Clean 2-Tab Switcher: Binary Tree vs Unlimited Generation Tree -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;background:#f1f5f9;padding:4px;border-radius:10px;border:1.5px solid #cbd5e1;">
-          <button type="button" onclick="window.AarogyamTeamNetwork.setTreeViewMode('binary_tree')"
-            style="padding:9px 6px;border-radius:7px;font-size:0.80rem;font-weight:900;cursor:pointer;border:none;background:${activeTreeViewMode !== 'levels' ? '#7e22ce' : 'transparent'};color:${activeTreeViewMode !== 'levels' ? '#fff' : '#0f172a'};">
+        <!-- Clean 2-Tab Switcher: Binary Tree vs Generation Tree -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <button type="button" class="ns-ui-flat-btn ns-tree-light-btn ${activeTreeViewMode !== 'levels' ? 'is-active' : ''}" onclick="window.AarogyamTeamNetwork.setTreeViewMode('binary_tree')"
+            style="padding:11px 12px;border-radius:10px;font-size:0.96rem;font-weight:800;cursor:pointer;border:1.5px solid ${activeTreeViewMode !== 'levels' ? '#0f172a' : '#93c5fd'};background:${activeTreeViewMode !== 'levels' ? '#0f172a' : '#e0f2fe'};color:${activeTreeViewMode !== 'levels' ? '#ffffff' : '#0f172a'};">
             Binary Tree
           </button>
-          <button type="button" onclick="window.AarogyamTeamNetwork.setTreeViewMode('levels')"
-            style="padding:9px 6px;border-radius:7px;font-size:0.80rem;font-weight:900;cursor:pointer;border:none;background:${activeTreeViewMode === 'levels' ? '#15803d' : 'transparent'};color:${activeTreeViewMode === 'levels' ? '#fff' : '#0f172a'};">
+          <button type="button" class="ns-ui-flat-btn ns-tree-light-btn ${activeTreeViewMode === 'levels' ? 'is-active' : ''}" onclick="window.AarogyamTeamNetwork.setTreeViewMode('levels')"
+            style="padding:11px 12px;border-radius:10px;font-size:0.96rem;font-weight:800;cursor:pointer;border:1.5px solid ${activeTreeViewMode === 'levels' ? '#0f172a' : '#93c5fd'};background:${activeTreeViewMode === 'levels' ? '#0f172a' : '#e0f2fe'};color:${activeTreeViewMode === 'levels' ? '#ffffff' : '#0f172a'};">
             Generation Tree
           </button>
         </div>
 
         <details style="margin-bottom:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;">
-          <summary style="cursor:pointer;font-size:0.75rem;font-weight:900;color:#334155;">🎛️ फ़िल्टर व रंग स्टेटस (खोलें)</summary>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.68rem;font-weight:800;color:#334155;margin:6px 0;">
+          <summary style="cursor:pointer;font-size:0.82rem;font-weight:800;color:#334155;">Filter &amp; Status Colors</summary>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.74rem;font-weight:700;color:#334155;margin:6px 0;">
             <span>🔴 बाकी</span>
             <span>🟠 प्रस्तावित</span>
             <span>🔵 सेट</span>
@@ -2252,39 +2278,39 @@
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
             ${[
-              ['all', '🌟 सभी'],
-              ['cabinet', '👑 Cabinet'],
-              ['team_1', '💪 Team 1 (Power)'],
-              ['team_2', '⚡ Team 2 (Weaker)'],
-              ['generation', '🌱 G1']
+              ['all', 'All'],
+              ['cabinet', 'Cabinet'],
+              ['team_1', 'Team 1 (Power)'],
+              ['team_2', 'Team 2 (Weaker)'],
+              ['generation', 'G1']
             ].map(([k, lbl]) => `
-              <button type="button" onclick="window.AarogyamTeamNetwork.setTreeFilter('${k}')"
-                style="padding:5px 10px;border-radius:16px;font-size:0.72rem;font-weight:900;cursor:pointer;border:1.5px solid ${activeTreeFilter === k ? '#0f172a' : '#cbd5e1'};background:${activeTreeFilter === k ? '#0f172a' : '#fff'};color:${activeTreeFilter === k ? '#fff' : '#0f172a'};">
+              <button type="button" class="ns-ui-flat-btn ${activeTreeFilter === k ? 'is-active' : ''}" onclick="window.AarogyamTeamNetwork.setTreeFilter('${k}')"
+                style="padding:7px 12px;border-radius:10px;font-size:0.86rem;font-weight:800;cursor:pointer;border:1.5px solid ${activeTreeFilter === k ? '#0f172a' : '#cbd5e1'};background:${activeTreeFilter === k ? '#0f172a' : '#ffffff'};color:${activeTreeFilter === k ? '#ffffff' : '#0f172a'};">
                 ${lbl}
               </button>
             `).join('')}
           </div>
         </details>
         <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
-          <input type="text" id="tnRadarTreeSearchInput" placeholder="🔍 नाम, मोबाइल या Netsurf ID से खोजें..." value="${escHtml(activeTreeSearch)}"
+          <input type="text" id="tnRadarTreeSearchInput" placeholder="Search Name, Mobile or Netsurf ID..." value="${escHtml(activeTreeSearch)}"
             oninput="window.AarogyamTeamNetwork.setTreeSearch(this.value)"
             onkeydown="if(event.key==='Enter'){event.preventDefault();window.AarogyamTeamNetwork.searchBinaryTreeRef(this.value,'radar');}"
-            style="flex:1;min-width:140px;padding:8px 10px;border:1.5px solid #0284c7;border-radius:8px;font-size:0.84rem;font-weight:700;box-sizing:border-box;">
-          <button type="button" onclick="window.AarogyamTeamNetwork.searchBinaryTreeRef((document.getElementById('tnRadarTreeSearchInput')||{}).value,'radar')"
-            style="background:#0284c7;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-size:0.80rem;font-weight:900;cursor:pointer;white-space:nowrap;">🔍 खोलें</button>
-          <button type="button" onclick="window.AarogyamTeamNetwork.clearTreeSearch('radar')" title="खोज साफ़ करें"
-            style="background:#e2e8f0;color:#0f172a;border:none;padding:8px 10px;border-radius:8px;font-size:0.80rem;font-weight:900;cursor:pointer;">✕</button>
+            style="flex:1;min-width:140px;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:0.9rem;font-weight:700;box-sizing:border-box;">
+          <button type="button" class="ns-ui-flat-btn" onclick="window.AarogyamTeamNetwork.searchBinaryTreeRef((document.getElementById('tnRadarTreeSearchInput')||{}).value,'radar')"
+            style="background:#0f172a;color:#ffffff;border:1.5px solid #0f172a;padding:9px 14px;border-radius:10px;font-size:0.9rem;font-weight:800;cursor:pointer;white-space:nowrap;">Open</button>
+          <button type="button" class="ns-ui-flat-btn" onclick="window.AarogyamTeamNetwork.clearTreeSearch('radar')" title="Clear Search"
+            style="background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;padding:9px 12px;border-radius:10px;font-size:0.9rem;font-weight:800;cursor:pointer;">X</button>
         </div>
         <div id="tnRadarTreeSearchMatches" style="margin-bottom:6px;"></div>
         <div id="tnTeamTreeNodesList"></div>
 
         <!-- Power Carry-Forward + Financial Year (Q1-Q4) Achieved Report inside Team Tree Panel -->
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:8px 10px;margin-top:10px;margin-bottom:8px;">
-          <div style="font-size:0.76rem;color:#78350f;font-weight:800;">
-            ⚡ <strong>Power Carry-Forward:</strong> ₹${powerCF.toLocaleString('hi-IN')} <span style="font-weight:700;">(केवल इनकम / पेयर मैचिंग हेतु — टारगेट अचीवमेंट में नहीं)</span>
+          <div style="font-size:0.78rem;color:#78350f;font-weight:800;">
+            <strong>Power Carry-Forward:</strong> ₹${powerCF.toLocaleString('hi-IN')} <span style="font-weight:700;">(केवल इनकम / पेयर मैचिंग हेतु — टारगेट अचीवमेंट में नहीं)</span>
           </div>
-          <button type="button" onclick="window.AarogyamTeamNetwork.openPowerCarryForwardModal()" style="background:#d97706;color:#fff;border:none;padding:6px 11px;border-radius:7px;font-weight:900;font-size:0.74rem;cursor:pointer;">
-            ⚡ Power Carry-Forward जोड़ें
+          <button type="button" class="ns-ui-flat-btn" onclick="window.AarogyamTeamNetwork.openPowerCarryForwardModal()" style="background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;padding:8px 14px;border-radius:10px;font-weight:800;font-size:0.86rem;cursor:pointer;">
+            Add Power Carry-Forward
           </button>
         </div>
         <div id="tnFyCyclesMount" style="margin-top:6px;"></div>
@@ -2420,6 +2446,11 @@
 
   let acPayoutTabSideFilter = 'all'; // 'all' | 'team_1' | 'team_2'
   let acPayoutTabSearch = '';
+  let acPayoutViewCycle = ''; // '' = auto (current if >0, else latest closed cycle)
+  let acPayoutPage = 1;
+  const AC_PAYOUT_PAGE_SIZE = 10;
+  const acPayoutCycleCache = new Map();
+  let acPayoutLoadingKey = '';
 
   function getAcCycleGraceLine() {
     try {
@@ -2444,7 +2475,69 @@
     return { amt: a, pct, income: Math.round((a * pct) / 100) };
   }
 
-  function getAcPayoutCelebrationRows() {
+  function fetchCycleDescendantsForPayouts(targetCycleKey) {
+    const cyc = String(targetCycleKey || '').trim();
+    if (!cyc) return Promise.resolve([]);
+    const curKey = getActiveCycleMeta().cycleKey;
+    if (cyc === curKey && Array.isArray(allDescendantsCache) && allDescendantsTargetCycle === curKey) {
+      acPayoutCycleCache.set(cyc, allDescendantsCache);
+      return Promise.resolve(allDescendantsCache);
+    }
+    if (acPayoutCycleCache.has(cyc)) return Promise.resolve(acPayoutCycleCache.get(cyc));
+    const myMob = getUserMobile();
+    const sKey = `AI_PAYOUT_DESC_v1_${myMob}_${cyc}`;
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(sKey) || 'null');
+      if (cached && cached._ts && (Date.now() - cached._ts < DESCENDANTS_TTL_MS) && Array.isArray(cached.rows)) {
+        const merged = recalculateWorkingNetworkRollups(cached.rows.map(normalizeWorkingRollup));
+        acPayoutCycleCache.set(cyc, merged);
+        return Promise.resolve(merged);
+      }
+    } catch (_) { }
+    if (acPayoutLoadingKey === cyc) return Promise.resolve(null);
+    acPayoutLoadingKey = cyc;
+    return (async () => {
+      try {
+        if (cyc === curKey) {
+          const curMerged = await fetchAllDescendantsWithTargets(false);
+          acPayoutCycleCache.set(cyc, curMerged || []);
+          return curMerged || [];
+        }
+        const rows = await fetchAllDescendantsLightweight(false);
+        if (!rows || rows.length === 0) {
+          acPayoutCycleCache.set(cyc, []);
+          return [];
+        }
+        const members = rows.map(r => r.member_mobile).filter(Boolean);
+        const batches = [];
+        for (let i = 0; i < members.length; i += 250) batches.push(members.slice(i, i + 250));
+        const targetFields = 'member_mobile,self_target,consumer_target,assigned_by_upline_target,self_achieved,consumer_achieved,power_carry_forward,gen1_business_achieved,is_closed,closed_net_payout,closed_matched_amount,closed_remaining_power_cf,is_frozen';
+        const targetResults = await Promise.all(batches.map(async chunk => {
+          const inList = encodeURIComponent('(' + chunk.join(',') + ')');
+          const url = `${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(cyc)}&member_mobile=in.${inList}&select=${targetFields}`;
+          const res = await fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } });
+          if (!res.ok) return [];
+          const data = await res.json().catch(() => []);
+          return Array.isArray(data) ? data : [];
+        }));
+        const tMap = new Map();
+        targetResults.flat().forEach(t => tMap.set(t.member_mobile, normalizeWorkingRollup(t)));
+        const merged = recalculateWorkingNetworkRollups(rows.map(row =>
+          normalizeWorkingRollup(Object.assign({}, row, tMap.get(row.member_mobile) || {}))
+        ));
+        acPayoutCycleCache.set(cyc, merged);
+        try { sessionStorage.setItem(sKey, JSON.stringify({ _ts: Date.now(), rows: merged })); } catch (_) { }
+        return merged;
+      } catch (err) {
+        console.warn('fetchCycleDescendantsForPayouts failed:', err);
+        return [];
+      } finally {
+        if (acPayoutLoadingKey === cyc) acPayoutLoadingKey = '';
+      }
+    })();
+  }
+
+  function getAcPayoutCelebrationRows(rowsOverride, isClosedCycleFlag) {
     const poolMap = new Map();
     const myMob = getUserMobile();
     const addCandidate = (raw, rootSideOverride) => {
@@ -2452,17 +2545,21 @@
       const m = cleanMob10(raw.member_mobile);
       if (m.length !== 10 || m === myMob) return;
       const prev = poolMap.get(m) || {};
-      const tHit = allDescendantsTargetsMap.get(m) || {};
+      const tHit = (!rowsOverride ? (allDescendantsTargetsMap.get(m) || {}) : {});
       const merged = Object.assign({}, prev, raw, tHit);
       if (rootSideOverride) merged._root_side = rootSideOverride;
       else if (!merged._root_side) merged._root_side = merged.team_side === 'team_2' ? 'team_2' : 'team_1';
       poolMap.set(m, merged);
     };
-    if (Array.isArray(allDescendantsCache)) {
-      allDescendantsCache.forEach(d => addCandidate(d));
-    }
-    if (latestSnapshot && Array.isArray(latestSnapshot.direct_children)) {
-      latestSnapshot.direct_children.forEach(c => addCandidate(c, c.team_side === 'team_2' ? 'team_2' : 'team_1'));
+    if (Array.isArray(rowsOverride)) {
+      rowsOverride.forEach(d => addCandidate(d));
+    } else {
+      if (Array.isArray(allDescendantsCache)) {
+        allDescendantsCache.forEach(d => addCandidate(d));
+      }
+      if (latestSnapshot && Array.isArray(latestSnapshot.direct_children)) {
+        latestSnapshot.direct_children.forEach(c => addCandidate(c, c.team_side === 'team_2' ? 'team_2' : 'team_1'));
+      }
     }
     const list = [];
     poolMap.forEach(r => {
@@ -2471,7 +2568,8 @@
       const netPay = closedNet > 0 ? closedNet : (Number(pSum.netCyclePayout) || 0);
       const matched = Number(r.closed_matched_amount) > 0 ? Number(r.closed_matched_amount) : (Number(pSum.matched) || 0);
       const retailSlab = getRetailSlabSummary(r.consumer_achieved);
-      if (netPay <= 0 && matched <= 0 && (Number(pSum.g1Ach) || 0) <= 0 && (Number(r.team2_achieved) || 0) <= 0 && retailSlab.amt <= 0) return;
+      const hasAnyActivity = (netPay > 0) || (matched > 0) || ((Number(pSum.g1Ach) || 0) > 0) || ((Number(r.team2_achieved) || 0) > 0) || (retailSlab.amt > 0);
+      if (!hasAnyActivity) return;
       const rateMeta = resolveMemberEffectiveTeamRate(r, closedNet);
       list.push({
         mobile: cleanMob10(r.member_mobile),
@@ -2479,7 +2577,7 @@
         cid: String(r.company_distributor_id || '').trim().toUpperCase(),
         root_side: r._root_side === 'team_2' ? 'team_2' : 'team_1',
         depth: Number(r._depth) || 1,
-        is_closed: Boolean(r.is_closed || closedNet > 0),
+        is_closed: Boolean(r.is_closed || closedNet > 0 || isClosedCycleFlag),
         prevCF: pSum.prevCF,
         team1_achieved: pSum.powerNew,
         team2_achieved: pSum.working,
@@ -2501,16 +2599,46 @@
     return list;
   }
 
+  function getPreviousCycleKey(cycKey) {
+    const m = String(cycKey || '').trim().match(/^(\d{4})-(\d{2})-(C1|C2)$/i);
+    if (!m) return '';
+    const yr = Number(m[1]);
+    const mo = Number(m[2]);
+    if (m[3].toUpperCase() === 'C2') {
+      return `${yr}-${String(mo).padStart(2, '0')}-C1`;
+    }
+    const prevYr = mo === 1 ? yr - 1 : yr;
+    const prevMo = mo === 1 ? 12 : mo - 1;
+    return `${prevYr}-${String(prevMo).padStart(2, '0')}-C2`;
+  }
+
+  function getActivePayoutContext() {
+    const curKey = getActiveCycleMeta().cycleKey;
+    const closedCycles = (latestSnapshot && Array.isArray(latestSnapshot.fy_cycles))
+      ? latestSnapshot.fy_cycles.filter(x => x && x.is_closed && x.cycle_key)
+      : [];
+    const lastClosedKey = closedCycles[0] ? String(closedCycles[0].cycle_key) : getPreviousCycleKey(curKey);
+    const curRowsRaw = acPayoutCycleCache.get(curKey) || (allDescendantsTargetCycle === curKey ? allDescendantsCache : null);
+    const curList = curRowsRaw ? getAcPayoutCelebrationRows(curRowsRaw, false) : getAcPayoutCelebrationRows(null, false);
+    let chosenKey = acPayoutViewCycle || ((curList.length === 0 && lastClosedKey) ? lastClosedKey : curKey);
+    if (chosenKey !== curKey && chosenKey !== lastClosedKey && !acPayoutCycleCache.has(chosenKey)) {
+      chosenKey = curKey;
+    }
+    return { curKey, lastClosedKey, chosenKey, curHasRows: curRowsRaw !== null };
+  }
+
   function sendAcPayoutCongratsWhatsApp(mob) {
     const cleanM = cleanMob10(mob);
     if (cleanM.length !== 10) return;
-    const rows = getAcPayoutCelebrationRows();
+    const ctx = getActivePayoutContext();
+    const srcRows = acPayoutCycleCache.get(ctx.chosenKey) || null;
+    const rows = getAcPayoutCelebrationRows(srcRows, ctx.chosenKey === ctx.lastClosedKey);
     const row = rows.find(x => x.mobile === cleanM);
     if (!row) return toast('सदस्य इनकम डेटा नहीं मिला', 'warning');
     const cidLbl = row.cid ? ` (${row.cid})` : '';
     const legLbl = row.root_side === 'team_2' ? 'Team 2' : 'Team 1';
     const graceLine = (!row.is_closed) ? getAcCycleGraceLine() : '';
-    const statusHead = row.is_closed ? '✅ साइकिल क्लोज़्ड (पक्की आय)' : '⏳ चालू साइकिल अनुमानित आय';
+    const statusHead = row.is_closed ? `✅ साइकिल ${ctx.chosenKey} क्लोज़्ड (पक्की आय)` : `⏳ साइकिल ${ctx.chosenKey} अनुमानित आय`;
     const retailLine = row.retailIncome > 0
       ? `\n• 🛍️ साप्ताहिक Retail आय (₹${row.retailAmt.toLocaleString('hi-IN')} पर ${row.retailPct}% स्लैब): *₹${row.retailIncome.toLocaleString('hi-IN')}* *(यह अलग साप्ताहिक लाभ है — कुल आय में नहीं जुड़ता)*`
       : '';
@@ -2524,7 +2652,32 @@
   function renderAcPayoutCelebrationTab() {
     const body = document.getElementById('acStripBody_payouts');
     const subEl = document.getElementById('acStripSub_payouts');
-    const allRows = getAcPayoutCelebrationRows();
+    const ctx = getActivePayoutContext();
+
+    // Auto-fetch descendants for current & fallback closed cycle on demand
+    if (!ctx.curHasRows && getUserMobile().length === 10) {
+      if (body && !body.innerHTML.includes('डाउनलाइन पेआउट')) {
+        body.innerHTML = `<div style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:12px;padding:16px;text-align:center;font-size:0.86rem;font-weight:800;color:#0f172a;">⏳ Team 1 व Team 2 की पूरी डाउनलाइन पेआउट सूची लोड हो रही है...</div>`;
+      }
+      fetchCycleDescendantsForPayouts(ctx.curKey).then(() => {
+        if (acOpenStrips.has('payouts')) renderAcPayoutCelebrationTab();
+      });
+      return;
+    }
+
+    if (ctx.chosenKey && !acPayoutCycleCache.has(ctx.chosenKey) && getUserMobile().length === 10) {
+      if (body) {
+        body.innerHTML = `<div style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:12px;padding:16px;text-align:center;font-size:0.86rem;font-weight:800;color:#0f172a;">⏳ साइकिल ${escHtml(ctx.chosenKey)} की पेआउट सूची लोड हो रही है...</div>`;
+      }
+      fetchCycleDescendantsForPayouts(ctx.chosenKey).then(() => {
+        if (acOpenStrips.has('payouts')) renderAcPayoutCelebrationTab();
+      });
+      return;
+    }
+
+    const srcRows = acPayoutCycleCache.get(ctx.chosenKey) || null;
+    const isClosedView = Boolean(ctx.lastClosedKey && ctx.chosenKey === ctx.lastClosedKey);
+    const allRows = getAcPayoutCelebrationRows(srcRows, isClosedView);
     const t1Count = allRows.filter(x => x.root_side === 'team_1').length;
     const t2Count = allRows.filter(x => x.root_side === 'team_2').length;
     const totalPayoutSum = allRows.reduce((s, x) => s + (Number(x.netPay) || 0), 0);
@@ -2541,38 +2694,62 @@
       if (!qLow) return true;
       return r.name.toLowerCase().includes(qLow) || r.mobile.includes(qLow) || r.cid.toLowerCase().includes(qLow);
     });
+    const totalPages = Math.max(1, Math.ceil(filtered.length / AC_PAYOUT_PAGE_SIZE));
+    if (acPayoutPage > totalPages) acPayoutPage = totalPages;
+    if (acPayoutPage < 1) acPayoutPage = 1;
+    const pStart = (acPayoutPage - 1) * AC_PAYOUT_PAGE_SIZE;
+    const pageItems = filtered.slice(pStart, pStart + AC_PAYOUT_PAGE_SIZE);
+
     const mkTabBtn = (k, lbl) => {
       const act = acPayoutTabSideFilter === k;
-      return `<button type="button" onclick="window.AarogyamTeamNetwork.setAcPayoutFilter('${k}')" style="padding:6px 11px;border-radius:8px;font-size:0.76rem;font-weight:900;cursor:pointer;border:1.5px solid ${act ? '#7e22ce' : '#cbd5e1'};background:${act ? '#7e22ce' : '#ffffff'};color:${act ? '#ffffff' : '#0f172a'};">${lbl}</button>`;
+      return `<button type="button" onclick="window.AarogyamTeamNetwork.setAcPayoutFilter('${k}')" style="padding:7px 12px;border-radius:8px;font-size:0.84rem;font-weight:800;cursor:pointer;border:1.5px solid ${act ? '#0f172a' : '#cbd5e1'};background:${act ? '#0f172a' : '#ffffff'};color:${act ? '#ffffff' : '#0f172a'};">${lbl}</button>`;
     };
+    const mkCycBtn = (cycKey, lbl) => {
+      if (!cycKey) return '';
+      const act = ctx.chosenKey === cycKey;
+      return `<button type="button" onclick="window.AarogyamTeamNetwork.setAcPayoutCycle('${escHtml(cycKey)}')" style="padding:7px 12px;border-radius:8px;font-size:0.82rem;font-weight:800;cursor:pointer;border:1.5px solid ${act ? '#0f172a' : '#cbd5e1'};background:${act ? '#0f172a' : '#ffffff'};color:${act ? '#ffffff' : '#0f172a'};">${lbl}</button>`;
+    };
+    const pagerHtml = totalPages > 1 ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0;">
+        <div style="font-size:0.78rem;font-weight:800;color:#475569;">Showing ${pStart + 1}-${pStart + pageItems.length} of ${filtered.length}</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" ${acPayoutPage <= 1 ? 'disabled' : ''} onclick="window.AarogyamTeamNetwork.setAcPayoutPage(${acPayoutPage - 1})"
+            style="padding:6px 12px;border-radius:8px;border:1.5px solid #cbd5e1;background:${acPayoutPage <= 1 ? '#f1f5f9' : '#ffffff'};color:${acPayoutPage <= 1 ? '#94a3b8' : '#0f172a'};font-weight:800;cursor:${acPayoutPage <= 1 ? 'not-allowed' : 'pointer'};">Prev</button>
+          <span style="font-size:0.82rem;font-weight:900;color:#0f172a;padding:0 4px;">${acPayoutPage} / ${totalPages}</span>
+          <button type="button" ${acPayoutPage >= totalPages ? 'disabled' : ''} onclick="window.AarogyamTeamNetwork.setAcPayoutPage(${acPayoutPage + 1})"
+            style="padding:6px 12px;border-radius:8px;border:1.5px solid #cbd5e1;background:${acPayoutPage >= totalPages ? '#f1f5f9' : '#0f172a'};color:${acPayoutPage >= totalPages ? '#94a3b8' : '#ffffff'};font-weight:800;cursor:${acPayoutPage >= totalPages ? 'not-allowed' : 'pointer'};">Next</button>
+        </div>
+      </div>
+    ` : '';
 
     body.innerHTML = `
       <div style="background:#ffffff;border:2px solid #7e22ce;border-radius:14px;padding:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <div>
-            <div style="font-size:0.98rem;font-weight:900;color:#581c87;">🏆 क्लोज़िंग इनकम व टीम बधाई सूची (Team 1 / Team 2)</div>
+            <div style="font-size:0.98rem;font-weight:900;color:#581c87;">🏆 क्लोज़िंग इनकम व टीम बधाई सूची (${escHtml(ctx.chosenKey)})</div>
             <div style="font-size:0.74rem;font-weight:700;color:#475569;">अपने डाउनलाइन साथियों की इनकम देखें (Retail स्लैब सहित) और सीधे WhatsApp पर बधाई भेजें</div>
           </div>
           <div style="background:#f3e8ff;color:#6b21a8;padding:6px 11px;border-radius:8px;font-size:0.80rem;font-weight:900;">कुल साइकिल पेआउट: ₹${totalPayoutSum.toLocaleString('hi-IN')}</div>
         </div>
+        ${ctx.lastClosedKey ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${mkCycBtn(ctx.curKey, `Live: ${ctx.curKey}`)}${mkCycBtn(ctx.lastClosedKey, `Closed: ${ctx.lastClosedKey}`)}</div>` : ''}
         <div style="background:#fefce8;border:1.5px solid #fde047;border-radius:9px;padding:8px 10px;font-size:0.74rem;font-weight:700;color:#854d0e;line-height:1.45;margin-bottom:10px;">
           ⚠️ <b>नियम नोट:</b> साइकिल ग्रॉस आय पर <b>2% TDS + 12% Admin Charge (कुल 14%)</b> कटौती के बाद शुद्ध पेआउट बनता है और क्लोज़िंग के लगभग <b>7 दिन बाद</b> खाते में NEFT होता है। साप्ताहिक (शुक्रवार–शुक्रवार) Retail स्लैब आय कुल आय में नहीं जुड़ती, पर बधाई व स्लैब सूची में अलग दिखती है।
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${mkTabBtn('all', `🌟 सभी (${allRows.length})`)}
-            ${mkTabBtn('team_1', `💪 Team 1 (${t1Count})`)}
-            ${mkTabBtn('team_2', `⚡ Team 2 (${t2Count})`)}
+            ${mkTabBtn('all', `All (${allRows.length})`)}
+            ${mkTabBtn('team_1', `Team 1 (${t1Count})`)}
+            ${mkTabBtn('team_2', `Team 2 (${t2Count})`)}
           </div>
           <input type="text" placeholder="🔍 नाम / मोबाइल / ID खोजें..." value="${escHtml(acPayoutTabSearch)}"
             oninput="window.AarogyamTeamNetwork.setAcPayoutSearch(this.value)"
             style="padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:0.78rem;min-width:160px;max-width:100%;flex:1;box-sizing:border-box;">
         </div>
-        ${filtered.length === 0 ? `<div style="text-align:center;padding:18px;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:10px;font-size:0.82rem;font-weight:700;color:#475569;">इस फ़िल्टर में अभी कोई पेआउट / रीटेल स्लैब वाला साथी नहीं है।</div>` : filtered.slice(0, 60).map((r, idx) => `
+        ${filtered.length === 0 ? `<div style="text-align:center;padding:18px;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:10px;font-size:0.82rem;font-weight:700;color:#475569;">इस फ़िल्टर में अभी कोई पेआउट / रीटेल स्लैब वाला साथी नहीं है।</div>` : pageItems.map((r, idx) => `
           <div style="border:1.5px solid #e2e8f0;border-left:4px solid ${r.root_side === 'team_2' ? '#2563eb' : '#d97706'};border-radius:10px;padding:9px 11px;margin-bottom:7px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div style="flex:1;min-width:210px;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span style="font-size:0.86rem;font-weight:900;color:#0f172a;">#${idx + 1} ${escHtml(r.name)}</span>
+                <span style="font-size:0.86rem;font-weight:900;color:#0f172a;">#${pStart + idx + 1} ${escHtml(r.name)}</span>
                 ${r.cid ? `<span style="background:#eff6ff;color:#1d4ed8;font-size:0.68rem;font-weight:800;padding:2px 6px;border-radius:6px;">${escHtml(r.cid)}</span>` : ''}
                 <span style="background:${r.root_side === 'team_2' ? '#dbeafe' : '#fef3c7'};color:${r.root_side === 'team_2' ? '#1e40af' : '#92400e'};font-size:0.68rem;font-weight:800;padding:2px 6px;border-radius:6px;">${r.root_side === 'team_2' ? '⚡ Team 2' : '💪 Team 1'} • ${r.teamPct}%</span>
                 <span style="background:${r.is_closed ? '#dcfce7' : '#ffedd5'};color:${r.is_closed ? '#15803d' : '#9a3412'};font-size:0.68rem;font-weight:800;padding:2px 6px;border-radius:6px;">${r.is_closed ? '🔒 Closed' : '⏳ Live Estimate'}</span>
@@ -2594,6 +2771,7 @@
             </div>
           </div>
         `).join('')}
+        ${pagerHtml}
       </div>
     `;
   }
@@ -5631,10 +5809,37 @@
       mount.innerHTML = `<div style="padding:10px;font-size:0.80rem;color:#166534;font-weight:700;">कोई G1 डेटा नहीं मिला।</div>`;
       return;
     }
+    const totalPages = Math.max(1, Math.ceil(rows.length / G1_PAGE_SIZE));
+    if (g1TablePage > totalPages) g1TablePage = totalPages;
+    if (g1TablePage < 1) g1TablePage = 1;
+    const startIdx = (g1TablePage - 1) * G1_PAGE_SIZE;
+    const pageRows = rows.slice(startIdx, startIdx + G1_PAGE_SIZE);
+    const endIdx = startIdx + pageRows.length;
+
+    const pagerHtml = totalPages > 1 ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;padding:6px 4px;">
+        <div style="font-size:0.78rem;font-weight:800;color:#14532d;">
+          Showing ${startIdx + 1}-${endIdx} of ${rows.length} (Page ${g1TablePage}/${totalPages})
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" ${g1TablePage <= 1 ? 'disabled' : ''} onclick="window.AarogyamTeamNetwork.setG1TablePage(${g1TablePage - 1})"
+            style="padding:6px 12px;border-radius:8px;border:1.5px solid #cbd5e1;background:${g1TablePage <= 1 ? '#f1f5f9' : '#ffffff'};color:${g1TablePage <= 1 ? '#94a3b8' : '#0f172a'};font-weight:800;cursor:${g1TablePage <= 1 ? 'not-allowed' : 'pointer'};">
+            Prev
+          </button>
+          <span style="font-size:0.82rem;font-weight:900;color:#0f172a;padding:0 6px;">${g1TablePage} / ${totalPages}</span>
+          <button type="button" ${g1TablePage >= totalPages ? 'disabled' : ''} onclick="window.AarogyamTeamNetwork.setG1TablePage(${g1TablePage + 1})"
+            style="padding:6px 12px;border-radius:8px;border:1.5px solid #cbd5e1;background:${g1TablePage >= totalPages ? '#f1f5f9' : '#0f172a'};color:${g1TablePage >= totalPages ? '#94a3b8' : '#ffffff'};font-weight:800;cursor:${g1TablePage >= totalPages ? 'not-allowed' : 'pointer'};">
+            Next
+          </button>
+        </div>
+      </div>
+    ` : '';
+
     mount.innerHTML = `
       <table style="width:100%;border-collapse:collapse;font-size:0.78rem;background:#fff;border-radius:8px;overflow:hidden;">
         <thead>
           <tr style="background:#15803d;color:#fff;text-align:left;">
+            <th style="padding:7px;width:34px;">#</th>
             <th style="padding:7px;">नाम / Netsurf ID</th>
             <th style="padding:7px;">टीम</th>
             <th style="padding:7px;text-align:right;">G1 टारगेट ₹</th>
@@ -5643,12 +5848,13 @@
           </tr>
         </thead>
         <tbody>
-          ${rows.map(r => {
+          ${pageRows.map((r, i) => {
             // Strict G1 Rule: Show ONLY Consumer / Retail business (NOT general team self_target!)
             const gt = Number(r.consumer_target) || 0;
             const ga = Number(r.consumer_achieved) || 0;
             return `
               <tr style="border-bottom:1px solid #dcfce7;">
+                <td style="padding:7px;font-weight:800;color:#475569;">${startIdx + i + 1}</td>
                 <td style="padding:7px;font-weight:900;color:#0f172a;">${escHtml(r.member_name)}<div style="font-size:0.68rem;color:#475569;">${escHtml(r.company_distributor_id || r.member_mobile)}</div></td>
                 <td style="padding:7px;">${r.team_side === 'team_2' ? 'Team 2' : 'Team 1'}</td>
                 <td style="padding:7px;text-align:right;font-weight:900;color:#0052cc;">₹${gt.toLocaleString('hi-IN')}</td>
@@ -5659,6 +5865,7 @@
           }).join('')}
         </tbody>
       </table>
+      ${pagerHtml}
     `;
   }
 
@@ -6074,6 +6281,13 @@
     acQueueOpen = typeof forceOpen === 'boolean' ? forceOpen : !acQueueOpen;
     const mount = document.getElementById('acQueueReminderMount');
     if (mount) mount.style.display = acQueueOpen ? 'block' : 'none';
+    const btn = document.getElementById('tnSendReminderBtn');
+    if (btn) {
+      btn.classList.toggle('is-active', acQueueOpen);
+      btn.style.background = acQueueOpen ? '#0f172a' : '#e0f2fe';
+      btn.style.color = acQueueOpen ? '#ffffff' : '#0f172a';
+      btn.style.borderColor = acQueueOpen ? '#0f172a' : '#93c5fd';
+    }
     if (acQueueOpen) renderAcQueuePanel();
   }
 
@@ -6809,8 +7023,10 @@
     resolveMemberEffectiveTeamRate,
     getRetailSlabSummary,
     renderAcPayoutCelebrationTab,
-    setAcPayoutFilter: (side) => { acPayoutTabSideFilter = (side === 'team_1' || side === 'team_2') ? side : 'all'; renderAcPayoutCelebrationTab(); },
-    setAcPayoutSearch: (q) => { acPayoutTabSearch = String(q || ''); renderAcPayoutCelebrationTab(); },
+    setAcPayoutFilter: (side) => { acPayoutTabSideFilter = (side === 'team_1' || side === 'team_2') ? side : 'all'; acPayoutPage = 1; renderAcPayoutCelebrationTab(); },
+    setAcPayoutSearch: (q) => { acPayoutTabSearch = String(q || ''); acPayoutPage = 1; renderAcPayoutCelebrationTab(); },
+    setAcPayoutCycle: (cycKey) => { acPayoutViewCycle = String(cycKey || ''); acPayoutPage = 1; renderAcPayoutCelebrationTab(); },
+    setAcPayoutPage: (p) => { acPayoutPage = Math.max(1, Number(p) || 1); renderAcPayoutCelebrationTab(); },
     sendAcPayoutCongratsWhatsApp,
     openMyAccountModal,
     saveMyAccountPrevIncome,
@@ -6878,7 +7094,8 @@
       renderLiveTreeSearchMatches(activeTreeSearch, 'tnRadarTreeSearchMatches', 'radar');
       if (latestSnapshot) renderTreeNodes(latestSnapshot.direct_children);
     },
-    setG1Search: (q) => { g1SearchQuery = q || ''; if (latestSnapshot) renderG1Table(latestSnapshot.g1_members); },
+    setG1Search: (q) => { g1SearchQuery = q || ''; g1TablePage = 1; if (latestSnapshot) renderG1Table(latestSnapshot.g1_members); },
+    setG1TablePage: (p) => { g1TablePage = Math.max(1, Number(p) || 1); if (latestSnapshot) renderG1Table(latestSnapshot.g1_members); },
     setTurnoverSearch: (q) => { turnoverSearchQuery = q || ''; if (latestSnapshot) renderTurnoverTable(latestSnapshot.direct_children); },
     getLatestSnapshot: () => {
       if (!latestSnapshot) {

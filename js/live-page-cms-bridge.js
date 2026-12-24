@@ -536,24 +536,55 @@
     }
     if (!kpiSection || !kpiSection.parentNode) return;
 
+    const isNetsurfKpi = (window.location.pathname || '').toLowerCase().includes('netsurf');
+    if (isNetsurfKpi) {
+      kpiSection.className = 'ns-stats-strip ns-cms-kpi-band';
+    }
+    const gridStyle = isNetsurfKpi
+      ? ''
+      : 'display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;';
+    const gridClass = isNetsurfKpi ? 'ns-cms-kpi-grid' : '';
+    const kpiHeaderHtml = isNetsurfKpi
+      ? `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+           <span style="background:linear-gradient(135deg,#FF7900,#FF9F1C);color:#FFFFFF;font-size:0.76rem;font-weight:900;padding:5px 14px;border-radius:99px;">🏆 NETSURF प्रमुख स्तंभ व गारंटी</span>
+           <span style="font-size:0.84rem;font-weight:800;color:#0F172A;">26+ वर्षों का विश्वास • शून्य जोखिम</span>
+         </div>`
+      : '';
     kpiSection.innerHTML = `
       <div class="container">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+        ${kpiHeaderHtml}
+        <div class="${gridClass}" style="${gridStyle}">
           ${pageConfig.kpi_cards.map(c => {
             const hasImg = c.image && typeof c.image === 'string' && c.image.trim().length > 0;
             const imageSrc = hasImg ? resolveAssetSrc(c, 'image') : '';
+            const rawIcon = String(c.icon || '✨').trim();
+            const isFa = rawIcon.startsWith('fa-');
+            const fallbackIconHtml = isFa
+              ? `<i class="fa-solid ${escapeHtml(rawIcon)}"></i>`
+              : `<span style="font-size:1.55rem;line-height:1;">${escapeHtml(rawIcon)}</span>`;
+            const cardStyle = isNetsurfKpi
+              ? 'background: #FFFFFF; border: 1.5px solid #FED7AA; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 6px 18px rgba(255, 121, 0, 0.10); transition: transform 0.2s ease;'
+              : 'background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); transition: transform 0.2s ease;';
+            const iconBoxStyle = isNetsurfKpi
+              ? 'width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, #FF7900 0%, #FF9F1C 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.45rem; flex-shrink: 0; overflow: hidden; box-shadow: 0 6px 14px rgba(255, 121, 0, 0.26);'
+              : 'width: 48px; height: 48px; border-radius: 12px; background: rgba(37,99,235,0.08); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; overflow: hidden;';
+            const badgeStyle = isNetsurfKpi
+              ? 'font-size:0.66rem; font-weight:900; background:#FFF7ED; color:#C2410C; border:1px solid #FDBA74; padding:2px 7px; border-radius:99px;'
+              : 'font-size:0.65rem; font-weight:800; background:#fef08a; color:#854d0e; padding:1px 6px; border-radius:4px;';
+            const valueColor = isNetsurfKpi ? '#EA580C' : '#15803d';
+            const descColor = isNetsurfKpi ? '#1E293B' : '#64748b';
             return `
-            <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); transition: transform 0.2s ease;">
-              <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(37,99,235,0.08); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; overflow: hidden;">
-                ${hasImg ? `<img src="${escapeHtml(imageSrc)}" alt="${escapeHtml(c.title || 'KPI')}" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.parentElement.innerHTML='<i class=\\\'fa-solid ${escapeHtml(c.icon || 'fa-check')}\\\'></i>'">` : `<i class="fa-solid ${escapeHtml(c.icon || 'fa-check')}"></i>`}
+            <div style="${cardStyle}">
+              <div style="${iconBoxStyle}">
+                ${hasImg ? `<img src="${escapeHtml(imageSrc)}" alt="${escapeHtml(c.title || 'KPI')}" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.parentElement.innerHTML='${escapeHtml(fallbackIconHtml).replace(/'/g, '&#39;')}'">` : fallbackIconHtml}
               </div>
-              <div style="flex:1;">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                  <h4 style="margin: 0; font-size: 0.92rem; font-weight: 800; color: #0f172a;">${escapeHtml(c.title || '')}</h4>
-                  ${c.badge ? `<span style="font-size:0.65rem; font-weight:800; background:#fef08a; color:#854d0e; padding:1px 6px; border-radius:4px;">${escapeHtml(c.badge)}</span>` : ''}
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                  <h4 style="margin: 0; font-size: 0.94rem; font-weight: 900; color: #0F172A;">${escapeHtml(c.title || '')}</h4>
+                  ${c.badge ? `<span style="${badgeStyle}">${escapeHtml(c.badge)}</span>` : ''}
                 </div>
-                ${c.value ? `<div style="font-size:1.15rem; font-weight:900; color:#15803d; margin:2px 0;">${escapeHtml(c.value)}</div>` : ''}
-                ${c.desc ? `<p style="margin: 0; font-size: 0.76rem; color: #64748b; line-height: 1.3;">${escapeHtml(c.desc)}</p>` : ''}
+                ${c.value ? `<div style="font-size:1.18rem; font-weight:900; color:${valueColor}; margin:3px 0;">${escapeHtml(c.value)}</div>` : ''}
+                ${c.desc ? `<p style="margin: 0; font-size: 0.78rem; color: ${descColor}; line-height: 1.35; font-weight:600;">${escapeHtml(c.desc)}</p>` : ''}
               </div>
             </div>
             `;

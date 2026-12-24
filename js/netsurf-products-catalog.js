@@ -1124,6 +1124,12 @@
   function handleProductDeepLinkFromUrl() {
     try {
       const params = new URLSearchParams(window.location.search);
+      const rawCat = (params.get('cat') || params.get('category') || '').trim();
+      if (rawCat && typeof window.filterByCategory === 'function') {
+        setTimeout(() => {
+          window.filterByCategory(normalizeProductCategory(rawCat));
+        }, 60);
+      }
       const rawProd = (params.get('prod') || params.get('product') || '').trim();
       if (!rawProd) return;
       const cleanProd = rawProd.split('?')[0].trim();

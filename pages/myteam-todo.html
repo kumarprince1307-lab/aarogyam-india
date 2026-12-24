@@ -77,7 +77,7 @@
   <!-- Universal Nav Drawer CSS & Home Revamp CSS -->
   <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261224_v707_sakhi_upgrade">
   <link rel="stylesheet" href="/css/home-revamp.css?v=20261125_v210">
-  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261224_v108_unified_btns">
+  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261224_v111_tree_light_blue_btns">
   <script src="/js/team-security-guard.js?v=20261223_v83_persistent_pin_sync"></script>
 
   <script>
@@ -174,241 +174,272 @@
     <section id="tab-diary-todo" class="tab-pane active" style="display:block;">
 
       <!-- MASTER TODO SWITCHER: Diary To-Do vs Team Network To-Do -->
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; background:#0f172a; padding:6px; border-radius:12px; border:2px solid #0284c7;">
+      <div
+        style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; background:#0f172a; padding:6px; border-radius:12px; border:2px solid #0284c7;">
         <button type="button" id="btnTodoMasterDiary" onclick="window.AarogyamETailer.switchTodoMasterTab('diary')"
           style="padding:10px 8px; border-radius:8px; font-weight:900; font-size:0.86rem; cursor:pointer; background:#0284c7; color:#ffffff; border:none;">
           📔 1. Survey Diary To-Do
         </button>
         <button type="button" id="btnTodoMasterNetwork" onclick="window.AarogyamETailer.switchTodoMasterTab('network')"
           style="padding:10px 8px; border-radius:8px; font-weight:900; font-size:0.86rem; cursor:pointer; background:#1e293b; color:#cbd5e1; border:1px solid #475569;">
-          🌳 2. Team Network To-Do <span id="todoNetworkBadgeCount" style="background:#dc2626; color:#fff; padding:1px 7px; border-radius:10px; font-size:0.72rem; margin-left:4px;">0</span>
+          🌳 2. Team Network To-Do <span id="todoNetworkBadgeCount"
+            style="background:#dc2626; color:#fff; padding:1px 7px; border-radius:10px; font-size:0.72rem; margin-left:4px;">0</span>
         </button>
       </div>
 
       <!-- MASTER 2: TEAM NETWORK TO-DO SECTION -->
-      <div id="todoNetworkMasterSection" style="display:none; background:rgba(255,255,255,0.96); border:1.5px solid #7c3aed; border-radius:16px; padding:14px; margin-bottom:20px; backdrop-filter:blur(8px);">
-        <div style="background:linear-gradient(135deg,#ede9fe 0%,#ddd6fe 100%); border:1.5px solid #8b5cf6; border-left:5px solid #7c3aed; border-radius:12px; padding:11px 13px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div id="todoNetworkMasterSection"
+        style="display:none; background:rgba(255,255,255,0.96); border:1.5px solid #7c3aed; border-radius:16px; padding:14px; margin-bottom:20px; backdrop-filter:blur(8px);">
+        <div
+          style="background:linear-gradient(135deg,#ede9fe 0%,#ddd6fe 100%); border:1.5px solid #8b5cf6; border-left:5px solid #7c3aed; border-radius:12px; padding:11px 13px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
-            <h3 style="margin:0; font-size:1.06rem; font-weight:800; color:#4c1d95;">🌳 टीम नेटवर्क To-Do व टारगेट कार्य</h3>
-            <div style="font-size:0.76rem; color:#5b21b6; font-weight:600;">सर्च, फ़िल्टर व 15/पेज लिस्ट — सीधे कॉल/WhatsApp/रिमार्क व हिस्ट्री देखें</div>
+            <h3 style="margin:0; font-size:1.06rem; font-weight:800; color:#4c1d95;">🌳 टीम नेटवर्क To-Do व टारगेट कार्य
+            </h3>
+            <div style="font-size:0.76rem; color:#5b21b6; font-weight:600;">सर्च, फ़िल्टर व 15/पेज लिस्ट — सीधे
+              कॉल/WhatsApp/रिमार्क व हिस्ट्री देखें</div>
           </div>
-          <a href="/pages/myteam-dairy.html" style="background:#7c3aed; color:#ffffff; text-decoration:none; padding:6px 12px; border-radius:8px; font-size:0.78rem; font-weight:700;">🌲 AC Radar ↗</a>
+          <a href="/pages/myteam-dairy.html"
+            style="background:#7c3aed; color:#ffffff; text-decoration:none; padding:6px 12px; border-radius:8px; font-size:0.78rem; font-weight:700;">🌲
+            AC Radar ↗</a>
         </div>
 
         <!-- Team Network Search & Clear Filters -->
-        <div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:10px; padding:10px; margin-bottom:12px;">
+        <div
+          style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:10px; padding:10px; margin-bottom:12px;">
           <input type="text" id="todoNetworkSearchInput" placeholder="🔍 नाम, मोबाइल या Netsurf ID से खोजें..."
             oninput="window.AarogyamETailer.handleTodoNetworkSearch(this.value)"
             style="width:100%; padding:8px 11px; border:1.5px solid #7c3aed; border-radius:8px; font-size:0.86rem; outline:none; font-weight:700; color:#0f172a; box-sizing:border-box; margin-bottom:8px; background:#ffffff;">
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             <span style="font-size:0.74rem; font-weight:800; color:#4c1d95;">फ़िल्टर:</span>
-            <button type="button" class="todo-net-filter-btn" data-filter="pending_all" onclick="window.AarogyamETailer.setTodoNetworkFilter('pending_all')"
-              style="background:#7c3aed; color:#ffffff; border:none; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">⏳ बाकी सभी</button>
-            <button type="button" class="todo-net-filter-btn" data-filter="no_target" onclick="window.AarogyamETailer.setTodoNetworkFilter('no_target')"
-              style="background:#ffffff; color:#4c1d95; border:1px solid #c4b5fd; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">🔴 बिना टारगेट</button>
-            <button type="button" class="todo-net-filter-btn" data-filter="incomplete" onclick="window.AarogyamETailer.setTodoNetworkFilter('incomplete')"
-              style="background:#ffffff; color:#4c1d95; border:1px solid #c4b5fd; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">📉 लक्ष्य अधूरा</button>
-            <button type="button" class="todo-net-filter-btn" data-filter="team_1" onclick="window.AarogyamETailer.setTodoNetworkFilter('team_1')"
-              style="background:#ffffff; color:#4c1d95; border:1px solid #c4b5fd; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">💪 Team 1</button>
-            <button type="button" class="todo-net-filter-btn" data-filter="team_2" onclick="window.AarogyamETailer.setTodoNetworkFilter('team_2')"
-              style="background:#ffffff; color:#4c1d95; border:1px solid #c4b5fd; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">⚡ Team 2</button>
-            <button type="button" class="todo-net-filter-btn" data-filter="g1" onclick="window.AarogyamETailer.setTodoNetworkFilter('g1')"
-              style="background:#ffffff; color:#4c1d95; border:1px solid #c4b5fd; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">🌱 Direct G1</button>
-            <button type="button" class="todo-net-filter-btn" data-filter="all" onclick="window.AarogyamETailer.setTodoNetworkFilter('all')"
-              style="background:#ffffff; color:#4c1d95; border:1px solid #c4b5fd; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">🌟 पूरी टीम</button>
+            <button type="button" class="todo-net-filter-btn" data-filter="pending_all"
+              onclick="window.AarogyamETailer.setTodoNetworkFilter('pending_all')"
+              style="background:#7c3aed; color:#ffffff; border:none; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">⏳
+              बाकी सभी</button>
+            <button type="button" class="todo-net-filter-btn" data-filter="no_target"
+              onclick="window.AarogyamETailer.setTodoNetworkFilter('no_target')"
+              style="background:#ffffff; color:#4c1d95; border:1px solid #c4b5fd; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">🔴
+              बिना टारगेट</button>
+            <button type="button" class="todo-net-filter-btn" data-filter="incomplete"
+              onclick="window.AarogyamETailer.setTodoNetworkFilter('incomplete')"
+              style="background:#ffffff; color:#4c1d95; border:1px solid #c4b5fd; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">📉
+              लक्ष्य अधूरा</button>
+            <button type="button" class="todo-net-filter-btn" data-filter="team_1"
+              onclick="window.AarogyamETailer.setTodoNetworkFilter('team_1')"
+              style="background:#ffffff; color:#4c1d95; border:1px solid #c4b5fd; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">💪
+              Team 1</button>
+            <button type="button" class="todo-net-filter-btn" data-filter="team_2"
+              onclick="window.AarogyamETailer.setTodoNetworkFilter('team_2')"
+              style="background:#ffffff; color:#4c1d95; border:1px solid #c4b5fd; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">⚡
+              Team 2</button>
+            <button type="button" class="todo-net-filter-btn" data-filter="g1"
+              onclick="window.AarogyamETailer.setTodoNetworkFilter('g1')"
+              style="background:#ffffff; color:#4c1d95; border:1px solid #c4b5fd; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">🌱
+              Direct G1</button>
+            <button type="button" class="todo-net-filter-btn" data-filter="all"
+              onclick="window.AarogyamETailer.setTodoNetworkFilter('all')"
+              style="background:#ffffff; color:#4c1d95; border:1px solid #c4b5fd; padding:4px 10px; border-radius:14px; font-size:0.74rem; font-weight:700; cursor:pointer;">🌟
+              पूरी टीम</button>
           </div>
         </div>
 
         <div id="todoNetworkListMount" style="display:flex; flex-direction:column; gap:8px;">
-          <div style="text-align:center; padding:16px; color:#64748b; font-weight:700;">⏳ टीम नेटवर्क कार्य लोड हो रहे हैं...</div>
+          <div style="text-align:center; padding:16px; color:#64748b; font-weight:700;">⏳ टीम नेटवर्क कार्य लोड हो रहे
+            हैं...</div>
         </div>
       </div>
 
       <div id="todoDiaryMasterSections">
-      <!-- 1. GENERAL DAILY FOLLOWUPS (SABSE UPAR) -->
-      <!-- MASTER BOX 2: GENERAL FOLLOWUPS (आज किसको कॉल या फॉलो-अप करना है) -->
-      <div id="todoGeneralMasterBox"
-        style="background:#ffffff; border:2px solid #16a34a; border-radius:16px; padding:16px; margin-bottom:28px; box-shadow:0 4px 16px rgba(22,163,74,0.08);">
-        <!-- Heading Banner -->
-        <div
-          style="background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border:1.5px solid #22c55e; border-left:6px solid #16a34a; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span style="font-size:1.4rem;">⚡</span>
-            <div>
-              <h3 style="margin:0; font-size:1.18rem; font-weight:900; color:#14532d; letter-spacing:-0.2px;">General Daily Follow-ups</h3>
+        <!-- 1. GENERAL DAILY FOLLOWUPS (SABSE UPAR) -->
+        <!-- MASTER BOX 2: GENERAL FOLLOWUPS (आज किसको कॉल या फॉलो-अप करना है) -->
+        <div id="todoGeneralMasterBox"
+          style="background:#ffffff; border:2px solid #16a34a; border-radius:16px; padding:16px; margin-bottom:28px; box-shadow:0 4px 16px rgba(22,163,74,0.08);">
+          <!-- Heading Banner -->
+          <div
+            style="background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border:1.5px solid #22c55e; border-left:6px solid #16a34a; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:1.4rem;">⚡</span>
+              <div>
+                <h3 style="margin:0; font-size:1.18rem; font-weight:900; color:#14532d; letter-spacing:-0.2px;">General
+                  Daily Follow-ups</h3>
+              </div>
+            </div>
+            <span
+              style="background:#16a34a; color:#ffffff; font-size:0.75rem; font-weight:900; padding:4px 12px; border-radius:12px;">
+              🎯 आज के कार्य
+            </span>
+          </div>
+
+          <!-- Filter & Search Bar -->
+          <div
+            style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 12px; margin-bottom:14px;">
+            <input type="text" id="todoGeneralSearchInput" placeholder="🔍 नाम, मोबाइल या विषय से फॉलो-अप खोजें..."
+              oninput="window.AarogyamETailer.handleTodoGeneralSearch(this.value)"
+              style="width:100%; padding:9px 12px; border:1.5px solid #16a34a; border-radius:8px; font-size:0.88rem; outline:none; font-weight:700; color:#0f172a; box-sizing:border-box; margin-bottom:8px; background:#ffffff;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span style="font-size:0.75rem; font-weight:900; color:#14532d;">फ़िल्टर:</span>
+              <button type="button" class="todo-gen-filter-btn" data-filter="all"
+                onclick="window.AarogyamETailer.setTodoGeneralFilter('all')"
+                style="background:#16a34a; color:#ffffff; border:none; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">सभी
+                कार्य</button>
+              <button type="button" class="todo-gen-filter-btn" data-filter="today"
+                onclick="window.AarogyamETailer.setTodoGeneralFilter('today')"
+                style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">🎯
+                आज शेड्यूल्ड</button>
+              <button type="button" class="todo-gen-filter-btn" data-filter="pending"
+                onclick="window.AarogyamETailer.setTodoGeneralFilter('pending')"
+                style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">⏳
+                पेंडिंग</button>
+              <button type="button" class="todo-gen-filter-btn" data-filter="done"
+                onclick="window.AarogyamETailer.setTodoGeneralFilter('done')"
+                style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">✅
+                कॉल संपन्न</button>
+              <button type="button" class="todo-gen-filter-btn" data-filter="farmer"
+                onclick="window.AarogyamETailer.setTodoGeneralFilter('farmer')"
+                style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">🌾
+                किसान</button>
+              <button type="button" class="todo-gen-filter-btn" data-filter="team"
+                onclick="window.AarogyamETailer.setTodoGeneralFilter('team')"
+                style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">👥
+                टीम साथी</button>
+              <button type="button" class="todo-gen-filter-btn" data-filter="autoship"
+                onclick="window.AarogyamETailer.setTodoGeneralFilter('autoship')"
+                style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">🎁
+                ऑटोशिप</button>
+              <button type="button" class="todo-gen-filter-btn" data-filter="target"
+                onclick="window.AarogyamETailer.setTodoGeneralFilter('target')"
+                style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">🎯
+                टारगेट</button>
             </div>
           </div>
-          <span
-            style="background:#16a34a; color:#ffffff; font-size:0.75rem; font-weight:900; padding:4px 12px; border-radius:12px;">
-            🎯 आज के कार्य
-          </span>
-        </div>
 
-        <!-- Filter & Search Bar -->
-        <div
-          style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 12px; margin-bottom:14px;">
-          <input type="text" id="todoGeneralSearchInput" placeholder="🔍 नाम, मोबाइल या विषय से फॉलो-अप खोजें..."
-            oninput="window.AarogyamETailer.handleTodoGeneralSearch(this.value)"
-            style="width:100%; padding:9px 12px; border:1.5px solid #16a34a; border-radius:8px; font-size:0.88rem; outline:none; font-weight:700; color:#0f172a; box-sizing:border-box; margin-bottom:8px; background:#ffffff;">
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <span style="font-size:0.75rem; font-weight:900; color:#14532d;">फ़िल्टर:</span>
-            <button type="button" class="todo-gen-filter-btn" data-filter="all"
-              onclick="window.AarogyamETailer.setTodoGeneralFilter('all')"
-              style="background:#16a34a; color:#ffffff; border:none; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">सभी
-              कार्य</button>
-            <button type="button" class="todo-gen-filter-btn" data-filter="today"
-              onclick="window.AarogyamETailer.setTodoGeneralFilter('today')"
-              style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">🎯
-              आज शेड्यूल्ड</button>
-            <button type="button" class="todo-gen-filter-btn" data-filter="pending"
-              onclick="window.AarogyamETailer.setTodoGeneralFilter('pending')"
-              style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">⏳
-              पेंडिंग</button>
-            <button type="button" class="todo-gen-filter-btn" data-filter="done"
-              onclick="window.AarogyamETailer.setTodoGeneralFilter('done')"
-              style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">✅
-              कॉल संपन्न</button>
-            <button type="button" class="todo-gen-filter-btn" data-filter="farmer"
-              onclick="window.AarogyamETailer.setTodoGeneralFilter('farmer')"
-              style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">🌾
-              किसान</button>
-            <button type="button" class="todo-gen-filter-btn" data-filter="team"
-              onclick="window.AarogyamETailer.setTodoGeneralFilter('team')"
-              style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">👥
-              टीम साथी</button>
-            <button type="button" class="todo-gen-filter-btn" data-filter="autoship"
-              onclick="window.AarogyamETailer.setTodoGeneralFilter('autoship')"
-              style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">🎁
-              ऑटोशिप</button>
-            <button type="button" class="todo-gen-filter-btn" data-filter="target"
-              onclick="window.AarogyamETailer.setTodoGeneralFilter('target')"
-              style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">🎯
-              टारगेट</button>
+          <div id="todoTodayList" style="display:flex; flex-direction:column; gap:8px; min-height:60px;">
+            <!-- Dynamically populated via JS (15 items per page) -->
           </div>
         </div>
 
-        <div id="todoTodayList" style="display:flex; flex-direction:column; gap:8px; min-height:60px;">
-          <!-- Dynamically populated via JS (15 items per page) -->
-        </div>
-      </div>
+        <!-- 2. YOUR ACTIVITY HISTORY (USKE NICHE) -->
+        <!-- MASTER BOX 3: ACTIVITY LEDGER (कॉल, WhatsApp व बातचीत रिमार्क पासबुक) -->
+        <div id="todoHistoryMasterBox"
+          style="background:#ffffff; border:2px solid #0052cc; border-radius:16px; padding:16px; margin-bottom:32px; box-shadow:0 4px 16px rgba(0,82,204,0.08);">
+          <!-- Heading Banner -->
+          <div
+            style="background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border:1.5px solid #3b82f6; border-left:6px solid #1d4ed8; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:1.4rem;">📜</span>
+              <div>
+                <h3 style="margin:0; font-size:1.18rem; font-weight:900; color:#1e3a8a; letter-spacing:-0.2px;">Your
+                  Activity History</h3>
+              </div>
+            </div>
+            <span
+              style="background:#1d4ed8; color:#ffffff; font-size:0.75rem; font-weight:900; padding:4px 12px; border-radius:12px;">
+              📑 लेज़र टाइमलाइन
+            </span>
+          </div>
 
-      <!-- 2. YOUR ACTIVITY HISTORY (USKE NICHE) -->
-      <!-- MASTER BOX 3: ACTIVITY LEDGER (कॉल, WhatsApp व बातचीत रिमार्क पासबुक) -->
-      <div id="todoHistoryMasterBox"
-        style="background:#ffffff; border:2px solid #0052cc; border-radius:16px; padding:16px; margin-bottom:32px; box-shadow:0 4px 16px rgba(0,82,204,0.08);">
-        <!-- Heading Banner -->
-        <div
-          style="background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border:1.5px solid #3b82f6; border-left:6px solid #1d4ed8; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span style="font-size:1.4rem;">📜</span>
-            <div>
-              <h3 style="margin:0; font-size:1.18rem; font-weight:900; color:#1e3a8a; letter-spacing:-0.2px;">Your Activity History</h3>
+          <!-- Filter & Search Bar -->
+          <div
+            style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 12px; margin-bottom:14px;">
+            <input type="text" id="todoHistorySearchInput" placeholder="🔍 नाम, रिमार्क, बातचीत या मोबाइल खोजें..."
+              oninput="window.AarogyamETailer.handleTodoHistorySearch(this.value)"
+              style="width:100%; padding:9px 12px; border:1.5px solid #0052cc; border-radius:8px; font-size:0.88rem; outline:none; font-weight:700; color:#0f172a; box-sizing:border-box; margin-bottom:8px; background:#ffffff;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span style="font-size:0.75rem; font-weight:900; color:#1e3a8a;">फ़िल्टर:</span>
+              <button type="button" class="todo-hist-filter-btn" data-filter="all"
+                onclick="window.AarogyamETailer.setTodoHistoryFilter('all')"
+                style="background:#1d4ed8; color:#ffffff; border:none; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">सभी
+                रिकॉर्ड</button>
+              <button type="button" class="todo-hist-filter-btn" data-filter="call"
+                onclick="window.AarogyamETailer.setTodoHistoryFilter('call')"
+                style="background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">📞
+                कॉल्स</button>
+              <button type="button" class="todo-hist-filter-btn" data-filter="wa"
+                onclick="window.AarogyamETailer.setTodoHistoryFilter('wa')"
+                style="background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">💬
+                WhatsApp</button>
+              <button type="button" class="todo-hist-filter-btn" data-filter="sms"
+                onclick="window.AarogyamETailer.setTodoHistoryFilter('sms')"
+                style="background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">📱
+                SMS</button>
+              <button type="button" class="todo-hist-filter-btn" data-filter="target"
+                onclick="window.AarogyamETailer.setTodoHistoryFilter('target')"
+                style="background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">🎯
+                टार्गेट वाले</button>
             </div>
           </div>
-          <span
-            style="background:#1d4ed8; color:#ffffff; font-size:0.75rem; font-weight:900; padding:4px 12px; border-radius:12px;">
-            📑 लेज़र टाइमलाइन
-          </span>
-        </div>
 
-        <!-- Filter & Search Bar -->
-        <div
-          style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 12px; margin-bottom:14px;">
-          <input type="text" id="todoHistorySearchInput" placeholder="🔍 नाम, रिमार्क, बातचीत या मोबाइल खोजें..."
-            oninput="window.AarogyamETailer.handleTodoHistorySearch(this.value)"
-            style="width:100%; padding:9px 12px; border:1.5px solid #0052cc; border-radius:8px; font-size:0.88rem; outline:none; font-weight:700; color:#0f172a; box-sizing:border-box; margin-bottom:8px; background:#ffffff;">
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <span style="font-size:0.75rem; font-weight:900; color:#1e3a8a;">फ़िल्टर:</span>
-            <button type="button" class="todo-hist-filter-btn" data-filter="all"
-              onclick="window.AarogyamETailer.setTodoHistoryFilter('all')"
-              style="background:#1d4ed8; color:#ffffff; border:none; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">सभी
-              रिकॉर्ड</button>
-            <button type="button" class="todo-hist-filter-btn" data-filter="call"
-              onclick="window.AarogyamETailer.setTodoHistoryFilter('call')"
-              style="background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">📞
-              कॉल्स</button>
-            <button type="button" class="todo-hist-filter-btn" data-filter="wa"
-              onclick="window.AarogyamETailer.setTodoHistoryFilter('wa')"
-              style="background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">💬
-              WhatsApp</button>
-            <button type="button" class="todo-hist-filter-btn" data-filter="sms"
-              onclick="window.AarogyamETailer.setTodoHistoryFilter('sms')"
-              style="background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">📱
-              SMS</button>
-            <button type="button" class="todo-hist-filter-btn" data-filter="target"
-              onclick="window.AarogyamETailer.setTodoHistoryFilter('target')"
-              style="background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">🎯
-              टार्गेट वाले</button>
+          <div id="todoHistoryList" style="display:flex; flex-direction:column; gap:8px; min-height:80px;">
+            <!-- Dynamically populated via JS (15 items per page) -->
           </div>
         </div>
 
-        <div id="todoHistoryList" style="display:flex; flex-direction:column; gap:8px; min-height:80px;">
-          <!-- Dynamically populated via JS (15 items per page) -->
-        </div>
-      </div>
+        <!-- 3. KHATABOOK DUES (खाता फॉलो-अप) -->
+        <!-- MASTER BOX 1: KHATABOOK DUES (उधारी वसूली व बही खाता) -->
+        <div id="todoKhataMasterBox"
+          style="background:#ffffff; border:2px solid #ef4444; border-radius:16px; padding:16px; margin-top:20px; margin-bottom:28px; box-shadow:0 4px 16px rgba(220,38,38,0.08);">
+          <!-- Heading Banner -->
+          <div
+            style="background:linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border:1.5px solid #ef4444; border-left:6px solid #dc2626; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:1.4rem;">🔴</span>
+              <div>
+                <h3 style="margin:0; font-size:1.18rem; font-weight:900; color:#991b1b; letter-spacing:-0.2px;">खाता
+                  फॉलो-अप</h3>
+              </div>
+            </div>
+            <a href="/pages/myteam-bahikhata.html"
+              style="font-size:0.80rem; font-weight:900; color:#ffffff; background:#dc2626; text-decoration:none; padding:6px 14px; border-radius:8px; box-shadow:0 2px 6px rgba(220,38,38,0.35); display:flex; align-items:center; gap:4px;">
+              <span>📖</span> <span>पूरा बही खाता ↗</span>
+            </a>
+          </div>
 
-      <!-- 3. KHATABOOK DUES (खाता फॉलो-अप) -->
-      <!-- MASTER BOX 1: KHATABOOK DUES (उधारी वसूली व बही खाता) -->
-      <div id="todoKhataMasterBox"
-        style="background:#ffffff; border:2px solid #ef4444; border-radius:16px; padding:16px; margin-top:20px; margin-bottom:28px; box-shadow:0 4px 16px rgba(220,38,38,0.08);">
-        <!-- Heading Banner -->
-        <div
-          style="background:linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border:1.5px solid #ef4444; border-left:6px solid #dc2626; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span style="font-size:1.4rem;">🔴</span>
-            <div>
-              <h3 style="margin:0; font-size:1.18rem; font-weight:900; color:#991b1b; letter-spacing:-0.2px;">खाता फॉलो-अप</h3>
+          <!-- Filter & Search Bar -->
+          <div
+            style="background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 12px; margin-bottom:14px;">
+            <input type="text" id="todoKhataSearchInput" placeholder="🔍 नाम, मोबाइल या गाँव से उधारी खोजें..."
+              oninput="window.AarogyamETailer.handleTodoKhataSearch(this.value)"
+              style="width:100%; padding:9px 12px; border:1.5px solid #ef4444; border-radius:8px; font-size:0.88rem; outline:none; font-weight:700; color:#0f172a; box-sizing:border-box; margin-bottom:8px; background:#ffffff;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span style="font-size:0.75rem; font-weight:900; color:#991b1b;">फ़िल्टर:</span>
+              <button type="button" class="todo-khata-filter-btn" data-filter="all"
+                onclick="window.AarogyamETailer.setTodoKhataFilter('all')"
+                style="background:#dc2626; color:#ffffff; border:none; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">सभी
+                उधारी</button>
+              <button type="button" class="todo-khata-filter-btn" data-filter="high"
+                onclick="window.AarogyamETailer.setTodoKhataFilter('high')"
+                style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">₹5000+
+                अधिक</button>
+              <button type="button" class="todo-khata-filter-btn" data-filter="mid"
+                onclick="window.AarogyamETailer.setTodoKhataFilter('mid')"
+                style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">₹1000
+                - ₹5000</button>
+              <button type="button" class="todo-khata-filter-btn" data-filter="low"
+                onclick="window.AarogyamETailer.setTodoKhataFilter('low')"
+                style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">₹1000
+                से कम</button>
             </div>
           </div>
-          <a href="/pages/myteam-bahikhata.html"
-            style="font-size:0.80rem; font-weight:900; color:#ffffff; background:#dc2626; text-decoration:none; padding:6px 14px; border-radius:8px; box-shadow:0 2px 6px rgba(220,38,38,0.35); display:flex; align-items:center; gap:4px;">
-            <span>📖</span> <span>पूरा बही खाता ↗</span>
-          </a>
-        </div>
 
-        <!-- Filter & Search Bar -->
-        <div
-          style="background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 12px; margin-bottom:14px;">
-          <input type="text" id="todoKhataSearchInput" placeholder="🔍 नाम, मोबाइल या गाँव से उधारी खोजें..."
-            oninput="window.AarogyamETailer.handleTodoKhataSearch(this.value)"
-            style="width:100%; padding:9px 12px; border:1.5px solid #ef4444; border-radius:8px; font-size:0.88rem; outline:none; font-weight:700; color:#0f172a; box-sizing:border-box; margin-bottom:8px; background:#ffffff;">
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <span style="font-size:0.75rem; font-weight:900; color:#991b1b;">फ़िल्टर:</span>
-            <button type="button" class="todo-khata-filter-btn" data-filter="all"
-              onclick="window.AarogyamETailer.setTodoKhataFilter('all')"
-              style="background:#dc2626; color:#ffffff; border:none; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">सभी
-              उधारी</button>
-            <button type="button" class="todo-khata-filter-btn" data-filter="high"
-              onclick="window.AarogyamETailer.setTodoKhataFilter('high')"
-              style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">₹5000+
-              अधिक</button>
-            <button type="button" class="todo-khata-filter-btn" data-filter="mid"
-              onclick="window.AarogyamETailer.setTodoKhataFilter('mid')"
-              style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">₹1000
-              - ₹5000</button>
-            <button type="button" class="todo-khata-filter-btn" data-filter="low"
-              onclick="window.AarogyamETailer.setTodoKhataFilter('low')"
-              style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; padding:4px 12px; border-radius:14px; font-size:0.76rem; font-weight:800; cursor:pointer;">₹1000
-              से कम</button>
+          <div id="todoKhataList" style="display:flex; flex-direction:column; gap:8px; min-height:60px;">
+            <!-- Dynamically populated via JS (15 items per page) -->
           </div>
         </div>
-
-        <div id="todoKhataList" style="display:flex; flex-direction:column; gap:8px; min-height:60px;">
-          <!-- Dynamically populated via JS (15 items per page) -->
-        </div>
-      </div>
       </div>
 
       <!-- 4. GAMIFIED MISSION & LIVE SCORE BOARD (Daily / Cycle / Month / Year • ₹8,19,250) -->
       <div id="todoScoreMissionCard" class="todo-card-white"
         style="background:rgba(255,255,255,0.96); border:1.5px solid #0284c7; border-radius:14px; padding:14px; margin-bottom:14px; backdrop-filter:blur(8px);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
             <div style="font-size:0.80rem; font-weight:700; color:#475569;">🎯 ₹8,19,250 साइकिल मिशन व लाइव स्कोर:</div>
             <div style="display:flex; align-items:baseline; gap:6px; margin-top:2px;">
-              <span id="dynamicScoreVal" style="font-size:2.1rem; font-weight:800; color:#0052cc; line-height:1;">0</span>
+              <span id="dynamicScoreVal"
+                style="font-size:2.1rem; font-weight:800; color:#0052cc; line-height:1;">0</span>
               <span style="font-size:0.98rem; color:#15803d; font-weight:800;">/ 100 अंक</span>
-              <span id="todoStreakBadge" style="background:#fff7ed; color:#c2410c; border:1px solid #fdba74; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:10px;">🔥 0 दिन स्ट्रीक</span>
+              <span id="todoStreakBadge"
+                style="background:#fff7ed; color:#c2410c; border:1px solid #fdba74; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:10px;">🔥
+                0 दिन स्ट्रीक</span>
             </div>
           </div>
           <button type="button" onclick="window.AarogyamETailer.toggleMissionGoalSettings()"
@@ -418,45 +449,66 @@
         </div>
 
         <!-- 4 Horizon Tabs: Daily | Cycle | Month | Year -->
-        <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:5px; background:#f1f5f9; padding:4px; border-radius:9px; border:1px solid #cbd5e1; margin-bottom:10px;">
-          <button type="button" class="todo-score-period-btn" data-period="daily" onclick="window.AarogyamETailer.switchMissionScorePeriod('daily')"
-            style="padding:7px 4px; border-radius:6px; border:none; background:#0284c7; color:#ffffff; font-size:0.76rem; font-weight:800; cursor:pointer;">📅 आज</button>
-          <button type="button" class="todo-score-period-btn" data-period="cycle" onclick="window.AarogyamETailer.switchMissionScorePeriod('cycle')"
-            style="padding:7px 4px; border-radius:6px; border:none; background:transparent; color:#0f172a; font-size:0.76rem; font-weight:700; cursor:pointer;">🔄 साइकिल</button>
-          <button type="button" class="todo-score-period-btn" data-period="month" onclick="window.AarogyamETailer.switchMissionScorePeriod('month')"
-            style="padding:7px 4px; border-radius:6px; border:none; background:transparent; color:#0f172a; font-size:0.76rem; font-weight:700; cursor:pointer;">🗓️ महीना</button>
-          <button type="button" class="todo-score-period-btn" data-period="year" onclick="window.AarogyamETailer.switchMissionScorePeriod('year')"
-            style="padding:7px 4px; border-radius:6px; border:none; background:transparent; color:#0f172a; font-size:0.76rem; font-weight:700; cursor:pointer;">🏆 साल</button>
+        <div
+          style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:5px; background:#f1f5f9; padding:4px; border-radius:9px; border:1px solid #cbd5e1; margin-bottom:10px;">
+          <button type="button" class="todo-score-period-btn" data-period="daily"
+            onclick="window.AarogyamETailer.switchMissionScorePeriod('daily')"
+            style="padding:7px 4px; border-radius:6px; border:none; background:#0284c7; color:#ffffff; font-size:0.76rem; font-weight:800; cursor:pointer;">📅
+            आज</button>
+          <button type="button" class="todo-score-period-btn" data-period="cycle"
+            onclick="window.AarogyamETailer.switchMissionScorePeriod('cycle')"
+            style="padding:7px 4px; border-radius:6px; border:none; background:transparent; color:#0f172a; font-size:0.76rem; font-weight:700; cursor:pointer;">🔄
+            साइकिल</button>
+          <button type="button" class="todo-score-period-btn" data-period="month"
+            onclick="window.AarogyamETailer.switchMissionScorePeriod('month')"
+            style="padding:7px 4px; border-radius:6px; border:none; background:transparent; color:#0f172a; font-size:0.76rem; font-weight:700; cursor:pointer;">🗓️
+            महीना</button>
+          <button type="button" class="todo-score-period-btn" data-period="year"
+            onclick="window.AarogyamETailer.switchMissionScorePeriod('year')"
+            style="padding:7px 4px; border-radius:6px; border:none; background:transparent; color:#0f172a; font-size:0.76rem; font-weight:700; cursor:pointer;">🏆
+            साल</button>
         </div>
 
         <!-- Inline Goal Settings Box -->
-        <div id="todoMissionGoalsForm" style="display:none; background:#f8fafc; border:1px solid #93c5fd; border-radius:10px; padding:10px; margin-bottom:10px;">
-          <div style="font-size:0.78rem; font-weight:800; color:#1e3a8a; margin-bottom:8px;">⚙️ अपने दैनिक व साइकिल लक्ष्य सेट करें (Local Save):</div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:6px; margin-bottom:8px;">
+        <div id="todoMissionGoalsForm"
+          style="display:none; background:#f8fafc; border:1px solid #93c5fd; border-radius:10px; padding:10px; margin-bottom:10px;">
+          <div style="font-size:0.78rem; font-weight:800; color:#1e3a8a; margin-bottom:8px;">⚙️ अपने दैनिक व साइकिल
+            लक्ष्य सेट करें (Local Save):</div>
+          <div
+            style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:6px; margin-bottom:8px;">
             <div>
               <label style="display:block;font-size:0.70rem;font-weight:700;color:#334155;">साइकिल लक्ष्य (₹)</label>
-              <input type="number" id="goalCycleTargetInp" value="819250" min="1000" style="width:100%;padding:5px 7px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;font-size:0.80rem;box-sizing:border-box;">
+              <input type="number" id="goalCycleTargetInp" value="819250" min="1000"
+                style="width:100%;padding:5px 7px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;font-size:0.80rem;box-sizing:border-box;">
             </div>
             <div>
               <label style="display:block;font-size:0.70rem;font-weight:700;color:#334155;">दैनिक कॉल्स</label>
-              <input type="number" id="goalDailyCallInp" value="10" min="1" style="width:100%;padding:5px 7px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;font-size:0.80rem;box-sizing:border-box;">
+              <input type="number" id="goalDailyCallInp" value="10" min="1"
+                style="width:100%;padding:5px 7px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;font-size:0.80rem;box-sizing:border-box;">
             </div>
             <div>
               <label style="display:block;font-size:0.70rem;font-weight:700;color:#334155;">दैनिक WhatsApp</label>
-              <input type="number" id="goalDailyWaInp" value="20" min="1" style="width:100%;padding:5px 7px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;font-size:0.80rem;box-sizing:border-box;">
+              <input type="number" id="goalDailyWaInp" value="20" min="1"
+                style="width:100%;padding:5px 7px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;font-size:0.80rem;box-sizing:border-box;">
             </div>
             <div>
               <label style="display:block;font-size:0.70rem;font-weight:700;color:#334155;">दैनिक SMS</label>
-              <input type="number" id="goalDailySmsInp" value="5" min="1" style="width:100%;padding:5px 7px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;font-size:0.80rem;box-sizing:border-box;">
+              <input type="number" id="goalDailySmsInp" value="5" min="1"
+                style="width:100%;padding:5px 7px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;font-size:0.80rem;box-sizing:border-box;">
             </div>
             <div>
               <label style="display:block;font-size:0.70rem;font-weight:700;color:#334155;">दैनिक एंट्री</label>
-              <input type="number" id="goalDailyEntryInp" value="2" min="1" style="width:100%;padding:5px 7px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;font-size:0.80rem;box-sizing:border-box;">
+              <input type="number" id="goalDailyEntryInp" value="2" min="1"
+                style="width:100%;padding:5px 7px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;font-size:0.80rem;box-sizing:border-box;">
             </div>
           </div>
           <div style="display:flex; gap:6px; justify-content:flex-end;">
-            <button type="button" onclick="window.AarogyamETailer.toggleMissionGoalSettings(false)" style="background:#e2e8f0;color:#0f172a;border:none;padding:5px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">बंद करें</button>
-            <button type="button" onclick="window.AarogyamETailer.saveLocalMissionGoals()" style="background:#16a34a;color:#ffffff;border:none;padding:5px 12px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">💾 सेव करें</button>
+            <button type="button" onclick="window.AarogyamETailer.toggleMissionGoalSettings(false)"
+              style="background:#e2e8f0;color:#0f172a;border:none;padding:5px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">बंद
+              करें</button>
+            <button type="button" onclick="window.AarogyamETailer.saveLocalMissionGoals()"
+              style="background:#16a34a;color:#ffffff;border:none;padding:5px 12px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;">💾
+              सेव करें</button>
           </div>
         </div>
 
@@ -1097,11 +1149,11 @@
   <script src="/js/supabase.js?v=20261203_v301_prelogout_backup"></script>
   <script src="/session.js?v=20261203_v3"></script>
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
-  <script src="/js/universal-nav-drawer.js?v=20261224_v707_sakhi_upgrade"></script>
+  <script src="/js/universal-nav-drawer.js?v=20261224_v709_no_hdr_btm_sakhi"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
   <script src="/js/smart-etailer-engine.js?v=20261224_v42_tds_admin_retail_lifecycle"></script>
   <script src="/js/khatabook-pro-engine.js?v=20261224_v9_unified_btns"></script>
-  <script src="/js/team-network-engine.js?v=20261224_v47_onboard_independent_iso"></script>
+  <script src="/js/team-network-engine.js?v=20261224_v52_tree_light_blue_btns"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
   <!-- Edit Contact Category Modal (High-Contrast Bold Black UI) -->
@@ -1231,7 +1283,8 @@
               <span id="kbLedgerHeaderBadge"
                 style="background:rgba(255,255,255,0.22); color:#ffffff; font-size:0.66rem; font-weight:700; padding:2px 6px; border-radius:4px; flex-shrink:0;">ग्राहक</span>
             </div>
-            <span id="kbLedgerHeaderSub" style="font-size:0.72rem; color:#dbeafe; font-weight:600; display:block;">बही खाता विवरण</span>
+            <span id="kbLedgerHeaderSub" style="font-size:0.72rem; color:#dbeafe; font-weight:600; display:block;">बही
+              खाता विवरण</span>
           </div>
         </div>
         <button type="button" onclick="document.getElementById('kbCustomerLedgerModal').style.display='none';"
@@ -1343,20 +1396,25 @@
             style="width:100%; padding:8px 10px; border:2px solid #000000; border-radius:8px; font-weight:900; box-sizing:border-box; outline:none; color:#0284c7; font-size:0.95rem;">
         </div>
       </div>
-      <div id="callRemarkRetailRow" style="display:none; margin-bottom:10px; grid-template-columns:1fr 1fr; gap:10px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; padding:8px;">
+      <div id="callRemarkRetailRow"
+        style="display:none; margin-bottom:10px; grid-template-columns:1fr 1fr; gap:10px; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; padding:8px;">
         <div>
-          <label style="display:block; font-size:0.78rem; font-weight:800; color:#15803d; margin-bottom:4px;">🛍️ Retail टारगेट (G1 में) ₹:</label>
+          <label style="display:block; font-size:0.78rem; font-weight:800; color:#15803d; margin-bottom:4px;">🛍️ Retail
+            टारगेट (G1 में) ₹:</label>
           <input type="number" id="callRemarkRetailTargetAmount" placeholder="₹ 0" min="0" step="100"
             style="width:100%; padding:7px 9px; border:1.5px solid #16a34a; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#15803d; font-size:0.92rem;">
         </div>
         <div>
-          <label style="display:block; font-size:0.78rem; font-weight:800; color:#047857; margin-bottom:4px;">🏆 Retail अचीव्ड (₹):</label>
+          <label style="display:block; font-size:0.78rem; font-weight:800; color:#047857; margin-bottom:4px;">🏆 Retail
+            अचीव्ड (₹):</label>
           <input type="number" id="callRemarkRetailAchievedAmount" placeholder="₹ 0" min="0" step="100"
             style="width:100%; padding:7px 9px; border:1.5px solid #059669; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#047857; font-size:0.92rem;">
         </div>
       </div>
-      <div id="callRemarkPowerRow" style="display:none; margin-bottom:10px; background:#fffbeb; border:1.5px solid #d97706; border-radius:8px; padding:8px;">
-        <label style="display:block; font-size:0.78rem; font-weight:800; color:#92400e; margin-bottom:4px;">⚡ Power राशि / Carry-Forward (₹) — क्लाउड व संदेश में जुड़ेगा:</label>
+      <div id="callRemarkPowerRow"
+        style="display:none; margin-bottom:10px; background:#fffbeb; border:1.5px solid #d97706; border-radius:8px; padding:8px;">
+        <label style="display:block; font-size:0.78rem; font-weight:800; color:#92400e; margin-bottom:4px;">⚡ Power राशि
+          / Carry-Forward (₹) — क्लाउड व संदेश में जुड़ेगा:</label>
         <input type="number" id="callRemarkPowerAmount" placeholder="₹ 0" min="0" step="100"
           style="width:100%; padding:7px 9px; border:1.5px solid #d97706; border-radius:7px; font-weight:800; box-sizing:border-box; outline:none; color:#92400e; background:#ffffff; font-size:0.92rem;">
       </div>

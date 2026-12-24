@@ -2119,12 +2119,7 @@
           <div class="u-icon-wrap"><i class="fa-solid fa-house"></i></div>
           <span>Home</span>
         </a>
-        <!-- 2. Sakhi AI -->
-        <a href="/aarogyam-sakhi.html" class="u-nav-tab ${currentPath.includes('aarogyam-sakhi') ? 'active' : ''}">
-          <div class="u-icon-wrap" style="background:#fdf2f8;"><i class="fa-solid fa-robot" style="color:#db2777;"></i></div>
-          <span style="color:#db2777;font-weight:900;">सखी AI</span>
-        </a>
-        <!-- 3. Profile -->
+        <!-- 2. Profile -->
         <a href="/ucas/index.html" class="u-nav-tab ${(currentPath.includes('ucas') || currentPath.includes('profile')) && !currentPath.includes('smart-etailer') ? 'active' : ''}">
           <div class="u-icon-wrap"><i class="fa-solid fa-user" style="color:#7c3aed;"></i></div>
           <span>Profile</span>
@@ -2245,25 +2240,6 @@
     if (document.getElementById('sakhiFloatingPill')) return;
     const path = (window.location.pathname || '').toLowerCase();
 
-    // Inject sleek non-overlapping header help chip on MyTeam workspace pages
-    if (path.includes('myteam') || path.includes('smart-etailer')) {
-      const hdrActions = document.querySelector('header .header-actions');
-      if (hdrActions && !document.getElementById('myteamHeaderSakhiBtn')) {
-        let helpQ = 'My Team, बहीखाता व AC Radar कैसे चलाएं';
-        if (path.includes('bahikhata')) helpQ = 'बहीखाता में प्रपोजल और प्रोडक्ट बिल कैसे बनाएं';
-        else if (path.includes('todo')) helpQ = 'My Team To-Do में 819250 मिशन स्कोर कैसे काम करता है';
-        else if (path.includes('followup')) helpQ = 'Follow-up में Power राशि और रिमाइंडर कैसे भेजें';
-        const btn = document.createElement('a');
-        btn.id = 'myteamHeaderSakhiBtn';
-        btn.href = '/aarogyam-sakhi.html?q=' + encodeURIComponent(helpQ);
-        btn.title = 'सखी AI मदद';
-        btn.style.cssText = 'background:linear-gradient(135deg,#ec4899,#db2777);color:#fff !important;border-radius:20px;padding:6px 10px;font-size:0.75rem;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 8px rgba(219,39,119,0.35);white-space:nowrap;';
-        btn.innerHTML = '<span>🌸 सखी मदद</span>';
-        hdrActions.insertBefore(btn, hdrActions.firstChild);
-      }
-      return;
-    }
-
     if (path.includes('aarogyam-sakhi.html') || path.includes('tube') || isBookLandingPage()) return;
 
     let pillLabel = 'सखी AI पूछें';
@@ -2305,10 +2281,36 @@
       pill.style.setProperty('left', '10px', 'important');
     }
 
-    if (document.body) {
+    const mountAndBindCollapse = () => {
+      if (!document.body || document.getElementById('sakhiFloatingPill')) return;
       document.body.appendChild(pill);
+      let collapseTimer = setTimeout(() => {
+        pill.classList.add('collapsed');
+      }, window.innerWidth <= 768 ? 2800 : 4500);
+
+      const onFirstScroll = () => {
+        if ((window.scrollY || 0) > 60) {
+          clearTimeout(collapseTimer);
+          pill.classList.add('collapsed');
+          window.removeEventListener('scroll', onFirstScroll);
+        }
+      };
+      window.addEventListener('scroll', onFirstScroll, { passive: true });
+
+      pill.addEventListener('mouseenter', () => {
+        clearTimeout(collapseTimer);
+        pill.classList.remove('collapsed');
+      });
+      pill.addEventListener('mouseleave', () => {
+        clearTimeout(collapseTimer);
+        collapseTimer = setTimeout(() => pill.classList.add('collapsed'), 2500);
+      });
+    };
+
+    if (document.body) {
+      mountAndBindCollapse();
     } else {
-      document.addEventListener('DOMContentLoaded', () => document.body.appendChild(pill));
+      document.addEventListener('DOMContentLoaded', mountAndBindCollapse);
     }
   }
 

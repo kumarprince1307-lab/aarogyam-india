@@ -2046,14 +2046,43 @@ export async function initTeamNetwork() {
     const btn = document.getElementById('btnAdmTnCloseCycle');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ क्लोज़िंग हो रही है...'; }
     try {
+      const nextTrimmed = nextCyc.trim();
       const res = await callRpc('fn_admin_close_cycle', {
         p_cycle_key: curCyc,
-        p_next_cycle_key: nextCyc.trim(),
+        p_next_cycle_key: nextTrimmed,
         p_admin_mobile: getAdminActorMobile(),
         p_team_pct: null
       });
       if (!res || res.ok === false) return alert('⚠️ ' + (res?.message || 'क्लोज़िंग त्रुटि'));
-      alert(`🏁 साइकिल ${curCyc} क्लोज़िंग पूर्ण!\n• कुल ${res.closed_count ?? 0} सदस्यों का हिसाब क्लोज़ हुआ\n• कुल साइकिल पेआउट: ₹${(Number(res.total_payout_distributed) || 0).toLocaleString('hi-IN')}\n• बचा Power Carry-Forward व अनफ़्रीज़ टारगेट अगले साइकिल (${nextCyc.trim()}) में भेज दिए गए!`);
+
+      // Immediately advance active cycle in UI + localStorage + site_configs cache
+      if (nextTrimmed) {
+        cycleKey = nextTrimmed;
+        const cycInp = document.getElementById('admTnCycleInput');
+        if (cycInp) cycInp.value = nextTrimmed;
+        try {
+          const admCfg = JSON.parse(localStorage.getItem('AI_ADMIN_SMART_ETAILER_CONFIG') || '{}');
+          admCfg.active_cycle_key = nextTrimmed;
+          localStorage.setItem('AI_ADMIN_SMART_ETAILER_CONFIG', JSON.stringify(admCfg));
+        } catch (_) { }
+        try {
+          const rmKeys = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('AI_TN_SNAP_')) rmKeys.push(k);
+          }
+          rmKeys.forEach(k => localStorage.removeItem(k));
+        } catch (_) { }
+      }
+
+      alert(
+        `🏁 साइकिल ${curCyc} क्लोज़िंग पूर्ण!\n`
+        + `• कुल ${res.closed_count ?? 0} सदस्यों का हिसाब क्लोज़ हुआ\n`
+        + `• कुल मैचिंग (Power − Working): ₹${(Number(res.total_matched_amount) || 0).toLocaleString('hi-IN')}\n`
+        + `• बचा हुआ Power CF (माइनस के बाद): ₹${(Number(res.total_remaining_power_cf) || 0).toLocaleString('hi-IN')}\n`
+        + `• कुल साइकिल पेआउट: ₹${(Number(res.total_payout_distributed) || 0).toLocaleString('hi-IN')}\n`
+        + `• नया साइकिल (${nextTrimmed || curCyc}) सक्रिय — सभी के Achievement ₹0 हो गए हैं व टारगेट अनफ़्रीज़ ट्रांसफर हो गए!`
+      );
       await refreshFromCloud();
       openAdmClosingPayoutModal(curCyc);
     } catch (err) {

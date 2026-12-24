@@ -9,9 +9,9 @@
 (function (window, document) {
   'use strict';
 
-  // Central Aarogyam Support Default
+  // Default Sponsor Fallback (No central support banner pop-up)
   const DEFAULT_SUPPORT_PHONE = '917974422572';
-  const DEFAULT_SPONSOR_NAME = 'आरोग्यम इंडिया सेंट्रल सपोर्ट';
+  const DEFAULT_SPONSOR_NAME = 'NetSurf डिजिटल टीम';
 
   let currentSponsor = {
     name: DEFAULT_SPONSOR_NAME,
@@ -66,6 +66,7 @@
   // Initialize on DOM Ready
   document.addEventListener('DOMContentLoaded', () => {
     detectSponsorReferral();
+    initHeroBannerSlider();
     initShareButton();
     initIncomeCalculator();
     initSurveyForm();
@@ -402,9 +403,41 @@
       mobileWaBtn.title = 'WhatsApp चैट: ' + currentSponsor.name;
     }
 
+    const quickWaBtn = document.getElementById('nsQuickWaBtn');
+    if (quickWaBtn) {
+      quickWaBtn.href = waLink;
+      quickWaBtn.target = '_blank';
+      quickWaBtn.rel = 'noopener noreferrer';
+      quickWaBtn.title = 'WhatsApp पर जुड़ें: ' + currentSponsor.name;
+    }
+
+    // Bottom Upline Details Card (Always cleanly synced)
+    const uplineNameEl = document.getElementById('nsBottomUplineName');
+    const uplineBadgeEl = document.getElementById('nsBottomUplineBadge');
+    const uplineCallBtn = document.getElementById('nsBottomUplineCallBtn');
+    const uplineWaBtn = document.getElementById('nsBottomUplineWaBtn');
+    if (uplineNameEl) uplineNameEl.textContent = currentSponsor.name;
+    if (uplineBadgeEl) {
+      uplineBadgeEl.textContent = currentSponsor.isPersonalized
+        ? '✅ आपके प्रायोजक / Upline मार्गदर्शक'
+        : '💼 NetSurf × Aarogyam मार्गदर्शन डेस्क';
+    }
+    if (uplineCallBtn) uplineCallBtn.href = telLink;
+    if (uplineWaBtn) {
+      uplineWaBtn.href = waLink;
+      uplineWaBtn.target = '_blank';
+      uplineWaBtn.rel = 'noopener noreferrer';
+    }
+
     // Top banner is explicitly hidden per user requirement
     if (banner) {
       banner.style.display = 'none';
+    }
+
+    // Mobile sticky seller bar only appears when a personalized referrer/sponsor is active
+    const mobileBar = document.getElementById('nsMobileBar');
+    if (mobileBar) {
+      mobileBar.classList.toggle('ns-personalized-active', Boolean(currentSponsor.isPersonalized));
     }
 
     // Synchronize all on-page product card WhatsApp links with current sponsor
@@ -421,70 +454,72 @@
   }
 
   /**
-   * 2. INTERACTIVE COMMISSION & INCOME CALCULATOR
+   * 2. INTERACTIVE COMMISSION & INCOME CALCULATOR (NO PV/BV • REAL INR)
    */
   function initIncomeCalculator() {
     const retailSlider = document.getElementById('calcRetailSlider');
     const teamSlider = document.getElementById('calcTeamSlider');
+    const genSlider = document.getElementById('calcGenSlider');
     if (!retailSlider || !teamSlider) return;
 
     function recalculate() {
       const retailTurnover = parseInt(retailSlider.value, 10) || 0;
       const teamTurnover = parseInt(teamSlider.value, 10) || 0;
+      const genTurnover = genSlider ? (parseInt(genSlider.value, 10) || 0) : teamTurnover;
 
       // Display inputs
-      document.getElementById('calcRetailVal').textContent = '₹' + retailTurnover.toLocaleString('en-IN');
-      document.getElementById('calcTeamVal').textContent = '₹' + teamTurnover.toLocaleString('en-IN');
+      const retailValEl = document.getElementById('calcRetailVal');
+      const teamValEl = document.getElementById('calcTeamVal');
+      const genValEl = document.getElementById('calcGenVal');
+      if (retailValEl) retailValEl.textContent = '₹' + retailTurnover.toLocaleString('en-IN');
+      if (teamValEl) teamValEl.textContent = '₹' + teamTurnover.toLocaleString('en-IN');
+      if (genValEl) genValEl.textContent = '₹' + genTurnover.toLocaleString('en-IN');
 
-      // 1. Retail Profit (5% to 15%)
+      // 1. Weekly Retail Profit (5% to 15%)
       let retailPct = 5;
       if (retailTurnover >= 8000) retailPct = 15;
       else if (retailTurnover >= 4000) retailPct = 10;
-      else retailPct = 5;
 
       const weeklyRetailIncome = Math.round((retailTurnover * retailPct) / 100);
-      const monthlyRetailIncome = weeklyRetailIncome * 4;
+      const biMonthlyRetailIncome = weeklyRetailIncome * 2;
 
-      // 2. Generation Commission (3% to 8%)
-      // ₹10,000 -> 3%, ₹20,000 -> 4%, ₹40,000 -> 5%, ₹80,000 -> 6%, ₹1,20,000 -> 7%, ₹1,60,000+ -> 8%
-      let genPct = 3;
-      if (teamTurnover >= 160000) genPct = 8;
-      else if (teamTurnover >= 120000) genPct = 7;
-      else if (teamTurnover >= 80000) genPct = 6;
-      else if (teamTurnover >= 40000) genPct = 5;
-      else if (teamTurnover >= 20000) genPct = 4;
-      else if (teamTurnover >= 10000) genPct = 3;
-      else genPct = 0;
+      // 2. G1 Generation Commission (3% to 8% on G1 Turnover — 15-day slab)
+      let genPct = 0;
+      if (genTurnover >= 160000) genPct = 8;
+      else if (genTurnover >= 120000) genPct = 7;
+      else if (genTurnover >= 80000) genPct = 6;
+      else if (genTurnover >= 40000) genPct = 5;
+      else if (genTurnover >= 20000) genPct = 4;
+      else if (genTurnover >= 10000) genPct = 3;
 
-      const monthlyGenIncome = Math.round((teamTurnover * genPct) / 100);
+      const biMonthlyGenIncome = Math.round((genTurnover * genPct) / 100);
 
-      // 3. Team Turnover Matching Bonus (3%, 4%, 5%)
-      // Up to 25k total income -> 3%, 25k-50k -> 4%, 50k+ -> 5%
-      let turnoverPct = 3;
-      if (teamTurnover >= 50000) turnoverPct = 5;
-      else if (teamTurnover >= 25000) turnoverPct = 4;
-      else turnoverPct = 3;
-
-      const biMonthlyTurnoverIncome = Math.round((teamTurnover * turnoverPct) / 100);
-
-      // Total 15-day Projected Income (capped at ₹8,19,250)
-      let total15Day = (weeklyRetailIncome * 2) + Math.round(monthlyGenIncome / 2) + biMonthlyTurnoverIncome;
-      if (total15Day > 819250) {
-        total15Day = 819250; // Cap
+      // 3. Team Turnover Matching Commission:
+      // 10% on Working Leg Turnover (5% Working + 5% Power Leg Match), capped at ₹8,19,250 per 15-day cycle
+      let biMonthlyTurnoverIncome = Math.round((teamTurnover * 10) / 100);
+      const isCapReached = biMonthlyTurnoverIncome >= 819250;
+      if (isCapReached) {
+        biMonthlyTurnoverIncome = 819250;
       }
 
+      // Total 15-day Projected Income = 15-Day Retail + Team Matching (10%) + G1 Generation (3%-8%),
+      // strictly CAPPED at ₹8,19,250 per 15-day cycle (Monthly max ₹16,38,500)
+      const rawTotal15Day = biMonthlyRetailIncome + biMonthlyTurnoverIncome + biMonthlyGenIncome;
+      const isTotalCapReached = rawTotal15Day >= 819250;
+      const total15Day = isTotalCapReached ? 819250 : rawTotal15Day;
       const totalMonthly = total15Day * 2;
 
       // Update UI Elements
       document.getElementById('calcRetailResult').textContent = `₹${weeklyRetailIncome.toLocaleString('en-IN')} / सप्ताह (${retailPct}%)`;
-      document.getElementById('calcGenResult').textContent = `₹${monthlyGenIncome.toLocaleString('en-IN')} / माह (${genPct}%)`;
-      document.getElementById('calcTurnoverResult').textContent = `₹${biMonthlyTurnoverIncome.toLocaleString('en-IN')} (${turnoverPct}%)`;
-      document.getElementById('calcTotal15Day').textContent = `₹${total15Day.toLocaleString('en-IN')}`;
+      document.getElementById('calcGenResult').textContent = `₹${biMonthlyGenIncome.toLocaleString('en-IN')} / 15-दिन (${genPct}%)`;
+      document.getElementById('calcTurnoverResult').textContent = `₹${biMonthlyTurnoverIncome.toLocaleString('en-IN')} (10% मैचिंग${isCapReached ? ' • CAP' : ''})`;
+      document.getElementById('calcTotal15Day').textContent = `₹${total15Day.toLocaleString('en-IN')}${isTotalCapReached ? ' (अधिकतम कैप)' : ''}`;
       document.getElementById('calcTotalMonthly').textContent = `₹${totalMonthly.toLocaleString('en-IN')}`;
     }
 
     retailSlider.addEventListener('input', recalculate);
     teamSlider.addEventListener('input', recalculate);
+    if (genSlider) genSlider.addEventListener('input', recalculate);
     recalculate();
   }
 
@@ -578,11 +613,227 @@
   }
 
   /**
-   * 5. DYNAMIC KYP PRODUCTS & CATEGORY FILTER TABS
+   * 0A. BRIGHT 7-BANNER HERO CAROUSEL SLIDER
    */
+  function initHeroBannerSlider() {
+    const track = document.getElementById('nsHeroSlidesTrack');
+    const prevBtn = document.getElementById('nsHeroPrevBtn');
+    const nextBtn = document.getElementById('nsHeroNextBtn');
+    const dotsWrap = document.getElementById('nsHeroDots');
+    const stage = document.getElementById('nsHeroBannerStage');
+    if (!track) return;
+
+    const slides = track.querySelectorAll('.ns-hero-slide-item');
+    const total = slides.length;
+    if (total === 0) return;
+
+    let activeIdx = 0;
+    let autoTimer = null;
+    let isHovered = false;
+
+    function updateDots(idx) {
+      if (!dotsWrap) return;
+      const dots = dotsWrap.querySelectorAll('.ns-hero-dot');
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+
+    function goToSlide(idx, smooth = true) {
+      activeIdx = ((idx % total) + total) % total;
+      const slideW = track.clientWidth || (slides[0] && slides[0].clientWidth) || 0;
+      if (slideW > 0 && typeof track.scrollTo === 'function') {
+        track.scrollTo({ left: slideW * activeIdx, behavior: smooth ? 'smooth' : 'auto' });
+      }
+      updateDots(activeIdx);
+    }
+
+    function restartAuto() {
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = setInterval(() => {
+        if (!isHovered) goToSlide(activeIdx + 1, true);
+      }, 4500);
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        goToSlide(activeIdx - 1, true);
+        restartAuto();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        goToSlide(activeIdx + 1, true);
+        restartAuto();
+      });
+    }
+    if (dotsWrap) {
+      dotsWrap.querySelectorAll('.ns-hero-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+          const targetIdx = parseInt(dot.getAttribute('data-slide'), 10) || 0;
+          goToSlide(targetIdx, true);
+          restartAuto();
+        });
+      });
+    }
+
+    let scrollEndTimer = null;
+    track.addEventListener('scroll', () => {
+      if (scrollEndTimer) clearTimeout(scrollEndTimer);
+      scrollEndTimer = setTimeout(() => {
+        const slideW = track.clientWidth || 1;
+        const estimated = Math.round(track.scrollLeft / slideW);
+        if (estimated >= 0 && estimated < total && estimated !== activeIdx) {
+          activeIdx = estimated;
+          updateDots(activeIdx);
+        }
+      }, 90);
+    }, { passive: true });
+
+    if (stage) {
+      stage.addEventListener('mouseenter', () => { isHovered = true; });
+      stage.addEventListener('mouseleave', () => { isHovered = false; });
+      stage.addEventListener('touchstart', () => { isHovered = true; }, { passive: true });
+      stage.addEventListener('touchend', () => {
+        setTimeout(() => { isHovered = false; }, 3500);
+      }, { passive: true });
+    }
+
+    restartAuto();
+  }
+
+  /**
+   * 5. SMART PRODUCT CATEGORY HUB (CATEGORIES FIRST -> EXPAND 1 ON CLICK)
+   */
+  const CATEGORY_HUB_META = {
+    agri: {
+      emoji: '🌾',
+      shortTitle: 'कृषि व फसल सुरक्षा (Biofit)',
+      desc: 'मिट्टी, जड़, ग्रोथ, फूल-फल व कीट-रोग नियंत्रण के 100% जैविक समाधान।',
+      gradient: 'linear-gradient(135deg,#00A86B,#10C981)',
+      badgeBg: '#DCFCE7',
+      badgeColor: '#008A57'
+    },
+    health: {
+      emoji: '❤️',
+      shortTitle: 'स्वास्थ्य व वेलनेस (Naturamore)',
+      desc: 'इम्युनिटी, शुगर, जोड़, लिवर, महिला व बच्चों के लिए क्लिनिकल न्यूट्रिशन।',
+      gradient: 'linear-gradient(135deg,#087BFF,#00D9FF)',
+      badgeBg: '#DBEAFE',
+      badgeColor: '#005CE6'
+    },
+    herbs_more: {
+      emoji: '✨',
+      shortTitle: 'सौंदर्य व पर्सनल केयर (Herbs & More)',
+      desc: 'विटामिन-ई व हर्बल स्किन ग्लो, हेयर केयर और ओरल हाइजीन उत्पाद।',
+      gradient: 'linear-gradient(135deg,#FF7900,#FF9F1C)',
+      badgeBg: '#FEF3C7',
+      badgeColor: '#B45309'
+    },
+    cattle: {
+      emoji: '🐄',
+      shortTitle: 'पशु पोषण व डेयरी (CFC Plus)',
+      desc: 'दुधारू पशुओं में दूध, फैट, SNF और रोग-प्रतिरोधक क्षमता बढ़ाने वाला पोषण।',
+      gradient: 'linear-gradient(135deg,#8B5CF6,#087BFF)',
+      badgeBg: '#EDE9FE',
+      badgeColor: '#6D28D9'
+    },
+    clean_more: {
+      emoji: '🏡',
+      shortTitle: 'होम केयर व स्वच्छता (Clean & More)',
+      desc: 'केमिकल-मुक्त व इको-फ्रेंडली घरेलू सफाई और मल्टी-पर्पस क्लीनर।',
+      gradient: 'linear-gradient(135deg,#0EA5E9,#00A86B)',
+      badgeBg: '#E0F2FE',
+      badgeColor: '#0369A1'
+    }
+  };
+
+  function buildCareerProductCardHtml(p, targetPhone, advisorDisplayName) {
+    const mrp = parseInt(p.mrp, 10) || 0;
+    const discountPct = parseInt(p.discount_pct, 10) || 0;
+    const offerPrice = p.discounted_price || (discountPct ? Math.round(mrp * (1 - discountPct / 100)) : mrp);
+    const imgSrc = resolveProductImg(p.image);
+
+    const waMsg = encodeURIComponent(`नमस्ते ${advisorDisplayName} जी! मुझे नेटसर्फ उत्पाद: *${p.name}* (MRP: ₹${mrp}, ऑफर रेट: ₹${offerPrice}, ${discountPct}% छूट) की जानकारी चाहिए व ऑर्डर करना है।`);
+    const waOrderUrl = `https://api.whatsapp.com/send?phone=${targetPhone}&text=${waMsg}`;
+    const safeProdId = String(p.id || '').replace(/'/g, "\\'");
+    const safeJsName = String(p.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const safeJsImg = String(imgSrc || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const safeJsDose = String(p.dose || p.pack_size || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const cardImgs = (typeof window.getProductImageList === 'function')
+      ? window.getProductImageList({ ...p, image: imgSrc }, '/images/logo/logo.png').map(u => resolveProductImg(u))
+      : [imgSrc];
+    const cardGalleryHtml = (typeof window.renderProductGallerySlides === 'function')
+      ? window.renderProductGallerySlides(cardImgs, p.name, '/images/logo/logo.png', false)
+      : `<img src="${imgSrc}" alt="${p.name}" onerror="this.src='/images/logo/logo.png';" loading="lazy">`;
+
+    return `
+      <div class="ns-product-card" data-product-cat="${p.category}" data-product-sub="${p.subcategory || ''}">
+        <div class="ns-product-img-wrap" style="position:relative;" onclick="window.location.href='/categories/netsurf-products.html?prod=${encodeURIComponent(p.id || '')}'">
+          ${cardGalleryHtml}
+          ${p.badge ? `<span style="position:absolute;top:8px;left:8px;background:rgba(0,168,107,0.92);color:#fff;font-size:0.68rem;padding:3px 8px;border-radius:12px;font-weight:800;backdrop-filter:blur(4px);z-index:3;">${p.badge}</span>` : ''}
+          ${discountPct > 0 ? `<span style="position:absolute;top:8px;right:8px;background:#dc2626;color:#fff;font-size:0.68rem;padding:3px 8px;border-radius:12px;font-weight:900;z-index:3;">${discountPct}% OFF</span>` : ''}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
+          <span class="ns-product-badge" style="background:#dcfce7;color:#008A57;font-size:0.72rem;padding:3px 8px;border-radius:12px;font-weight:800;">
+            ${p.category_label || p.category}
+          </span>
+          <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+            ${p.pack_size ? `<span style="font-size:0.7rem;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:10px;font-weight:700;border:1px solid #bae6fd;">📦 ${p.pack_size}</span>` : ''}
+            ${p.subcategory_label ? `<span style="font-size:0.7rem;background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:10px;font-weight:600;">${p.subcategory_label}</span>` : ''}
+          </div>
+        </div>
+        <h3 class="ns-product-title" style="font-size:1.06rem;font-weight:900;color:#0F172A;margin:2px 0 6px 0;line-height:1.35;">${p.name}</h3>
+
+        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <span style="font-size:1.2rem;font-weight:900;color:#007A4D;">₹${offerPrice}</span>
+          ${mrp > offerPrice ? `
+            <span style="text-decoration:line-through;color:#64748B;font-size:0.85rem;">₹${mrp}</span>
+            <span style="font-size:0.75rem;background:#fee2e2;color:#b91c1c;padding:1px 6px;border-radius:6px;font-weight:800;">${discountPct}% छूट</span>
+          ` : ''}
+        </div>
+
+        <p class="ns-product-benefits" style="font-size:0.84rem;color:#1E293B;margin-bottom:10px;line-height:1.48;font-weight:500;">
+          ${p.description || ''}
+        </p>
+
+        ${p.ingredients ? `
+          <div style="background:#f8fafc;border-left:3px solid #00A86B;padding:6px 10px;border-radius:4px;margin-bottom:8px;font-size:0.76rem;color:#334155;">
+            <strong style="color:#008A57;">🌱 मुख्य घटक:</strong> ${p.ingredients}
+          </div>
+        ` : ''}
+
+        ${p.dose ? `
+          <div style="background:#f0fdf4;border-left:3px solid #10C981;padding:6px 10px;border-radius:4px;margin-bottom:8px;font-size:0.76rem;color:#166534;">
+            <strong style="color:#15803d;">📋 उपयोग व खुराक:</strong> ${p.dose}
+          </div>
+        ` : ''}
+
+        ${p.precautions ? `
+          <div style="background:#fffbeb;border-left:3px solid #FF9F1C;padding:6px 10px;border-radius:4px;margin-bottom:12px;font-size:0.76rem;color:#92400e;">
+            <strong style="color:#b45309;">⚠️ सावधानियां:</strong> ${p.precautions}
+          </div>
+        ` : ''}
+
+        <div style="margin-top:auto;padding-top:10px;border-top:1px solid #E2EEFF;display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;">
+          <button type="button" class="product-order-toggle-btn" data-compact-label="1" onclick="window.toggleProductSelection ? window.toggleProductSelection(this, '${safeProdId}', '${safeJsName}', ${offerPrice}, '${safeJsImg}', '${safeJsDose}') : window.open('${waOrderUrl}', '_blank')" style="background:#FF9F1C;color:#FFFFFF;border:none;padding:9px 8px;border-radius:8px;font-size:0.78rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;" title="कार्ट में जोड़ें">
+            <i class="fa-solid fa-cart-plus"></i> <span>कार्ट</span>
+          </button>
+          <a href="${waOrderUrl}" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:4px;background:#00A86B;color:#ffffff;font-weight:900;font-size:0.78rem;padding:9px 8px;border-radius:8px;text-decoration:none;box-shadow:0 3px 10px rgba(0,168,107,0.28);" title="WhatsApp पर ऑर्डर करें">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>ऑर्डर</span>
+          </a>
+          <button type="button" onclick="window.shareSingleNetsurfCareerProduct('${safeProdId}')" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#087BFF;color:#ffffff;font-weight:900;font-size:0.78rem;padding:9px 10px;border-radius:8px;border:none;cursor:pointer;box-shadow:0 3px 10px rgba(8,123,255,0.25);flex-shrink:0;" title="इस उत्पाद को शेयर करें">
+            <i class="fa-solid fa-share-nodes"></i>
+            <span>शेयर</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   async function initKypProductsAndTabs() {
-    const tabsContainer = document.querySelector('.ns-kyp-tabs');
-    const gridContainer = document.querySelector('.ns-kyp-grid');
+    const catGridContainer = document.getElementById('nsCategoryHubGrid');
+    const expandedBar = document.getElementById('nsCategoryExpandedPanel');
+    const gridContainer = document.getElementById('ns-products-dynamic-grid') || document.querySelector('.ns-kyp-grid');
     if (!gridContainer) return;
 
     let productsData = null;
@@ -632,113 +883,6 @@
       if (quickCatLbl) {
         quickCatLbl.textContent = `${productsData.products.length} उत्पाद कैटलॉग व PDF`;
       }
-      // Dynamically render category tabs
-      if (tabsContainer && productsData.categories && productsData.categories.length > 0) {
-        let tabsHtml = `
-          <button type="button" class="ns-kyp-tab-btn active" data-cat="all">
-            <span>🌟</span> सभी उत्पाद (${productsData.products.length})
-          </button>
-        `;
-        productsData.categories.forEach(cat => {
-          const count = productsData.products.filter(p => p.category === cat.id).length;
-          tabsHtml += `
-            <button type="button" class="ns-kyp-tab-btn" data-cat="${cat.id}">
-              ${cat.name} (${count})
-            </button>
-          `;
-        });
-        tabsContainer.innerHTML = tabsHtml;
-      }
-
-      // Dynamically render product cards
-      const resolvedAdv = (typeof window.getDualWhatsAppAdvisor === 'function') ? window.getDualWhatsAppAdvisor() : null;
-      const targetPhone = (resolvedAdv && resolvedAdv.phone) ? resolvedAdv.phone : (currentSponsor.isPersonalized ? currentSponsor.phone : DEFAULT_SUPPORT_PHONE);
-      const advisorDisplayName = (resolvedAdv && resolvedAdv.name) ? resolvedAdv.name : currentSponsor.name;
-      let gridHtml = '';
-
-      productsData.products.forEach(p => {
-        const mrp = parseInt(p.mrp, 10) || 0;
-        const discountPct = parseInt(p.discount_pct, 10) || 0;
-        const offerPrice = p.discounted_price || (discountPct ? Math.round(mrp * (1 - discountPct / 100)) : mrp);
-        const imgSrc = resolveProductImg(p.image);
-
-        const waMsg = encodeURIComponent(`नमस्ते ${advisorDisplayName} जी! मुझे नेटसर्फ उत्पाद: *${p.name}* (MRP: ₹${mrp}, ऑफर रेट: ₹${offerPrice}, ${discountPct}% छूट) की जानकारी चाहिए व ऑर्डर करना है।`);
-        const waOrderUrl = `https://api.whatsapp.com/send?phone=${targetPhone}&text=${waMsg}`;
-        const safeProdId = String(p.id || '').replace(/'/g, "\\'");
-        const safeJsName = String(p.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        const safeJsImg = String(imgSrc || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        const safeJsDose = String(p.dose || p.pack_size || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        const cardImgs = (typeof window.getProductImageList === 'function')
-          ? window.getProductImageList({ ...p, image: imgSrc }, '/images/logo/logo.png').map(u => resolveProductImg(u))
-          : [imgSrc];
-        const cardGalleryHtml = (typeof window.renderProductGallerySlides === 'function')
-          ? window.renderProductGallerySlides(cardImgs, p.name, '/images/logo/logo.png', false)
-          : `<img src="${imgSrc}" alt="${p.name}" onerror="this.src='/images/logo/logo.png';" loading="lazy">`;
-
-        gridHtml += `
-          <div class="ns-product-card" data-product-cat="${p.category}" data-product-sub="${p.subcategory || ''}">
-            <div class="ns-product-img-wrap" style="position:relative;" onclick="window.location.href='/categories/netsurf-products.html?prod=${encodeURIComponent(p.id || '')}'">
-              ${cardGalleryHtml}
-              ${p.badge ? `<span style="position:absolute;top:8px;left:8px;background:rgba(21,128,61,0.92);color:#fff;font-size:0.68rem;padding:3px 8px;border-radius:12px;font-weight:800;backdrop-filter:blur(4px);z-index:3;">${p.badge}</span>` : ''}
-              ${discountPct > 0 ? `<span style="position:absolute;top:8px;right:8px;background:#dc2626;color:#fff;font-size:0.68rem;padding:3px 8px;border-radius:12px;font-weight:900;z-index:3;">${discountPct}% OFF</span>` : ''}
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
-              <span class="ns-product-badge" style="background:#dcfce7;color:#15803d;font-size:0.72rem;padding:3px 8px;border-radius:12px;font-weight:700;">
-                ${p.category_label || p.category}
-              </span>
-              <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-                ${p.pack_size ? `<span style="font-size:0.7rem;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:10px;font-weight:700;border:1px solid #bae6fd;">📦 ${p.pack_size}</span>` : ''}
-                ${p.subcategory_label ? `<span style="font-size:0.7rem;background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:10px;font-weight:600;">${p.subcategory_label}</span>` : ''}
-              </div>
-            </div>
-            <h3 class="ns-product-title" style="font-size:1.1rem;font-weight:800;color:#0f172a;margin:2px 0 6px 0;line-height:1.35;">${p.name}</h3>
-            
-            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-              <span style="font-size:1.2rem;font-weight:900;color:#16a34a;">₹${offerPrice}</span>
-              ${mrp > offerPrice ? `
-                <span style="text-decoration:line-through;color:#94a3b8;font-size:0.85rem;">₹${mrp}</span>
-                <span style="font-size:0.75rem;background:#fee2e2;color:#dc2626;padding:1px 6px;border-radius:6px;font-weight:800;">${discountPct}% छूट</span>
-              ` : ''}
-            </div>
-
-            <p class="ns-product-benefits" style="font-size:0.84rem;color:#475569;margin-bottom:10px;line-height:1.45;">
-              ${p.description || ''}
-            </p>
-
-            ${p.ingredients ? `
-              <div style="background:#f8fafc;border-left:3px solid #10b981;padding:6px 10px;border-radius:4px;margin-bottom:8px;font-size:0.76rem;color:#334155;">
-                <strong style="color:#059669;">🌱 मुख्य घटक:</strong> ${p.ingredients}
-              </div>
-            ` : ''}
-
-            ${p.dose ? `
-              <div style="background:#f0fdf4;border-left:3px solid #22c55e;padding:6px 10px;border-radius:4px;margin-bottom:8px;font-size:0.76rem;color:#166534;">
-                <strong style="color:#15803d;">📋 उपयोग व खुराक:</strong> ${p.dose}
-              </div>
-            ` : ''}
-
-            ${p.precautions ? `
-              <div style="background:#fffbeb;border-left:3px solid #f59e0b;padding:6px 10px;border-radius:4px;margin-bottom:12px;font-size:0.76rem;color:#92400e;">
-                <strong style="color:#b45309;">⚠️ सावधानियां:</strong> ${p.precautions}
-              </div>
-            ` : ''}
-
-            <div style="margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;">
-              <button type="button" class="product-order-toggle-btn" data-compact-label="1" onclick="window.toggleProductSelection ? window.toggleProductSelection(this, '${safeProdId}', '${safeJsName}', ${offerPrice}, '${safeJsImg}', '${safeJsDose}') : window.open('${waOrderUrl}', '_blank')" style="background:#f59e0b;color:#0b1329;border:none;padding:9px 8px;border-radius:8px;font-size:0.78rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;" title="कार्ट में जोड़ें">
-                <i class="fa-solid fa-cart-plus"></i> <span>कार्ट</span>
-              </button>
-              <a href="${waOrderUrl}" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:4px;background:#16a34a;color:#ffffff;font-weight:900;font-size:0.78rem;padding:9px 8px;border-radius:8px;text-decoration:none;box-shadow:0 3px 10px rgba(22,163,74,0.28);" title="WhatsApp पर ऑर्डर करें">
-                <i class="fa-brands fa-whatsapp"></i>
-                <span>ऑर्डर</span>
-              </a>
-              <button type="button" onclick="window.shareSingleNetsurfCareerProduct('${safeProdId}')" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#0284c7;color:#ffffff;font-weight:900;font-size:0.78rem;padding:9px 10px;border-radius:8px;border:none;cursor:pointer;box-shadow:0 3px 10px rgba(2,132,199,0.25);flex-shrink:0;" title="इस उत्पाद को शेयर करें">
-                <i class="fa-solid fa-share-nodes"></i>
-                <span>शेयर</span>
-              </button>
-            </div>
-          </div>
-        `;
-      });
 
       window._nsCareerProductsList = productsData.products;
       window.shareSingleNetsurfCareerProduct = function (prodId) {
@@ -774,34 +918,129 @@
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(promoText)}`, '_blank');
       };
 
-      gridContainer.innerHTML = gridHtml;
-      if (typeof window.syncPageButtonStates === 'function') {
-        window.syncPageButtonStates();
+      let activeCategoryId = null;
+
+      function closeExpandedCategory() {
+        activeCategoryId = null;
+        if (catGridContainer) {
+          catGridContainer.querySelectorAll('.ns-cat-hub-card').forEach(c => c.classList.remove('is-open'));
+        }
+        if (expandedBar) expandedBar.style.display = 'none';
+        gridContainer.style.display = 'none';
+        gridContainer.innerHTML = '';
       }
-      if (typeof window.initProductImageSliders === 'function') {
-        window.initProductImageSliders();
+
+      function openCategoryById(catId, catObj) {
+        if (activeCategoryId === catId) {
+          closeExpandedCategory();
+          return;
+        }
+        activeCategoryId = catId;
+
+        if (catGridContainer) {
+          catGridContainer.querySelectorAll('.ns-cat-hub-card').forEach(c => {
+            c.classList.toggle('is-open', c.getAttribute('data-cat-id') === catId);
+          });
+        }
+
+        const catProducts = productsData.products.filter(p => p.category === catId);
+        const meta = CATEGORY_HUB_META[catId] || { emoji: '🌿', shortTitle: (catObj && catObj.name) || catId };
+
+        if (expandedBar) {
+          const emojiEl = document.getElementById('nsActiveCatEmoji');
+          const titleEl = document.getElementById('nsActiveCatTitle');
+          const subEl = document.getElementById('nsActiveCatSub');
+          const catLinkEl = document.getElementById('nsActiveCatCatalogLink');
+          if (emojiEl) emojiEl.textContent = meta.emoji;
+          if (titleEl) titleEl.textContent = (catObj && catObj.name) ? catObj.name : meta.shortTitle;
+          if (subEl) subEl.textContent = `इस श्रेणी में ${catProducts.length} प्रमाणित उत्पाद उपलब्ध हैं`;
+          if (catLinkEl) catLinkEl.href = `/categories/netsurf-products.html?cat=${encodeURIComponent(catId)}`;
+          expandedBar.style.display = 'flex';
+        }
+
+        const resolvedAdv = (typeof window.getDualWhatsAppAdvisor === 'function') ? window.getDualWhatsAppAdvisor() : null;
+        const targetPhone = (resolvedAdv && resolvedAdv.phone) ? resolvedAdv.phone : (currentSponsor.isPersonalized ? currentSponsor.phone : DEFAULT_SUPPORT_PHONE);
+        const advisorDisplayName = (resolvedAdv && resolvedAdv.name) ? resolvedAdv.name : currentSponsor.name;
+
+        gridContainer.innerHTML = catProducts.map(p => buildCareerProductCardHtml(p, targetPhone, advisorDisplayName)).join('');
+        gridContainer.style.display = 'grid';
+
+        if (typeof window.syncPageButtonStates === 'function') {
+          window.syncPageButtonStates();
+        }
+        if (typeof window.initProductImageSliders === 'function') {
+          window.initProductImageSliders();
+        }
+
+        if (expandedBar && typeof expandedBar.scrollIntoView === 'function') {
+          try { expandedBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        }
+      }
+
+      const closeBtn = document.getElementById('nsCloseActiveCatBtn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', closeExpandedCategory);
+      }
+
+      const rawCategories = (Array.isArray(productsData.categories) && productsData.categories.length > 0)
+        ? productsData.categories
+        : Object.keys(CATEGORY_HUB_META).map(id => ({ id, name: CATEGORY_HUB_META[id].shortTitle }));
+
+      // Keep ALL 62 products collapsed behind Categories initially (zero product cards until click!)
+      gridContainer.style.display = 'none';
+      gridContainer.innerHTML = '';
+      if (expandedBar) expandedBar.style.display = 'none';
+
+      if (catGridContainer) {
+        catGridContainer.innerHTML = rawCategories.map(cat => {
+          const catCount = productsData.products.filter(p => p.category === cat.id).length;
+          const meta = CATEGORY_HUB_META[cat.id] || {
+            emoji: '🌿',
+            shortTitle: cat.name,
+            desc: 'NetSurf के प्रमाणित उत्पाद व 25% तक छूट।',
+            gradient: 'linear-gradient(135deg,#087BFF,#00D9FF)',
+            badgeBg: '#DBEAFE',
+            badgeColor: '#005CE6'
+          };
+          return `
+            <div class="ns-cat-hub-card" data-cat-id="${cat.id}" role="button" tabindex="0" aria-expanded="false">
+              <div class="ns-cat-hub-head">
+                <div class="ns-cat-hub-icon" style="background:${meta.gradient};color:#FFFFFF;">${meta.emoji}</div>
+                <span class="ns-cat-hub-arrow" aria-hidden="true">▼</span>
+              </div>
+              <div>
+                <span style="display:inline-block;background:${meta.badgeBg};color:${meta.badgeColor};font-size:0.72rem;font-weight:900;padding:3px 10px;border-radius:99px;margin-bottom:6px;">
+                  ${catCount} उत्पाद उपलब्ध
+                </span>
+                <h3 style="font-size:1.06rem;font-weight:900;color:#0F172A;margin:0 0 5px 0;line-height:1.3;">${cat.name || meta.shortTitle}</h3>
+                <p style="font-size:0.84rem;color:#1E293B;line-height:1.48;margin:0;font-weight:600;">${meta.desc}</p>
+              </div>
+              <div style="margin-top:auto;padding-top:10px;border-top:1px solid #CBD5E1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:0.82rem;font-weight:900;color:#D94E00;">Explore Products ▼</span>
+                <a href="/categories/netsurf-products.html?cat=${encodeURIComponent(cat.id)}" onclick="event.stopPropagation();" style="font-size:0.76rem;font-weight:800;color:#005CE6;text-decoration:none;background:#EFF6FF;padding:4px 10px;border-radius:99px;border:1px solid #93C5FD;">
+                  कैटलॉग में देखें ↗
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        catGridContainer.querySelectorAll('.ns-cat-hub-card').forEach(cardEl => {
+          const catId = cardEl.getAttribute('data-cat-id');
+          const catObj = rawCategories.find(c => c.id === catId);
+          cardEl.addEventListener('click', () => {
+            openCategoryById(catId, catObj);
+            cardEl.setAttribute('aria-expanded', activeCategoryId === catId ? 'true' : 'false');
+          });
+          cardEl.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              openCategoryById(catId, catObj);
+            }
+          });
+        });
       }
     }
-
-    // Attach Tab Filtering Listeners — AFTER innerHTML is set
-    const allTabs = document.querySelectorAll('.ns-kyp-tab-btn');
-    allTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        allTabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-
-        const cat = tab.getAttribute('data-cat');
-        // Re-query cards each time (they exist after innerHTML was set)
-        const cards = document.querySelectorAll('.ns-product-card');
-        cards.forEach(card => {
-          if (cat === 'all' || card.getAttribute('data-product-cat') === cat) {
-            card.style.display = 'flex';
-          } else {
-            card.style.display = 'none';
-          }
-        });
-      });
-    });
   }
 
   /**
