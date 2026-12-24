@@ -523,10 +523,10 @@ const OFFICIAL_SITE_PAGES = [
   { path: '/weather.html', title: '🌤️ मौसम पूर्वानुमान व कृषि सलाह', thumb: '/images/banners/agri-banner.jpeg', cat: 'Pashupalan', hook: 'अगले 7 दिनों का सटीक मौसम और फसल सुरक्षा की जरूरी सलाह।' },
 
   // 3. Netsurf & Biofit (4 Real Pages)
-  { path: '/categories/netsurf.html', title: '🌿 नेट्सर्फ बायोफिट - जैविक खाद व 50% लागत कटौती', thumb: '/images/banners/hero_slide-netsurf-061003-6ii5.webp', cat: 'Netsurf', hook: 'रासायनिक खाद का खर्च आधा करें और पैदावार 30% बढ़ाएं बायोफिट तकनीक से।' },
-  { path: '/categories/netsurf-products.html', title: '💼 नेट्सर्फ सम्पूर्ण उत्पाद सूची व डायरेक्ट ऑर्डर', thumb: '/images/banners/hero_slide-netsurf-2-085152-qj5v.webp', cat: 'Netsurf', hook: 'असली ओरिजिनल नेट्सर्फ उत्पाद सीधे घर पर प्राप्त करें।' },
-  { path: '/ebooks/netsurf.html', title: '🌱 नेट्सर्फ बायोफिट ई-बुक व कृषि गाइड', thumb: '/images/banners/hero_slide-netsurf-061003-6ii5.webp', cat: 'Netsurf', hook: 'जैविक खेती में नेट्सर्फ बायोफिट के संपूर्ण उपयोग का प्रैक्टिकल शेड्यूल।' },
-  { path: '/pages/netsurf.html', title: '🌾 नेट्सर्फ जैविक परिणाम व किसान समीक्षा', thumb: '/images/banners/hero_slide-netsurf-2-085152-qj5v.webp', cat: 'Netsurf', hook: 'सैकड़ों किसानों के खेतों के लाइव परिणाम व उपज वृद्धि प्रमाण।' },
+  { path: '/categories/netsurf.html', title: '🌿 नेट्सर्फ बायोफिट - जैविक खाद व 50% लागत कटौती', thumb: '/images/banners/netsurf-thumbnil-2026.webp', cat: 'Netsurf', hook: 'रासायनिक खाद का खर्च आधा करें और पैदावार 30% बढ़ाएं बायोफिट तकनीक से।' },
+  { path: '/categories/netsurf-products.html', title: '💼 नेट्सर्फ सम्पूर्ण उत्पाद सूची व डायरेक्ट ऑर्डर', thumb: '/images/banners/netsurf-thumbnil-2026.webp', cat: 'Netsurf', hook: 'असली ओरिजिनल नेट्सर्फ उत्पाद सीधे घर पर प्राप्त करें।' },
+  { path: '/ebooks/netsurf.html', title: '🌱 नेट्सर्फ बायोफिट ई-बुक व कृषि गाइड', thumb: '/images/banners/netsurf-thumbnil-2026.webp', cat: 'Netsurf', hook: 'जैविक खेती में नेट्सर्फ बायोफिट के संपूर्ण उपयोग का प्रैक्टिकल शेड्यूल।' },
+  { path: '/pages/netsurf.html', title: '🌾 नेट्सर्फ जैविक परिणाम व किसान समीक्षा', thumb: '/images/banners/netsurf-thumbnil-2026.webp', cat: 'Netsurf', hook: 'सैकड़ों किसानों के खेतों के लाइव परिणाम व उपज वृद्धि प्रमाण।' },
 
   // 4. Core Store Portals & Catalogs (8 Real Pages)
   { path: '/store.html', title: '🛒 आरोग्यम संपूर्ण स्टोर व प्रोडक्ट कैटलॉग', thumb: '/images/banners/hero-banner-1.jpeg', cat: 'Portal', hook: 'कृषि, पशुपालन व स्वास्थ्य की सभी प्रमाणित डिजिटल पुस्तकें व उत्पाद एक ही जगह।' },

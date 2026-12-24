@@ -259,16 +259,16 @@ const SITE_PAGES_FALLBACK_MAP = {
   'netsurf': {
     id: 'page_netsurf_career',
     destUrl: 'https://aarogyamindia.online/categories/netsurf.html',
-    og_title: 'क्या आप पार्ट टाइम में अपने सपने पूरे करना चाहते हैं? | Netsurf & Aarogyam India',
-    og_description: 'बिना नौकरी छोड़े पार्ट-टाइम में पाएं फाइनेंशियल फ्रीडम! 26 साल पुरानी भरोसेमंद डायरेक्ट सेलिंग कंपनी Netsurf और Aarogyam के डिजिटल ऑटोमेशन सिस्टम से 15-दिवसीय क्लोजिंग में ₹8,19,250 तक कमाने का सुनहरा मौका।',
-    og_image: 'https://aarogyamindia.online/images/banners/og_image-netsurf-398382-r3uq.webp'
+    og_title: 'आपका बिजनेस, आपकी डिजिटल पहचान | NetSurf × Aarogyam India',
+    og_description: 'NetSurf के साथ सीखें, जुड़ें और डिजिटल तरीके से आगे बढ़ें! Zero Risk सुरक्षा और ₹8,19,250 प्रति 15-दिन क्लोजिंग प्लान के साथ।',
+    og_image: 'https://aarogyamindia.online/images/banners/netsurf-thumbnil-2026.webp'
   },
   'netsurf-products': {
     id: 'page_netsurf_products',
     destUrl: 'https://aarogyamindia.online/categories/netsurf-products.html',
     og_title: 'सम्पूर्ण नेटसर्फ उत्पाद कैटलॉग (All Netsurf Products) | 7 भाषाओं में PDF',
     og_description: 'कृषि, पशु पोषण, स्वास्थ्य व पर्सनल केयर के सभी 39+ ऑर्गेनिक प्रोडक्ट्स। 7 भाषाओं में पर्सनलाइज्ड PDF कैटलॉग डाउनलोड करें।',
-    og_image: 'https://aarogyamindia.online/images/banners/og_image-netsurf-398382-r3uq.webp'
+    og_image: 'https://aarogyamindia.online/images/banners/netsurf-thumbnil-2026.webp'
   },
   'netsurf-pathfinder': {
     id: 'page_netsurf_pathfinder',
@@ -637,7 +637,7 @@ function getProductShareData(id, type, query) {
   const mrp = parseInt(found.mrp, 10) || 0;
   const disc = parseInt(found.discount_pct, 10) || 0;
   const offerPrice = found.discounted_price || (disc ? Math.round(mrp * (1 - disc / 100)) : (found.price || mrp));
-  const rawImg = found.image || '/images/banners/og_image-netsurf-398382-r3uq.webp';
+  const rawImg = found.image || '/images/banners/netsurf-thumbnil-2026.webp';
   const toAbsImg = (u) => {
     const clean = String(u || '').trim();
     if (!clean) return '';

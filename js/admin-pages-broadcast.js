@@ -2037,7 +2037,7 @@ async function unusedOldBroadcast() {
     } else if (targetType === 'netsurf') {
       title = 'नेट्सर्फ जैविक कृषि व डायरेक्ट सेलर सदस्यता';
       path = `/store.html?ref=crm&vip=1${expQuery}`;
-      defaultThumb = '/images/banners/hero_slide-netsurf-061003-6ii5.webp';
+      defaultThumb = '/images/banners/netsurf-thumbnil-2026.webp';
     } else if (targetType === 'catalog') {
       title = '7-भाषा संपूर्ण प्रोडक्ट कैटलॉग (डिजिटल PDF)';
       path = `/store.html?ref=crm&vip=1${expQuery}`;
