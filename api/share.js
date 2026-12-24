@@ -259,15 +259,17 @@ const SITE_PAGES_FALLBACK_MAP = {
   'netsurf': {
     id: 'page_netsurf_career',
     destUrl: 'https://aarogyamindia.online/categories/netsurf.html',
-    og_title: 'आपका बिजनेस, आपकी डिजिटल पहचान | NetSurf × Aarogyam India',
-    og_description: 'NetSurf के साथ सीखें, जुड़ें और डिजिटल तरीके से आगे बढ़ें! Zero Risk सुरक्षा और ₹8,19,250 प्रति 15-दिन क्लोजिंग प्लान के साथ।',
+    site_name: 'NetSurf Direct Network Marketing',
+    og_title: 'NetSurf Direct Selling & Network Marketing Business Plan | ₹8,19,250 आय अवसर',
+    og_description: 'भारत का पारदर्शी NetSurf Network Marketing और Direct Selling बिजनेस मॉडल (No PV, No BV • Zero Risk नियम): हर सोमवार 5%–15% Retail कमीशन, 15-दिन टीम मैचिंग (3%–5%) व Generation रॉयल्टी (3%–8%, ₹8,19,250 कैप), फैमिली प्रोटेक्शन व 62 प्रमाणित बायो-उत्पाद।',
     og_image: 'https://aarogyamindia.online/images/banners/netsurf-thumbnil-2026.webp'
   },
   'netsurf-products': {
     id: 'page_netsurf_products',
     destUrl: 'https://aarogyamindia.online/categories/netsurf-products.html',
-    og_title: 'सम्पूर्ण नेटसर्फ उत्पाद कैटलॉग (All Netsurf Products) | 7 भाषाओं में PDF',
-    og_description: 'कृषि, पशु पोषण, स्वास्थ्य व पर्सनल केयर के सभी 39+ ऑर्गेनिक प्रोडक्ट्स। 7 भाषाओं में पर्सनलाइज्ड PDF कैटलॉग डाउनलोड करें।',
+    site_name: 'NetSurf Direct Network Marketing',
+    og_title: 'NetSurf Direct Selling & Network Marketing Products Catalog | 62 प्रमाणित उत्पाद',
+    og_description: 'NetSurf के कृषि Biofit, पशु पोषण, स्वास्थ्य Naturamore, पर्सनल केयर व होम केयर उत्पाद। MRP, ऑटोशिप छूट (25% + 5+1 फ्री), उपयोग विधि व PDF कैटलॉग।',
     og_image: 'https://aarogyamindia.online/images/banners/netsurf-thumbnil-2026.webp'
   },
   'netsurf-pathfinder': {
@@ -587,6 +589,7 @@ function getSitePageData(pageTarget) {
           return {
             id: found.id,
             destUrl,
+            site_name: found.site_name || SITE_PAGES_FALLBACK_MAP[target]?.site_name || '',
             og_title: found.og_title || found.name || 'Aarogyam India',
             og_description: found.og_description || 'Aarogyam India - भारत का सम्पूर्ण डिजिटल मंच।',
             og_image: ogImg
@@ -1106,7 +1109,7 @@ module.exports = async function handler(req, res) {
   <!-- Open Graph / WhatsApp & Facebook Crawlers -->
   <meta property="fb:app_id" content="966242223397117">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Aarogyam India">
+  <meta property="og:site_name" content="${escapeHtml(pageData.site_name || 'Aarogyam India')}">
   <meta property="og:title" content="${escapeHtml(finalTitle)}">
   <meta property="og:description" content="${escapeHtml(finalDesc)}">
   <meta property="og:image" content="${escapeHtml(resolvedOgImage)}">
