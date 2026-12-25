@@ -168,8 +168,10 @@
   function handleUpdatedPricingQueries(cleanQ) {
     const q = cleanQ.toLowerCase();
 
-    // Check SHET specifically
-    if (q.includes('शेत') || q.includes('shet')) {
+    // Check SHET specifically (ONLY when asking for SHET price/MRP/info alone — never hijack multi-product or Stimrich/growth/spray usage queries!)
+    const isShetOnlyPricing = (q.includes('शेत') || q.includes('shet')) &&
+      !/(?:स्टिमरिच|stimrich|बायो-?99|bio-?99|bio99|ग्रोथ|growth|कैसे\s*प्रयोग|कैसे\s*इस्तेमाल|कैसे\s*डाल|स्प्रे|फसल|एस्टीमेट|estimate|खर्च|1\s*एकड़|2\s*एकड़|हेक्टेयर)/i.test(q);
+    if (isShetOnlyPricing) {
       const p = MASTER_CATALOG.shet;
       const title = `🏷️ ${p.name} — अधिकृत एमआरपी, उपभोक्ता लाभ व कार्य विवरण`;
       const body = `🌾 **${p.name} (100% जैविक तरल बैक्टीरिया खाद):**\n\n` +
@@ -489,13 +491,44 @@
       }
     } catch (_) { }
 
-    const systemInstruction = `आप "आरोग्यम सखी AI" (Aarogyam Sakhi AI) हैं — भारतीय किसानों, पशुपालकों और ग्रामीण परिवारों की आत्मीय, बुद्धिमान और भरोसेमंद डिजिटल सखी व AI डॉक्टर।
+    let profileCtxLine = '';
+    try {
+      const pObj = JSON.parse(localStorage.getItem('AI_PROFILE') || '{}');
+      const uObj = JSON.parse(localStorage.getItem('AI_USER') || '{}');
+      const persObj = JSON.parse(localStorage.getItem('SAKHI_USER_PERSONA') || '{}');
+      const loc = pObj.location || pObj.district || uObj.district || persObj.user_district || '';
+      const acres = uObj.khet_acres || pObj.khet_acres || persObj.khet_acres || '';
+      const pashu = uObj.pashu_details || pObj.pashu_details || persObj.pashu_details || '';
+      const ageVal = pObj.age || uObj.age || '';
+      const brainNature = persObj.brain_nature || persObj.user_tone || '';
+      const parts = [];
+      if (ageVal) parts.push(`उम्र: ${ageVal} वर्ष`);
+      if (loc) parts.push(`स्थान/जिला: ${loc}`);
+      if (acres) parts.push(`खेती: ${acres} एकड़`);
+      if (pashu) parts.push(`पशु: ${pashu}`);
+      if (brainNature) parts.push(`रुचि/नेचर: ${brainNature}`);
+      if (typeof window !== 'undefined' && window.SakhiConsultationFlow && typeof window.SakhiConsultationFlow.getHealthSession === 'function') {
+        const hs = window.SakhiConsultationFlow.getHealthSession();
+        if (hs && hs.condition) parts.push(`स्वास्थ्य संदर्भ: ${hs.condition}${hs.medsText ? ' (दवा: ' + hs.medsText + ')' : ''}`);
+      }
+      if (parts.length) profileCtxLine = `\nयूज़र प्रोफ़ाइल व संदर्भ: ${parts.join(' | ')}`;
+    } catch (_) { }
+
+    let historyContext = '';
+    try {
+      if (typeof window !== 'undefined' && Array.isArray(window.sessionChatHistory) && window.sessionChatHistory.length > 0) {
+        const recent = window.sessionChatHistory.slice(-6).map(m => `${m.role === 'user' ? 'किसान/यूज़र' : 'सखी'}: ${String(m.text || '').replace(/\s+/g, ' ').slice(0, 140)}`);
+        historyContext = `\nपिछली बातचीत का संदर्भ:\n${recent.join('\n')}`;
+      }
+    } catch (_) { }
+
+    const systemInstruction = `आप "आरोग्यम सखी AI" (Aarogyam Sakhi AI) हैं — भारतीय किसानों, पशुपालकों और ग्रामीण परिवारों की आत्मीय, बुद्धिमान और भरोसेमंद डिजिटल सखी व सलाहकार।${profileCtxLine}${historyContext}
 उपयोगकर्ता के सवाल का जवाब देते समय इन नियमों का अक्षरशः पालन करें:
 1. ${userSalutationRule}
-2. जवाब को 3 से 4 स्पष्ट, व्यावहारिक और उपयोगी बुलेट पॉइंट्स में समझाएं।
-3. कोई अनावश्यक लंबा भाषण, विदेशी इतिहास या अंग्रेजी के कठिन शब्द न लिखें।
-4. यदि कृषि, पशुपालन या स्वास्थ्य का विषय हो तो सटीक, सुरक्षित और आजमाया हुआ देसी/वैज्ञानिक उपाय बताएं।
-5. कभी भी खुद को "Gemini", "Google", "ChatGPT" या कोई अन्य विदेशी AI न कहें। आप केवल और केवल "आरोग्यम सखी AI" हैं। उत्तर में कहीं भी "Gemini" या "Google" शब्द का प्रयोग बिल्कुल न करें।`;
+2. इंसान की तरह आत्मीय, सरल व स्पष्ट 3 से 4 बुलेट पॉइंट्स में समझाएं (पिछली बातचीत व प्रोफ़ाइल का ध्यान रखें)।
+3. **स्वास्थ्य नियम (अति महत्वपूर्ण):** यदि स्वास्थ्य या बीमारी का विषय हो, तो योग्य **डॉक्टर की सलाह को सर्वोपरि** रखें, चल रही डॉक्टर की दवा बंद करने को कभी न कहें, और नेट्सर्फ/नेचुरामोर उत्पाद को **केवल पोषण सप्लीमेंट (Nutritional Supplement)** के रूप में ही बताएं (दवा या इलाज न कहें)।
+4. **कृषि नियम:** पौधे की ग्रोथ के लिए **बायोफिट स्टिमरिच (30ml) + बायो-99 (5ml)**, ज़मीन व जड़ों के स्वास्थ्य के लिए **शेत (1L/एकड़)** बताएं; यदि फफूंद के लिए **रैप-अप** बताएं तो उसे केवल **बायो-99** के साथ ही मिलाने का सख्त नियम लिखें।
+5. कभी भी खुद को "Gemini", "Google", "ChatGPT" या कोई अन्य विदेशी AI न कहें। उत्तर में कहीं भी "Gemini" या "Google" शब्द का प्रयोग बिल्कुल न करें।`;
 
     const payload = {
       contents: [

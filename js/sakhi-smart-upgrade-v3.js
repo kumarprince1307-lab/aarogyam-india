@@ -145,7 +145,7 @@
   // -------------------------------------------------------------------------
   function handleLibraryAccessHelp(q) {
     const hasBook = /(?:बुक|पुस्तक|ई-बुक|ebook|book|किताब|रीडर|reader|ऑडियो|audio)/i.test(q);
-    const hasLockIssue = /(?:खुल\s*नहीं|ओपन\s*नहीं|open\s*nahi|access\s*locked|लॉक|खरीदी\s*है|खरीदने\s*के\s*बाद|बाहर\s*खुल)/i.test(q);
+    const hasLockIssue = /(?:खुल\s*नहीं|ओपन\s*नहीं|open\s*nahi|access\s*locked|लॉक|खरीदी\s*है|खरीदी\s*हुई|खरीदने\s*के\s*बाद|बाहर\s*खुल|लाइब्रेरी\s*में\s*नहीं|पेमेंट\s*के\s*बाद\s*कैसे)/i.test(q);
     if (!hasBook || !hasLockIssue) return false;
 
     const ext = cache.ext?.app_2026_features?.library_and_security;
@@ -235,30 +235,46 @@
     const books = cache.books || [];
     const bundles = cache.bundles || [];
 
+    const getBookTitle = (bk) => bk.title || bk.name || bk.shortTitle || bk.heading || 'ई-बुक';
+    const getBookPrice = (bk) => (bk.offerPrice !== undefined ? bk.offerPrice : (bk.price !== undefined ? bk.price : 99));
+    const getBundlePrice = (bdl) => (bdl.offerPrice !== undefined ? bdl.offerPrice : (bdl.price !== undefined ? bdl.price : (bdl.bundlePrice !== undefined ? bdl.bundlePrice : 149)));
+    const resolveBundleBookNames = (bdl) => {
+      const ids = Array.isArray(bdl.bookIds) ? bdl.bookIds : (Array.isArray(bdl.books) ? bdl.books : []);
+      if (!ids.length) return 'कॉम्बो सेट';
+      return ids.map(id => {
+        const found = books.find(x => String(x.id).toUpperCase() === String(id).toUpperCase());
+        return found ? getBookTitle(found) : id;
+      }).join(', ');
+    };
+
     // A. Specific Book ID (BK001..BK029, SUB001) or Specific Title
     const idMatch = q.match(/\b(bk\d{3}|sub\d{3}|bun\d{3})\b/i);
     if (idMatch && (books.length || bundles.length)) {
       const targetId = idMatch[1].toUpperCase();
       const bk = books.find(b => String(b.id).toUpperCase() === targetId);
       if (bk) {
-        const title = `📖 ${bk.id} — ${bk.title || bk.name}`;
-        const body = `📚 **${bk.title || bk.name} (${bk.id}):**\n\n` +
-          `• **अधिकृत मूल्य (Price):** **₹${bk.price || 99}** (MRP ₹${bk.mrp || 299})\n` +
-          `• **श्रेणी / भाषा:** ${bk.category || 'कृषि व ज्ञान'} | हिंदी\n` +
-          `• **मुख्य विवरण:** ${(bk.description || bk.tagline || 'सम्पूर्ण वैज्ञानिक एवं व्यावहारिक ई-बुक गाइड (रीडर + ऑडियो सहित)।').slice(0, 260)}\n\n` +
-          `✨ खरीदते ही यह आजीवन आपके **My Library** में रीडर व ऑडियो के साथ खुल जाती है!`;
+        const bTitle = getBookTitle(bk);
+        const bPrice = getBookPrice(bk);
+        const title = `📖 ${bTitle}`;
+        const body = `📚 **${bTitle}:**\n\n` +
+          `• **अधिकृत ऑफर मूल्य:** **₹${bPrice}** *(MRP ₹${bk.mrp || 299})*\n` +
+          `• **श्रेणी / भाषा:** ${bk.category || 'कृषि व ज्ञान'} | ${bk.language || 'हिंदी'}\n` +
+          `• **मुख्य विवरण:** ${(bk.description || bk.tagline || bk.seo?.description || 'सम्पूर्ण वैज्ञानिक एवं व्यावहारिक ई-बुक गाइड (रीडर + ऑडियो सहित)।').slice(0, 260)}\n\n` +
+          `✨ खरीदते ही यह आजीवन आपके **My Library** में रीडर व ऑडियो के साथ खुल जाती है और 1 वर्ष का सखी AI Active लाभ भी अनलॉक होता है!`;
         return renderOut(title, body, [
-          { text: `📖 ${bk.id} अभी देखें / खरीदें`, url: `/ebooks/book-landing.html?id=${bk.id}`, isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' },
+          { text: `📖 ${bTitle.slice(0, 24)} अभी देखें / खरीदें`, url: `/ebooks/book-landing.html?id=${bk.id}`, isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' },
           { text: '🎁 महाबचत कॉम्बो बंडल देखें', query: 'कॉम्बो बंडल के बारे में बताओ' },
           { text: '📚 सभी 18 ई-बुक्स देखें', query: 'सभी ई-बुक्स की पूरी लिस्ट दिखाओ' }
         ], 'agri', 'book_detail_' + bk.id);
       }
       const bdl = bundles.find(b => String(b.id).toUpperCase() === targetId);
       if (bdl) {
-        const title = `🎁 ${bdl.id} — ${bdl.title || bdl.name}`;
-        const body = `🎁 **${bdl.title || bdl.name}:**\n\n` +
-          `• **बंडल कीमत:** **₹${bdl.price || bdl.bundlePrice || 149}** (MRP ₹${bdl.mrp || bdl.totalMrp || 999})\n` +
-          `• **शामिल किताबें:** ${Array.isArray(bdl.bookIds) ? bdl.bookIds.join(', ') : (bdl.books || 'कॉम्बो सेट')}\n` +
+        const bdlTitle = getBookTitle(bdl);
+        const bdlPrice = getBundlePrice(bdl);
+        const title = `🎁 ${bdlTitle}`;
+        const body = `🎁 **${bdlTitle}:**\n\n` +
+          `• **बंडल कीमत:** **₹${bdlPrice}** *(MRP ₹${bdl.mrp || bdl.totalMrp || 999})*\n` +
+          `• **शामिल किताबें:** ${resolveBundleBookNames(bdl)}\n` +
           `• **विशेषता:** ${(bdl.description || 'किसानों व बागवानी के लिए महाबचत वैज्ञानिक संग्रह।').slice(0, 260)}`;
         return renderOut(title, body, [
           { text: '🎁 बंडल ऑफर खोलें', url: '/bundle.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' }
@@ -269,7 +285,7 @@
     // B. Combo Bundle Queries
     const asksBundle = /(?:बंडल|bundle|कॉम्बो|combo|महा\s*कॉम्बो|फल[- ]खेती|5[- ]?in[- ]?1|4[- ]?in[- ]?1)/i.test(q);
     if (asksBundle && bundles.length > 0) {
-      const list = bundles.map((b, i) => `${i + 1}. **${b.title || b.name} (${b.id || ''}):** ₹${b.price || b.bundlePrice || 149} *(MRP ₹${b.mrp || b.totalMrp || 999})* — शामिल: ${Array.isArray(b.bookIds) ? b.bookIds.join(', ') : 'स्पेशल सेट'}`).join('\n');
+      const list = bundles.map((b, i) => `${i + 1}. **${getBookTitle(b)}:** ₹${getBundlePrice(b)} *(MRP ₹${b.mrp || b.totalMrp || 999})* — शामिल किताबें: ${resolveBundleBookNames(b)}`).join('\n');
       const title = `🎁 आरोग्यम इंडिया महाबचत ई-बुक कॉम्बो बंडल्स (${bundles.length} बंडल)`;
       const body = `राम-राम साथी! 🙏 वर्तमान में हमारे **${bundles.length} विशेष ई-बुक कॉम्बो बंडल्स** उपलब्ध हैं, जिनमें अलग-अलग खरीदने की तुलना में भारी बचत होती है:\n\n${list}\n\n📲 सभी बंडल पेमेंट के तुरंत बाद आपकी **My Library** में सक्रिय हो जाते हैं।`;
       return renderOut(title, body, [
@@ -278,46 +294,29 @@
       ], 'agri', 'bundles_catalog_live');
     }
 
-    // C. Dragon Fruit / Mango / Pomegranate / Grapes / Chiku / Banana / Papaya / AI Website eBook Price asks
-    const asksBookOrPrice = /(?:ई-बुक|ebook|book|किताब|पुस्तक|गाइड|सदस्यता|vip)/i.test(q);
-    if (asksBookOrPrice && books.length > 0) {
-      // Check specific book keyword match first
-      const kwMap = [
-        { rx: /ड्रैगन|dragon/i, id: 'BK025' },
-        { rx: /केले|banana/i, id: 'BK026' },
-        { rx: /पपीते|पपीता|papaya/i, id: 'BK028' },
-        { rx: /चीकू|सपोटा|chiku/i, id: 'BK029' },
-        { rx: /आम\s*की|mango/i, id: 'BK022' },
-        { rx: /अनार|pomegranate/i, id: 'BK023' },
-        { rx: /अंगूर|grape/i, id: 'BK024' },
-        { rx: /सरसों|mustard/i, id: 'BK020' },
-        { rx: /वेबसाइट|ai\s*वेबसाइट/i, id: 'BK006' },
-        { rx: /vip|प्रो|सदस्यता/i, id: 'SUB001' }
-      ];
-      for (const m of kwMap) {
-        if (m.rx.test(q)) {
-          const bk = books.find(b => b.id === m.id);
-          if (bk) {
-            return renderOut(
-              `📖 ${bk.id} — ${bk.title || bk.name}`,
-              `📚 **${bk.title || bk.name} (${bk.id}):**\n• **कीमत:** मात्र **₹${bk.price || 99}** *(MRP ₹${bk.mrp || 299})*\n• **विवरण:** ${(bk.description || 'सम्पूर्ण वैज्ञानिक एवं व्यावहारिक ई-बुक व ऑडियो गाइड।').slice(0, 260)}`,
-              [
-                { text: `📖 ${bk.id} अभी खरीदें / देखें`, url: `/ebooks/book-landing.html?id=${bk.id}`, isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' },
-                { text: '📚 सभी 18 ई-बुक्स देखें', query: 'सभी ई-बुक्स की पूरी लिस्ट दिखाओ' }
-              ],
-              'agri',
-              'book_match_' + bk.id
-            );
-          }
-        }
-      }
+    // C0. Health E-Book Reality Check ("स्वास्थ्य या शुगर की कोई अलग ई-बुक पीडीएफ है क्या?")
+    if (/(?:हेल्थ|स्वास्थ्य|health|बीमारी|शुगर)/i.test(q) && /(?:ई-बुक|ईबुक|ebook|book|किताब|पुस्तक|पीडीएफ|pdf|बुक)/i.test(q)) {
+      return renderOut(
+        '🩺 स्वास्थ्य मार्गदर्शन व ई-बुक स्पष्टीकरण',
+        `राम-राम साथी! 🙏 **आरोग्यम इंडिया** पर स्वास्थ्य व बीमारी (डायबिटीज, बीपी, हार्ट, जॉइंट केयर, लिवर आदि) का पूरा मार्गदर्शन किसी अलग सशुल्क PDF ई-बुक में नहीं, बल्कि हमारे **क्लिनिकल हेल्थ सेंटर (/categories/health.html)** पर 13+ प्रमाणित गाइड के रूप में **सीधे ऑनलाइन व निशुल्क** उपलब्ध है!\n\n• हमारी डिजिटल ई-बुक्स विशेष रूप से **उन्नत खेती, फसल रोग पहचान, सब्जियों/फलों की खेती व आय मार्ग** पर उपलब्ध हैं।`,
+        [
+          { text: '🏥 संपूर्ण 13 क्लिनिकल हेल्थ सेंटर खोलें', url: '/categories/health.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' },
+          { text: '📚 सभी कृषि ई-बुक्स देखें', query: 'आरोग्यम इंडिया की कौन सी बुक अभी उपलब्ध हैं?' }
+        ],
+        'health',
+        'health_ebook_reality_check_v3'
+      );
+    }
 
+    // C. ALL 18 eBooks Direct Match (Hindi/English/Title/Slug — Show Book Names Only, NO Book Codes!)
+    const asksBookOrPrice = /(?:ई-बुक|ईबुक|ebook|book|किताब|पुस्तक|बुक|गाइड|सदस्यता|vip)/i.test(q);
+    if (asksBookOrPrice && books.length > 0) {
       // Full catalog list (all 18!)
-      if (/(?:कौन|लिस्ट|list|सभी|कितनी|पूरी|उपलब्ध|available|दाम|कीमत|दिखाओ)/i.test(q)) {
-        const lines = books.map((b, i) => `${i + 1}. **${b.id}** — ${b.title || b.name} *(₹${b.price || 99})*`).join('\n');
+      if (/(?:कौन|लिस्ट|list|सभी|कितनी|पूरी|उपलब्ध|available|दिखाओ|सारी)/i.test(q) && !/(?:खरीफ|खेती\s*का\s*डॉक्टर|सब्जी|दवा\s*सलाहकार|दवा\s*डायरेक्टरी|गेहूं|गेहूँ|कमाएं|कमाएँ|पैसे|चना|सरसों|आम|अनार|अंगूर|ड्रैगन|चीकू|केले|पपीते|वेबसाइट|vip)/i.test(q)) {
+        const lines = books.map((b, i) => `${i + 1}. **${getBookTitle(b)}** *(₹${getBookPrice(b)} / MRP ₹${b.mrp || 299})*`).join('\n');
         return renderOut(
           `📚 आरोग्यम इंडिया लाइव ई-बुक लाइब्रेरी (कुल ${books.length} ई-बुक्स व ${bundles.length} बंडल)`,
-          `हमारे डिजिटल पुस्तकालय में वर्तमान में **कुल ${books.length} ई-बुक्स/सदस्यता** एवं **${bundles.length} कॉम्बो बंडल** उपलब्ध हैं:\n\n${lines}\n\n💡 किसी भी किताब को नाम या कोड (जैसे **BK025**) लिखकर विस्तार से पूछें।`,
+          `हमारे डिजिटल पुस्तकालय में वर्तमान में **कुल ${books.length} ई-बुक्स/सदस्यता** एवं **${bundles.length} कॉम्बो बंडल** उपलब्ध हैं:\n\n${lines}\n\n💡 किसी भी किताब का नाम लिखकर (जैसे *"ड्रैगन फ्रूट ई-बुक"*, *"खेती का डॉक्टर किताब"*) विस्तार से पूछें।`,
           [
             { text: '🛍️ ई-बुक स्टोर खोलें', url: '/ebooks/ebook.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' },
             { text: '🎁 3 कॉम्बो बंडल देखें', query: 'कॉम्बो बंडल के बारे में बताओ' }
@@ -325,6 +324,47 @@
           'agri',
           'all_18_books_catalog'
         );
+      }
+
+      // Check all 18 books explicitly
+      const kwMap = [
+        { rx: /खरीफ|kharif/i, id: 'BK001' },
+        { rx: /खेती\s*का\s*डॉक्टर|फसल\s*का\s*डॉक्टर|kheti\s*dr/i, id: 'BK002' },
+        { rx: /सब्जी.*(?:part\s*2|भाग\s*2|पार्ट\s*2|2)|part\s*2.*सब्जी/i, id: 'BK021' },
+        { rx: /सब्जी|vegetable|sabji/i, id: 'BK015' },
+        { rx: /दवा\s*सलाहकार|दवा\s*डायरेक्टरी|dawa/i, id: 'BK016' },
+        { rx: /गेहूँ|गेहूं|wheat|gehu/i, id: 'BK017' },
+        { rx: /पैसे\s*कैसे\s*कमा|income\s*guide|घर\s*बैठे/i, id: 'BK018' },
+        { rx: /चना|chana|gram/i, id: 'BK019' },
+        { rx: /सरसों|sarso|mustard/i, id: 'BK020' },
+        { rx: /आम\s*की|mango/i, id: 'BK022' },
+        { rx: /अनार|pomegranate/i, id: 'BK023' },
+        { rx: /अंगूर|grape/i, id: 'BK024' },
+        { rx: /ड्रैगन|dragon/i, id: 'BK025' },
+        { rx: /केले|केला|banana/i, id: 'BK026' },
+        { rx: /पपीते|पपीता|papaya/i, id: 'BK028' },
+        { rx: /चीकू|सपोटा|chiku|sapota/i, id: 'BK029' },
+        { rx: /वेबसाइट|ai\s*वेबसाइट|website/i, id: 'BK006' },
+        { rx: /vip|प्रो|सदस्यता|all[- ]access/i, id: 'SUB001' }
+      ];
+      for (const m of kwMap) {
+        if (m.rx.test(q)) {
+          const bk = books.find(b => b.id === m.id);
+          if (bk) {
+            const bTitle = getBookTitle(bk);
+            const bPrice = getBookPrice(bk);
+            return renderOut(
+              `📖 ${bTitle}`,
+              `📚 **${bTitle}:**\n• **कीमत:** मात्र **₹${bPrice}** *(MRP ₹${bk.mrp || 299})*\n• **श्रेणी:** ${bk.category || 'कृषि व ज्ञान'} | ${bk.language || 'हिंदी'}\n• **विवरण:** ${(bk.description || bk.tagline || bk.seo?.description || 'सम्पूर्ण वैज्ञानिक एवं व्यावहारिक ई-बुक व ऑडियो गाइड (My Library में आजीवन उपलब्ध)।').slice(0, 260)}`,
+              [
+                { text: `📖 ${bTitle.slice(0, 24)} अभी देखें`, url: `/ebooks/book-landing.html?id=${bk.id}`, isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' },
+                { text: '📚 सभी 18 ई-बुक्स देखें', query: 'सभी ई-बुक्स की पूरी लिस्ट दिखाओ' }
+              ],
+              'agri',
+              'book_match_' + bk.id
+            );
+          }
+        }
       }
     }
 
@@ -359,11 +399,25 @@
       ], 'business', 'cross_line_chaman_guide');
     }
 
-    if (/(?:बहीखाता|bahi\s*khata|khata\s*book)/i.test(q) && /(?:प्रपोजल|प्रस्ताव|proposal|बिल|bill|प्रोडक्ट|आंशिक|partial|डिलीवरी|edit|एडिट)/i.test(q)) {
+    if (/(?:बहीखाता|bahi\s*khata|khata\s*book)/i.test(q) && /(?:प्रपोजल|प्रस्ताव|proposal|बिल|bill|प्रोडक्ट|आंशिक|partial|डिलीवरी|edit|एडिट|कैसे\s*खोल|उधार|हिसाब|एंट्री)/i.test(q)) {
       return renderOut(ext.bahikhata_pro.title, ext.bahikhata_pro.body, [
         { text: '📒 बहीखाता प्रो खोलें', url: '/pages/myteam-bahikhata.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' },
         { text: '📞 Follow-up पेज खोलें', url: '/pages/myteam-followup.html', isExternal: true }
       ], 'business', 'bahikhata_pro_2026_guide');
+    }
+
+    if (/(?:कंपाउंडिंग|compounding|कैलकुलेटर)/i.test(q) && /(?:पावर|power|कंपाउंडिंग|compounding|इनकम|income|आरोग्यम)/i.test(q)) {
+      return renderOut(
+        '📈 आरोग्यम पावर ऑफ कंपाउंडिंग (Power of Compounding) कैलकुलेटर',
+        `राम-राम साथी! 🙏 **Power of Compounding कैलकुलेटर** बताता है कि लगातार नियमित टीम-कार्य, उपभोक्ता रिटेल और डुप्लिकेशन से आपकी साप्ताहिक व मासिक आय कैसे कई गुना बढ़ती है:\n\n` +
+        `• **साइकिल डुप्लिकेशन:** हर साइकिल में कम से कम 2 सक्रिय टीम-साथियों के साथ **AC Radar** पर Working व Power का संतुलन बनाएं।\n` +
+        `• **कैलकुलेटर खोलें:** My Team पेज के भीतर **Income Calculator / Compounding** से अपना खुद का लक्ष्य (₹10,000 से ₹8,19,250 प्रति साइकिल) लाइव गणित से देख सकते हैं।`,
+        [
+          { text: '📡 My Team / Income Calculator खोलें', url: '/pages/myteam.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' }
+        ],
+        'business',
+        'power_of_compounding_guide'
+      );
     }
 
     if (/(?:to-?do|टू-?डू|मिशन\s*स्कोर|live\s*score|एक\s*लाइन.*बटन|24\s*घंटे.*फॉलो|follow-?up)/i.test(q) && /(?:todo|to-do|स्कोर|score|819250|8,19,250|मिशन|बटन|पेज|फॉलो)/i.test(q)) {
@@ -450,14 +504,20 @@
     return 'फसल';
   }
 
+  const DEFAULT_BIOFIT_RULES = {
+    growth_yellowing: { title: '🌱 फसल में कमजोर ग्रोथ व पीलापन — सटीक जैविक उपचार (Stimrich + Bio-99 + SHET)' },
+    antiviral_kukda: { title: '🍃 कुकड़ा वायरस' },
+    pest_larvicide: { title: '🐛 इल्ली / कीट' },
+    fungus_wrapup: { title: '🛡️ फफूंद (Wrap-Up + Bio-99 ONLY)' }
+  };
+
   function handleSmartBiofitAndEstimate(q) {
-    const rules = cache.ext?.biofit_core_rules;
-    if (!rules) return false;
+    const rules = (cache.ext && cache.ext.biofit_core_rules) || DEFAULT_BIOFIT_RULES;
 
     const asksEstimate = /(?:एस्टीमेट|estimate|खर्च|खर्चा|बजट|लागत|kitna.*lagega|कितनी\s*दवा|पर\s*एकड़|प्रति\s*हेक्टेयर|टंकी|पंप\s*लगेंगे)/i.test(q) &&
       /(?:एकड़|हेक्टेयर|बीघा|फसल|खेत|बायोफिट|स्टिमरिच|शेत|रैप|लार्विसाइड|एंटीवायरल|मिक्स\s*रूट|npk|प्रो\s*स्टिमरिच|गेहूं|चना|सरसों|धान|मिर्च|टमाटर|आलू|प्याज|लहसुन|ग्रोथ|पीलापन|इल्ली|फफूंद|वायरस)/i.test(q);
 
-    const asksSpecificBiofit = /(?:कुकड़ा|leaf\s*curl|एंटीवायरल|antiviral|मिक्स\s*रूट|mix\s*root|प्रो\s*स्टिमरिच|pro\s*stimrich|biofit\s*npk|बायोफिट\s*npk|npk.*हेक्टेयर|n.*p.*k.*उपलब्धता|रैप-?अप.*(?:किस|साथ|बायो\s*99|फफूंद)|(?:ग्रोथ|पीलापन|पैदावार|बढ़वार).*(?:स्टिमरिच|बायो\s*99|शेत|फोटो|फसल|पौध|क्या\s*डाल|kya\s*dal|दवा|dawa|कम\s*(?:है|h\b)|उपाय|इलाज|बढ़ाने|पीलापन)|(?:फूल|फल).*(?:बढ़ाने|नहीं\s*आ)|शेत.*(?:ग्रोथ|पैदावार|पीलापन)|सही\s*मिश्रण)/i.test(q);
+    const asksSpecificBiofit = /(?:कुकड़ा|leaf\s*curl|एंटीवायरल|antiviral|मिक्स\s*रूट|mix\s*root|प्रो\s*स्टिमरिच|pro\s*stimrich|biofit\s*npk|बायोफिट\s*npk|npk.*हेक्टेयर|n.*p.*k.*उपलब्धता|रैप[\s-]*अप.*(?:किस|साथ|मिला|टंकी|बायो|फफूंद)|wrap[\s-]*up.*(?:किस|साथ|मिला|mix|बायो|फफूंद)|(?:stimrich|स्टिमरिच).*(?:shet|शेत).*(?:bio|बायो)|(?:शेत|shet).*(?:bio|बायो).*(?:स्टिमरिच|stimrich)|(?:ग्रोथ|पीलापन|पैदावार|बढ़वार).*(?:स्टिमरिच|बायो\s*99|शेत|फोटो|फसल|पौध|क्या\s*डाल|kya\s*dal|दवा|dawa|कम\s*(?:है|h\b)|उपाय|इलाज|बढ़ाने|पीलापन|ज़मीन|जमीन|स्प्रे)|(?:फूल|फल).*(?:बढ़ाने|नहीं\s*आ)|शेत.*(?:ग्रोथ|पैदावार|पीलापन|स्टिमरिच|बायो\s*99|ज़मीन|जमीन|प्रयोग|कैसे)|स्टिमरिच.*(?:शेत|बायो\s*99)|सही\s*मिश्रण)/i.test(q);
 
     if (!asksEstimate && !asksSpecificBiofit) return false;
 
@@ -466,7 +526,7 @@
     const pumpsPerAcre = 8; // standard 15L pumps per acre for thorough coverage
     const totalPumps = Math.max(1, Math.round(area.acres * pumpsPerAcre));
 
-    const wantGrowth = /(?:ग्रोथ|बढ़वार|पीलापन|पीली|कल्ले|फुटाव|स्टिमरिच|पैदावार|yield)/i.test(q);
+    const wantGrowth = /(?:ग्रोथ|बढ़वार|पीलापन|पीली|कल्ले|फुटाव|स्टिमरिच|पैदावार|yield|ज़मीन|जमीन|शेत|shet|बायो-?99|bio-?99|bio99)/i.test(q);
     const wantYieldShet = /(?:पैदावार|जड़|शेत|shet|yield|मिट्टी)/i.test(q);
     const wantVirus = /(?:कुकड़ा|वायरस|मरोड़|leaf\s*curl|एंटीवायरल)/i.test(q);
     const wantPest = /(?:इल्ली|सुंडी|लट|कीट|pest|लार्विसाइड)/i.test(q);
@@ -586,7 +646,7 @@
 
     // A. Medical Reports (CBC, Sugar/HbA1c, LFT, KFT, Lipid, Thyroid, Vitamin D + live clinical ranges)
     const reports = ext.medical_reports_guide || [];
-    const looksLikeReportAsk = /(?:रिपोर्ट|report|cbc|hba1c|lft|kft|sgot|sgpt|bilirubin|creatinine|lipid|cholesterol|thyroid|tsh|प्लेटलेट|हीमोग्लोबिन|फास्टिंग\s*शुगर|\bhb\b\s*\d|\bsugar\b\s*\d|\btsh\b\s*\d|\bsgpt\b\s*\d)/i.test(q);
+    const looksLikeReportAsk = /(?:रिपोर्ट|report|cbc|hba1c|lft|kft|sgot|sgpt|bilirubin|creatinine|lipid|लिपिड|cholesterol|कोलेस्ट्रॉल|ट्राइग्लिसराइड|triglyceride|thyroid|थायरॉयड|tsh|प्लेटलेट|हीमोग्लोबिन|फास्टिंग\s*शुगर|\bhb\b\s*\d|\bsugar\b\s*\d|\btsh\b\s*\d|\bsgpt\b\s*\d)/i.test(q);
     if (looksLikeReportAsk) {
       const matchedReps = reports.filter(rep =>
         rep.keys.some(k => q.includes(k)) ||
@@ -625,14 +685,14 @@
       );
     }
 
-    // B. Swapanadosh / Men's Wellness (Vitthal Dutonde 6-retry bug FIX!)
-    if (/(?:स्वप्नदोष|स्वपनदोष|सपना\s*दोष|swapna|sawpana|मर्दाना\s*कमजोरी|मेन्स\s*वेलनेस|men.?s\s*wellness)/i.test(q)) {
+    // B. Swapanadosh / Men's Wellness (Never hijack Women's Wellness!)
+    if (!/(?:विमेन|women|महिला)/i.test(q) && /(?:स्वप्नदोष|स्वपनदोष|सपना\s*दोष|swapna|sawpana|मर्दाना\s*कमजोरी|(?:^|[\s,(])मेन्स\s*वेलनेस|\bmen'?s\s*wellness)/i.test(q)) {
       return renderOut(
         '🌿 पुरुष स्वास्थ्य व स्वप्नदोष — नेचुरामोर मेन्स वेलनेस एवं जीवनशैली सुधार',
         `नमस्ते साथी! 🙏 स्वप्नदोष (Nightfall) या शारीरिक थकान एक सामान्य व पूरी तरह ठीक होने वाली समस्या है। इसमें भ्रम या डर के बजाय सही पोषण अपनाएँ:\n\n` +
         `1. 💊 **नेचुरामोर मेन्स वेलनेस (Men's Wellness 30 कैप्सूल - MRP ₹620):** अश्वगंधा, शिलाजीत, सफ़ेद मूसली व कौंच बीज युक्त 100% आयुर्वेदिक कैप्सूल — रात को भोजन के बाद **1 कैप्सूल गुनगुने दूध या पानी** के साथ लें।\n` +
         `2. 🥛 **नेचुरामोर एक्टिव (400g - MRP ₹1,450):** नसों की कमजोरी व थकान मिटाने के लिए सुबह 1 चम्मच गुनगुने दूध में।\n` +
-        `3. 🧘 **दैनिक जीवनशैली नियम:** रात को सोने से 1 घंटे पहले मोबाइल बंद करें, तला-भुना व अधिक मिर्च-मसाला कम करें, और सुबह हल्का व्यायाम/कपालभाति करें।\n\n✨ *आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध।*`,
+        `3. 🧘 **दैनिक जीवनशैली नियम:** रात को सोने से 1 घंटे पहले मोबाइल बंद करें, तला-भुना व अधिक मिर्च-मसाला कम करें, और सुबह हल्का व्यायाम/कपालभाति करें।\n\n🩺 **पोषण नियम (Doctor First):** नेचुरामोर मेन्स वेलनेस केवल **हर्बल पोषण सप्लीमेंट** है (दवा नहीं); गंभीर समस्या पर योग्य डॉक्टर से सलाह अवश्य लें।`,
         [
           { text: '🛒 पुरुष स्वास्थ्य उत्पाद देखें', url: '/categories/health.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' },
           { text: '💬 गोपनीय परामर्श लें', url: 'https://wa.me/917974422572?text=' + encodeURIComponent('नमस्ते! मुझे नेचुरामोर मेन्स वेलनेस के बारे में जानकारी चाहिए।'), isExternal: true }
@@ -727,13 +787,13 @@
       );
     }
 
-    if (/(?:जोड़|घुटने|joint\s*care|मस्कुलर\s*पेन|pain\s*(?:cream|gel))/i.test(q) && /(?:दवा|प्रोडक्ट|क्या\s*लें|इलाज|कीमत|कैसे)/i.test(q)) {
+    if (/(?:जोड़|घुटने|जॉइंट\s*केयर|joint\s*care|मस्कुलर\s*पेन|pain\s*(?:cream|gel))/i.test(q) && /(?:दवा|प्रोडक्ट|क्या\s*लें|इलाज|कीमत|कैसे|फायदे|एमआरपी|mrp|पेन\s*रिलीफ)/i.test(q)) {
       return renderOut(
         '🦴 जोड़ों व घुटनों के दर्द — नेचुरामोर जॉइंट केयर + मस्कुलर पेन जेल/क्रीम',
         `नमस्ते साथी! 🙏 जोड़ों, कमर व घुटनों के दर्द के लिए सबसे सटीक संयोजन:\n\n` +
         `1. 💊 **अंदरूनी मरम्मत — Joint Care New (30 कैप्सूल - MRP ₹450):** 1 कैप्सूल सुबह व 1 शाम भोजन के 30 मिनट बाद गुनगुने पानी से (कार्टिलेज व ग्रीस पोषण हेतु)।\n` +
         `2. 🧴 **तुरंत बाहरी राहत — Muscular Pain Relief & Instant Injury Care Gel (MRP ₹175) / Herbs & More Pain Cream:** प्रभावित हिस्से पर हल्के हाथ से दिन में 2-3 बार लगाएं (ज्यादा रगड़ें नहीं)।\n` +
-        `3. 🥛 **हड्डियों की मजबूती:** रात को गुनगुने दूध में **नेचुरामोर ओरिजिनल/विमेन** 1 चम्मच लें।`,
+        `3. 🥛 **हड्डियों की मजबूती:** रात को गुनगुने दूध में **नेचुरामोर ओरिजिनल/विमेन** 1 चम्मच लें।\n\n🩺 **सलाह (Doctor First):** जॉइंट केयर केवल **पोषण सप्लीमेंट** है (इलाज की दवा नहीं); तेज सूजन या पुराने गठिया में डॉक्टर की सलाह जारी रखें।`,
         [
           { text: '🦴 जॉइंट केयर पेज', url: '/health/joint-care.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' }
         ],
@@ -754,11 +814,33 @@
       );
     }
 
-    // F. Full 62 Products Dynamic Search ("62 उत्पाद / नेटसर्फ के सभी प्रोडक्ट / श्रेणी लिस्ट")
+    // F. Full 62 Products Dynamic Search ("62 उत्पाद / नेटसर्फ के सभी प्रोडक्ट / श्रेणी लिस्ट / इस बीमारी पर नेटसर्फ का कौनसा प्रोडक्ट")
     const products = cache.products || [];
+    const asksDiseaseNetsurfProduct = /(?:नेट्सर्फ|नेटसर्फ|netsurf)/i.test(q) && /(?:प्रोडक्ट|product)/i.test(q) && /(?:बीमारी|पौध|फसल|कौन\s*सा|कौनसे|काम\s*करें|दिया\s*जाय|डाल)/i.test(q);
     const asksCategoryList = /(?:कृषि|बायोफिट|स्वास्थ्य|नेचुरामोर|स्किन|हर्ब्स|पशु|एक्वा|होम\s*केयर).*(?:सभी\s*प्रोडक्ट|उत्पादों\s*की\s*लिस्ट|प्रोडक्ट\s*लिस्ट|प्रोडक्ट\s*बताओ)/i.test(q);
-    const asksCatalog62 = asksCategoryList || /(?:62\s*(?:उत्पाद|प्रोडक्ट|product)|सभी\s*(?:उत्पाद|प्रोडक्ट|product)|संपूर्ण\s*प्रोडक्ट|प्रोडक्ट\s*(?:लिस्ट|सूची)|नेट्सर्फ\s*का\s*कौन\s*सा\s*प्रोडक्ट)/i.test(q);
+    const asksCatalog62 = asksDiseaseNetsurfProduct || asksCategoryList || /(?:62\s*(?:उत्पाद|प्रोडक्ट|product)|सभी\s*(?:उत्पाद|प्रोडक्ट|product)|संपूर्ण\s*प्रोडक्ट|प्रोडक्ट\s*(?:लिस्ट|सूची)|नेट्सर्फ\s*(?:का|के)\s*(?:कौन\s*सा|कौनसे)\s*प्रोडक्ट)/i.test(q);
     if (asksCatalog62 && products.length > 0) {
+      if (asksDiseaseNetsurfProduct && !asksCategoryList) {
+        return renderOut(
+          `🌿 बीमारी व फसल समस्या अनुसार नेट्सर्फ बायोफिट व नेचुरामोर उत्पाद गाइड (${products.length} उत्पाद)`,
+          `राम-राम साथी! 🙏 समस्या के अनुसार सही नेट्सर्फ उत्पाद चुनें:\n\n` +
+          `1️⃣ **फसल व पौधे के लिए (Biofit Agri):**\n` +
+          `• **ग्रोथ, फुटाव व हरियाली के लिए:** **स्टिमरिच (30ml) + बायो-99 (5ml)** प्रति 15L पंप स्प्रे।\n` +
+          `• **ज़मीन व जड़ों के स्वास्थ्य (Soil Health) के लिए:** **बायोफिट शेत (SHET 1L/एकड़)** सिंचाई/ड्रिप से।\n` +
+          `• **इल्ली/कीट:** **लार्विसाइड (30ml) + बायो-99 (5ml)** | **कुकड़ा वायरस:** **एंटीवायरल (30ml) + बायो-99 (5ml)**।\n` +
+          `• **फफूंद/रतुआ/झुलसा:** **रैप-अप (30ml) + केवल बायो-99 (5ml)** *(रैप-अप को किसी अन्य प्रोडक्ट के साथ न मिलाएं)*।\n\n` +
+          `2️⃣ **मानव स्वास्थ्य के लिए (Naturamore):**\n` +
+          `• शुगर में **Lifestyle Plus**, जोड़ों के दर्द में **Joint Care + Muscular Pain Relief Gel**, बवासीर/कब्ज में **Easy Detox + Pre-Meal**, हृदय में **Nutri Heart**, और पुरुष कमजोरी में **Men's Wellness**।\n\n` +
+          `💡 अपनी फसल की समस्या या रोग का नाम लिखें ताकि आपको तुरंत सटीक डोज़ व एस्टीमेट मिल सके।`,
+          [
+            { text: '🌱 स्टिमरिच + शेत + बायो-99 डोज़', query: 'पौधे की ग्रोथ के लिए स्टिमरिच और जमीन के स्वास्थ्य के लिए शेत व बायो 99 कैसे डालें' },
+            { text: '🌾 कृषि के सभी बायोफिट उत्पाद', query: 'कृषि के सभी बायोफिट प्रोडक्ट बताओ' },
+            { text: '🩺 स्वास्थ्य के सभी नेचुरामोर उत्पाद', query: 'स्वास्थ्य के सभी नेचुरामोर प्रोडक्ट बताओ' }
+          ],
+          'agri',
+          'netsurf_disease_product_guide'
+        );
+      }
       let filterCat = '';
       if (/कृषि|बायोफिट/i.test(q) && !/62|सभी\s*उत्पाद/i.test(q)) filterCat = 'agri';
       else if (/स्वास्थ्य|नेचुरामोर/i.test(q) && !/62|सभी\s*उत्पाद/i.test(q)) filterCat = 'health';
@@ -811,33 +893,112 @@
       );
     }
 
-    // Specific product name match inside 62 products JSON
-    if (products.length > 0 && /(?:कीमत|rate|price|mrp|डोज|dose|कैसे\s*इस्तेमाल|कैसे\s*लें|कैसे\s*खाएं|जानकारी|फायदे)/i.test(q)) {
-      const cleanedTerms = q.replace(/(?:कीमत|रेट|price|mrp|डोज|dose|कैसे|इस्तेमाल|उपयोग|लें|खाएं|बताओ|बताएं|जानकारी|फायदे|क्या|है|का|की|के|में)/gi, ' ').trim().split(/\s+/).filter(w => w.length >= 3);
-      if (cleanedTerms.length > 0) {
-        let bestP = null;
-        let bestScore = 0;
-        for (const p of products) {
-          const hay = `${p.name || ''} ${p.tagline || ''} ${p.description || ''}`.toLowerCase();
-          let sc = 0;
-          for (const t of cleanedTerms) if (hay.includes(t)) sc++;
-          if (sc > bestScore) { bestScore = sc; bestP = p; }
+    // Specific product name match inside all 62 products JSON (Hindi + English + Hinglish Aliases)
+    const PRODUCT_ALIASES = [
+      [/नीम\s*टर्मरिक|neem\s*turmeric/i, 'neem turmeric'],
+      [/एलो\s*टर्मरिक|aloe\s*turmeric/i, 'aloe turmeric'],
+      [/बायोफिट\s*(?:वैम|vam)|माइकोराइजा/i, 'biofit vam'],
+      [/बायोफिट\s*(?:जिंक|zn)|biofit\s*zn/i, 'biofit zn'],
+      [/बायोफिट\s*(?:के|k\b)|biofit\s*k\b/i, 'biofit k'],
+      [/बायोफिट\s*(?:पी|p\b)|biofit\s*p\b/i, 'biofit p'],
+      [/बायोफिट\s*(?:एन|n\b)|biofit\s*n\b/i, 'biofit n'],
+      [/लार्विसाइड|larvicide/i, 'bio larvicide'],
+      [/एंटीवायरल|antiviral/i, 'antiviral'],
+      [/मिक्स\s*रूट|mix\s*root/i, 'mix roots'],
+      [/एक्वा\s*क्लियर|aqua\s*clear/i, 'aqua clear'],
+      [/एक्वा\s*फीड|aqua\s*feed/i, 'aqua feed'],
+      [/एक्वा\s*कल्चर|aqua\s*culture/i, 'aqua culture'],
+      [/पेट\s*वेट\s*ब्रीड|pet[\s-]*vet\s*breed/i, 'pet-vet breed'],
+      [/पेट\s*वेट|cfc\s*plus|सीएफसी\s*प्लस/i, 'pet-vet advanced'],
+      [/स्पॉट\s*इरेज़र|स्पॉट\s*इरेजर|spot\s*eraser/i, 'spot eraser'],
+      [/क्लियरकफ|क्लीयरकफ|klearkof|खांसी\s*सिरप/i, 'klearkof'],
+      [/क्लियर\s*सीडीटी|klear\s*cdt|एसिडिटी\s*सिरप/i, 'klear cdt'],
+      [/ब्लड\s*डिटॉक्स|blood\s*detox/i, 'blood detox'],
+      [/ओमेगा|omega/i, 'omega triple'],
+      [/मल्टी\s*विटामिन.*(?:महिला|विमेन|women)|multi\s*vitamin.*women/i, 'multi vitamin for women'],
+      [/मल्टी\s*विटामिन|multi\s*vitamin/i, 'multi vitamin for men'],
+      [/विमेन्?स\s*वेलनेस|वूमेन्?स\s*वेलनेस|महिला\s*वेलनेस|women.?s\s*wellness/i, "women's wellness"],
+      [/(?:^|[\s,(])(?:मेन्स\s*वेलनेस|men'?s\s*wellness)/i, 'मेन्स वेलनेस'],
+      [/न्यूट्रिलिवर|nutriliver/i, 'nutriliver'],
+      [/प्री[\s-]*मील|pre[\s-]*meal/i, 'pre meal'],
+      [/स्टिमरिच|स्टीमरिच|stimrich/i, 'stimrich'],
+      [/प्रो\s*स्टिमरिच|pro\s*stimrich/i, 'pro stimrich'],
+      [/बायो[\s-]*99|bio[\s-]*99/i, 'bio-99'],
+      [/शेत|सेट|shet/i, 'biofit shet'],
+      [/रैप[\s-]*अप|wrap[\s-]*up/i, 'wrapup'],
+      [/बायोफिट\s*एनपीके|biofit\s*npk/i, 'biofit npk'],
+      [/एक्टिव\s*चॉकलेट|naturamore\s*active/i, 'naturamore active'],
+      [/ओरिजिनल\s*वैनिला|naturamore\s*original/i, 'naturamore original'],
+      [/जॉइंट\s*केयर|joint\s*care/i, 'joint care'],
+      [/लाइफ\s*स्टाइल\s*प्लस|lifestyle\s*plus/i, 'lifestyle plus'],
+      [/हार्ट\s*केयर|nutri\s*heart|न्यूट्री\s*हार्ट/i, 'nutri heart'],
+      [/ईज़ी\s*डिटॉक्स|easy\s*detox/i, 'easy detox'],
+      [/नेचुरामोर\s*फॉर\s*विमेन|naturamore\s*women/i, 'naturamore women'],
+      [/नेचुरामोर\s*(?:फॉर\s*)?किड्स|naturamore\s*kids/i, 'naturamore kids'],
+      [/फेस\s*वॉश|face\s*wash/i, 'anti pollution face wash'],
+      [/एंटी\s*एक्ने\s*जेल|anti\s*acne/i, 'anti acne gel'],
+      [/अंडर\s*आई\s*जेल|under\s*eye/i, 'under eye'],
+      [/हेयर\s*ऑयल|हेयर\s*न्यूट्रिमेंट|hair\s*nutriment/i, 'hair nutriment'],
+      [/एंटी\s*डैंड्रफ\s*शैम्पू|डैंड्रफ\s*शैम्पू|anti\s*dandruff/i, 'anti dandruff shampoo'],
+      [/एंटी\s*हेयर\s*फॉल\s*शैम्पू|हेयर\s*फॉल\s*शैम्पू|anti\s*hair\s*fall/i, 'anti hair fall shampoo'],
+      [/डेंटल\s*पेस्ट|टूथपेस्ट|dental\s*paste/i, 'herbal dental paste'],
+      [/साबुन|सोप|moisturizing\s*soap/i, 'moisturizing soap'],
+      [/फैब्रिक\s*वॉश|fabric\s*wash/i, 'fabric wash'],
+      [/डिश\s*वॉश|बर्तन\s*धोने|dish\s*wash/i, 'dish washing'],
+      [/होम\s*क्लीनर|फर्श\s*क्लीनर|home\s*cleaner/i, 'home cleaner'],
+      [/बायोफिट\s*कल्चर|कंपोस्ट|डीकंपोजर|biofit\s*culture/i, 'biofit culture'],
+      [/फेशियल\s*किट|facial\s*kit/i, 'facial kit'],
+      [/पेन\s*रिलीफ\s*जेल|मस्कुलर\s*पेन|pain\s*gel/i, 'muscular pain relief']
+    ];
+
+    if (products.length > 0) {
+      let aliasedQ = q;
+      let aliasMatched = false;
+      for (const [rx, enName] of PRODUCT_ALIASES) {
+        if (rx.test(q)) {
+          aliasedQ += ' ' + enName;
+          aliasMatched = true;
         }
-        if (bestP && bestScore >= 1 && (cleanedTerms.some(t => (bestP.name || '').toLowerCase().includes(t)) || bestScore >= 2)) {
-          const isWrap = /wrap|रैप/i.test(bestP.name || '');
-          const extraNote = isWrap ? `\n\n⚠️ **सख्त नियम:** **Wrap-Up को केवल Bio-99 के साथ ही डालें**, किसी अन्य उत्पाद के साथ न मिलाएं!` : '';
-          return renderOut(
-            `📦 ${bestP.name} — आधिकारिक विवरण (MRP ₹${bestP.mrp})`,
-            `✅ **${bestP.name} (${bestP.category || 'Aarogyam / Netsurf'}):**\n\n` +
-            `• **एमआरपी (MRP):** **₹${bestP.mrp}** *(आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध)*\n` +
-            `• **सही डोज़ / प्रयोग विधि:** ${bestP.dose || bestP.dosage || 'पैकिंग निर्देश अनुसार प्रयोग करें।'}\n` +
-            `${bestP.benefits ? `• **प्रमुख लाभ:** ${String(bestP.benefits).slice(0, 220)}` : ''}${extraNote}`,
-            [
-              { text: '🛍️ स्टोर में उत्पाद देखें', url: '/store.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' }
-            ],
-            bestP.category === 'agri' ? 'agri' : (bestP.category === 'cattle' ? 'pashu' : 'health'),
-            'product_62_lookup_' + (bestP.id || 'item')
-          );
+      }
+      const asksProductInfo = aliasMatched || /(?:कीमत|rate|price|mrp|डोज|dose|कैसे\s*इस्तेमाल|कैसे\s*लें|कैसे\s*खाएं|जानकारी|फायदे|क्या\s*है|के\s*बारे\s*में)/i.test(q);
+      if (asksProductInfo) {
+        const cleanedTerms = aliasedQ.replace(/(?:कीमत|रेट|price|mrp|डोज|dose|कैसे|इस्तेमाल|उपयोग|लें|खाएं|बताओ|बताएं|जानकारी|फायदे|क्या|है|का|की|के|में|बारे|और|नेट्सर्फ|प्रोडक्ट|product)/gi, ' ').trim().split(/\s+/).filter(w => w.length >= 2);
+        if (cleanedTerms.length > 0) {
+          let bestP = null;
+          let bestScore = 0;
+          for (const p of products) {
+            const hay = `${p.name || ''} ${p.tagline || ''} ${p.description || ''}`.toLowerCase();
+            let sc = 0;
+            for (const t of cleanedTerms) if (hay.includes(t)) sc++;
+            // Prefer exact phrase match boost
+            if (aliasMatched) {
+              for (const [rx, enName] of PRODUCT_ALIASES) {
+                if (rx.test(q) && hay.includes(enName)) sc += 5;
+              }
+            }
+            if (sc > bestScore) { bestScore = sc; bestP = p; }
+          }
+          if (bestP && bestScore >= 2) {
+            const isWrap = /wrap|रैप/i.test(bestP.name || '');
+            const isHealthCat = /health|wellness|naturamore|ayurved|स्वास्थ्य/i.test(`${bestP.category || ''} ${bestP.name || ''}`);
+            const extraNote = isWrap
+              ? `\n\n⚠️ **सख्त नियम:** **Wrap-Up को केवल Bio-99 के साथ ही डालें**, किसी अन्य उत्पाद के साथ न मिलाएं!`
+              : (isHealthCat
+                ? `\n\n🩺 **स्वास्थ्य सुरक्षा नियम:** यह **केवल पोषण सप्लीमेंट (Nutritional Supplement)** है, किसी बीमारी की दवा नहीं। अपने डॉक्टर द्वारा दी गई दवा बंद न करें व उनसे परामर्श अवश्य लें।`
+                : '');
+            return renderOut(
+              `📦 ${bestP.name} — आधिकारिक विवरण (MRP ₹${bestP.mrp})`,
+              `✅ **${bestP.name} (${bestP.category || 'Aarogyam / Netsurf'}):**\n\n` +
+              `• **एमआरपी (MRP):** **₹${bestP.mrp}** *(आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध)*\n` +
+              `• **सही डोज़ / प्रयोग विधि:** ${bestP.dose || bestP.dosage || 'पैकिंग निर्देश अनुसार प्रयोग करें।'}\n` +
+              `${bestP.benefits ? `• **प्रमुख लाभ:** ${String(bestP.benefits).slice(0, 220)}` : ''}${extraNote}`,
+              [
+                { text: '🛍️ स्टोर में उत्पाद देखें', url: '/store.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' }
+              ],
+              bestP.category === 'agri' || bestP.category === 'agriculture' ? 'agri' : (bestP.category === 'cattle' ? 'pashu' : 'health'),
+              'product_62_lookup_' + (bestP.id || 'item')
+            );
+          }
         }
       }
     }
@@ -895,6 +1056,144 @@
   }
 
   // -------------------------------------------------------------------------
+  // 8. SAFETY TWISTS, CROSS-DOMAIN CLARIFICATIONS & PASHUPALAN DAIRY ENGINE
+  // -------------------------------------------------------------------------
+  function handleSafetyTwistsAndCrossDomain(q) {
+    // 1. Human drinking Stimrich/Biofit twist
+    if (/(?:स्टिमरिच|stimrich|बायोफिट|biofit|शेत|shet|रैप)/i.test(q) && /(?:इंसान|आदमी|ताकत|पी\s*सकत|पीन[ाे]|खा\s*सकत)/i.test(q)) {
+      return renderOut(
+        '🚫 सख्त चेतावनी: स्टिमरिच / बायोफिट इंसान के पीने के लिए बिल्कुल नहीं है!',
+        `• **केवल कृषि उत्पाद:** **स्टिमरिच, बायोफिट शेत, बायो-99 और रैप-अप 100% फसलों, पौधों व मिट्टी के लिए** बने हैं — **इंसान को इन्हें कभी नहीं पीना या खाना चाहिए**।\n• **इंसान की ताकत व पोषण के लिए:** नेट्सर्फ का समर्पित मानव पोषण ब्रांड **नेचुरामोर (Naturamore Original / Active / Men's Wellness / Women)** है (और अपने डॉक्टर की सलाह भी लें)।`,
+        [{ text: '🩺 नेचुरामोर पोषण श्रृंखला देखें', query: 'नेचुरामोर की सभी जानकारी दो' }],
+        'safety',
+        'biofit_not_for_humans_twist'
+      );
+    }
+
+    // 2. Herbicide pump reuse + Stimrich same day twist
+    if (/(?:खरपतवारनाशक|weedicide|चारा\s*मार|राउंडअप)/i.test(q) && /(?:उसी\s*पंप|पंप|स्टिमरिच|स्प्रे|डाल\s*दूं|आज\s*ही)/i.test(q)) {
+      return renderOut(
+        '🚫 सख्त चेतावनी: खरपतवारनाशक वाले पंप से तुरंत स्टिमरिच न डालें!',
+        `1. **पंप की पक्की धुलाई:** खरपतवारनाशक (चारा मार दवा) वाली टंकी को पहले **सर्फ/डिटर्जेंट व साफ पानी से 2–3 बार अच्छी तरह धोएं** — पंप में बची 2 बूंद भी पूरी फसल पीली कर सकती है।\n2. **सही अंतराल:** खरपतवारनाशक के **कम से कम 4 से 6 दिन बाद** ही स्टिमरिच (30ml) + बायो-99 (5ml) का स्प्रे करें।`,
+        [{ text: '🌾 फसल ग्रोथ व पैदावार स्प्रे', query: '1 एकड़ फसल में ग्रोथ का स्मार्ट एस्टीमेट बताओ' }],
+        'safety',
+        'herbicide_pump_wash_twist'
+      );
+    }
+
+    // 3. Cross-domain: Mother BP + Buffalo Milk Priority
+    if (/(?:पहले\s*भैंस|भैंस.*दूध|दूध.*भैंस)/.test(q) && /(?:bp|बीपी|माँ)/i.test(q)) {
+      return renderOut(
+        '🐄 भैंस का दूध वृद्धि (प्राथमिकता) + माँ के BP सावधानी',
+        `1. **भैंस का दूध व फैट बढ़ाने के लिए (पहले यह करें):** दाने-बांटे में **Pet-Vet Advanced / CFC Plus** नियमित दें, 250g गुड़ + 50g उबला मेथी दाना 3 शाम दें व पर्याप्त साफ पानी पिलाएं।\n2. **माँ के बढ़े हुए BP के लिए (तुरंत ध्यान):** नमक व तनाव कम रखें, **डॉक्टर की BP की गोली बिल्कुल बंद न करें**, और सहायक पोषण हेतु डॉक्टर से पूछकर नेचुरामोर न्यूट्री हार्ट विचार करें।`,
+        [{ text: '🐄 Pet-Vet Advanced विवरण', query: 'पेट वेट एडवांस और सीएफसी प्लस कैसे खिलाएं' }],
+        'pashu',
+        'cross_buffalo_bp_priority'
+      );
+    }
+
+    // 4. Cross-domain: Face Nutmeg + Diabetes
+    if (/चेहरे/i.test(q) && /जायफल/i.test(q) && /मधुमेह|शुगर/i.test(q)) {
+      return renderOut(
+        '✨ चेहरे पर जायफल उबटन (मधुमेह में भी 100% सुरक्षित)',
+        `• **शुगर पर असर नहीं:** चेहरे पर केवल बाहरी लेप लगाने से ब्लड शुगर नहीं बढ़ता, यह पूरी तरह **सुरक्षित** है।\n• **सही तरीका:** जायफल को कच्चे दूध या गुलाब जल में घिसकर केवल दाग/झाइयों वाले बिंदु पर 15–20 मिनट लगाकर धो लें (रगड़ें नहीं)। साथ में झाइयों के लिए **Spot Eraser Cream** उपयोगी है।`,
+        [{ text: '✨ Spot Eraser क्रीम', query: 'स्पॉट इरेजर क्रीम की जानकारी और कीमत' }],
+        'beauty',
+        'cross_jayfal_diabetes'
+      );
+    }
+
+    // 5. Cross-domain: Human Cough Kadha vs Animal
+    if (/इंसान\s*की\s*खांसी|इंसान.*काढ़ा|काढ़ा.*इंसान/i.test(q)) {
+      return renderOut(
+        '🌸 इंसान की खांसी व गले के लिए दादी का अमृत काढ़ा',
+        `• **1 व्यक्ति सामग्री:** 2 कप पानी, 5 तुलसी पत्ते, 1 इंच कुटी अदरक, 3 काली मिर्च, 1 लौंग, चुटकी दालचीनी व थोड़ा गुड़।\n• **विधि:** धीमी आंच पर आधा (1 कप) रह जाने तक उबालें और हल्का गुनगुना सिप-सिप कर दिन में 2 बार पिएं। *(यदि खांसी 2 सप्ताह से अधिक या तेज बुखार हो तो डॉक्टर को अवश्य दिखाएं; **Klearkof** कफ सिरप भी सहायक है)*।`,
+        [{ text: '🌿 Klearkof कफ सिरप जानकारी', query: 'क्लियरकफ खांसी सिरप की कीमत और उपयोग' }],
+        'health',
+        'cross_human_kadha'
+      );
+    }
+
+    // 6. Cross-domain: Cow dung compost for Tomato (Biofit SHET)
+    if (/गोबर\s*से/i.test(q) && /टमाटर|खाद/i.test(q)) {
+      return renderOut(
+        '🌾 गोबर से टमाटर के लिए 5 गुना ताकतवर जैविक खाद (Biofit SHET विधि)',
+        `1. 6 महीने पुराना सड़ा हुआ भुरभुरा गोबर लें (कच्चा गोबर न डालें)।\n2. 1 ट्रॉली गोबर में **1 लीटर Biofit SHET (शेत)** व 100 लीटर पानी छिड़ककर 15 दिन छाया में ढक दें — मित्र बैक्टीरिया खाद को सुपर कंपोस्ट बना देंगे।\n3. टमाटर के हर पौधे की जड़ में 200–250 ग्राम खाद दें।`,
+        [{ text: '🥦 सब्जी खेती मास्टर ई-बुक', query: 'सब्जी खेती मास्टर बुक कैसे मिलेगी' }],
+        'agri',
+        'cross_gobar_tomato_compost'
+      );
+    }
+
+    // 7. Cross-domain: Biofit on Human Skin
+    if (/(?:बायोफिट|biofit)/i.test(q) && /त्वचा|स्किन|चेहरे|skin/i.test(q)) {
+      return renderOut(
+        '🌱 स्पष्टीकरण: बायोफिट कृषि उत्पाद है — त्वचा के लिए हर्ब्स एंड मोर उपयोग करें',
+        `• **बायोफिट (स्टिमरिच, बायो-99, शेत, रैप-अप):** ये 100% फसलों और मिट्टी के लिए हैं, **इंसानी त्वचा पर लगाने के लिए नहीं** हैं (स्प्रे के छींटे पड़ें तो सिर्फ साफ पानी से धो लें)।\n• **त्वचा व चेहरे के लिए:** नेट्सर्फ का समर्पित ब्रांड **Herbs & More** (Anti Pollution Face Wash, Spot Eraser, Aloe Turmeric Cream) प्रयोग करें।`,
+        [{ text: '✨ हर्ब्स एंड मोर स्किन केयर', query: 'स्किन केयर के लिए हर्ब्स एंड मोर के सभी प्रोडक्ट बताओ' }],
+        'beauty',
+        'cross_biofit_skin_clarify'
+      );
+    }
+
+    // 8. Cross-domain: PM Kisan / Crop Insurance Scheme + Wheat
+    if (/(?:प्रधानमंत्री|pm[\s-]*kisan|सरकारी\s*योजना|फसल\s*बीमा)/i.test(q)) {
+      return renderOut(
+        '🌾 किसान सरकारी योजनाएं व गेहूँ सहायता (PM-KISAN & PMFBY)',
+        `1. **पीएम किसान सम्मान निधि (PM-KISAN):** पात्र किसान को प्रति वर्ष ₹6,000 (₹2,000 की 3 किस्तों में) सीधे बैंक खाते में।\n2. **प्रधानमंत्री फसल बीमा (PMFBY):** रबी गेहूँ के लिए मात्र 1.5% प्रीमियम पर ओलावृष्टि, पाला व बेमौसम बारिश से सुरक्षा।\n3. **MSP व अनुदान:** उपार्जन केंद्रों पर न्यूनतम समर्थन मूल्य (MSP) खरीद व प्रमाणित बीज/कृषि यंत्र पर 40–50% सब्सिडी।`,
+        [{ text: '🌾 गेहूं की खेती ई-बुक', query: 'गेहूं की खेती मास्टर गाइड ई-बुक बताओ' }],
+        'agri',
+        'cross_pm_scheme_wheat'
+      );
+    }
+
+    return false;
+  }
+
+  function handlePashupalanUpgrade(q) {
+    const isPashu = /(?:गाय|भैंस|पशु|बछड़|बकरी|डेयरी|dairy|थनैला|थन\s*में|हीट\s*में|गाभिन|बांझपन|अफारा|जेर|जुगाली|खनिज\s*मिश्रण|पेट[\s-]*वेट|pet[\s-]*vet|सीएफसी|cfc|aqua\s*clear|एक्वा\s*क्लियर)/i.test(q);
+    if (!isPashu) return false;
+
+    if (/(?:pet[\s-]*vet\s*breed|हीट\s*में|गाभिन|बांझपन|जेर\s*नहीं|ब्याने)/i.test(q)) {
+      return renderOut(
+        '🐄 पशु प्रजनन, हीट, गाभिन ठहरना व जेर — Pet-Vet Breed / CFC Plus गाइड',
+        `राम-राम पशुपालक साथी! 🙏 बार-बार हीट में आने, गाभिन न ठहरने या जेर (Placenta) समस्या के लिए:\n\n` +
+        `1. **Pet-Vet Breed / Advanced (CFC Plus):** नियमित **10–15 ग्राम प्रतिदिन** दाने में दें — यह मिनरल व प्रोबायोटिक्स की कमी दूर कर पशु को समय पर गाभिन ठहरने में मदद करता है।\n` +
+        `2. **जेर न गिरने पर (आपातकालीन सावधानी):** ब्याने के **6–12 घंटे बाद भी जेर न गिरे** तो हाथ से ज़बरदस्ती न खींचें; तुरंत **पशु चिकित्सक (Vet Doctor)** से जांच कराएं (उबला अजवाइन-गुड़ का गुनगुना पानी सहायक होता है)।\n` +
+        `3. **जलीय स्वच्छता:** यदि Aqua Clear पूछ रहे हैं तो **Aqua Clear (तालाब/मछली पालन जल शोधक)** पानी की अमोनिया व गंदगी साफ करने के लिए होता है।`,
+        [{ text: '📦 Pet-Vet Breed कीमत', query: 'पेट वेट ब्रीड की कीमत और उपयोग बताओ' }],
+        'pashu',
+        'pashu_fertility_jer_breed'
+      );
+    }
+
+    if (/अफारा|पेट\s*फूल|बछड़.*दस्त|जुगाली|पाचन/i.test(q)) {
+      return renderOut(
+        '🐄 पशु अफारा, पेट फूलना, जुगाली व पाचन समाधान (पशु चिकित्सा सर्वोपरि)',
+        `1. **अफारा / पेट फूलने पर:** तुरंत **चारा-पानी थोड़ा रोकें**, पशु को हल्का टहलाएं और **गंभीर पेट फूलने पर तुरंत नजदीकी पशु चिकित्सक** को बुलाएं (ब्लाटोकिल/गैस निकासी हेतु)।\n2. **नियमित रूमेन पाचन व जुगाली के लिए:** **Pet-Vet Advanced (10–15 ग्राम रोज)** दाने-चारे में दें; बछड़े के दस्त में स्वच्छ पानी व चिकित्सक परामर्श से इलेक्ट्रोलाइट दें।`,
+        [{ text: '🥛 Pet-Vet Advanced उपयोग', query: 'पेट वेट एडवांस की कीमत और उपयोग बताओ' }],
+        'pashu',
+        'pashu_bloat_digestion'
+      );
+    }
+
+    if (/पेट[\s-]*वेट|pet[\s-]*vet|सीएफसी|cfc|डेयरी.*प्रोडक्ट|खनिज\s*मिश्रण/i.test(q)) {
+      return renderOut(
+        '🥛 नेट्सर्फ पशुपालन व डेयरी उत्पाद: Pet-Vet Advanced (CFC Plus) व Breed',
+        `डेयरी व पशुपालन के लिए नेट्सर्फ के प्रमाणित **Pet-Vet** उत्पाद:\n\n` +
+        `1. **Pet-Vet Advanced (पूर्व नाम CFC Plus - MRP ₹1,275/1kg):** दूध और 7–8 फैट बढ़ाने व रूमेन पाचन के लिए **10–15 ग्राम सुबह-शाम** दाने में दें (10 भैंसों के लिए कुल ~200 ग्राम/दिन)।\n` +
+        `2. **Pet-Vet Breed:** प्रजनन स्वास्थ्य व समय पर गाभिन ठहरने के लिए।\n` +
+        `3. **सुझाव:** बीमारी या तेज बुखार/थनैला में पहले पशु चिकित्सक से इलाज कराएं।`,
+        [{ text: '🥛 दूध व फैट बढ़ाने के उपाय', query: 'भैंस का दूध और फैट कैसे बढ़ाएं' }],
+        'pashu',
+        'pashu_petvet_catalog'
+      );
+    }
+
+    return false;
+  }
+
+  // -------------------------------------------------------------------------
   // MASTER ROUTER
   // -------------------------------------------------------------------------
   function handleQuery(cleanQ, rawQ, directives) {
@@ -904,6 +1203,7 @@
     // Kick off load if not yet ready (in browser, preloaded on boot)
     if (!cache.loaded) ensureDataLoaded();
 
+    if (handleSafetyTwistsAndCrossDomain(q)) return true;
     if (handleLibraryAccessHelp(q)) return true;
     if (handleDownlineAndShareIdLookup(q)) return true;
     if (handleBooksAndBundles(q)) return true;
@@ -911,7 +1211,10 @@
     // Run Mixed Multi-Topic ONLY if it spans non-estimate or multiple domains; keep single-crop multi-symptom estimates unified!
     const hasCrossDomain = /(?:शुगर|मधुमेह|जोड़ों|घुटने|स्किन|पिम्पल|बहीखाता|ac\s*radar|power|ई-बुक|बंडल)/i.test(q) && /(?:गेहूं|चना|सरसों|फसल|पीलापन|इल्ली|फफूंद|कुकड़ा|एस्टीमेट|बहीखाता|radar|power)/i.test(q);
     if (hasCrossDomain && handleMixedMultiTopics(q, rawQ)) return true;
+    if (handlePashupalanUpgrade(q)) return true;
     if (handleSmartBiofitAndEstimate(q)) return true;
+    // Joint + Pain Gel combo shouldn't be split apart by handleMixedMultiTopics!
+    if (/(?:जॉइंट\s*केयर|joint\s*care)/i.test(q) && handleHealthSkinAnd62Products(q)) return true;
     if (handleMixedMultiTopics(q, rawQ)) return true;
     if (handleHealthSkinAnd62Products(q)) return true;
 

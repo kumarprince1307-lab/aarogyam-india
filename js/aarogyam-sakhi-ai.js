@@ -471,12 +471,16 @@ if (typeof document !== 'undefined') {
       inList = false;
     }
 
+    const footerTipHtml = isLab
+      ? `<strong>विशेष सलाह:</strong> रिपोर्ट के सभी मानों की पुष्टि अपने योग्य डॉक्टर से कराएं तथा संतुलित आहार व नियमित जांच जारी रखें।`
+      : `<strong>विशेष सलाह:</strong> पौधे की अच्छी ग्रोथ व फुटाव के लिए <strong>नेट्सर्फ बायोफिट स्टिमरिच (Stimrich 30ml) + बायो-99 (5ml) प्रति 15L पंप</strong> का स्प्रे करें, तथा ज़मीन व जड़ों के स्वास्थ्य और बंपर पैदावार के लिए <strong>बायोफिट शेत (SHET 1L/एकड़)</strong> सिंचाई/ड्रिप या खाद के साथ दें! <em>(⚠️ यदि फफूंद के लिए रैप-अप दे रहे हैं तो रैप-अप को केवल बायो-99 के साथ अलग स्प्रे करें।)</em>`;
+
     formattedHtml += `
         </div>
         <div style="background:#fefce8;border-top:1px dashed #facc15;padding:10px 16px;display:flex;align-items:center;gap:10px;font-size:0.8rem;color:#854d0e;font-weight:600;">
           <span style="font-size:1.1rem;flex-shrink:0;">💡</span>
           <div>
-            <strong>विशेष सलाह:</strong> बेहतर परिणाम व संपूर्ण सुरक्षा के लिए <strong>बायो-99 सिलिकॉन स्प्रेडर</strong> 5ml प्रति 15L पंप में मिलाकर ही स्प्रे करें।
+            ${footerTipHtml}
           </div>
         </div>
       </div>
@@ -657,6 +661,12 @@ if (typeof document !== 'undefined') {
           }
         } catch(histErr) {
           console.debug('[Sakhi Vision History] Notice:', histErr);
+        }
+
+        if (res.isLab && window.SakhiConsultationFlow && typeof window.SakhiConsultationFlow.setHealthReportFromVision === 'function') {
+          window.SakhiConsultationFlow.setHealthReportFromVision(res.response);
+          res.chips = res.chips || [];
+          res.chips.unshift({ text: '💊 चल रही दवाइयों के अनुसार सुरक्षित सलाह लें', query: 'मेरी चल रही डॉक्टर की दवाइयों के साथ सुरक्षित सप्लीमेंट सलाह बताओ' });
         }
 
         if (res.isLab || res.isBook || res.isPoster || res.isDiagnosed || !res.checklist) {
@@ -1405,16 +1415,19 @@ if (typeof document !== 'undefined') {
               <p style="font-size:0.86rem;color:#475569;line-height:1.5;margin:0 0 14px 0;">
                 प्रिय <strong>${escapeHtml(userName)}</strong> जी, आपकी आज की फ्री <strong>${typeLabel}</strong> की सीमा समाप्त हो चुकी है।
               </p>
-              <div style="background:#fef2f2;border:1.5px solid #ef4444;border-radius:12px;padding:12px;margin-bottom:16px;text-align:left;font-size:0.82rem;color:#991b1b;line-height:1.5;">
+              <div style="background:#fef2f2;border:1.5px solid #ef4444;border-radius:12px;padding:12px;margin-bottom:16px;text-align:left;font-size:0.82rem;color:#991b1b;line-height:1.55;">
                 <div style="font-weight:900;color:#7f1d1d;margin-bottom:4px;display:flex;align-items:center;gap:6px;">
-                  <span>🌟</span> <span>10x लिमिट बढ़ाने का उपाय:</span>
+                  <span>🌟</span> <span>1 साल तक रोज़ 200 सवाल + 15 फोटो जांच खोलें:</span>
                 </div>
-                <div>• ई-बुक स्टोर से कोई भी <strong>1 ई-बुक</strong> लेने पर आईडी तुरंत <strong>सक्रिय (15 फोटो + 200 चैट प्रतिदिन)</strong> हो जाएगी!</div>
-                <div>• अथवा कल सुबह 12:00 AM तक का इंतजार करें (फ्री कोटा स्वतः रीसेट होगा)।</div>
+                <div>• <strong>ई-बुक स्टोर</strong> से अपनी पसंद की कोई भी <strong>1 ई-बुक</strong> लेने पर आपकी ID तुरंत <strong>1 साल के लिए Active</strong> हो जाती है (साथ में आजीवन किताब रीडर + ऑडियो)।</div>
+                <div>• अथवा कल सुबह 12:00 AM पर फ्री कोटा स्वतः रीसेट होगा।</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:8px;">
-                <a href="/store.html" style="display:block;width:100%;box-sizing:border-box;background:#000000;color:#ffffff;text-decoration:none;border-radius:12px;padding:11px;font-size:0.90rem;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,0.25);">
-                  📚 ई-बुक स्टोर से आईडी एक्टिव करें ➔
+                <a href="/store.html" style="display:block;width:100%;box-sizing:border-box;background:#16a34a;color:#ffffff;text-decoration:none;border-radius:12px;padding:11px;font-size:0.90rem;font-weight:900;box-shadow:0 4px 14px rgba(22,163,74,0.28);">
+                  📚 उपलब्ध पुस्तकें चुनें (1-ईबुक = 1 साल Active) ➔
+                </a>
+                <a href="/ebooks/ebook.html" style="display:block;width:100%;box-sizing:border-box;background:#0f172a;color:#ffffff;text-decoration:none;border-radius:12px;padding:10px;font-size:0.86rem;font-weight:800;">
+                  📖 ई-बुक लाइब्रेरी देखें ➔
                 </a>
                 <button type="button" onclick="document.getElementById('sakhiQuotaModalContainer').remove()" style="width:100%;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;border-radius:12px;padding:9px;font-size:0.84rem;font-weight:800;cursor:pointer;">
                   कल का इंतजार करें
@@ -1460,6 +1473,7 @@ if (typeof document !== 'undefined') {
   let activeSpeechBtn = null;
   let currentActiveDomain = 'omni';
   const sessionChatHistory = [];
+  if (typeof window !== 'undefined') window.sessionChatHistory = sessionChatHistory;
   let consecutiveAmbiguousCount = 0;
   let pendingUserQuery = null;
 
@@ -3415,7 +3429,7 @@ if (typeof document !== 'undefined') {
 
   async function loadKnowledgeBase() {
     try {
-      const mRes = await fetch('/data/sakhi-master-knowledge.json?v=20261019_qa100');
+      const mRes = await fetch('/data/sakhi-master-knowledge.json?v=20261225_v821');
       if (mRes.ok) {
         sakhiMasterKnowledge = await mRes.json();
       }
@@ -3423,7 +3437,7 @@ if (typeof document !== 'undefined') {
       console.warn('Master knowledge load error:', e);
     }
     try {
-      const res = await fetch('/data/krishi-ai-knowledge.json?v=20261015_v121');
+      const res = await fetch('/data/krishi-ai-knowledge.json?v=20261225_v821');
       if (res.ok) {
         knowledgeData = await res.json();
       }
@@ -3431,7 +3445,7 @@ if (typeof document !== 'undefined') {
       console.warn('Knowledge load error:', e);
     }
     try {
-      const pRes = await fetch('/data/sakhi-products-knowledge.json?v=20261016_master');
+      const pRes = await fetch('/data/sakhi-products-knowledge.json?v=20261225_v821');
       if (pRes.ok) {
         sakhiProductsData = await pRes.json();
       }
@@ -3439,7 +3453,7 @@ if (typeof document !== 'undefined') {
       console.warn('Products knowledge load error:', e);
     }
     try {
-      const qRes = await fetch('/data/sakhi-master-200-qa.json?v=20261020_v200');
+      const qRes = await fetch('/data/sakhi-master-200-qa.json?v=20261225_v821');
       if (qRes.ok) {
         const qData = await qRes.json();
         sakhiMaster200QABank = qData.qa_bank || [];
@@ -3601,6 +3615,15 @@ if (typeof document !== 'undefined') {
         entry = { role, content: cleanStoredContent, speech, time: Date.now() };
       }
       log.push(entry);
+      try {
+        if (role === 'bot' && Array.isArray(sessionChatHistory)) {
+          const histTxt = String(cleanStoredContent || speech || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+          if (histTxt) {
+            sessionChatHistory.push({ role: 'bot', text: histTxt.slice(0, 350), time: Date.now() });
+            if (sessionChatHistory.length > 50) sessionChatHistory.splice(0, sessionChatHistory.length - 50);
+          }
+        }
+      } catch (_) { }
 
       // Save to Multi-Session Log
       try {
@@ -5398,8 +5421,30 @@ if (typeof document !== 'undefined') {
         }
       }
 
+      // Ensure SakhiSmartUpgradeV3 catalog & 2026 extension JSONs are warmed up before routing
+      if (window.SakhiSmartUpgradeV3 && typeof window.SakhiSmartUpgradeV3.ensureDataLoaded === 'function') {
+        try {
+          await Promise.race([
+            window.SakhiSmartUpgradeV3.ensureDataLoaded(),
+            new Promise((resolve) => setTimeout(resolve, 2500))
+          ]);
+        } catch (_) { }
+      }
+
+      const isFlowHandled = !!(window.SakhiConsultationFlow && (
+        (typeof window.SakhiConsultationFlow.hasPendingFlow === 'function' && window.SakhiConsultationFlow.hasPendingFlow()) ||
+        (typeof window.SakhiConsultationFlow.shouldHandle === 'function' && window.SakhiConsultationFlow.shouldHandle(cleanNormQ, effectiveQuery))
+      ));
+
+      const isBiofitOrVisionFollowUp = (
+        isFlowHandled ||
+        (typeof sakhiConversationState !== 'undefined' && sakhiConversationState && sakhiConversationState.lastVisionContext &&
+          /(?:इस\s*(?:दवा|बीमारी|फसल)|सही\s*नाप|15\s*लीटर|कितना\s*डाल|कौन\s*से\s*product|कौन\s*सा\s*प्रोडक्ट)/i.test(cleanNormQ)) ||
+        /(?:स्टिमरिच|stimrich|शेत|shet|बायो-?99|bio-?99|bio99|रैप-?अप|wrap-?up|लार्विसाइड|larvicide|एंटीवायरल|antiviral|मिक्स\s*रूट|mix\s*root|प्रो\s*स्टिमरिच|pro\s*stimrich|नेट्सर्फ.*(?:प्रोडक्ट|product)|(?:प्रोडक्ट|product).*बीमारी|बीज\s*उपचार|बीज\s*संस्कार|गहराई|beej\s*shodh?an|मौसम|mousam|mausam|weather|पंचांग.*स्प्रे|स्प्रे.*(?:आज|कर\s*सकत|कब)|छिड़क|हाल\s*चाल|घर\s*परिवार|रिपोर्ट\s*नहीं|सीधे\s*सलाह|कोई\s*दवा\s*नहीं|ई-बुक|ईबुक|ebook|book|किताब|बुक|बंडल|bundle|कॉम्बो|लिपिड|कोलेस्ट्रॉल|बहीखाता|कंपाउंडिंग|compounding|खरपतवारनाशक|खरपतवार|जेर|अफारा|पेट[\s-]*वेट|pet[\s-]*vet|गोबर|जायफल)/i.test(cleanNormQ)
+      );
+
       // 🧠 SAKHI SOVEREIGN DESI NLP CLASSIFIER (0ms, Local Brain First)
-      if (window.SakhiDesiNLP && typeof window.SakhiDesiNLP.classify === 'function' && !/(?:सर्च\s*कर|खोज\s*कर|गूगल|विकी|wikipedia|\bsearch\b|\bkhoj\b|इंटरनेट\s*पर)/i.test(cleanNormQ)) {
+      if (!isBiofitOrVisionFollowUp && window.SakhiDesiNLP && typeof window.SakhiDesiNLP.classify === 'function' && !/(?:सर्च\s*कर|खोज\s*कर|गूगल|विकी|wikipedia|\bsearch\b|\bkhoj\b|इंटरनेट\s*पर)/i.test(cleanNormQ)) {
         try {
           const nlpResult = window.SakhiDesiNLP.classify(cleanNormQ);
           if (nlpResult && nlpResult.isSovereignMatch && nlpResult.match) {
@@ -5750,12 +5795,12 @@ if (typeof document !== 'undefined') {
 
     if (isUpcomingBooksQuery) {
       cleanSakhiUnresolvedLog();
-      const resp = `📚 **आरोग्यम इंडिया की आगामी पुस्तकें (Upcoming E-Books Pipeline):**\n\nहमारे सम्मानित संस्थापक **दादा अवनीश (श्री अवनीश कुमार मिश्रा जी)** के 26+ वर्षों के वास्तविक जमीनी अनुभवों पर आधारित 2 क्रांतिकारी पुस्तकें आगामी पाइपलाइन में हैं:\n\n1️⃣ **🌾 BK017 — रबी फसल संपूर्ण मास्टर गाइड:**\n• गेहूं, सरसों, चना, मटर, आलू व लहसुन की बुवाई से कटाई, कल्ले बढ़ाने, रोग रोकथाम व बंपर पैदावार की वैज्ञानिक गाइड।\n\n2️⃣ **🐄 BK019 — पशुपालन व आधुनिक डेयरी प्रबंधन:**\n• गाय-भैंस का दूध व 7-8 फैट वृद्धि, बांझपन निवारण, संतुलित पोषण व देसी घरेलू नुस्खों का संपूर्ण संकलन।\n\n💡 *नोट: हमारी वर्तमान में 5 पुस्तकें — BK001 (खरीफ गाइड), BK002 (खेती का डॉक्टर), BK015 (सब्जी खेती), BK016 (कृषि दवा डायरेक्टरी) और BK018 (घर बैठे पैसे कैसे कमाएँ) अभी लाइव उपलब्ध हैं जिन्हें आप तुरंत पढ़ सकते हैं।*`;
+      const resp = `📚 **आरोग्यम इंडिया की आगामी पुस्तकें (Upcoming E-Books Pipeline):**\n\nहमारे सम्मानित संस्थापक **दादा अवनीश (श्री अवनीश कुमार मिश्रा जी)** के 26+ वर्षों के वास्तविक जमीनी अनुभवों पर आधारित 2 क्रांतिकारी पुस्तकें आगामी पाइपलाइन में हैं:\n\n1️⃣ **🌾 रबी फसल संपूर्ण मास्टर गाइड:**\n• गेहूं, सरसों, चना, मटर, आलू व लहसुन की बुवाई से कटाई, कल्ले बढ़ाने, रोग रोकथाम व बंपर पैदावार की वैज्ञानिक गाइड।\n\n2️⃣ **🐄 पशुपालन व आधुनिक डेयरी प्रबंधन:**\n• गाय-भैंस का दूध व 7-8 फैट वृद्धि, बांझपन निवारण, संतुलित पोषण व देसी घरेलू नुस्खों का संपूर्ण संकलन।\n\n💡 *नोट: हमारी प्रमुख पुस्तकें — खरीफ गाइड, खेती का डॉक्टर, सब्जी खेती, कृषि दवा डायरेक्टरी और घर बैठे पैसे कैसे कमाएँ अभी लाइव उपलब्ध हैं जिन्हें आप तुरंत पढ़ सकते हैं।*`;
 
       renderCrispSpecialBox('📚 आगामी पुस्तकें (Upcoming Books Pipeline)', resp, [
-        { text: '🌾 वर्तमान 5 उपलब्ध पुस्तकें देखें (BK001, BK002, BK015, BK016, BK018)', query: 'आरोग्यम इंडिया की कौन सी बुक अभी उपलब्ध हैं?' },
-        { text: '🧪 कृषि दवा डायरेक्टरी (BK016 - ₹99)', url: '/ebooks/book-landing.html?id=BK016', isExternal: true },
-        { text: '💬 सहायता (WhatsApp)', url: getSakhiAdvisorWhatsAppUrl('नमस्ते! मुझे आगामी ई-बुक्स (BK017, BK019) की रिलीज तिथि व जानकारी चाहिए।'), isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' }
+        { text: '🌾 वर्तमान उपलब्ध पुस्तकें देखें', query: 'आरोग्यम इंडिया की कौन सी बुक अभी उपलब्ध हैं?' },
+        { text: '🧪 कृषि दवा डायरेक्टरी (₹99)', url: '/ebooks/book-landing.html?id=BK016', isExternal: true },
+        { text: '💬 सहायता (WhatsApp)', url: getSakhiAdvisorWhatsAppUrl('नमस्ते! मुझे आगामी रबी व पशुपालन ई-बुक्स की रिलीज तिथि व जानकारी चाहिए।'), isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' }
       ], 'agri', 'upcoming_books_pipeline');
       return true;
     }
@@ -5779,14 +5824,14 @@ if (typeof document !== 'undefined') {
         : null;
       if (dynBooks) {
         const listLines = dynBooks.map((b, i) => {
-          const title = b.shortTitle || b.name || b.heading || b.id;
+          const title = b.shortTitle || b.name || b.heading || 'ई-बुक';
           const price = b.offerPrice ? `मात्र ₹${b.offerPrice}` : 'उपलब्ध';
           const mrp = b.mrp ? ` | MRP ₹${b.mrp}` : '';
-          return `${i + 1}. **${b.id} — ${title} (${price}${mrp})**`;
+          return `${i + 1}. **${title} (${price}${mrp})**`;
         }).join('\n');
         const resp = `📚 **आरोग्यम इंडिया की वर्तमान में उपलब्ध सभी ${dynBooks.length} ई-बुक्स (लाइव कैटलॉग):**\n\n${listLines}\n\n🎁 **विशेष:** आप UPI (7974422572) से तुरंत भुगतान कर 2 मिनट में एक्टिवेशन पा सकते हैं।`;
         const btns = dynBooks.slice(0, 8).map(b => ({
-          text: `📖 ${b.shortTitle || b.name || b.id} (${b.offerPrice ? '₹' + b.offerPrice : 'देखें'})`,
+          text: `📖 ${b.shortTitle || b.name || 'ई-बुक'} (${b.offerPrice ? '₹' + b.offerPrice : 'देखें'})`,
           url: b.landingPage || `/ebooks/book-landing.html?id=${encodeURIComponent(b.id)}`,
           isExternal: true
         }));
@@ -5794,15 +5839,15 @@ if (typeof document !== 'undefined') {
         renderCrispSpecialBox(`📚 वर्तमान में उपलब्ध सभी ${dynBooks.length} ई-बुक्स`, resp, btns, 'agri', 'current_books_catalog');
         return true;
       }
-      const resp = `📚 **आरोग्यम इंडिया की वर्तमान में उपलब्ध सभी 5 ई-बुक्स (Current Active E-Books):**\n\nवर्तमान में हमारे डिजिटल पुस्तकालय में 5 सबसे लोकप्रिय और व्यावहारिक ई-बुक्स पूरी तरह लाइव उपलब्ध हैं, जिन्हें आप आजीवन (Lifetime Access) अपने मोबाइल पर पढ़ सकते हैं:\n\n1️⃣ **🌾 BK001 — खरीफ फसल मास्टर गाइड 2026 (मात्र ₹99 | MRP ₹299):**\n• धान, सोयाबीन, मक्का, उड़द, मूंग का सम्पूर्ण 150+ पेज का वैज्ञानिक गाइड।\n• बीज संस्कार, खरपतवार नियंत्रण, कल्ले बढ़ाने का फॉर्मूला और संपूर्ण स्प्रे कैलेंडर।\n\n2️⃣ **🩺 BK002 — 'खेती का डॉक्टर' (Pocket Doctor) (मात्र ₹99 | MRP ₹299):**\n• 300+ असली फोटो सहित फसलों के सभी रोग, फंगस, कीट व पोषण कमियों की पहचान।\n• खेत में खड़े होकर पत्तियां देखकर खुद डॉक्टर बनें और दुकानदारों के गैर-जरूरी खर्चों से बचें।\n\n3️⃣ **🥦 BK015 — सब्जी की उन्नत वैज्ञानिक खेती (मात्र ₹149 | MRP ₹1,999):**\n• 11 प्रमुख सब्जियों (टमाटर, मिर्च, शिमला मिर्च, बैंगन, गोभी, भिंडी, खीरा आदि) की ए टू जेड संपूर्ण मास्टर गाइड।\n\n4️⃣ **🧪 BK016 — कृषि दवा डायरेक्टरी व टेक्निकल फॉर्मूले (मात्र ₹99 | MRP ₹499):**\n• फफूंदनाशी, कीटनाशक व खरपतवारनाशक के असली टेक्निकल नाम, सही डोज, मिलावट पहचान व सुरक्षित कॉम्बिनेशन चार्ट।\n\n5️⃣ **💼 BK018 — घर बैठे पैसे कैसे कमाएँ? Income Guide (मात्र ₹149 | MRP ₹1,001):**\n• 60+ वास्तविक ऑनलाइन व ऑफलाइन कमाई के तरीके, डायरेक्ट सेलिंग टूल्स व बिना रिस्क आत्मनिर्भर बनने की गाइड।\n\n🎁 **विशेष:** आप UPI (7974422572) से तुरंत भुगतान कर 2 मिनट में एक्टिवेशन पा सकते हैं।`;
+      const resp = `📚 **आरोग्यम इंडिया की वर्तमान में उपलब्ध प्रमुख ई-बुक्स:**\n\nवर्तमान में हमारे डिजिटल पुस्तकालय में सबसे लोकप्रिय और व्यावहारिक ई-बुक्स पूरी तरह लाइव उपलब्ध हैं, जिन्हें आप आजीवन (Lifetime Access) अपने मोबाइल पर पढ़ सकते हैं:\n\n1️⃣ **🌾 खरीफ फसल मास्टर गाइड 2026 (मात्र ₹99 | MRP ₹299):**\n• धान, सोयाबीन, मक्का, उड़द, मूंग का सम्पूर्ण 150+ पेज का वैज्ञानिक गाइड।\n• बीज संस्कार, खरपतवार नियंत्रण, कल्ले बढ़ाने का फॉर्मूला और संपूर्ण स्प्रे कैलेंडर।\n\n2️⃣ **🩺 'खेती का डॉक्टर' (Pocket Doctor) (मात्र ₹99 | MRP ₹299):**\n• 300+ असली फोटो सहित फसलों के सभी रोग, फंगस, कीट व पोषण कमियों की पहचान।\n• खेत में खड़े होकर पत्तियां देखकर खुद डॉक्टर बनें और दुकानदारों के गैर-जरूरी खर्चों से बचें।\n\n3️⃣ **🥦 सब्जी की उन्नत वैज्ञानिक खेती (मात्र ₹149 | MRP ₹1,999):**\n• 11 प्रमुख सब्जियों (टमाटर, मिर्च, शिमला मिर्च, बैंगन, गोभी, भिंडी, खीरा आदि) की ए टू जेड संपूर्ण मास्टर गाइड।\n\n4️⃣ **🧪 कृषि दवा डायरेक्टरी व टेक्निकल फॉर्मूले (मात्र ₹99 | MRP ₹499):**\n• फफूंदनाशी, कीटनाशक व खरपतवारनाशक के असली टेक्निकल नाम, सही डोज, मिलावट पहचान व सुरक्षित कॉम्बिनेशन चार्ट।\n\n5️⃣ **💼 घर बैठे पैसे कैसे कमाएँ? Income Guide (मात्र ₹149 | MRP ₹1,001):**\n• 60+ वास्तविक ऑनलाइन व ऑफलाइन कमाई के तरीके, डायरेक्ट सेलिंग टूल्स व बिना रिस्क आत्मनिर्भर बनने की गाइड।\n\n🎁 **विशेष:** आप UPI (7974422572) से तुरंत भुगतान कर 2 मिनट में एक्टिवेशन पा सकते हैं।`;
 
-      renderCrispSpecialBox('📚 वर्तमान में उपलब्ध सभी 5 ई-बुक्स', resp, [
-        { text: '🩺 खेती का डॉक्टर खोलें (BK002 - ₹99)', url: '/ebooks/book-landing.html?id=BK002', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' },
-        { text: '🧪 कृषि दवा डायरेक्टरी (BK016 - ₹99)', url: '/ebooks/book-landing.html?id=BK016', isExternal: true, style: 'background:#2563eb;color:#fff;font-weight:800;' },
-        { text: '💼 इनकम गाइड खोलें (BK018 - ₹149)', url: '/ebooks/book-landing.html?id=BK018', isExternal: true, style: 'background:#7c3aed;color:#fff;font-weight:800;' },
-        { text: '🥦 सब्जी खेती मास्टर (BK015 - ₹149)', url: '/ebooks/book-landing.html?id=BK015', isExternal: true, style: 'background:#ea580c;color:#fff;font-weight:800;' },
-        { text: '🌾 खरीफ मास्टर गाइड (BK001 - ₹99)', url: '/ebooks/book-landing.html?id=BK001', isExternal: true },
-        { text: '🔮 भविष्य में आने वाली पुस्तकें (BK017, BK019)', query: 'भविष्य में कौन सी बुक आएंगी?' }
+      renderCrispSpecialBox('📚 वर्तमान में उपलब्ध सभी ई-बुक्स', resp, [
+        { text: '🩺 खेती का डॉक्टर खोलें (₹99)', url: '/ebooks/book-landing.html?id=BK002', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' },
+        { text: '🧪 कृषि दवा डायरेक्टरी (₹99)', url: '/ebooks/book-landing.html?id=BK016', isExternal: true, style: 'background:#2563eb;color:#fff;font-weight:800;' },
+        { text: '💼 इनकम गाइड खोलें (₹149)', url: '/ebooks/book-landing.html?id=BK018', isExternal: true, style: 'background:#7c3aed;color:#fff;font-weight:800;' },
+        { text: '🥦 सब्जी खेती मास्टर (₹149)', url: '/ebooks/book-landing.html?id=BK015', isExternal: true, style: 'background:#ea580c;color:#fff;font-weight:800;' },
+        { text: '🌾 खरीफ मास्टर गाइड (₹99)', url: '/ebooks/book-landing.html?id=BK001', isExternal: true },
+        { text: '🔮 भविष्य में आने वाली पुस्तकें', query: 'भविष्य में कौन सी बुक आएंगी?' }
       ], 'agri', 'current_books_catalog');
       return true;
     }
@@ -5890,11 +5935,11 @@ if (typeof document !== 'undefined') {
 
     if (isAarogyamIntroQuery) {
       cleanSakhiUnresolvedLog();
-      const resp = `🇮🇳 **आरोग्यम इंडिया (Aarogyam India) — भारत का सम्पूर्ण डिजिटल कृषि, स्वास्थ्य व ज्ञान मंच:**\n\n🌿 **आरोग्यम इंडिया क्या है?**\nआरोग्यम इंडिया देश के करोड़ों किसान भाइयों, पशुपालकों, ग्रामीण युवाओं और परिवारों को सशक्त बनाने वाला एक आधुनिक डिजिटल मंच है। इसकी स्थापना रीवा (म.प्र.) के विज़नरी किसान मार्गदर्शक **दादा अवनीश (श्री अवनीश कुमार मिश्रा जी - 26+ वर्ष अनुभव)** के मार्गदर्शन में हुई है।\n\n🚀 **वेबसाइट के 6 प्रमुख स्तंभ व फीचर्स:**\n1. 🤖 **24×7 सखी AI (Sakhi AI):** भारत की पहली समर्पित बहुभाषी डिजिटल कृषि डॉक्टर व स्वास्थ्य परामर्शदाता।\n2. 📅 **100 वर्ष शुद्ध वैदिक पंचांग:** तिथि, नक्षत्र, चौघड़िया, राहुकाल व चंद्र आधारित कृषि कार्य गाइड।\n3. ⛅ **लाइव मौसम व स्प्रे कैलेंडर:** अगले 7 दिनों का मौसम पूर्वानुमान और सुरक्षित छिड़काव नियम।\n4. 📊 **लाइव मंडी भाव:** AGMARKNET आधारित पूरे भारत के प्रमुख मंडियों के ताज़ा भाव।\n5. 📚 **डिजिटल ई-बुक्स लाइब्रेरी:** 'खेती का डॉक्टर' (BK002), खरीफ गाइड (BK001), सब्जी खेती (BK015), कृषि दवा डायरेक्टरी (BK016) व इनकम मास्टर गाइड (BK018)।\n6. 🩺 **क्लिनिकल स्वास्थ्य व विशेष उपभोक्ता बचत:** 13 प्रमाणित स्वास्थ्य पेज (डायबिटीज, जोड़ों का दर्द, हार्ट, महिला-पुरुष स्वास्थ्य) व नेचुरामोर पोषण।\n\n🎯 **हमारा संकल्प:** हर खेत में हरियाली, हर चेहरे पर मुस्कान, और हर घर में उत्तम स्वास्थ्य!`;
+      const resp = `🇮🇳 **आरोग्यम इंडिया (Aarogyam India) — भारत का सम्पूर्ण डिजिटल कृषि, स्वास्थ्य व ज्ञान मंच:**\n\n🌿 **आरोग्यम इंडिया क्या है?**\nआरोग्यम इंडिया देश के करोड़ों किसान भाइयों, पशुपालकों, ग्रामीण युवाओं और परिवारों को सशक्त बनाने वाला एक आधुनिक डिजिटल मंच है। इसकी स्थापना रीवा (म.प्र.) के विज़नरी किसान मार्गदर्शक **दादा अवनीश (श्री अवनीश कुमार मिश्रा जी - 26+ वर्ष अनुभव)** के मार्गदर्शन में हुई है।\n\n🚀 **वेबसाइट के 6 प्रमुख स्तंभ व फीचर्स:**\n1. 🤖 **24×7 सखी AI (Sakhi AI):** भारत की पहली समर्पित बहुभाषी डिजिटल कृषि डॉक्टर व स्वास्थ्य परामर्शदाता।\n2. 📅 **100 वर्ष शुद्ध वैदिक पंचांग:** तिथि, नक्षत्र, चौघड़िया, राहुकाल व चंद्र आधारित कृषि कार्य गाइड।\n3. ⛅ **लाइव मौसम व स्प्रे कैलेंडर:** अगले 7 दिनों का मौसम पूर्वानुमान और सुरक्षित छिड़काव नियम।\n4. 📊 **लाइव मंडी भाव:** AGMARKNET आधारित पूरे भारत के प्रमुख मंडियों के ताज़ा भाव।\n5. 📚 **डिजिटल ई-बुक्स लाइब्रेरी:** 'खेती का डॉक्टर', खरीफ गाइड, सब्जी खेती, कृषि दवा डायरेक्टरी व इनकम मास्टर गाइड।\n6. 🩺 **क्लिनिकल स्वास्थ्य व विशेष उपभोक्ता बचत:** 13 प्रमाणित स्वास्थ्य पेज (डायबिटीज, जोड़ों का दर्द, हार्ट, महिला-पुरुष स्वास्थ्य) व नेचुरामोर पोषण।\n\n🎯 **हमारा संकल्प:** हर खेत में हरियाली, हर चेहरे पर मुस्कान, और हर घर में उत्तम स्वास्थ्य!`;
 
       renderCrispSpecialBox('🇮🇳 आरोग्यम इंडिया — परिचय व प्रमुख फीचर्स', resp, [
         { text: '📖 हमारे बारे में पूरा पढ़ें (/about.html)', url: '/about.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' },
-        { text: '📚 वर्तमान ई-बुक्स देखें (BK001, BK002, BK015)', query: 'आरोग्यम इंडिया की कौन सी बुक अभी उपलब्ध हैं?' },
+        { text: '📚 वर्तमान ई-बुक्स देखें', query: 'आरोग्यम इंडिया की कौन सी बुक अभी उपलब्ध हैं?' },
         { text: '📅 100 वर्ष वैदिक पंचांग खोलें', url: '/krishi-panchang.html', isExternal: true },
         { text: '💬 सहायता (WhatsApp)', url: getSakhiAdvisorWhatsAppUrl('नमस्ते! मुझे आरोग्यम इंडिया के बारे में और जानना चाहता हूँ।'), isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' }
       ], 'omni', 'aarogyam_master_intro');
@@ -7117,8 +7162,8 @@ if (typeof document !== 'undefined') {
     const hasSpecificCropName = cleanQ.includes('shimla mirch') || cleanQ.includes('शिमला मिर्च') || cleanQ.includes('tamatar') || cleanQ.includes('टमाटर') || cleanQ.includes('mirch') || cleanQ.includes('मिर्च') || cleanQ.includes('baingan') || cleanQ.includes('बैंगन') || cleanQ.includes('bhindi') || cleanQ.includes('भिंडी');
     if ((cleanQ.includes('bk015') || cleanQ.includes('bk 015') || cleanQ.includes('सब्जी खेती मास्टर') || cleanQ.includes('सब्जी की किताब') || ((cleanQ.includes('sabji kheti') || cleanQ.includes('सब्जी खेती')) && (isBookGeneral || cleanQ.includes('guide') || cleanQ.includes('गाइड') || cleanQ.includes('खरीद') || cleanQ.includes('price')))) && (!hasSpecificCropName || isBookGeneral || cleanQ.includes('bk015'))) {
       const resp = `🥦 **'सब्जी खेती मास्टर (PART 1)' — 11 प्रमुख सब्जियों की वैज्ञानिक खेती:**\n• **कवर फसलें:** टमाटर, मिर्च, शिमला मिर्च, बैंगन, भिंडी, खीरा, ककड़ी, लौकी, करेला, तोरई और कद्दू।\n• **विशेषताएं:** 154 पेज, बीज चयन से लेकर नर्सरी, पौधों की दूरी, ड्रिप-मल्चिंग, खाद-स्प्रे कैलेंडर और बाजार भाव तक सम्पूर्ण गाइड।\n💰 **ऑफर मूल्य:** मात्र ₹149 (MRP ₹1999)।`;
-      renderCrispSpecialBox('🥦 सब्जी खेती मास्टर (Part 1) — 11 प्रमुख सब्जियों की खेती (BK015)', resp, [
-        { text: '📖 सब्जी खेती मास्टर लैंडिंग पेज (BK015)', url: '/ebooks/book-landing.html?id=BK015', isExternal: true, style: 'background:#16a34a;color:#ffffff;border-color:#15803d;font-weight:800;' },
+      renderCrispSpecialBox('🥦 सब्जी खेती मास्टर (Part 1) — 11 प्रमुख सब्जियों की खेती', resp, [
+        { text: '📖 सब्जी खेती मास्टर खोलें', url: '/ebooks/book-landing.html?id=BK015', isExternal: true, style: 'background:#16a34a;color:#ffffff;border-color:#15803d;font-weight:800;' },
         { text: '🧪 कृषि दवा डायरेक्टरी व स्प्रे चार्ट', url: '/ebooks/book-landing.html?id=BK016', isExternal: true },
         { text: '💳 डायरेक्ट UPI से ₹149 भुगतान', query: 'UPI से पेमेंट कैसे करें' }
       ], 'agri', 'book_sabji');
@@ -7128,8 +7173,8 @@ if (typeof document !== 'undefined') {
     // 6. Ghar Baithe Paise Kaise Kamaye (BK018)
     if (cleanQ.includes('ghar baithe paise') || cleanQ.includes('घर बैठे पैसे') || cleanQ.includes('income guide') || cleanQ.includes('कमाई की किताब') || cleanQ.includes('कमाई कैसे करें') || cleanQ.includes('nk018') || cleanQ.includes('bk018')) {
       const resp = `💼 **'घर बैठे पैसे कैसे कमाएँ? Income Guide' — डिजिटल व ऑफलाइन कमाई की संपूर्ण गाइड:**\n• **विशेषताएं:** 60 ऑनलाइन और ऑफलाइन कमाई के वास्तविक तरीके, 150+ जांची-परखी वेबसाइट्स की लिस्ट, बिना किसी बड़े बजट के शुरुआत करने की व्यावहारिक तकनीक।\n• **सुरक्षा:** ऑनलाइन फ्रॉड और धोखाधड़ी से बचने के सुनहरे नियम।\n💰 **ऑफर मूल्य:** मात्र ₹149 (MRP ₹1001)।`;
-      renderCrispSpecialBox('💼 घर बैठे पैसे कैसे कमाएँ? — 60 कमाई के तरीके (BK018)', resp, [
-        { text: '📖 इनकम गाइड लैंडिंग पेज खोलें (BK018)', url: '/ebooks/book-landing.html?id=BK018', isExternal: true, style: 'background:#16a34a;color:#ffffff;border-color:#15803d;font-weight:800;' },
+      renderCrispSpecialBox('💼 घर बैठे पैसे कैसे कमाएँ? — 60 कमाई के तरीके', resp, [
+        { text: '📖 इनकम गाइड खोलें', url: '/ebooks/book-landing.html?id=BK018', isExternal: true, style: 'background:#16a34a;color:#ffffff;border-color:#15803d;font-weight:800;' },
         { text: '💳 डायरेक्ट UPI से ₹149 भुगतान', query: 'UPI से पेमेंट कैसे करें' }
       ], 'business', 'book_income');
       return true;
@@ -7137,7 +7182,7 @@ if (typeof document !== 'undefined') {
 
     // 6.5 Reality Check: Health E-Book Inquiry ("स्वास्थ्य की ई-बुक / किताब")
     if ((cleanQ.includes('हेल्थ') || cleanQ.includes('स्वास्थ्य') || cleanQ.includes('health') || cleanQ.includes('बीमारी')) && (cleanQ.includes('ई-बुक') || cleanQ.includes('ebook') || cleanQ.includes('किताब') || cleanQ.includes('पुस्तक') || cleanQ.includes('पीडीएफ') || cleanQ.includes('pdf'))) {
-      const resp = `🩺 **आरोग्यम इंडिया स्वास्थ्य मार्गदर्शन — महत्वपूर्ण स्पष्टीकरण (Reality Check):**\n\n• **हेल्थ ई-बुक स्थिति:** आरोग्यम इंडिया पर स्वास्थ्य व चिकित्सा संबंधी संपूर्ण मार्गदर्शन किसी अलग पीडीएफ या ई-बुक में नहीं, बल्कि हमारे विशेष **क्लिनिकल हेल्थ सेंटर (/categories/health.html)** पर 13+ विशिष्ट विषयों (डायबिटीज, बीपी, हार्ट, जॉइंट केयर, लिवर आदि) पर पूर्ण वैज्ञानिक जानकारी, डाइट चार्ट और नेट्सर्फ के समाधान के रूप में सीधे ऑनलाइन उपलब्ध है!\n• **डिजिटल ई-बुक्स किन विषयों पर हैं?** हमारी डिजिटल ई-बुक्स विशेष रूप से **उन्नत जैविक कृषि, फसल रोग पहचान व फसलों के वैज्ञानिक प्रबंधन** (जैसे BK001 खरीफ गाइड, BK002 खेती का डॉक्टर, BK015 सब्जी खेती, BK016 कृषि दवा डायरेक्टरी व BK018 इनकम गाइड) पर उपलब्ध हैं।`;
+      const resp = `🩺 **आरोग्यम इंडिया स्वास्थ्य मार्गदर्शन — महत्वपूर्ण स्पष्टीकरण (Reality Check):**\n\n• **हेल्थ ई-बुक स्थिति:** आरोग्यम इंडिया पर स्वास्थ्य व चिकित्सा संबंधी संपूर्ण मार्गदर्शन किसी अलग पीडीएफ या ई-बुक में नहीं, बल्कि हमारे विशेष **क्लिनिकल हेल्थ सेंटर (/categories/health.html)** पर 13+ विशिष्ट विषयों (डायबिटीज, बीपी, हार्ट, जॉइंट केयर, लिवर आदि) पर पूर्ण वैज्ञानिक जानकारी, डाइट चार्ट और नेट्सर्फ के समाधान के रूप में सीधे ऑनलाइन उपलब्ध है!\n• **डिजिटल ई-बुक्स किन विषयों पर हैं?** हमारी डिजिटल ई-बुक्स विशेष रूप से **उन्नत जैविक कृषि, फसल रोग पहचान व फसलों के वैज्ञानिक प्रबंधन** (जैसे खरीफ गाइड, खेती का डॉक्टर, सब्जी खेती, कृषि दवा डायरेक्टरी व इनकम गाइड) पर उपलब्ध हैं।`;
       renderCrispSpecialBox('🩺 स्वास्थ्य मार्गदर्शन व ई-बुक स्पष्टीकरण', resp, [
         { text: '🏥 संपूर्ण 13 क्लिनिकल हेल्थ गाइड्स देखें', url: '/categories/health.html', isExternal: true, style: 'background:#16a34a;color:#ffffff;border-color:#15803d;font-weight:800;' },
         { text: '🌾 कृषि डिजिटल ई-बुक लाइब्रेरी', url: '/ebooks/ebook.html', isExternal: true },
@@ -7153,7 +7198,7 @@ if (typeof document !== 'undefined') {
         { text: '🌾 खेती का डॉक्टर ई-बुक', url: '/ebooks/book-landing.html?id=BK002', isExternal: true },
         { text: '🧪 कृषि दवा डायरेक्टरी व स्प्रे चार्ट', url: '/ebooks/book-landing.html?id=BK016', isExternal: true },
         { text: '🌾 खरीफ मास्टर गाइड', url: '/ebooks/book-landing.html?id=BK001', isExternal: true },
-        { text: '💼 घर बैठे पैसे कैसे कमाएँ (BK018)', url: '/ebooks/book-landing.html?id=BK018', isExternal: true },
+        { text: '💼 घर बैठे पैसे कैसे कमाएँ', url: '/ebooks/book-landing.html?id=BK018', isExternal: true },
         { text: '💳 डायरेक्ट UPI से भुगतान विधि', query: 'UPI से पेमेंट कैसे करें' }
       ], 'business', 'books_catalog');
       return true;
@@ -7622,7 +7667,7 @@ if (typeof document !== 'undefined') {
     }
 
     // General Nuskhe Overview
-    const resp = `🌿 **आरोग्यम अवनीश दादा के प्रमाणित आयुर्वेदिक घरेलू नुस्खे:**\n\n1️⃣ **जोड़ों के दर्द के लिए:** हरसिंगार (पारिजात) के 5 पत्तों का काढ़ा खाली पेट पिएं।\n2️⃣ **डायबिटीज व शुगर के लिए:** रात को भिगोया हुआ मेथी दाना और दालचीनी का पानी।\n3️⃣ **हार्ट व बीपी के लिए:** सुबह खाली पेट 1 कली कच्चा लहसुन और अर्जुन की छाल का काढ़ा।\n4️⃣ **पुरानी कब्ज व पेट गैस के लिए:** रात को सोते समय गुनगुने पानी से 1 चम्मच त्रिफला चूर्ण।\n5️⃣ **थायराइड के लिए:** रातभर भीगे साबुत धनिए का उबला पानी सुबह खाली पेट।\n\n📖 **संपूर्ण 100+ सचित्र नुस्खे व दैनिक दिनचर्या के लिए आरोग्यम ई-बुक (BK001) देखें।**`;
+    const resp = `🌿 **आरोग्यम अवनीश दादा के प्रमाणित आयुर्वेदिक घरेलू नुस्खे:**\n\n1️⃣ **जोड़ों के दर्द के लिए:** हरसिंगार (पारिजात) के 5 पत्तों का काढ़ा खाली पेट पिएं।\n2️⃣ **डायबिटीज व शुगर के लिए:** रात को भिगोया हुआ मेथी दाना और दालचीनी का पानी।\n3️⃣ **हार्ट व बीपी के लिए:** सुबह खाली पेट 1 कली कच्चा लहसुन और अर्जुन की छाल का काढ़ा।\n4️⃣ **पुरानी कब्ज व पेट गैस के लिए:** रात को सोते समय गुनगुने पानी से 1 चम्मच त्रिफला चूर्ण।\n5️⃣ **थायराइड के लिए:** रातभर भीगे साबुत धनिए का उबला पानी सुबह खाली पेट।\n\n📖 **संपूर्ण 100+ सचित्र नुस्खे व दैनिक दिनचर्या के लिए आरोग्यम स्वास्थ्य एवं जीवनशैली ई-बुक देखें।**`;
     return renderClinicalHealthCard('आरोग्यम अवनीश दादा के प्रमाणित आयुर्वेदिक नुस्खे', resp, [
       { label: "📖 संपूर्ण स्वास्थ्य व नुस्खे ई-बुक", url: "/ebooks/book-landing.html?id=BK001" },
       { label: "❤️ मुख्य स्वास्थ्य केंद्र (All Health Pages)", url: "/categories/health.html" }
@@ -8891,7 +8936,7 @@ ${drugDetails}
       ? '🔴 **आज स्प्रे स्थगित रखें:** हवा की गति या बारिश की संभावना अधिक है, दवा धुलने का खतरा है।'
       : '🟢 **आज स्प्रे के लिए मौसम अनुकूल:** सुबह 8 से 11 बजे या शाम 4 बजे के बाद स्टीमरिच (2ml/L) + बायो-99 (0.5ml/L) का छिड़काव करें।';
 
-    const resp = `⛅ **आरोग्यम लाइव कृषि मौसम व वैज्ञानिक स्प्रे एडवाइजरी:**\n📍 **क्षेत्र:** ${weatherState.cityName}\n🌡️ **तापमान:** ${weatherState.temp}°C (${weatherState.condition})\n💧 **नमी:** ${weatherState.humidity}% | 💨 **हवा:** ${weatherState.windSpeed} km/h | 🌧️ **बारिश संभावना:** ${weatherState.rainProb}%\n\n🚜 **वैज्ञानिक स्प्रे निर्णय:**\n${sprayAdvice}\n\n🎧 **ऑडियो ई-बुक संदर्भ:** मौसम अनुसार समयबद्ध बुवाई व फफूंद नियंत्रण के वैज्ञानिक नियम हमारी ऑडियो ई-बुक **'खरीफ मास्टर गाइड 2026 (BK015)'** और **'खेती का डॉक्टर ई-बुक'** के मौसम अध्याय में विस्तार से दिए गए हैं।`;
+    const resp = `⛅ **आरोग्यम लाइव कृषि मौसम व वैज्ञानिक स्प्रे एडवाइजरी:**\n📍 **क्षेत्र:** ${weatherState.cityName}\n🌡️ **तापमान:** ${weatherState.temp}°C (${weatherState.condition})\n💧 **नमी:** ${weatherState.humidity}% | 💨 **हवा:** ${weatherState.windSpeed} km/h | 🌧️ **बारिश संभावना:** ${weatherState.rainProb}%\n\n🚜 **वैज्ञानिक स्प्रे निर्णय:**\n${sprayAdvice}\n\n🎧 **ऑडियो ई-बुक संदर्भ:** मौसम अनुसार समयबद्ध बुवाई व फफूंद नियंत्रण के वैज्ञानिक नियम हमारी ऑडियो ई-बुक **'खरीफ मास्टर गाइड 2026'** और **'खेती का डॉक्टर ई-बुक'** के मौसम अध्याय में विस्तार से दिए गए हैं।`;
 
     renderCrispSpecialBox('⛅ लाइव मौसम व स्प्रे निर्णय — आरोग्यम AI एडवाइजरी', resp, [
       { text: '⛅ 7-दिन लाइव मौसम रिपोर्ट', url: '/weather.html', isExternal: true },
@@ -9032,7 +9077,7 @@ ${drugDetails}
       festiveNote = '\n🪔 **आगामी महापर्व:** 25 अक्टूबर को **कार्तिक पूर्णिमा / देव दीपावली**!';
     }
 
-    const resp = `🚩 **दैनिक वैदिक सनातन कृषि पंचांग व शुभ मुहूर्त:**\n📅 **दिनांक:** ${pData.formattedDate} (विक्रम संवत 2083)\n🌙 **तिथि:** ${pData.tithi}\n⭐ **नक्षत्र:** ${pData.nakshatra}\n🌟 **अभिजीत मुहूर्त:** ${pData.abhijitMuhurat}\n⚠️ **राहुकाल:** ${pData.rahuKaal}${festiveNote}\n\n🌾 **चंद्र कृषि चक्र वैज्ञानिक नियम:**\n${pakshaRule}\n\n🎧 **ऑडियो ई-बुक संदर्भ:** सनातन सूर्य सिद्धांत व खगोल आधारित कृषि बुवाई नियम हमारी ई-बुक व ऑडियो गाइड **'खरीफ मास्टर गाइड 2026 (BK015)'** में उपलब्ध हैं।`;
+    const resp = `🚩 **दैनिक वैदिक सनातन कृषि पंचांग व शुभ मुहूर्त:**\n📅 **दिनांक:** ${pData.formattedDate} (विक्रम संवत 2083)\n🌙 **तिथि:** ${pData.tithi}\n⭐ **नक्षत्र:** ${pData.nakshatra}\n🌟 **अभिजीत मुहूर्त:** ${pData.abhijitMuhurat}\n⚠️ **राहुकाल:** ${pData.rahuKaal}${festiveNote}\n\n🌾 **चंद्र कृषि चक्र वैज्ञानिक नियम:**\n${pakshaRule}\n\n🎧 **ऑडियो ई-बुक संदर्भ:** सनातन सूर्य सिद्धांत व खगोल आधारित कृषि बुवाई नियम हमारी ई-बुक व ऑडियो गाइड **'खरीफ मास्टर गाइड 2026'** में उपलब्ध हैं।`;
 
     renderCrispSpecialBox('🚩 दैनिक वैदिक पंचांग, चौघड़िया व चंद्र कृषि चक्र', resp, [
       { text: '🚩 संपूर्ण वैदिक पंचांग खोलें', url: '/krishi-panchang.html', isExternal: true },
@@ -10642,12 +10687,12 @@ ${diseaseDetails}
 • 🚫 **सख्त नियम:** खरपतवारनाशक के साथ किसी टॉनिक या दवा को कभी न मिलाएं, और खरपतवारनाशक वाले पंप को सर्फ-पानी से 2-3 बार धोकर ही दूसरा स्प्रे करें!
 • रासायनिक कीटनाशकों का छिड़काव करते समय मुँह पर **मास्क** व हाथों में **दस्ताने** अवश्य पहनें और बच्चों-पशुओं की पहुंच से दूर रखें।
 
-📖 **सचित्र पहचान:** खेत में पत्तियों और तनों का लाइव फोटो मिलान करने के लिए आप हमारी **'आरोग्यम संपूर्ण फसल सुरक्षा गाइड' ई-बुक (BK002)** देख सकते हैं।`;
+📖 **सचित्र पहचान:** खेत में पत्तियों और तनों का लाइव फोटो मिलान करने के लिए आप हमारी **'आरोग्यम संपूर्ण फसल सुरक्षा गाइड' (खेती का डॉक्टर ई-बुक)** देख सकते हैं।`;
 
         return renderMasterCropCard(`${matchedCrop.name}: प्रमुख रोग व दोहरा उपचार फॉर्मूला`, resp, [
           { label: `🌾 ${matchedCrop.name} की उन्नत खेती व पैदावार`, query: `${matchedCrop.keywords[0]} के बारे में विस्तार से बताओ` },
           { label: "🌿 असली बायोफिट दवाएं कहाँ मिलेंगी?", query: "असली बायोफिट उत्पाद कहाँ मिलेंगे?" },
-          { label: "📖 खेती का डॉक्टर ई-बुक", query: "खेती की ई-बुक BK002 कैसे मिलेगी?" }
+          { label: "📖 खेती का डॉक्टर ई-बुक", query: "खेती का डॉक्टर ई-बुक कैसे मिलेगी?" }
         ]);
       }
 
@@ -12428,10 +12473,10 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     ns_health_men: { id: 'ns_health_men', name: 'मेन्स वेलनेस (Men Wellness)', pack: '30 कैप्सूल', mrp: 620, disc: 465, dose: '1 कैप्सूल सुबह' },
 
     // --- Digital Books ---
-    bk_002: { id: 'bk_002', name: 'खेती का डॉक्टर (डिजिटल ई-बुक BK002)', pack: 'PDF + ऑडियो', mrp: 999, disc: 499, dose: 'लाइफटाइम एक्सेस' },
-    bk_016: { id: 'bk_016', name: 'जैविक कृषि संपूर्ण गाइड (BK016)', pack: 'PDF बुक', mrp: 799, disc: 399, dose: 'लाइफटाइम एक्सेस' },
-    bk_001: { id: 'bk_001', name: 'आरोग्यम भारत विजन (BK001)', pack: 'PDF बुक', mrp: 499, disc: 199, dose: 'लाइफटाइम एक्सेस' },
-    bk_018: { id: 'bk_018', name: 'पशुपालन व उन्नत डेयरी मुनाफा (BK018)', pack: 'PDF बुक', mrp: 599, disc: 299, dose: 'लाइफटाइम एक्सेस' }
+    bk_002: { id: 'bk_002', name: 'खेती का डॉक्टर (डिजिटल ई-बुक)', pack: 'PDF + ऑडियो', mrp: 999, disc: 499, dose: 'लाइफटाइम एक्सेस' },
+    bk_016: { id: 'bk_016', name: 'जैविक कृषि संपूर्ण गाइड', pack: 'PDF बुक', mrp: 799, disc: 399, dose: 'लाइफटाइम एक्सेस' },
+    bk_001: { id: 'bk_001', name: 'आरोग्यम भारत विजन', pack: 'PDF बुक', mrp: 499, disc: 199, dose: 'लाइफटाइम एक्सेस' },
+    bk_018: { id: 'bk_018', name: 'पशुपालन व उन्नत डेयरी मुनाफा', pack: 'PDF बुक', mrp: 599, disc: 299, dose: 'लाइफटाइम एक्सेस' }
   };
 
   // LAYER 2: MASTER CALCULATION ENGINE
@@ -13043,7 +13088,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       const resp = `🌾 **गाय के गोबर से टमाटर के लिए जैविक खाद (Compost) बनाने की विधि:**\n\n1. **गोबर खाद:** कच्चा गोबर सीधे न डालें; अच्छी तरह सड़ा हुआ 6 महीने पुराना भुरभुरा गोबर लें।\n2. **बैक्टीरिया कल्चर (Biofit Shet):** 1 ट्रॉली गोबर खाद में 1 लीटर **Biofit Shet (Soil Enhancer)** और 100 लीटर पानी मिलाकर छिड़कें और ढक दें।\n3. **15 दिन में तैयार:** मित्र सूक्ष्मजीव तेजी से गुणा करेंगे और यह खाद सामान्य खाद से 5 गुना अधिक ताकतवर बनेगी।\n4. **डोज:** टमाटर के प्रत्येक पौधे की जड़ के पास 200 से 250 ग्राम खाद दें। पौधे तेजी से बढ़ेंगे और फल चमकदार होंगे।`;
       renderCrispSpecialBox('🌾 टमाटर के लिए जैविक गोबर खाद फॉर्मूला', resp, [
         { text: '🌍 Biofit Shet मिट्टी सुधारक', query: 'बायोफिट सेट की जानकारी' },
-        { text: '🥦 सब्जी खेती मास्टर ई-बुक (BK015)', url: '/ebooks/book-landing.html?id=BK015', isExternal: true }
+        { text: '🥦 सब्जी खेती मास्टर ई-बुक', url: '/ebooks/book-landing.html?id=BK015', isExternal: true }
       ], 'agri', 'compost_tomato');
       return true;
     }
@@ -13108,7 +13153,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       sakhiConversationState.lastActiveDomain = 'agri';
       const resp = `🌾 **गेहूं किसानों के लिए प्रमुख सरकारी योजनाएं व सहायता:**\n\n1. **पीएम किसान सम्मान निधि (PM-KISAN):** प्रत्येक पात्र किसान को प्रति वर्ष ₹6,000 (₹2,000 की 3 किस्तों में) डीबीटी से सीधे खाते में।\n2. **प्रधानमंत्री फसल बीमा योजना (PMFBY):** रबी गेहूं फसल के लिए मात्र 1.5% प्रीमियम पर ओलावृष्टि, पाला, बेमौसम बारिश व सूखे से सम्पूर्ण सुरक्षा।\n3. **एमएसपी (MSP) खरीद:** गेहूं का न्यूनतम समर्थन मूल्य निर्धारित कर सरकारी उपार्जन केंद्रों पर सीधी खरीद।\n4. **सब्सिडी:** कृषि यंत्रों और प्रमाणित बीज पर 40% से 50% तक अनुदान।`;
       renderCrispSpecialBox('🌾 गेहूं किसान सरकारी योजनाएं व सब्सिडी', resp, [
-        { text: '🌾 गेहूं की खेती सम्पूर्ण मास्टर गाइड (BK017)', url: '/ebooks/book-landing.html?id=BK017', isExternal: true },
+        { text: '🌾 गेहूं की खेती सम्पूर्ण मास्टर गाइड', url: '/ebooks/book-landing.html?id=BK017', isExternal: true },
         { text: '🌱 कल्ले व पैदावार बढ़ाने का फॉर्मूला', query: 'गेहूं में कल्ले और पैदावार कैसे बढ़ाएं' }
       ], 'agri', 'pm_kisan_wheat');
       return true;
@@ -15312,7 +15357,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     // B. Specific: Kheti Ka Doctor (BK002)
     if (q.includes('खेती डॉक्टर') || q.includes('खेती का डॉक्टर') || q.includes('fasal doctor') || q.includes('kheti doctor')) {
       sakhiConversationState.lastActiveDomain = 'agri';
-      const resp = `🌾📖 **'खेती का डॉक्टर' (Pocket Doctor) — 20+ फसलों की सम्पूर्ण रोग-कीट गाइड (BK002):**\n\n• **यह पुस्तक क्यों हर किसान के मोबाइल में होनी चाहिए?**\n  दुकानदार अक्सर साधारण फंगस या रसचूसक कीट में भी ₹1,500 की महंगी दवाइयां थमा देते हैं। इस पुस्तक में 300+ असली एचडी फोटो देखकर आप खुद पहचान सकते हैं कि फसल में कौन सा रोग है और असली सही दवा क्या है।\n\n• **मुख्य विशेषताएं:**\n  1. 120 पेज की सचित्र प्रैक्टिकल इनसाइक्लोपीडिया।\n  2. 20+ प्रमुख फसलें: गेहूं, चना, सरसों, धान, गन्ना, आलू, कपास, लहसुन, प्याज व सब्जियां।\n  3. रासायनिक व बायोफिट जैविक दोनों प्रकार के अचूक फॉर्मूले।\n  4. खाद का खर्च 50% घटाने का सटीक गणित।\n\n💰 **ऑफर मूल्य:** मात्र **₹99** (MRP ₹299 — आजीवन मोबाइल एक्सेस)।`;
+      const resp = `🌾📖 **'खेती का डॉक्टर' (Pocket Doctor) — 20+ फसलों की सम्पूर्ण रोग-कीट गाइड:**\n\n• **यह पुस्तक क्यों हर किसान के मोबाइल में होनी चाहिए?**\n  दुकानदार अक्सर साधारण फंगस या रसचूसक कीट में भी ₹1,500 की महंगी दवाइयां थमा देते हैं। इस पुस्तक में 300+ असली एचडी फोटो देखकर आप खुद पहचान सकते हैं कि फसल में कौन सा रोग है और असली सही दवा क्या है।\n\n• **मुख्य विशेषताएं:**\n  1. 120 पेज की सचित्र प्रैक्टिकल इनसाइक्लोपीडिया।\n  2. 20+ प्रमुख फसलें: गेहूं, चना, सरसों, धान, गन्ना, आलू, कपास, लहसुन, प्याज व सब्जियां।\n  3. रासायनिक व बायोफिट जैविक दोनों प्रकार के अचूक फॉर्मूले।\n  4. खाद का खर्च 50% घटाने का सटीक गणित।\n\n💰 **ऑफर मूल्य:** मात्र **₹99** (MRP ₹299 — आजीवन मोबाइल एक्सेस)।`;
 
       renderCrispSpecialBox('🌾 खेती का डॉक्टर ई-बुक — 300+ फोटो सहित रोग पहचान', resp, [
         { text: '📖 खेती का डॉक्टर ई-बुक तुरंत पढ़ें (₹99)', url: '/ebooks/book-landing.html?id=BK002', isExternal: true, style: 'background:#16a34a;color:#ffffff;border-color:#15803d;font-weight:900;' },
@@ -15325,7 +15370,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     // C. General: Kitne Prakar Ki Ebook Hai / Total Books / Pricing (आरोग्यम इंडिया में कितने प्रकार की ई-बुक है)
     if (q.includes('कितने प्रकार') || q.includes('कितनी') || q.includes('कितने में') || q.includes('सूची') || q.includes('list') || q.includes('प्रकार की') || q.includes('कीमत') || q.includes('दाम') || q.includes('रेट')) {
       sakhiConversationState.lastActiveDomain = 'agri';
-      const resp = `📚 **आरोग्यम इंडिया डिजिटल ई-बुक्स लाइब्रेरी — सम्पूर्ण सूची व रियायती मूल्य:**\n\nआरोग्यम इंडिया देश के किसानों और परिवारों को आत्मनिर्भर बनाने हेतु 4 अत्यंत लोकप्रिय डिजिटल ई-बुक्स उपलब्ध कराता है:\n\n1. **🌾 'खेती का डॉक्टर' (BK002) — मूल्य: मात्र ₹99 (MRP ₹299)**\n   • 20+ प्रमुख फसलों के 300+ सचित्र रोग, कीट व वैज्ञानिक बायोफिट स्प्रे कैलेंडर।\n\n2. **🥦 '11 सब्जियों की सम्पूर्ण डायरेक्टरी' (BK001) — मूल्य: मात्र ₹49 (MRP ₹499)**\n   • टमाटर, मिर्च, बैंगन, गोभी, खीरा आदि 11 सब्जियों की नर्सरी से तुड़ाई तक संपूर्ण गाइड।\n\n3. **🐄 'पशुपालन व उन्नत डेयरी मास्टर गाइड' (BK015) — मूल्य: मात्र ₹49 (MRP ₹299)**\n   • गाय-भैंस में दूध व 7-8 फैट वृद्धि, बांझपन निवारण, थनैला सुरक्षा व सीएफसी प्लस गाइड।\n\n4. **🌱 'जैविक खेती मास्टरक्लास' (BK016) — मूल्य: मात्र ₹99 (MRP ₹499)**\n   • रासायनिक खाद 50% घटाने, मिट्टी सुधारने व रिकॉर्ड बंपर उत्पादन का गुप्त फॉर्मूला।\n\n📱 **ई-बुक कैसे प्राप्त करें और पढ़ें?**\nवेबसाइट पर पेमेंट करते ही ई-बुक तुरंत आपके मोबाइल में डिजिटल रीडर में खुल जाती है। आप इसे कभी भी, कहीं भी बिना इंटरनेट के भी पढ़ और सुन सकते हैं!`;
+      const resp = `📚 **आरोग्यम इंडिया डिजिटल ई-बुक्स लाइब्रेरी — सम्पूर्ण सूची व रियायती मूल्य:**\n\nआरोग्यम इंडिया देश के किसानों और परिवारों को आत्मनिर्भर बनाने हेतु 4 अत्यंत लोकप्रिय डिजिटल ई-बुक्स उपलब्ध कराता है:\n\n1. **🌾 'खेती का डॉक्टर' — मूल्य: मात्र ₹99 (MRP ₹299)**\n   • 20+ प्रमुख फसलों के 300+ सचित्र रोग, कीट व वैज्ञानिक बायोफिट स्प्रे कैलेंडर।\n\n2. **🥦 '11 सब्जियों की सम्पूर्ण डायरेक्टरी' — मूल्य: मात्र ₹49 (MRP ₹499)**\n   • टमाटर, मिर्च, बैंगन, गोभी, खीरा आदि 11 सब्जियों की नर्सरी से तुड़ाई तक संपूर्ण गाइड।\n\n3. **🐄 'पशुपालन व उन्नत डेयरी मास्टर गाइड' — मूल्य: मात्र ₹49 (MRP ₹299)**\n   • गाय-भैंस में दूध व 7-8 फैट वृद्धि, बांझपन निवारण, थनैला सुरक्षा व सीएफसी प्लस गाइड।\n\n4. **🌱 'जैविक खेती मास्टरक्लास' — मूल्य: मात्र ₹99 (MRP ₹499)**\n   • रासायनिक खाद 50% घटाने, मिट्टी सुधारने व रिकॉर्ड बंपर उत्पादन का गुप्त फॉर्मूला।\n\n📱 **ई-बुक कैसे प्राप्त करें और पढ़ें?**\nवेबसाइट पर पेमेंट करते ही ई-बुक तुरंत आपके मोबाइल में डिजिटल रीडर में खुल जाती है। आप इसे कभी भी, कहीं भी बिना इंटरनेट के भी पढ़ और सुन सकते हैं!`;
 
       renderCrispSpecialBox('📚 आरोग्यम डिजिटल लाइब्रेरी — 4 प्रमुख ई-बुक्स व मूल्य', resp, [
         { text: '🌾 1. खेती का डॉक्टर पढ़ें (₹99)', url: '/ebooks/book-landing.html?id=BK002', isExternal: true },
@@ -17131,7 +17176,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
           </div>
           <div style="padding:14px;">
             <div style="font-weight:900;font-size:1.05rem;color:#86efac;margin-bottom:6px;">
-              🌾 कृषि दवा डायरेक्टरी व स्प्रे कैलेंडर (BK016)
+              🌾 कृषि दवा डायरेक्टरी व स्प्रे कैलेंडर
             </div>
             <div style="font-size:0.86rem;color:#e2e8f0;line-height:1.55;margin-bottom:12px;">
               • 20+ प्रमुख फसलों के 300+ सचित्र रोग व सटीक दवा डोज<br/>
@@ -17143,7 +17188,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
                 📖 मात्र ₹99 में अभी ई-बुक प्राप्त करें →
               </a>
               <a href="/ebooks/book-landing.html?id=BK002" target="_blank" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#ffffff;padding:9px 14px;border-radius:12px;font-weight:800;font-size:0.85rem;text-decoration:none;">
-                🌾 'खेती का डॉक्टर' (BK002)
+                🌾 'खेती का डॉक्टर' ई-बुक
               </a>
             </div>
           </div>
@@ -18535,7 +18580,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
 
     renderCrispSpecialBox('🚫 सख्त चेतावनी — खरपतवारनाशक व पंप धुलाई नियम', resp, [
       { text: '🌾 फसलों का 4-चरण सही स्प्रे कैलेंडर', query: 'फसलों का स्प्रे कैलेंडर' },
-      { text: '🧪 दवा डायरेक्टरी (BK016 गाइड)', query: 'कृषि दवा डायरेक्टरी ई-बुक BK016' },
+      { text: '🧪 कृषि दवा डायरेक्टरी ई-बुक', query: 'कृषि दवा डायरेक्टरी ई-बुक के बारे में बताओ' },
       { text: '💬 सहायता (WhatsApp)', url: getSakhiAdvisorWhatsAppUrl('नमस्ते! मुझे खरपतवारनाशक व कृषि स्प्रे सुरक्षा में सहायता चाहिए।'), isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' }
     ], 'safety', 'weedicide_strict_warning');
     return true;
@@ -18751,6 +18796,55 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     // 0. ABSOLUTE TOP PRIORITY: SAFETY, MEDICAL EMERGENCY & PROFANITY GUARDRAIL
     if (handleSafetyGuardrails(cleanQ, rawQ)) {
       return;
+    }
+
+    // 0.00 VISION PHOTO FOLLOW-UP RESOLVER ("15 लीटर स्प्रे पंप में इस दवा का सही नाप बताओ" / "इसमें क्या डालें")
+    if (sakhiConversationState && sakhiConversationState.lastVisionContext &&
+      /(?:इस\s*(?:दवा|बीमारी|पौधे|फसल)|सही\s*नाप|15\s*लीटर\s*(?:स्प्रे\s*)?पंप\s*में\s*(?:इस|दवा)|कौन\s*से\s*product\s*काम\s*करेंगे|कौन\s*सा\s*प्रोडक्ट\s*डाल)/i.test(rawQ + ' ' + cleanQ)) {
+      const vCtx = String(sakhiConversationState.lastVisionContext || '');
+      const hasFungusCtx = /(?:फफूंद|फंगस|रतुआ|झुलसा|ब्लाइट|wrap|रैप-?अप|fungus|blight|spot)/i.test(vCtx);
+      const hasPestCtx = /(?:इल्ली|सुंडी|कीट|थ्रिप्स|माहू|सफेद\s*मक्खी|larvi|pest|borer|aphid)/i.test(vCtx);
+      const hasVirusCtx = /(?:कुकड़ा|मरोड़|वायरस|leaf\s*curl|antiviral)/i.test(vCtx);
+
+      let extraBlock = '';
+      if (hasPestCtx) {
+        extraBlock += `\n• 🐛 **कीट / इल्ली / रसचूसक नियंत्रण (यदि कीट दिखे हों):** **बायोफिट लार्विसाइड (30 ml) + बायो-99 (5 ml)** प्रति 15L पंप (शाम 4 बजे के बाद)।`;
+      }
+      if (hasVirusCtx) {
+        extraBlock += `\n• 🍃 **कुकड़ा / पत्ती मरोड़ वायरस:** **बायोफिट एंटीवायरल (30 ml) + बायो-99 (5 ml)** प्रति 15L पंप (पत्तियों के निचले हिस्से तक)।`;
+      }
+      if (hasFungusCtx) {
+        extraBlock += `\n• 🛡️ **फफूंद / झुलसा / धब्बे नियंत्रण:** **बायोफिट रैप-अप (30 ml) + केवल बायो-99 (5 ml)** प्रति 15L पंप *(⚠️ ध्यान दें: रैप-अप को केवल बायो-99 के साथ अलग स्प्रे करें; इसे स्टिमरिच, लार्विसाइड या शेत के साथ न मिलाएं)*।`;
+      }
+
+      const vBody = `🌾 **आपकी अभी भेजी गई फोटो के आधार पर 15 लीटर स्प्रे पंप व ज़मीन की सटीक मात्रा (Netsurf Biofit):**\n\n` +
+        `1️⃣ **पौधे की ग्रोथ, हरापन व नए कल्ले-फुटाव के लिए (स्प्रे — प्रति 15L पंप):**\n` +
+        `   • **बायोफिट स्टिमरिच (Stimrich):** **30 ml** (2 ml/लीटर)\n` +
+        `   • **बायो-99 (100% सिलिकॉन स्प्रेडर):** **5 ml** (दवा को पत्तियों पर फैलाने व असर 3 गुना बढ़ाने हेतु — हमेशा सबसे अंत में मिलाएं)\n\n` +
+        `2️⃣ **ज़मीन व जड़ों के स्वास्थ्य (Soil Health) और बंपर पैदावार के लिए:**\n` +
+        `   • **बायोफिट शेत (SHET):** **1 लीटर प्रति एकड़** सिंचाई/ड्रिप के पानी या गोबर की खाद में मिलाकर जड़ों के पास दें (जमीन को भुरभुरा बनाकर लॉक खाद पौधे को उपलब्ध कराता है)।` +
+        (extraBlock ? `\n\n3️⃣ **फोटो में दिखी विशेष समस्या के अनुसार अतिरिक्त उपचार:**${extraBlock}` : '') +
+        `\n\n⏰ **स्प्रे का सही समय:** सुबह 9 बजे से पहले या शाम 4 बजे के बाद हल्की नमी में करें।`;
+
+      renderCrispSpecialBox(
+        '🧪 फोटो आधारित 15L पंप डोज़ — स्टिमरिच + बायो-99 + शेत (ज़मीन)',
+        vBody,
+        [
+          { text: '🧮 एकड़ के हिसाब से स्मार्ट एस्टीमेट', query: '1 एकड़ में ग्रोथ और पैदावार के लिए स्मार्ट एस्टीमेट बताओ' },
+          { text: '📋 बायोफिट संपूर्ण डोज़ चार्ट', query: 'बायोफिट संपूर्ण डोज़ चार्ट दिखाओ' },
+          { text: '📲 सलाहकार से WhatsApp मदद लें', query: 'दादा अवनीश जी से सीधे संपर्क' }
+        ],
+        'agri',
+        'vision_followup_15l_biofit'
+      );
+      return;
+    }
+
+    // 0.001 SAKHI CONSULTATION FLOW (Weather+Panchang+Location, Seed Depth, Health 3-Step w/ Direct Bypass, Agri Photo w/ Bypass, Warm Chitchat)
+    if (window.SakhiConsultationFlow && typeof window.SakhiConsultationFlow.handleQuery === 'function') {
+      if (window.SakhiConsultationFlow.handleQuery(cleanQ, rawQ)) {
+        return;
+      }
     }
 
     // 0.000 SAKHI SMART UPGRADE v3 (62 Products, 18 Books/3 Bundles, Biofit Mix Rules, Smart Estimate, MyTeam/Bahikhata/Library/Security & Mixed Multi Queries)

@@ -2326,21 +2326,34 @@
     }
 
     const loadSakhiScript = () => {
+      const v = '20261225_v824_sakhi_complete';
+      const appendAsyncFalse = (src) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = false;
+        document.body.appendChild(s);
+      };
+      if (!window.SakhiPanchang && !document.querySelector('script[src*="sakhi-panchang-engine.js"]')) {
+        appendAsyncFalse('/js/sakhi-panchang-engine.js?v=' + v);
+      }
+      if (!window.SakhiWeatherBridge && !document.querySelector('script[src*="sakhi-weather-bridge.js"]')) {
+        appendAsyncFalse('/js/sakhi-weather-bridge.js?v=' + v);
+      }
+      if (!window.SakhiKnowledgeVaultV2 && !document.querySelector('script[src*="sakhi-knowledge-vault-v2.js"]')) {
+        appendAsyncFalse('/js/sakhi-knowledge-vault-v2.js?v=' + v);
+      }
       if (!window.SakhiDesiNLP && !document.querySelector('script[src*="sakhi-desi-nlp.js"]')) {
-        const sNlp = document.createElement('script');
-        sNlp.src = '/js/sakhi-desi-nlp.js?v=20261224_v820_sakhi_upgrade';
-        sNlp.async = false;
-        document.body.appendChild(sNlp);
+        appendAsyncFalse('/js/sakhi-desi-nlp.js?v=' + v);
       }
       if (!window.SakhiSmartUpgradeV3 && !document.querySelector('script[src*="sakhi-smart-upgrade-v3.js"]')) {
-        const sV3 = document.createElement('script');
-        sV3.src = '/js/sakhi-smart-upgrade-v3.js?v=20261224_v820_sakhi_upgrade';
-        sV3.async = false;
-        document.body.appendChild(sV3);
+        appendAsyncFalse('/js/sakhi-smart-upgrade-v3.js?v=' + v);
+      }
+      if (!window.SakhiConsultationFlow && !document.querySelector('script[src*="sakhi-consultation-flow.js"]')) {
+        appendAsyncFalse('/js/sakhi-consultation-flow.js?v=' + v);
       }
       if (!window.AarogyamSakhi && !document.querySelector('script[src*="aarogyam-sakhi-ai.js"]')) {
         const script = document.createElement('script');
-        script.src = '/js/aarogyam-sakhi-ai.js?v=20261224_v820_sakhi_upgrade';
+        script.src = '/js/aarogyam-sakhi-ai.js?v=' + v;
         script.async = true;
         document.body.appendChild(script);
       }

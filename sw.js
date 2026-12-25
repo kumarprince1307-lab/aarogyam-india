@@ -9,7 +9,7 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v315.0';
+const STATIC_CACHE = 'aarogyam-public-static-v319.0';
 const AUTO_UPDATE_BROADCAST = true;
 const PAGES_CACHE = 'aarogyam-public-pages-v262.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
@@ -60,6 +60,7 @@ const PRECACHE_SHELL = [
   '/js/sakhi-moderation-engine.js',
   '/js/sakhi-desi-nlp.js',
   '/js/sakhi-smart-upgrade-v3.js',
+  '/js/sakhi-consultation-flow.js',
   '/data/sakhi-2026-extension.json',
   '/js/aarogyam-sakhi-ai.js',
   '/js/sakhi-persona-engine.js',
@@ -294,7 +295,12 @@ self.addEventListener('fetch', (event) => {
       url.pathname.includes('netsurf-products-master.json') ||
       url.pathname.includes('aarogyam-sakhi-ai.js') ||
       url.pathname.includes('sakhi-smart-upgrade-v3.js') ||
+      url.pathname.includes('sakhi-consultation-flow.js') ||
       url.pathname.includes('sakhi-2026-extension.json') ||
+      url.pathname.includes('sakhi-master-200-qa.json') ||
+      url.pathname.includes('sakhi-master-knowledge.json') ||
+      url.pathname.includes('sakhi-products-knowledge.json') ||
+      url.pathname.includes('krishi-ai-knowledge.json') ||
       url.pathname.includes('sakhi-tutorial-guide.js') ||
       url.pathname.includes('sakhi-persona-engine.js') ||
       url.pathname.includes('sakhi-desi-nlp.js') ||
