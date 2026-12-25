@@ -480,16 +480,16 @@
 
   const RX_HAS_DEVANAGARI = /[\u0900-\u097F]/;
   const RX_HAS_DIGIT = /\d/;
-  const RX_TWIST_MULTI_HI = /(?:छोड़|बाद\s*में|पहले\s+|नहीं\s*चाहिए|मत\s+बता|दोनों|साथ\s*में|एक\s*साथ|दो\s*हिस्सों|2\s*हिस्से|उल्टा\s*दावा|निष्कर्ष|बंद\s*कर\s*दूं|गोली.*बंद|इंसान\s*पी|जायफल|पेट[\s-]*वेट|अफारा|जेर|और\s+(?:मेरी|मेरे|मुझे|हमारा|हमारे|सास|पति|पत्नी|बेटा|बेटी|फसल|गाय|भैंस|शुगर|घुटने|चेहरे|बाल)|तथा\s+)/;
-  const RX_TWIST_MULTI_EN = /(?:chhodo|chhod\s*do|baad\s*me|pehle\s+|nahi\s+chahiye|pet[\s-]*vet|aqua\s*clear)/i;
+  const RX_TWIST_MULTI_HI = /(?:छोड़|बाद\s*में|पहले\s+|नहीं\s*चाहिए|मत\s+बता|दोनों|साथ\s*में|एक\s*साथ|दो\s*हिस्सों|2\s*हिस्से|उल्टा\s*दावा|निष्कर्ष|बंद\s*कर\s*दूं|गोली.*बंद|इंसान\s*पी|जायफल|पेट[\s-]*वेट|अफारा|जेर|मुझे\s*नहीं\s*है|नहीं\s*है\s*तुम|बार\s*बार.*क्यों|और\s+(?:मेरी|मेरे|मुझे|हमारा|हमारे|सास|पति|पत्नी|बेटा|बेटी|फसल|गाय|भैंस|शुगर|घुटने|चेहरे|बाल)|तथा\s+)/;
+  const RX_TWIST_MULTI_EN = /(?:chhodo|chhod\s*do|baad\s*me|pehle\s+|nahi\s+chahiye|pet[\s-]*vet|aqua\s*clear|mujhe\s*nahi\s*hai|bar\s*bar.*kyo|pi\s*sakt)/i;
   const RX_CTX_FOLLOWUP_HI = /(?:इसका|इसकी|इसके|इसको|इससे|इसपर|इस\s+(?:दवा|बीमारी|पौधे|फसल)|उसका|उसकी|उसके|उसको|उससे|उसपर|यह|ये|वह|वो|उसे)/;
   const RX_CTX_FOLLOWUP_EN = /(?:^|\s)(?:iska|iski|iske|isko|isse|ispar|isake|isaki|uska|uski|uske|usko|usse|uspar|ye|yeh|wo|woh|this|that|it)(?:\s|$)/i;
   const RX_ESTIMATE_HI = /(?:एस्टीमेट|अनुमान|अंदाज़ा|अंदाजा|लागत|खर्च|बजट|कीमत|दाम)/;
   const RX_ESTIMATE_EN = /\b(?:estimate|estimet|istimet|istmet|estimete|cost|budget|price|pricing)\b/i;
   const RX_NETSURF_WORD = /(?:नेट्सर्फ|नेटसर्फ|netsurf|natesurf|netsuraf)/i;
-  const RX_PROD_ASK_WORD = /(?:प्रोडक्ट|product|pruduct|produta|दवा|dawa|सभी|62|कौनसे|कौन\s*सा)/i;
+  const RX_PROD_ASK_WORD = /(?:प्रोडक्ट|product|pruduct|produta|दवा|dawa|सभी|sabhi|62|कितने|kitne|लिस्ट|list|कौनसे|कौन\s*सा|prostimrich|pro\s*stimrich)/i;
   const RX_CLINICAL_OR_FEATURE_HI = /(?:बवासीर|स्वप्नदोष|हेक्टर|फूल\s*फल|फूलों|स्किन\s*केयर|पिम्पल|झाइयां|मेडिकल|रिपोर्ट|बहीखाता|पिन|डिवाइस\s*रीसेट|ई-बुक|बुक|बंडल|कॉम्बो|जेनरेशन|खुल\s*नहीं|ओपन\s*नहीं|खरीदी\s*है|खरीदने\s*के\s*बाद|रीडर)/;
-  const RX_CLINICAL_OR_FEATURE_EN = /(?:babasir|swapna|sawpana|mix\s*root|pro\s*stimrich|antiviral|larvicide|wrap-?up|\bnpk\b|hector|hba1c|\bcbc\b|ac\s*radar|power\s*carry|cross\s*line|to-?do|\bpin\b|ebook|\bbook\b|bundle|generation|open\s*nahi|reader)/i;
+  const RX_CLINICAL_OR_FEATURE_EN = /(?:babasir|swapna|sawpana|mix\s*root|pro\s*stimrich|prostimrich|antiviral|larvicide|wrap-?up|\bnpk\b|hector|hba1c|\bcbc\b|ac\s*radar|power\s*carry|cross\s*line|to[\s-]*do|\bpin\b|ebook|\bbook\b|bundle|generation|open\s*nahi|mil\s*nahi|libraryi?|reader|network.*target)/i;
   const RX_LAB_NUM_EN = /\b(?:hb|sugar|sgpt)\s*\d/i;
 
   // 4. DESI NLP CLASSIFIER & CONFIDENCE SCORER

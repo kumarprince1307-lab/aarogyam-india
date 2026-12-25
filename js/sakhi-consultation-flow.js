@@ -135,10 +135,9 @@
     if (id.acres) barParts.push(`🌾 ${id.acres} एकड़`);
     const ctxBar = barParts.length ? `*${barParts.join(' | ')}*\n\n` : '';
     return (
-      `${ctxBar}⚡ **3-लाइन सीधा सार (असली बात):**\n` +
-      `• **क्या करें:** ${doLine}\n` +
-      `• **मात्रा / समय:** ${doseLine}\n` +
-      `• **ज़रूरी सावधानी:** ${safetyLine}\n\n━━━━━━━━━━━━━━━━━━━━\n\n`
+      `${ctxBar}• **मुख्य सलाह:** ${doLine}\n` +
+      `• **सही मात्रा / समय:** ${doseLine}\n` +
+      `• **सावधानी:** ${safetyLine}\n\n━━━━━━━━━━━━━━━━━━━━\n\n`
     );
   }
 
@@ -159,20 +158,22 @@
   // =========================================================================
   function extractExplicitCity(rawQ) {
     const stop = new Set([
-      'का', 'की', 'के', 'में', 'को', 'से', 'पर', 'पे', 'मौसम', 'तापमान', 'बारिश', 'वर्षा', 'हवा', 'वेदर',
-      'weather', 'temp', 'temperature', 'rain', 'बताओ', 'बताइए', 'बताएं', 'बता', 'दो', 'दिखाओ', 'कैसा', 'कैसी',
-      'कितना', 'कितनी', 'क्या', 'कब', 'क्यों', 'कैसे', 'है', 'हैं', 'होंगी', 'होगा', 'रहेगा', 'आज', 'कल', 'परसों', 'दिन', 'लाइव',
-      'रिपोर्ट', 'सखी', 'जी', 'कृपया', 'स्प्रे', 'छिड़काव', 'कर', 'सकता', 'सकते', 'सकती', 'हूँ', 'हूं', 'करूं', 'करें',
+      'का', 'की', 'के', 'में', 'को', 'से', 'पर', 'पे', 'अब', 'बारे', 'लिए', 'मौसम', 'तापमान', 'बारिश', 'वर्षा', 'हवा', 'वेदर',
+      'weather', 'temp', 'temperature', 'rain', 'बताओ', 'बताइए', 'बताएं', 'बता', 'दो', 'दिखाओ', 'कैसा', 'कैसी', 'कैसी', 'भी', 'और', 'तो', 'ही', 'ना', 'दोपहर', 'सुबह', 'शाम', 'रात', 'दवा', 'दवाई', 'पानी',
+      'कितना', 'कितनी', 'क्या', 'कब', 'क्यों', 'कैसे', 'है', 'हैं', 'होंगी', 'होगा', 'रहेगा', 'रही', 'रहा', 'आज', 'कल', 'परसों', 'दिन', 'लाइव',
+      'रिपोर्ट', 'सखी', 'जी', 'कृपया', 'स्प्रे', 'छिड़काव', 'छिड़क', 'सकते', 'कर', 'सकता', 'सकती', 'हूँ', 'हूं', 'करूं', 'करें',
       'पंचांग', 'चंद्रमा', 'मुहूर्त', 'चौघड़िया', 'फसल', 'अभी', 'जिला', 'गाँव', 'गांव', 'शहर', 'मेरा', 'मेरी',
-      'मैं', 'हम', 'हमारा', 'हमारी', 'यह', 'वह', 'कोई', 'जरा', 'प्लीज', 'please', 'can', 'i', 'today', 'should',
-      'ka', 'ki', 'ke', 'me', 'mein', 'ko', 'se', 'par', 'mousam', 'mosam', 'mausam', 'tapman', 'barish',
-      'kaisa', 'kaisi', 'kya', 'kab', 'hai', 'batao', 'aaj', 'kal', 'spray', 'kar', 'sakta', 'hu', 'hoon', 'mai', 'main',
-      'chhidkav', 'panchang', 'jila', 'gaon', 'city', 'district', 'mera', 'location', '7', 'दिनों', 'हफ्ते'
+      'मैं', 'हम', 'हमारा', 'हमारी', 'यह', 'वह', 'कोई', 'जरा', 'प्लीज', 'please', 'can', 'i', 'today', 'should', 'about', 'tell', 'now',
+      'ka', 'ki', 'ke', 'me', 'mein', 'ko', 'se', 'par', 'pe', 'ab', 'abhi', 'bare', 'baare', 'baarey', 'liye', 'bhi', 'aur', 'to', 'hi', 'na',
+      'mousam', 'mosam', 'mausam', 'tapman', 'barish', 'hawa', 'kaisa', 'kaisi', 'kya', 'kab', 'kaha', 'kahan', 'kaise', 'hai', 'hogi', 'hoga',
+      'batao', 'bataye', 'batayen', 'bata', 'do', 'aaj', 'kal', 'spray', 'kar', 'sakta', 'sakte', 'hu', 'hoon', 'mai', 'main', 'hum', 'aap', 'tum',
+      'chhidkav', 'chhidak', 'panchang', 'jila', 'gaon', 'city', 'district', 'mera', 'location', 'dopahar', 'subah', 'shaam', 'raat', 'dawa', 'dawai',
+      '7', 'दिनों', 'हफ्ते', 'के', 'बारे', 'में', 'की', 'से', 'हुं'
     ]);
     const tokens = String(rawQ || '').split(/\s+/).map(w => w.replace(/[?,.!।;:"'()\[\]]/g, '').trim()).filter(Boolean);
     const cand = tokens.filter(w => !stop.has(w.toLowerCase()) && !stop.has(w)).join(' ').trim();
-    if (!cand || cand.length < 2) return '';
-    if (/^(?:हाँ|हा|yes|ok|नहीं|nahi|सीधे)$/i.test(cand)) return '';
+    if (!cand || cand.length < 3) return '';
+    if (/^(?:हाँ|हा|yes|ok|नहीं|nahi|सीधे|ab|ke|me|bare|bata|karu|haan)$/i.test(cand)) return '';
     return cand;
   }
 
@@ -251,17 +252,34 @@
 
     if (!geoOk) {
       try {
-        const gRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityQuery)}&count=1&format=json`);
+        const gRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityQuery)}&count=5&format=json`);
         if (gRes.ok) {
           const gData = await gRes.json();
-          if (gData?.results?.[0]) {
-            lat = gData.results[0].latitude;
-            lon = gData.results[0].longitude;
-            displayName = `${gData.results[0].name}${gData.results[0].admin1 ? ', ' + gData.results[0].admin1 : ''}`;
+          const inHit = Array.isArray(gData?.results) ? gData.results.find(r => r.country_code === 'IN') : null;
+          if (inHit) {
+            lat = inHit.latitude;
+            lon = inHit.longitude;
+            displayName = `${inHit.name}${inHit.admin1 ? ', ' + inHit.admin1 : ''}`;
             geoOk = true;
           }
         }
       } catch (_) { }
+    }
+    if (!geoOk) {
+      const fallbackCity = getSavedLocation();
+      if (fallbackCity && fallbackCity.toLowerCase() !== lowerCity) {
+        const fbLow = fallbackCity.toLowerCase();
+        for (const k of Object.keys(COORDS)) {
+          if (fbLow.includes(k)) {
+            lat = COORDS[k].lat;
+            lon = COORDS[k].lon;
+            displayName = COORDS[k].name;
+            geoOk = true;
+            break;
+          }
+        }
+        if (!geoOk) displayName = fallbackCity;
+      }
     }
 
     let weatherData = null;
@@ -609,6 +627,23 @@
     }
 
     // 2. New Health Complaint -> ANSWER FIRST immediately, then politely invite optional report & medicine list!
+    // Handle user explicitly correcting/rejecting a health suggestion ("शुगर मुझे नहीं है, बार बार क्यों बता रही हो")
+    if (/(?:शुगर|sugar|मधुमेह|बीपी|दर्द).*(?:नहीं\s*है|nahi\s*hai|mat\s*bata|मत\s*बता)|बार[\s-]*बार.*(?:दवा|क्यों\s*बता|ky[oa]\s*bata)/i.test(raw)) {
+      pendingFlow = null;
+      healthSession = { condition: '', reportText: '', medsText: '', updatedAt: 0 };
+      renderBox(
+        '🙏 क्षमा कीजिए — मैंने संदर्भ साफ कर दिया है!',
+        `आपकी बात बिल्कुल समझ आ गई है — अब मैं पुरानी **शुगर/बीमारी** की बात नहीं दोहराऊँगी।\n\nबताइए, अभी आपको **फसल, पशुपालन, मौसम या किसी अन्य उत्पाद/ई-बुक** के बारे में क्या जानकारी चाहिए?`,
+        [
+          { text: '🌾 फसल व बायोफिट सलाह', query: 'फसल की ग्रोथ और जमीन सुधार का सही तरीका' },
+          { text: '⛅ आज का मौसम व स्प्रे', query: 'मौसम के बारे में बताओ' }
+        ],
+        'casual',
+        'health_negation_apology_reset'
+      );
+      return true;
+    }
+
     if (/(?:गाय|भैंस|पशु|बछड़|बकरी|थन|थनैला|पेट[\s-]*वेट|pet[\s-]*vet|सीएफसी|cfc|अफारा|जेर|ब्याने|गाभिन|हीट\s*में|जायफल.*चेहरे|चेहरे.*जायफल|ई-बुक|ebook|book|किताब|पीडीएफ|pdf|लिपिड|कोलेस्ट्रॉल\s*\d|cbc|hb\s*\d)/i.test(raw)) return false;
 
     const condition = detectHealthCondition(q);
@@ -618,7 +653,7 @@
     const wantsSpecificProductOrCatalog = !asksStopMedsTwist && /(?:नेचुरामोर|naturamore|लाइफ\s*स्टाइल|जॉइंट\s*केयर|न्यूट्री\s*हार्ट|पेन\s*(?:जेल|क्रीम)|ईज़ी\s*डिटॉक्स|प्री-?मील|मेन्स\s*वेलनेस|विमेन|किड्स|क्लियर|कीमत|mrp|rate|price|डाइट\s*चार्ट)/i.test(raw);
     if (wantsSpecificProductOrCatalog) return false;
 
-    const isIllnessAsk = asksStopMedsTwist || /(?:रहता\s*है|रहती\s*है|रहा\s*है|रही\s*है|हो\s*गया|हो\s*गई|की\s*समस्या|परेशान|तबीयत|लक्षण|मरीज|पापा|मम्मी|माता|पिता|पत्नी|पति|बच्चे|इलाज|दवा|सलाह|उपाय|बता\s*रहे|सूजन|फैटी\s*लिवर|चलने\s*में\s*दिक्कत|बढ़\s*गया|भारीपन|दिक्कत|तकलीफ|banti\s*h|ho\s*gyi|kya\s*khaye|bimari|upay|मुझे\s*.*(?:दर्द|शुगर|बीपी|गैस|कब्ज|थायरॉयड|लिवर|बुखार))/i.test(raw);
+    const isIllnessAsk = asksStopMedsTwist || /(?:रहता\s*है|रहती\s*है|रहा\s*है|रही\s*है|हो\s*गया|हो\s*गई|की\s*समस्या|परेशान|तबीयत|लक्षण|मरीज|पापा|मम्मी|माता|पिता|पत्नी|pantni|patni|wife|पति|बच्चे|बेटी|बेटा|इलाज|दवा|सलाह|उपाय|बता\s*रहे|सूजन|फैटी\s*लिवर|चलने\s*में\s*दिक्कत|बढ़\s*गया|भारीपन|दिक्कत|तकलीफ|banti\s*h|ho\s*gyi|ko\s+(?:sugar|शुगर|bp|बीपी|dard|दर्द|gas|गैस|kabz|कब्ज)\s+h(?:ai)?|kya\s*khaye|bimari|upay|मुझे\s*.*(?:दर्द|शुगर|बीपी|गैस|कब्ज|थायरॉयड|लिवर|बुखार))/i.test(raw);
     if (!isIllnessAsk) return false;
 
     pendingFlow = {
@@ -638,10 +673,10 @@
   function handleAgriPhotoPromptFlow(cleanQ, rawQ) {
     const raw = (rawQ || '').trim();
 
-    const hasSpecificDetail = /(?:स्टिमरिच|stimrich|शेत|shet|बायो-?99|bio-?99|रैप|लार्विसाइड|एंटीवायरल|मिक्स\s*रूट|npk|प्रो\s*स्टिमरिच|नेट्सर्फ|netsurf|प्रोडक्ट|product|दवा|एस्टीमेट|कैलेंडर|चार्ट|डोज|मात्रा|कीमत|mrp|बीज|कल्ले|सिंचाई|इल्ली|माहू|कुकड़ा|झुलसा|उकठा|फफूंद|दीमक|सफेद\s*मक्खी|एकड़|हेक्टेयर|खाद|गोबर|तरबूज|योजना|खरपतवारनाशक|त्वचा|बच्चे\s*को\s*बुखार)/i.test(raw);
+    const hasSpecificDetail = /(?:स्टिमरिच|stimrich|शेत|shet|बायो-?99|bio-?99|रैप|लार्विसाइड|एंटीवायरल|मिक्स\s*रूट|npk|प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|नेट्सर्फ|netsurf|प्रोडक्ट|product|दवा|एस्टीमेट|कैलेंडर|चार्ट|डोज|मात्रा|कीमत|mrp|बीज|कल्ले|सिंचाई|इल्ली|माहू|कुकड़ा|झुलसा|उकठा|फफूंद|दीमक|सफेद\s*मक्खी|एकड़|हेक्टेयर|खाद|गोबर|तरबूज|योजना|खरपतवारनाशक|त्वचा|बच्चे\s*को\s*बुखार)/i.test(raw);
     if (hasSpecificDetail) return false;
 
-    const isVagueCropProblem = /(?:फसल|पौध[ाे]|खेती|खेत|fasal|poudh[ae]|khet|मिट्टी|jamin).*(?:खराब|kharab|दिक्कत|समस्या|रोग\s*लग|बीमार|सूख|sukh|मुरझा|murjha|रुक|ruk|छोटे|सख्त|tight|पीली|pili|कमजोर|kamjor|जान\s*नहीं|jaan\s*nhi|फोटो\s*देखकर|सलाह)/i.test(raw);
+    const isVagueCropProblem = /(?:फसल|पौध[ाे]|खेती|खेत|fasal|poudh[ae]|khet|मिट्टी|jamin).*(?:खराब|kharab|दिक्कत|dikkat|समस्या|samasya|samsya|रोग\s*लग|बीमार|सूख|sukh|मुरझा|murjha|रुक|ruk|छोटे|सख्त|tight|पीली|pili|कमजोर|kamjor|जान\s*नहीं|jaan\s*nhi|फोटो\s*देखकर|सलाह|kya\s*karu)/i.test(raw);
     if (!isVagueCropProblem) return false;
 
     const doLine = `पौधे की ग्रोथ के लिए स्टिमरिच + बायो-99 स्प्रे और ज़मीन के स्वास्थ्य के लिए शेत दें`;
@@ -714,16 +749,18 @@
       (/(?:स्प्रे|छिड़काव|छिड़क(?:ना|ने|ूं|े|\s*सकत)?|spray|chhidkav)/i.test(q) && /(?:आज|aaj|कर\s*सकत|kar\s*sakt|करूं|karu|कब|समय|अभी|दोपहर|शाम|सुबह)/i.test(q))
     )) return true;
 
+    if (/(?:शुगर|sugar|मधुमेह|बीपी|दर्द).*(?:नहीं\s*है|nahi\s*hai|mat\s*bata|मत\s*बता)|बार[\s-]*बार.*(?:दवा|क्यों\s*बता|ky[oa]\s*bata)/i.test(raw)) return true;
+
     const isAnimalOrOtherExcluded = /(?:गाय|भैंस|पशु|बछड़|बकरी|थन|थनैला|पेट[\s-]*वेट|pet[\s-]*vet|सीएफसी|cfc|अफारा|जेर|ब्याने|गाभिन|हीट\s*में|जायफल.*चेहरे|चेहरे.*जायफल|ई-बुक|ebook|book|किताब|पीडीएफ|pdf|लिपिड|कोलेस्ट्रॉल\s*\d|cbc|hb\s*\d)/i.test(raw);
     if (!isAnimalOrOtherExcluded && !isEmergencyHealth(q) && detectHealthCondition(q)) {
       const asksStopMedsTwist = /(?:गोली|दवा).*(?:बंद\s*कर|छोड़\s*दूं)|(?:बंद\s*कर|छोड़\s*दूं).*(?:गोली|दवा)/i.test(raw);
       const wantsSpecificProductOrCatalog = !asksStopMedsTwist && /(?:नेचुरामोर|naturamore|लाइफ\s*स्टाइल|जॉइंट\s*केयर|न्यूट्री\s*हार्ट|पेन\s*(?:जेल|क्रीम)|ईज़ी\s*डिटॉक्स|प्री-?मील|मेन्स\s*वेलनेस|विमेन|किड्स|क्लियर|कीमत|mrp|rate|price|डाइट\s*चार्ट)/i.test(raw);
-      const isIllnessAsk = asksStopMedsTwist || /(?:रहता\s*है|रहती\s*है|रहा\s*है|रही\s*है|हो\s*गया|हो\s*गई|की\s*समस्या|परेशान|तबीयत|लक्षण|मरीज|पापा|मम्मी|माता|पिता|पत्नी|पति|बच्चे|इलाज|दवा|सलाह|उपाय|बता\s*रहे|सूजन|फैटी\s*लिवर|चलने\s*में\s*दिक्कत|बढ़\s*गया|भारीपन|दिक्कत|तकलीफ|banti\s*h|ho\s*gyi|kya\s*khaye|bimari|upay|मुझे\s*.*(?:दर्द|शुगर|बीपी|गैस|कब्ज|थायरॉयड|लिवर|बुखार))/i.test(raw);
+      const isIllnessAsk = asksStopMedsTwist || /(?:रहता\s*है|रहती\s*है|रहा\s*है|रही\s*है|हो\s*गया|हो\s*गई|की\s*समस्या|परेशान|तबीयत|लक्षण|मरीज|पापा|मम्मी|माता|पिता|पत्नी|pantni|patni|wife|पति|बच्चे|बेटी|बेटा|इलाज|दवा|सलाह|उपाय|बता\s*रहे|सूजन|फैटी\s*लिवर|चलने\s*में\s*दिक्कत|बढ़\s*गया|भारीपन|दिक्कत|तकलीफ|banti\s*h|ho\s*gyi|ko\s+(?:sugar|शुगर|bp|बीपी|dard|दर्द|gas|गैस|kabz|कब्ज)\s+h(?:ai)?|kya\s*khaye|bimari|upay|मुझे\s*.*(?:दर्द|शुगर|बीपी|गैस|कब्ज|थायरॉयड|लिवर|बुखार))/i.test(raw);
       if (!wantsSpecificProductOrCatalog && isIllnessAsk) return true;
     }
 
-    const hasAgriDetail = /(?:स्टिमरिच|stimrich|शेत|shet|बायो-?99|bio-?99|रैप|लार्विसाइड|एंटीवायरल|मिक्स\s*रूट|npk|प्रो\s*स्टिमरिच|नेट्सर्फ|netsurf|प्रोडक्ट|product|दवा|एस्टीमेट|कैलेंडर|चार्ट|डोज|मात्रा|कीमत|mrp|बीज|कल्ले|सिंचाई|इल्ली|माहू|कुकड़ा|झुलसा|उकठा|फफूंद|दीमक|सफेद\s*मक्खी|एकड़|हेक्टेयर|खाद|गोबर|तरबूज|योजना|खरपतवारनाशक|त्वचा|बच्चे\s*को\s*बुखार)/i.test(raw);
-    if (!hasAgriDetail && /(?:फसल|पौध[ाे]|खेती|खेत|fasal|poudh[ae]|khet|मिट्टी|jamin).*(?:खराब|kharab|दिक्कत|समस्या|रोग\s*लग|बीमार|सूख|sukh|मुरझा|murjha|रुक|ruk|छोटे|सख्त|tight|पीली|pili|कमजोर|kamjor|जान\s*नहीं|jaan\s*nhi|फोटो\s*देखकर|सलाह)/i.test(raw)) return true;
+    const hasAgriDetail = /(?:स्टिमरिच|stimrich|शेत|shet|बायो-?99|bio-?99|रैप|लार्विसाइड|एंटीवायरल|मिक्स\s*रूट|npk|प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|नेट्सर्फ|netsurf|प्रोडक्ट|product|दवा|एस्टीमेट|कैलेंडर|चार्ट|डोज|मात्रा|कीमत|mrp|बीज|कल्ले|सिंचाई|इल्ली|माहू|कुकड़ा|झुलसा|उकठा|फफूंद|दीमक|सफेद\s*मक्खी|एकड़|हेक्टेयर|खाद|गोबर|तरबूज|योजना|खरपतवारनाशक|त्वचा|बच्चे\s*को\s*बुखार)/i.test(raw);
+    if (!hasAgriDetail && /(?:फसल|पौध[ाे]|खेती|खेत|fasal|poudh[ae]|khet|मिट्टी|jamin).*(?:खराब|kharab|दिक्कत|dikkat|समस्या|samasya|samsya|रोग\s*लग|बीमार|सूख|sukh|मुरझा|murjha|रुक|ruk|छोटे|सख्त|tight|पीली|pili|कमजोर|kamjor|जान\s*नहीं|jaan\s*nhi|फोटो\s*देखकर|सलाह|kya\s*karu)/i.test(raw)) return true;
 
     if (/(?:घर\s*(?:परिवार|में\s*सब)|परिवार\s*कैसा|ghar\s*parivar|बाल\s*बच्चे|मम्मी\s*पापा|माता\s*पिता|हाल\s*चाल|कैसे\s*हो|कैसी\s*हो|क्या\s*हाल\s*है|सब\s*ठीक|sab\s*theek|sab\s*badhiya|(?:hello|hi|namaste|ram\s*ram)\s*sakhi|kaise\s*ho|चाय\s*पानी)/i.test(q.trim())) return true;
 

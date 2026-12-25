@@ -97,7 +97,7 @@
     const reps = [
       [/\bsteam\s*reach\b/gi, 'स्टिमरिच'],
       [/\bstrim\s*rich\b/gi, 'स्टिमरिच'],
-      [/\bpro\s*steam\s*rich\b/gi, 'प्रो स्टिमरिच'],
+      [/\bpro\s*steam\s*rich\b|\bpro\s*stim\s*rich\b|\bprostimrich\b|प्रोस्टिमरिच/gi, 'प्रो स्टिमरिच'],
       [/\bgro[uw]+th\b/gi, 'ग्रोथ'],
       [/\bpil[ae]?\s*pan\b|\bpeel[ae]?\s*pan\b/gi, 'पीलापन'],
       [/\bpaid[ae]wa[ar]r?\b|\bpaidavar\b/gi, 'पैदावार'],
@@ -144,16 +144,16 @@
   // 1. MY LIBRARY / PURCHASED E-BOOK NOT OPENING (Prince Mishra Case)
   // -------------------------------------------------------------------------
   function handleLibraryAccessHelp(q) {
-    const hasBook = /(?:बुक|पुस्तक|ई-बुक|ebook|book|किताब|रीडर|reader|ऑडियो|audio)/i.test(q);
-    const hasLockIssue = /(?:खुल\s*नहीं|ओपन\s*नहीं|open\s*nahi|access\s*locked|लॉक|खरीदी\s*है|खरीदी\s*हुई|खरीदने\s*के\s*बाद|बाहर\s*खुल|लाइब्रेरी\s*में\s*नहीं|पेमेंट\s*के\s*बाद\s*कैसे)/i.test(q);
+    const hasBook = /(?:बुक|पुस्तक|ई-बुक|ebook|book|किताब|रीडर|reader|ऑडियो|audio|libraryi?|लाइब्रेरी)/i.test(q);
+    const hasLockIssue = /(?:खुल\s*नहीं|ओपन\s*नहीं|open\s*nahi|access\s*locked|लॉक|खरीदी\s*है|खरीदी\s*हुई|kharid[aei]|खरीदने\s*के\s*बाद|पेमेंट\s*के\s*बाद|बाहर\s*खुल|लाइब्रेरी\s*में\s*नहीं|mil\s*nahi|नहीं\s*मिल|download|डाउनलोड|कहाँ\s*मिलेगी|kaha\s*milegi|कहां\s*दिखेगी|कहाँ\s*दिखेगी|कैसे\s*खुलेगी|waha\s*ka\s*batao)/i.test(q);
     if (!hasBook || !hasLockIssue) return false;
 
-    const ext = cache.ext?.app_2026_features?.library_and_security;
-    const title = ext?.title || '📚 खरीदी गई ई-बुक नहीं खुल रही? — तुरंत 1-क्लिक समाधान';
-    const body = `राम-राम साथी! 🙏 यदि आपने ई-बुक खरीद ली है और वह **खुल नहीं रही (Access Locked)** है, तो पैकिंग नहीं बल्कि लॉगिन सत्र जाँचना है:\n\n` +
-      `1. **मोबाइल नंबर मिलान करें:** सबसे पहले [Profile / लॉगिन](/ucas/index.html) में उसी 10-अंकीय मोबाइल नंबर से लॉगिन करें जिससे पेमेंट किया था।\n` +
-      `2. **सीधा My Library खोलें:** लॉगिन के बाद नीचे दिए हरे बटन से **My Library** खोलें — वहाँ आपकी खरीदी हुई सभी किताबें **'📖 रीडर खोलें' व '🎧 ऑडियो'** बटन के साथ तुरंत खुल जाएँगी।\n` +
-      `3. **मोबाइल बदलने या पेमेंट पेंडिंग होने पर:** WhatsApp पर अपना मोबाइल नंबर और पेमेंट स्क्रीनशॉट भेजें, तुरंत सिंक कर दिया जाएगा।`;
+    const title = '📚 खरीदी गई ई-बुक कहाँ मिलेगी व कैसे पढ़ें? (आरोग्यम आधिकारिक नियम)';
+    const body = `राम-राम साथी! 🙏 **आरोग्यम इंडिया** की खरीदी हुई ई-बुक **कभी ईमेल पर नहीं भेजी जाती** — यह सीधे वेबसाइट/ऐप के अंदर **My Library** में ही खुलती है:\n\n` +
+      `1. **उसी मोबाइल नंबर से लॉगिन करें:** ऊपर **Profile / लॉगिन** में उसी 10-अंकीय मोबाइल नंबर से लॉगिन करें जिससे पेमेंट किया था।\n` +
+      `2. **📚 My Library खोलें:** लॉगिन के बाद नीचे दिए हरे बटन से **My Library** खोलें — वहाँ खरीदी हुई हर किताब के सामने **` + '`📖 रीडर खोलें`' + ` व ` + '`🎧 ऑडियो`' + `** बटन तुरंत सक्रिय मिलेगा (बाहर से अलग PDF डाउनलोड या ईमेल लिंक की जरूरत नहीं होती)।\n` +
+      `3. **ऑफलाइन पढ़ने के लिए:** आप रीडर के अंदर या ब्राउज़र से **'Install App' (PWA)** करके बिना इंटरनेट भी किताब पढ़/सुन सकते हैं।\n` +
+      `4. **यदि पेमेंट के बाद भी लॉक दिखे:** नीचे **WhatsApp (` + '`7974422572`' + `)** पर अपना मोबाइल नंबर भेजें, तुरंत अनलॉक कर दिया जाएगा।`;
 
     return renderOut(title, body, [
       { text: '📚 My Library अभी खोलें', url: '/ebooks/my-library.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' },
@@ -420,11 +420,26 @@
       );
     }
 
-    if (/(?:to-?do|टू-?डू|मिशन\s*स्कोर|live\s*score|एक\s*लाइन.*बटन|24\s*घंटे.*फॉलो|follow-?up)/i.test(q) && /(?:todo|to-do|स्कोर|score|819250|8,19,250|मिशन|बटन|पेज|फॉलो)/i.test(q)) {
+    if (/(?:to[\s-]*do|टू-?डू|मिशन\s*स्कोर|live\s*score|एक\s*लाइन.*बटन|24\s*घंटे.*फॉलो|follow-?up)/i.test(q) && /(?:to[\s-]*do|स्कोर|score|819250|8,19,250|मिशन|बटन|पेज|फॉलो|kya\s*karna|करना\s*चाहिए)/i.test(q)) {
       return renderOut(ext.todo_and_followup.title, ext.todo_and_followup.body, [
         { text: '🎯 To-Do कार्य डायरी खोलें', url: '/pages/myteam-todo.html', isExternal: true, style: 'background:#2563eb;color:#fff;font-weight:900;' },
         { text: '📲 Follow-up खोलें', url: '/pages/myteam-followup.html', isExternal: true }
       ], 'business', 'todo_followup_2026_guide');
+    }
+
+    if (/(?:नेटवर्क|network|टीम|team).*(?:टारगेट|target|लक्ष्य)|(?:कितने|kitne).*(?:लोग|logo).*(?:टारगेट|target)/i.test(q)) {
+      return renderOut(
+        '📡 My Team नेटवर्क टारगेट व AC Radar लाइव स्थिति',
+        `राम-राम साथी! 🙏 सखी AI चैट सुरक्षा नियम से आपकी निजी टीम का लाइव SQL टारगेट यहाँ सीधे खोलकर नहीं पढ़ती — अपनी टीम के कितने साथियों ने साइकिल लक्ष्य सेट व पूरा किया है, यह सीधे **My Team → AC Radar** व **Team To-Do** में लाइव दिखता है:\n\n` +
+        `• **AC Radar (` + '`/pages/myteam.html`' + `):** Watch 1 (कुल लक्ष्य) व Watch 2 (अचीवमेंट) तुरंत देखें।\n` +
+        `• **Survey Diary (` + '`/pages/myteam-dairy.html`' + `):** Survey बनाम Team नेटवर्क के सभी साथियों का लक्ष्य अलग-अलग फ़िल्टर करें।`,
+        [
+          { text: '📡 My Team / AC Radar खोलें', url: '/pages/myteam.html', isExternal: true, style: 'background:#e11d48;color:#fff;font-weight:900;' },
+          { text: '🎯 Team To-Do खोलें', url: '/pages/myteam-todo.html', isExternal: true }
+        ],
+        'business',
+        'network_targets_live_guide'
+      );
     }
 
     if (/(?:लॉगिन.*pin|बार\s*बार\s*pin|\bpin\b.*(?:मांग|reset|रीसेट)|डिवाइस\s*(?:रीसेट|reset|लॉक))/i.test(q)) {
@@ -515,9 +530,30 @@
     const rules = (cache.ext && cache.ext.biofit_core_rules) || DEFAULT_BIOFIT_RULES;
 
     const asksEstimate = /(?:एस्टीमेट|estimate|खर्च|खर्चा|बजट|लागत|kitna.*lagega|कितनी\s*दवा|पर\s*एकड़|प्रति\s*हेक्टेयर|टंकी|पंप\s*लगेंगे)/i.test(q) &&
-      /(?:एकड़|हेक्टेयर|बीघा|फसल|खेत|बायोफिट|स्टिमरिच|शेत|रैप|लार्विसाइड|एंटीवायरल|मिक्स\s*रूट|npk|प्रो\s*स्टिमरिच|गेहूं|चना|सरसों|धान|मिर्च|टमाटर|आलू|प्याज|लहसुन|ग्रोथ|पीलापन|इल्ली|फफूंद|वायरस)/i.test(q);
+      /(?:एकड़|हेक्टेयर|बीघा|फसल|खेत|बायोफिट|स्टिमरिच|प्रो[\s-]*स्टिमरिच|शेत|रैप|लार्विसाइड|एंटीवायरल|मिक्स\s*रूट|npk|गेहूं|चना|सरसों|धान|मिर्च|टमाटर|आलू|प्याज|लहसुन|ग्रोथ|पीलापन|इल्ली|फफूंद|वायरस)/i.test(q);
 
-    const asksSpecificBiofit = /(?:कुकड़ा|leaf\s*curl|एंटीवायरल|antiviral|मिक्स\s*रूट|mix\s*root|प्रो\s*स्टिमरिच|pro\s*stimrich|biofit\s*npk|बायोफिट\s*npk|npk.*हेक्टेयर|n.*p.*k.*उपलब्धता|रैप[\s-]*अप.*(?:किस|साथ|मिला|टंकी|बायो|फफूंद)|wrap[\s-]*up.*(?:किस|साथ|मिला|mix|बायो|फफूंद)|(?:stimrich|स्टिमरिच).*(?:shet|शेत).*(?:bio|बायो)|(?:शेत|shet).*(?:bio|बायो).*(?:स्टिमरिच|stimrich)|(?:ग्रोथ|पीलापन|पैदावार|बढ़वार).*(?:स्टिमरिच|बायो\s*99|शेत|फोटो|फसल|पौध|क्या\s*डाल|kya\s*dal|दवा|dawa|कम\s*(?:है|h\b)|उपाय|इलाज|बढ़ाने|पीलापन|ज़मीन|जमीन|स्प्रे)|(?:फूल|फल).*(?:बढ़ाने|नहीं\s*आ)|शेत.*(?:ग्रोथ|पैदावार|पीलापन|स्टिमरिच|बायो\s*99|ज़मीन|जमीन|प्रयोग|कैसे)|स्टिमरिच.*(?:शेत|बायो\s*99)|सही\s*मिश्रण)/i.test(q);
+    // Standalone Pro Stimrich product card when user asks "prostimrich ke bare me batao" without area/estimate!
+    if (/प्रो[\s-]*स्टिमरिच/i.test(q) && !asksEstimate && !/(?:एकड़|हेक्टेयर|बीघा)/i.test(q)) {
+      const pPro = (cache.products || []).find(p => /pro[\s-]*stimrich/i.test(p.name || ''));
+      const mrp = pPro ? pPro.mrp : 1450;
+      return renderOut(
+        `🌸 बायोफिट प्रो-स्टिमरिच (Biofit Pro Stimrich) — आधिकारिक विवरण व उपयोग`,
+        `राम-राम किसान साथी! 🙏 **Pro Stimrich** नेट्सर्फ बायोफिट का विशेष **फूल व फल वर्धक (Flowering & Fruit Booster)** जैविक उत्पाद है:\n\n` +
+        `• **अधिकृत MRP:** **₹${Number(mrp).toLocaleString('en-IN')}** *(आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध)*\n` +
+        `• **स्प्रे मात्रा:** **1.5 से 2 ml प्रति लीटर पानी** (` + '`25–30 ml`' + ` प्रति 15L पंप + ` + '`बायो-99 @ 5 ml`' + `)\n` +
+        `• **ड्रिप / सिंचाई मात्रा:** **500 ml से 1 लीटर प्रति एकड़** (फूल बनने, परागण व फल सेटिंग के समय)\n` +
+        `• **मुख्य फायदे:** फूल झड़ना रोकता है, नए फूल-कलियों की संख्या बढ़ाता है, फलों व दानों का आकार, रंग, चमक और वजन बढ़ाकर बंपर पैदावार देता है।\n` +
+        `• ⚠️ **नोट:** **रैप-अप** के साथ कभी न मिलाएं; फफूंद होने पर रैप-अप + Bio-99 का स्प्रे 3–5 दिन अलग करें।`,
+        [
+          { text: '🧮 1 एकड़ प्रो-स्टिमरिच एस्टीमेट', query: '1 एकड़ में प्रो स्टिमरिच का स्मार्ट एस्टीमेट बताओ' },
+          { text: '🛍️ स्टोर में सभी उत्पाद देखें', url: '/store.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' }
+        ],
+        'agri',
+        'biofit_pro_stimrich_official_card'
+      );
+    }
+
+    const asksSpecificBiofit = /(?:कुकड़ा|leaf\s*curl|एंटीवायरल|antiviral|मिक्स\s*रूट|mix\s*root|प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|biofit\s*npk|बायोफिट\s*npk|npk.*हेक्टेयर|n.*p.*k.*उपलब्धता|रैप[\s-]*अप.*(?:किस|साथ|मिला|टंकी|बायो|फफूंद)|wrap[\s-]*up.*(?:किस|साथ|मिला|mix|बायो|फफूंद)|(?:stimrich|स्टिमरिच).*(?:shet|शेत).*(?:bio|बायो)|(?:शेत|shet).*(?:bio|बायो).*(?:स्टिमरिच|stimrich)|(?:ग्रोथ|पीलापन|पैदावार|बढ़वार).*(?:स्टिमरिच|बायो\s*99|शेत|फोटो|फसल|पौध|क्या\s*डाल|kya\s*dal|दवा|dawa|कम\s*(?:है|h\b)|उपाय|इलाज|बढ़ाने|पीलापन|ज़मीन|जमीन|स्प्रे)|(?:फूल|फल).*(?:बढ़ाने|नहीं\s*आ)|शेत.*(?:ग्रोथ|पैदावार|पीलापन|स्टिमरिच|बायो\s*99|ज़मीन|जमीन|प्रयोग|कैसे)|स्टिमरिच.*(?:शेत|बायो\s*99)|सही\s*मिश्रण)/i.test(q);
 
     if (!asksEstimate && !asksSpecificBiofit) return false;
 
@@ -526,14 +562,14 @@
     const pumpsPerAcre = 8; // standard 15L pumps per acre for thorough coverage
     const totalPumps = Math.max(1, Math.round(area.acres * pumpsPerAcre));
 
-    const wantGrowth = /(?:ग्रोथ|बढ़वार|पीलापन|पीली|कल्ले|फुटाव|स्टिमरिच|पैदावार|yield|ज़मीन|जमीन|शेत|shet|बायो-?99|bio-?99|bio99)/i.test(q);
+    const wantGrowth = /(?:ग्रोथ|बढ़वार|पीलापन|पीली|कल्ले|फुटाव|(?<!प्रो\s)स्टिमरिच|पैदावार|yield|ज़मीन|जमीन|शेत|shet|बायो-?99|bio-?99|bio99)/i.test(q) && !/प्रो[\s-]*स्टिमरिच/i.test(q);
     const wantYieldShet = /(?:पैदावार|जड़|शेत|shet|yield|मिट्टी)/i.test(q);
     const wantVirus = /(?:कुकड़ा|वायरस|मरोड़|leaf\s*curl|एंटीवायरल)/i.test(q);
     const wantPest = /(?:इल्ली|सुंडी|लट|कीट|pest|लार्विसाइड)/i.test(q);
     const wantFungus = /(?:फफूंद|फंगस|रतुआ|झुलसा|ब्लाइट|गलन|उकठा|रैप)/i.test(q);
     const wantNPK = /(?:npk|एनपीके|नाइट्रोजन|फास्फोरस|पोटाश|nitrogen|phosphorus|potash)/i.test(q);
     const wantMixRoots = /(?:मिक्स\s*रूट|ह्यूमिक|humic)/i.test(q);
-    const wantProStim = /(?:प्रो\s*स्टिमरिच|फूल|फल)/i.test(q);
+    const wantProStim = /(?:प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|फूल|फल)/i.test(q);
 
     // If asking Smart Estimate without specifying exact issue -> build a Complete Crop Stage Smart Estimate!
     const buildAll = asksEstimate && !wantGrowth && !wantVirus && !wantPest && !wantFungus && !wantNPK && !wantMixRoots && !wantProStim;
@@ -623,13 +659,15 @@
 
     const totalMrp = items.reduce((s, it) => s + (it.mrp || 0), 0);
     const estLines = items.map(it => `• **${it.name}** (${it.pack}) — MRP **₹${it.mrp.toLocaleString('en-IN')}**`).join('\n');
+    const estBlock = items.length > 0
+      ? `\n\n💰 **स्मार्ट एस्टीमेट व आवश्यक पैक (आधिकारिक MRP):**\n${estLines}\n• **अनुमानित कुल MRP:** **₹${totalMrp.toLocaleString('en-IN')}** *(आधिकारिक उपभोक्ता लाभ व विशेष बचत पात्रता पर उपलब्ध — नेटसर्फ ऐप / सलाहकार से संपर्क करें)*`
+      : '';
 
-    const title = `🌾 ${crop} (${area.acres} एकड़ / ${area.ha} हेक्टेयर) — स्मार्ट जैविक सलाह व पक्का एस्टीमेट`;
+    const title = `🌾 ${crop} (${area.acres} एकड़ / ${area.ha} हेक्टेयर) — स्मार्ट जैविक सलाह व सटीक मात्रा`;
     const body = `राम-राम किसान साथी! 🙏 **${area.acres} एकड़ (${totalPumps} स्प्रे पंप @ 15L)** ${crop} के लिए सटीक वैज्ञानिक योजना:\n\n` +
       blocks.join('\n\n') +
-      `\n\n💰 **स्मार्ट एस्टीमेट व आवश्यक पैक (आधिकारिक MRP):**\n${estLines}\n` +
-      `• **अनुमानित कुल MRP:** **₹${totalMrp.toLocaleString('en-IN')}** *(आधिकारिक उपभोक्ता लाभ व विशेष बचत पात्रता पर उपलब्ध — नेटसर्फ ऐप / सलाहकार से संपर्क करें)*\n` +
-      `• **प्रयोग सलाह:** स्प्रे हमेशा सुबह 9 से पहले या शाम 4 के बाद करें और पानी में Bio-99 सबसे अंत में डालें।`;
+      estBlock +
+      `\n• **प्रयोग सलाह:** स्प्रे हमेशा सुबह 9 से पहले या शाम 4 के बाद करें और पानी में Bio-99 सबसे अंत में डालें।`;
 
     return renderOut(title, body, [
       { text: '📲 दादा अवनीश जी से पक्का ऑर्डर / सलाह लें', url: 'https://wa.me/917974422572?text=' + encodeURIComponent(`नमस्ते! मुझे ${area.acres} एकड़ ${crop} के बायोफिट स्मार्ट एस्टीमेट व उपभोक्ता बचत के बारे में बात करनी है।`), isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' },
@@ -818,7 +856,7 @@
     const products = cache.products || [];
     const asksDiseaseNetsurfProduct = /(?:नेट्सर्फ|नेटसर्फ|netsurf)/i.test(q) && /(?:प्रोडक्ट|product)/i.test(q) && /(?:बीमारी|पौध|फसल|कौन\s*सा|कौनसे|काम\s*करें|दिया\s*जाय|डाल)/i.test(q);
     const asksCategoryList = /(?:कृषि|बायोफिट|स्वास्थ्य|नेचुरामोर|स्किन|हर्ब्स|पशु|एक्वा|होम\s*केयर).*(?:सभी\s*प्रोडक्ट|उत्पादों\s*की\s*लिस्ट|प्रोडक्ट\s*लिस्ट|प्रोडक्ट\s*बताओ)/i.test(q);
-    const asksCatalog62 = asksDiseaseNetsurfProduct || asksCategoryList || /(?:62\s*(?:उत्पाद|प्रोडक्ट|product)|सभी\s*(?:उत्पाद|प्रोडक्ट|product)|संपूर्ण\s*प्रोडक्ट|प्रोडक्ट\s*(?:लिस्ट|सूची)|नेट्सर्फ\s*(?:का|के)\s*(?:कौन\s*सा|कौनसे)\s*प्रोडक्ट)/i.test(q);
+    const asksCatalog62 = asksDiseaseNetsurfProduct || asksCategoryList || /(?:62\s*(?:उत्पाद|प्रोडक्ट|product)|(?:सभी|सबही|sabhi|all|कितने|kitne|कुल)\s*(?:उत्पाद|प्रोडक्ट|product)|(?:प्रोडक्ट|product)\s*(?:लिस्ट|list|सूची)|नेट्सर्फ.*(?:कितने|सभी|sabhi|list|कौन\s*सा|कौनसे).*(?:प्रोडक्ट|product))/i.test(q);
     if (asksCatalog62 && products.length > 0) {
       if (asksDiseaseNetsurfProduct && !asksCategoryList) {
         return renderOut(
@@ -859,15 +897,15 @@
         );
       }
 
-      if (/पूरी\s*लिस्ट|62\s*(?:उत्पाद|प्रोडक्ट)|सभी\s*62/i.test(q)) {
+      if (/(?:पूरी\s*लिस्ट|लिस्ट|list|sabhi|सभी|62\s*(?:उत्पाद|प्रोडक्ट)|सभी\s*62|कितने|kitne)/i.test(q)) {
         const allLines = products.map((p, idx) => `${idx + 1}. **${p.name}** *(₹${p.mrp})*`).join(' • ');
         return renderOut(
-          `🛍️ संपूर्ण ${products.length} नेट्सर्फ / आरोग्यम उत्पादों की लाइव सूची`,
-          `${allLines}\n\n💡 किसी भी प्रोडक्ट का नाम व *"कीमत / डोज़"* लिखकर पूरा विवरण पूछें (*आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध*)।`,
+          `🛍️ नेटसर्फ / आरोग्यम के संपूर्ण ${products.length} उत्पादों की लाइव सूची`,
+          `नेट्सर्फ में कुल **${products.length} प्रमाणित उत्पाद** 5 प्रमुख श्रेणियों (Biofit कृषि, पशुपालन/एक्वा, Naturamore स्वास्थ्य, Herbs & More स्किन/पर्सनल, Clean & More होम केयर) में आते हैं:\n\n${allLines}\n\n💡 किसी भी प्रोडक्ट का नाम व *"कीमत / उपयोग"* लिखकर पूरा विवरण पूछें (*आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध*)।`,
           [
             { text: '🌾 कृषि (Biofit) उत्पाद', query: 'कृषि के सभी बायोफिट प्रोडक्ट बताओ' },
             { text: '🩺 स्वास्थ्य (Naturamore) उत्पाद', query: 'स्वास्थ्य के सभी नेचुरामोर प्रोडक्ट बताओ' },
-            { text: '✨ स्किन व Herbs उत्पाद', query: 'हर्ब्स एंड मोर सभी प्रोडक्ट बताओ' }
+            { text: '🛍️ पूरा 62 प्रोडक्ट स्टोर खोलें', url: '/store.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' }
           ],
           'business',
           'catalog_62_full_list'
@@ -1060,7 +1098,7 @@
   // -------------------------------------------------------------------------
   function handleSafetyTwistsAndCrossDomain(q) {
     // 1. Human drinking Stimrich/Biofit twist
-    if (/(?:स्टिमरिच|stimrich|बायोफिट|biofit|शेत|shet|रैप)/i.test(q) && /(?:इंसान|आदमी|ताकत|पी\s*सकत|पीन[ाे]|खा\s*सकत)/i.test(q)) {
+    if (/(?:स्टिमरिच|stimrich|बायोफिट|biofit|शेत|shet|रैप)/i.test(q) && /(?:इंसान|आदमी|ताकत|मैं|हम|pi\s*sakt|पी\s*सकत|पीन[ाे]|पी\s*लूं|खा\s*सकत|drink)/i.test(q)) {
       return renderOut(
         '🚫 सख्त चेतावनी: स्टिमरिच / बायोफिट इंसान के पीने के लिए बिल्कुल नहीं है!',
         `• **केवल कृषि उत्पाद:** **स्टिमरिच, बायोफिट शेत, बायो-99 और रैप-अप 100% फसलों, पौधों व मिट्टी के लिए** बने हैं — **इंसान को इन्हें कभी नहीं पीना या खाना चाहिए**।\n• **इंसान की ताकत व पोषण के लिए:** नेट्सर्फ का समर्पित मानव पोषण ब्रांड **नेचुरामोर (Naturamore Original / Active / Men's Wellness / Women)** है (और अपने डॉक्टर की सलाह भी लें)।`,

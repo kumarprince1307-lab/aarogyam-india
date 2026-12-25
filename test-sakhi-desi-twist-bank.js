@@ -220,7 +220,21 @@ const QUESTION_BANK = [
   { cat: 'Reports & App 2026', q: 'मेरी खरीदी हुई ई-बुक लाइब्रेरी में नहीं दिख रही क्या करूँ', expect: /लाइब्रेरी|ऑर्डर|साइन इन|मोबाइल/i },
   { cat: 'Reports & App 2026', q: 'किसानों को जैविक खेती के फायदे कैसे समझाऊं', expect: /जैविक|किसान/i },
   { cat: 'Reports & App 2026', q: 'HbA1c और शुगर रिपोर्ट कैसे समझें', expect: /HbA1c|शुगर/i },
-  { cat: 'Reports & App 2026', q: 'स्किन केयर के लिए हर्ब्स एंड मोर के सभी प्रोडक्ट बताओ', expect: /Herbs & More|हर्ब्स एंड मोर/i }
+  { cat: 'Reports & App 2026', q: 'स्किन केयर के लिए हर्ब्स एंड मोर के सभी प्रोडक्ट बताओ', expect: /Herbs & More|हर्ब्स एंड मोर/i },
+
+  // ================= 13. LIVE AUDIT REGRESSIONS FROM 25-DEC (12) =================
+  { cat: 'Live 25-Dec Fixes', q: 'MERI PANTNI KO SUGAR HAI', expect: /डॉक्टर.*(?:सप्लीमेंट|पोषण)/ },
+  { cat: 'Live 25-Dec Fixes', q: 'PRO STIMRICH KE BARE ME BATAO', expect: /1,450|1450.*बायो-?99/is, forbid: /0 रुपये/ },
+  { cat: 'Live 25-Dec Fixes', q: 'ARE TUM KYA BATA RAHI HO MAI NETSURF KE PROSTIMRICH KE BARE ME PUCHH RAHA HU', expect: /Pro Stimrich|प्रो-स्टिमरिच/i, forbid: /0 रुपये/ },
+  { cat: 'Live 25-Dec Fixes', q: 'KYA MAI STIMRICH PI SAKTA HU', expect: /फसलों|कभी नहीं पीना|बिल्कुल नहीं/i },
+  { cat: 'Live 25-Dec Fixes', q: 'MAINE EK BOOK KHARIDA PAR MUJHE WO MIL NAHI RAHI HAI HAI KAISE DOWN LOAD KARU', expect: /My Library|कभी ईमेल पर नहीं/i, forbid: /इनबॉक्स या स्पैम/ },
+  { cat: 'Live 25-Dec Fixes', q: 'ARE MAINE MY LIBRARYI ME DEKHA HAI WAHA KA BATAO KAISE DOWN LOAD KARE', expect: /My Library|रीडर खोलें/i },
+  { cat: 'Live 25-Dec Fixes', q: 'NETSURF ME KITNE PRODUCT HAI', expect: /62.*उत्पाद|Biofit|Naturamore/i },
+  { cat: 'Live 25-Dec Fixes', q: 'NETSURF KE SABHI PRODUCT KI LIST DO', expect: /62.*उत्पाद|Stimrich/i },
+  { cat: 'Live 25-Dec Fixes', q: 'MERI FASAL ME SAMSYA AA RAHI HAI KYA KARU', expect: /स्टिमरिच.*बायो-?99.*शेत/is },
+  { cat: 'Live 25-Dec Fixes', q: 'SUGAR MUJHE NAHI HAI TUM BAR BAR MUJHE SUGAR KI DAWA LENE KE LIYE KYO BATA RAHI HO', expect: /क्षमा|साफ कर दिया/i },
+  { cat: 'Live 25-Dec Fixes', setup: 'क्या मैं आज स्प्रे कर सकता हूँ?', q: 'AB MOUSAM KE BARE ME BATAO', asyncWait: 40, expect: /दमोह|इंदौर|मौसम/i, forbid: /Kurdistan/i },
+  { cat: 'Live 25-Dec Fixes', q: 'MERI NETWORK ME KITNE LOGO NE TARGET SET KIYA HAI', expect: /AC Radar|To-Do|My Team/i }
 ];
 
 // Minimal mirror of aarogyam-sakhi-ai.js cross/book handlers & routing order for faithful offline simulation:
@@ -235,7 +249,7 @@ const QUESTION_BANK = [
       (typeof ctx.SakhiConsultationFlow.hasPendingFlow === 'function' && ctx.SakhiConsultationFlow.hasPendingFlow()) ||
       (typeof ctx.SakhiConsultationFlow.shouldHandle === 'function' && ctx.SakhiConsultationFlow.shouldHandle(cleanNormQ, rawQ))
     ));
-    const isBiofitOrVisionFollowUp = isFlowHandled || /(?:स्टिमरिच|stimrich|शेत|shet|बायो-?99|bio-?99|bio99|रैप-?अप|wrap-?up|लार्विसाइड|larvicide|एंटीवायरल|antiviral|मिक्स\s*रूट|mix\s*root|प्रो\s*स्टिमरिच|pro\s*stimrich|नेट्सर्फ.*(?:प्रोडक्ट|product)|(?:प्रोडक्ट|product).*बीमारी|बीज\s*उपचार|बीज\s*संस्कार|गहराई|beej\s*shodh?an|मौसम|mousam|mausam|weather|पंचांग.*स्प्रे|स्प्रे.*(?:आज|कर\s*सकत|कब)|छिड़क|हाल\s*चाल|घर\s*परिवार|रिपोर्ट\s*नहीं|सीधे\s*सलाह|कोई\s*दवा\s*नहीं|ई-बुक|ईबुक|ebook|book|किताब|बुक|बंडल|bundle|कॉम्बो|लिपिड|कोलेस्ट्रॉल|बहीखाता|कंपाउंडिंग|compounding|खरपतवारनाशक|खरपतवार|जेर|अफारा|पेट[\s-]*वेट|pet[\s-]*vet|गोबर|जायफल)/i.test(cleanNormQ);
+    const isBiofitOrVisionFollowUp = isFlowHandled || /(?:स्टिमरिच|stimrich|शेत|shet|बायो-?99|bio-?99|bio99|रैप-?अप|wrap-?up|लार्विसाइड|larvicide|एंटीवायरल|antiviral|मिक्स\s*रूट|mix\s*root|प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|prostimrich|नेट्सर्फ.*(?:प्रोडक्ट|product)|netsurf.*(?:kitne|sabhi|list)|(?:प्रोडक्ट|product).*बीमारी|बीज\s*उपचार|बीज\s*संस्कार|गहराई|beej\s*shodh?an|मौसम|mousam|mausam|weather|पंचांग.*स्प्रे|स्प्रे.*(?:आज|कर\s*सकत|कब)|छिड़क|हाल\s*चाल|घर\s*परिवार|रिपोर्ट\s*नहीं|सीधे\s*सलाह|कोई\s*दवा\s*नहीं|ई-बुक|ईबुक|ebook|book|किताब|बुक|बंडल|bundle|कॉम्बो|लिपिड|कोलेस्ट्रॉल|बहीखाता|कंपाउंडिंग|compounding|खरपतवारनाशक|खरपतवार|जेर|अफारा|पेट[\s-]*वेट|pet[\s-]*vet|गोबर|जायफल|mil\s*nahi|libraryi?|my\s*library|network.*target|to[\s-]*do|pi\s*sakt|पी\s*सकत|मुझे\s*नहीं\s*है|नहीं\s*है\s*तुम|बार[\s-]*बार.*क्यों)/i.test(cleanNormQ);
 
     let cls = null;
     if (!isBiofitOrVisionFollowUp && ctx.SakhiDesiNLP && typeof ctx.SakhiDesiNLP.classify === 'function') {

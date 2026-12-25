@@ -2326,7 +2326,7 @@
     }
 
     const loadSakhiScript = () => {
-      const v = '20261225_v824_sakhi_complete';
+      const v = '20261225_v825_live_fixes';
       const appendAsyncFalse = (src) => {
         const s = document.createElement('script');
         s.src = src;
