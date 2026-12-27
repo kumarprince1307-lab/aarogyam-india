@@ -282,10 +282,17 @@
       }
     }
 
+    const isTomorrowAsk = /(?:\bkal\b|कल|tomorrow|अगले\s*दिन)/i.test(rawQuery || '');
+    const dayIdx = isTomorrowAsk ? 1 : 0;
+    const dayWord = isTomorrowAsk ? 'कल' : 'आज';
+
     let weatherData = null;
     try {
-      const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto`;
-      const wRes = await fetch(wUrl);
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = controller ? setTimeout(() => controller.abort(), 5000) : null;
+      const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto`;
+      const wRes = await fetch(wUrl, controller ? { signal: controller.signal } : undefined);
+      if (tid) clearTimeout(tid);
       if (wRes.ok) weatherData = await wRes.json();
     } catch (_) { }
 
@@ -295,64 +302,75 @@
     const daily = weatherData?.daily || null;
     const bridgeW = (!curr && window.SakhiWeatherBridge) ? window.SakhiWeatherBridge.getWeatherDataForLocation(cityQuery) : null;
 
-    const temp = curr ? Math.round(curr.temperature_2m) : (bridgeW ? bridgeW.temp : 28);
+    const maxT = daily && daily.temperature_2m_max?.[dayIdx] != null ? Math.round(daily.temperature_2m_max[dayIdx]) : null;
+    const minT = daily && daily.temperature_2m_min?.[dayIdx] != null ? Math.round(daily.temperature_2m_min[dayIdx]) : null;
+    const temp = isTomorrowAsk
+      ? (maxT != null && minT != null ? `${minT}–${maxT}` : (bridgeW ? bridgeW.temp : 28))
+      : (curr ? Math.round(curr.temperature_2m) : (bridgeW ? bridgeW.temp : 28));
     const humidity = curr ? Math.round(curr.relative_humidity_2m) : (bridgeW ? bridgeW.humidity : 58);
-    const wind = curr ? Math.round(curr.wind_speed_10m) : (bridgeW ? bridgeW.windSpeed : 10);
-    const rainProb = daily ? Math.round(daily.precipitation_probability_max?.[0] ?? 0) : (bridgeW ? bridgeW.rainProb : 10);
+    const wind = isTomorrowAsk && daily?.wind_speed_10m_max?.[dayIdx] != null
+      ? Math.round(daily.wind_speed_10m_max[dayIdx])
+      : (curr ? Math.round(curr.wind_speed_10m) : (bridgeW ? bridgeW.windSpeed : 10));
+    const rainProb = daily ? Math.round(daily.precipitation_probability_max?.[dayIdx] ?? 0) : (bridgeW ? bridgeW.rainProb : 10);
 
-    // Real-time Panchang & Moon Phase
+    // Real-time Panchang & Moon Phase (Today or Tomorrow)
+    const targetDateObj = isTomorrowAsk ? new Date(Date.now() + 86400000) : new Date();
     let pData = null;
     if (window.SakhiPanchang && typeof window.SakhiPanchang.getPanchangForDate === 'function') {
-      try { pData = window.SakhiPanchang.getPanchangForDate(new Date()); } catch (_) { }
+      try { pData = window.SakhiPanchang.getPanchangForDate(targetDateObj); } catch (_) { }
     }
     const isShukla = pData?.agriGuidance ? !!pData.agriGuidance.isShukla : true;
     const tithiTxt = pData?.tithi || (isShukla ? 'शुक्ल पक्ष' : 'कृष्ण पक्ष');
     const nakshatraTxt = pData?.nakshatra || 'रोहिणी';
     const rahuTxt = pData?.rahuKaal || 'दोपहर राहुकाल से बचें';
     const rt = getRealTimeWindowAdvice(pData);
+    const slotNoteTxt = isTomorrowAsk
+      ? `कल **सुबह 7:00 से 10:00 बजे** या **शाम 4:00 से 6:30 बजे** के बीच स्प्रे करना सर्वोत्तम रहेगा।`
+      : rt.slotNote;
 
     const canSpray = rainProb < 40 && wind < 18;
     const sprayStatus = rainProb >= 40
-      ? `🔴 **आज स्प्रे टालें** (बारिश संभावना ${rainProb}% है — दवा धुल सकती है)`
+      ? `🔴 **${dayWord} स्प्रे टालें** (बारिश संभावना ${rainProb}% है — दवा धुल सकती है)`
       : (wind >= 18
         ? `🟡 **सावधानी से स्प्रे करें** (तेज हवा ${wind} km/h — हवा शांत होने पर शाम 4 बजे बाद करें)`
-        : `🟢 **आज स्प्रे के लिए उत्तम मौसम** (तापमान ${temp}°C, हवा ${wind} km/h, बारिश ${rainProb}%)`);
+        : `🟢 **${dayWord} स्प्रे के लिए उत्तम मौसम** (तापमान ${temp}°C, हवा ${wind} km/h, बारिश ${rainProb}%)`);
 
     const moonAgriRule = isShukla
-      ? `🌕 **चंद्रमा स्थिति (${tithiTxt} — ऊपर की ओर ऊर्जा):** आज पत्तियों में रस ऊपर की ओर चलता है, इसलिए **स्टिमरिच (30ml) + बायो-99 (5ml)** प्रति 15L पंप फोलियर स्प्रे का असर दोगुना मिलता है।`
-      : `🌑 **चंद्रमा स्थिति (${tithiTxt} — जड़ की ओर ऊर्जा):** आज ऊर्जा ज़मीन व जड़ों की तरफ़ केंद्रित रहती है, इसलिए सिंचाई के साथ ज़मीन में **बायोफिट शेत (1L/एकड़)** चलाना और कंद फसलों की देखभाल अति उत्तम है।`;
+      ? `🌕 **चंद्रमा स्थिति (${tithiTxt} — ऊपर की ओर ऊर्जा):** ${dayWord} पत्तियों में रस ऊपर की ओर चलता है, इसलिए **स्टिमरिच (30ml) + बायो-99 (5ml)** प्रति 15L पंप फोलियर स्प्रे का असर दोगुना मिलता है।`
+      : `🌑 **चंद्रमा स्थिति (${tithiTxt} — जड़ की ओर ऊर्जा):** ${dayWord} ऊर्जा ज़मीन व जड़ों की तरफ़ केंद्रित रहती है, इसलिए सिंचाई के साथ ज़मीन में **बायोफिट शेत (1L/एकड़)** चलाना और कंद फसलों की देखभाल अति उत्तम है।`;
 
     const id = getUserIdentity();
     const acresNote = id.acres ? `\n• **आपके ${id.acres} एकड़ खेत हेतु:** लगभग **${Math.round(id.acres * 8)} पंप** (स्टिमरिच ${Math.round(id.acres * 240)} ml + बायो-99 ${Math.round(id.acres * 40)} ml) और ज़मीन में **शेत ${id.acres} लीटर** लगेगा।` : '';
 
-    const doLine = canSpray ? `${displayName} में आज स्प्रे किया जा सकता है` : `${displayName} में अभी स्प्रे रोकें`;
-    const doseLine = canSpray ? `${rt.slotNote.replace(/\*\*/g, '')}` : `मौसम साफ होने का इंतजार करें (बारिश ${rainProb}%, हवा ${wind} km/h)`;
+    const doLine = canSpray ? `${displayName} में ${dayWord} स्प्रे किया जा सकता है` : `${displayName} में ${dayWord} स्प्रे रोकें`;
+    const doseLine = canSpray ? `${slotNoteTxt.replace(/\*\*/g, '')}` : `मौसम साफ होने का इंतजार करें (बारिश ${rainProb}%, हवा ${wind} km/h)`;
     const safetyLine = `राहुकाल (${rahuTxt}) से बचें; स्प्रे में बायो-99 (5ml/15L) सबसे अंत में डालें।`;
 
     const body =
       makeQuickSummaryBlock(doLine, doseLine, safetyLine) +
-      `⛅ **1. लाइव मौसम (${displayName}):**\n` +
+      `⛅ **1. ${dayWord} का लाइव मौसम (${displayName}):**\n` +
       `• स्थिति: ${sprayStatus}\n` +
       `• तापमान: **${temp}°C** | नमी: **${humidity}%** | हवा: **${wind} km/h** | वर्षा जोखिम: **${rainProb}%**\n\n` +
-      `⏰ **2. रीयल-टाइम समय व पंचांग सलाह (${rt.timeStr}):**\n` +
-      `• ${rt.slotNote}\n` +
+      `⏰ **2. ${dayWord} का स्प्रे समय व पंचांग सलाह (${isTomorrowAsk ? 'कल पूर्वानुमान' : rt.timeStr}):**\n` +
+      `• ${slotNoteTxt}\n` +
       `• **तिथि व नक्षत्र:** ${tithiTxt} | नक्षत्र: **${nakshatraTxt}**\n` +
       `• **राहुकाल (बचाव समय):** ${rahuTxt}\n\n` +
       `🌙 **3. चंद्रमा व फसल अनुसार सलाह:**\n` +
       `• ${moonAgriRule}${acresNote}`;
 
-    const waUrl = buildWhatsAppShareUrl(`${displayName} — मौसम व चंद्र पंचांग स्प्रे सलाह`, doLine, doseLine, safetyLine);
+    const waUrl = buildWhatsAppShareUrl(`${displayName} — ${dayWord} मौसम व चंद्र पंचांग स्प्रे सलाह`, doLine, doseLine, safetyLine);
 
     renderBox(
-      `⛅🌙 ${displayName} — लाइव मौसम, पंचांग व स्प्रे निर्णय`,
+      `⛅🌙 ${displayName} — ${dayWord} का मौसम, पंचांग व स्प्रे निर्णय`,
       body,
       [
         { text: '📲 साफ़ पर्ची WhatsApp पर भेजें', url: waUrl, isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' },
+        { text: isTomorrowAsk ? '⛅ आज का मौसम देखें' : '⛅ कल का मौसम देखें', query: isTomorrowAsk ? 'आज का मौसम कैसा है' : 'कल का मौसम कैसा रहेगा' },
         { text: '⛅ 7-दिन मौसम पेज खोलें', url: '/weather.html', isExternal: true },
         { text: '🚩 आज का पूरा पंचांग देखें', url: '/krishi-panchang.html', isExternal: true }
       ],
       'agri',
-      'combined_weather_panchang_spray'
+      isTomorrowAsk ? 'combined_weather_tomorrow_spray' : 'combined_weather_panchang_spray'
     );
     return true;
   }

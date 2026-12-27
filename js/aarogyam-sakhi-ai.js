@@ -5440,7 +5440,7 @@ if (typeof document !== 'undefined') {
         isFlowHandled ||
         (typeof sakhiConversationState !== 'undefined' && sakhiConversationState && sakhiConversationState.lastVisionContext &&
           /(?:इस\s*(?:दवा|बीमारी|फसल)|सही\s*नाप|15\s*लीटर|कितना\s*डाल|कौन\s*से\s*product|कौन\s*सा\s*प्रोडक्ट)/i.test(cleanNormQ)) ||
-        /(?:स्टिमरिच|stimrich|शेत|shet|बायो-?99|bio-?99|bio99|रैप-?अप|wrap-?up|लार्विसाइड|larvicide|एंटीवायरल|antiviral|मिक्स\s*रूट|mix\s*root|प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|prostimrich|नेट्सर्फ.*(?:प्रोडक्ट|product)|netsurf.*(?:kitne|sabhi|list)|(?:प्रोडक्ट|product).*बीमारी|बीज\s*उपचार|बीज\s*संस्कार|गहराई|beej\s*shodh?an|मौसम|mousam|mausam|weather|पंचांग.*स्प्रे|स्प्रे.*(?:आज|कर\s*सकत|कब)|छिड़क|हाल\s*चाल|घर\s*परिवार|रिपोर्ट\s*नहीं|सीधे\s*सलाह|कोई\s*दवा\s*नहीं|ई-बुक|ईबुक|ebook|book|किताब|बुक|बंडल|bundle|कॉम्बो|लिपिड|कोलेस्ट्रॉल|बहीखाता|कंपाउंडिंग|compounding|खरपतवारनाशक|खरपतवार|जेर|अफारा|पेट[\s-]*वेट|pet[\s-]*vet|गोबर|जायफल|mil\s*nahi|libraryi?|my\s*library|network.*target|to[\s-]*do|pi\s*sakt|पी\s*सकत|मुझे\s*नहीं\s*है|नहीं\s*है\s*तुम|बार[\s-]*बार.*क्यों)/i.test(cleanNormQ)
+        /(?:स्टिमरिच|stimrich|शेत|shet|\bset\b|बायो-?99|bio-?99|bio99|रैप-?अप|wrap-?up|wrep\s*up|लार्विसाइड|larvicide|एंटीवायरल|antiviral|मिक्स\s*रूट|mix\s*root|प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|prostimrich|नेट्सर्फ.*(?:प्रोडक्ट|product)|netsurf.*(?:kitne|sabhi|list)|(?:प्रोडक्ट|product).*बीमारी|बीज\s*उपचार|बीज\s*संस्कार|गहराई|beej\s*shodh?an|मौसम|mousam|mausam|weather|पंचांग.*स्प्रे|स्प्रे.*(?:आज|कर\s*सकत|कब)|छिड़क|हाल\s*चाल|घर\s*परिवार|रिपोर्ट\s*नहीं|सीधे\s*सलाह|कोई\s*दवा\s*नहीं|ई-बुक|ईबुक|ebook|book|किताब|बुक|बंडल|bundle|कॉम्बो|लिपिड|कोलेस्ट्रॉल|बहीखाता|कंपाउंडिंग|compounding|खरपतवारनाशक|खरपतवार|जेर|अफारा|पेट[\s-]*वेट|pet[\s-]*vet|गोबर|जायफल|mil\s*nahi|libraryi?|my\s*library|network.*target|to[\s-]*do|pi\s*sakt|पी\s*सकत|मुझे\s*नहीं\s*है|नहीं\s*है\s*तुम|बार[\s-]*बार.*क्यों|meeti|mitti|मिट्टी.*खारा|khara\s*pan|kharapan|namak|usar|अमृत\s*मिट्टी|amr[ai]t\s*meeti|amr[ai]t\s*mitti|अमृत\s*जल|amr[ai]t\s*jal|पंचामृत|panchamrit|पंचगव्य|pani\s*ka\s*ph|jamin\s*ka\s*ph|let\s*blite|late\s*blight|\bblite\b|इसके\s*अंदर|iske\s*andar|इसका\s*काम|iska\s*kam|\bjoint\b|जॉइंट|hba1c|डाइट\s*चार्ट|diet\s*chart|ilaj\s*nahi|normal.*sugar|सामान्य.*शुगर|कितना\s*होना\s*चाहिए|\d+\s*दिन\s*की\s*गेहूं|समाचार|samachar|news|सबसे\s*बड़ा\s*अंग|sabse\s*bada\s*organ)/i.test(cleanNormQ)
       );
 
       // 🧠 SAKHI SOVEREIGN DESI NLP CLASSIFIER (0ms, Local Brain First)
@@ -5878,7 +5878,14 @@ if (typeof document !== 'undefined') {
     // -----------------------------------------------------------------------
     // SUB-INTENT 4: PURPOSE / MISSION / WORK (उद्देश्य क्या है / क्या काम करता है)
     // -----------------------------------------------------------------------
-    const isPurposeOrWorkQuery = (
+    const hasProductCtxForWork = (
+      q.includes('iske andar') || q.includes('इसके अंदर') || q.includes('ghatak') || q.includes('घटक') ||
+      q.includes('ingredients') || q.includes('samagri') || q.includes('सामग्री') ||
+      Boolean(sakhiConversationState.lastActiveProduct) ||
+      String(sakhiConversationState.lastActiveEntity || '').startsWith('product_62_')
+    ) && !q.includes('aarogyam') && !q.includes('आरोग्यम');
+
+    const isPurposeOrWorkQuery = !hasProductCtxForWork && (
       q.includes('uddesh') || q.includes('उद्देश्य') || q.includes('mission') || q.includes('मिशन') ||
       q.includes('lakshya') || q.includes('लक्ष्य') || q.includes('kya kaam karta hai') ||
       q.includes('kya kaam karti hai') || q.includes('kya kam karta hai') || q.includes('kya kam karti hai') ||
@@ -7370,9 +7377,9 @@ if (typeof document !== 'undefined') {
   function handle13HealthPagesAndSponsor(cleanQ, rawQ) {
     const q = (cleanQ || '').toLowerCase().trim();
     const { relation, target } = parseRelationAndGender(q);
-    // SPECIFIC PRODUCT INGREDIENTS QUERY ("joint care me kya hai", "life style me kya hai")
-    if (q.includes('kya hai') || q.includes('samagri') || q.includes('ingredients') || q.includes('घटक') || q.includes('सामग्री')) {
-      if (q.includes('joint care') || q.includes('जॉइंट केयर')) {
+    // SPECIFIC PRODUCT INGREDIENTS QUERY ("joint care me kya hai", "joint ke andar kya hai", "life style me kya hai")
+    if (q.includes('kya hai') || q.includes('ke andar') || q.includes('के अंदर') || q.includes('samagri') || q.includes('ingredients') || q.includes('घटक') || q.includes('सामग्री')) {
+      if (q.includes('joint care') || q.includes('जॉइंट केयर') || /\bjoint\b/i.test(q)) {
         const prod = NATURAMORE_KNOWLEDGE_BANK.jointCare;
         const resp = `🌿 **${prod.name} के 100% प्रामाणिक आयुर्वेदिक घटक (Contents):**\n\n• **मुख्य घटक:** **${prod.keyIngredients}**\n\n🎯 **वैज्ञानिक कार्यप्रणाली (Mode of Action):**\n• ${prod.action}\n\n🥄 **सेवन विधि:** ${prod.dose}\n\n💡 **विशेषता:** इसमें उपस्थित **हड़जोड़** फ्रैक्चर और घिसे हुए कार्टिलेज को जोड़ने के लिए चरक संहिता में सर्वश्रेष्ठ माना गया है।`;
         return renderClinicalHealthCard(prod.name + ' संपूर्ण सामग्री व घटक', resp, [
@@ -9419,16 +9426,16 @@ ${drugDetails}
       yieldHacks: [
         'बीज कंद उपचार: बुवाई से पहले कटे आलू कंदों को 5ml स्टिमरिच प्रति 1 लीटर पानी में हल्का गीला कर छाया में सुखाएं। इससे 100% कल्ले फूटते हैं और सड़न नहीं होती।',
         'मिट्टी चढ़ाना (Earthing Up): बुवाई के 30-35 दिन बाद जब पौधे 15-20 सेमी के हों तो मिट्टी अवश्य चढ़ाएं, ताकि कंद धूप से हरे न पड़ें।',
-        'अगेती व पिछेती झुलसा से सुरक्षा: कंद बनते समय बायोफिट Sheth (30ml) + Wrapup (30ml) + Bio-99 (5ml) का 15 दिन के अंतर पर 2 स्प्रे करें।'
+        'अगेती व पिछेती झुलसा से सुरक्षा: कंद बनते समय केवल बायोफिट Wrapup (30ml) + Bio-99 (5ml) का 15 दिन के अंतर पर अलग स्प्रे करें (Wrapup को SHET के साथ न मिलाएं); शेत (1L/एकड़) सिंचाई में अलग दें।'
       ],
-      seedTreatment: 'कंदों को स्टिमरिच (5ml/L) से गीला कर छाया में 2 घंटे सुखाएं। फंगस सुरक्षा हेतु रैप-अप (10ml/L) का लेप लगाएं।',
+      seedTreatment: 'कंदों को स्टिमरिच (5ml/L) से गीला कर छाया में 2 घंटे सुखाएं। फंगस सुरक्षा हेतु रैप-अप (10ml/L) का अलग लेप लगाएं।',
       fertilizerSchedule: 'बुवाई पर गोबर की सड़ी खाद + बायो-NPK (1L) + VEM (100ml)। पहली सिंचाई पर 0:52:34 + बोरॉन 20% स्प्रे।',
       diseases: [
         {
           name: 'अगेती व पिछेती झुलसा (Early & Late Blight)',
           symptoms: 'पत्तियों पर भूरे-काले छल्लेदार धब्बे, किनारों से पत्तियां झुलसकर काली पड़ना व कंद सड़ना।',
           chemical: 'मैंकोज़ेब 75% WP (2.5g/L) या साइमोक्सानिल + मैंकोज़ेब (2g/L)।',
-          organicBiofit: 'बायोफिट Sheth (30ml) + Wrapup (30ml) + Bio-99 (5ml) प्रति 15L पंप का भारी स्प्रे करें।'
+          organicBiofit: 'केवल बायोफिट Wrapup (30ml) + Bio-99 (5ml) प्रति 15L पंप का अलग स्प्रे करें (इसे SHET या Stimrich में न मिलाएं)।'
         }
       ]
     },
@@ -10578,7 +10585,7 @@ ${drugDetails}
             (dName.includes('तना छेदक') && (q.includes('तना छेदक') || q.includes('stem borer') || q.includes('chhedak') || q.includes('छेदक') || q.includes('borer'))) ||
             (dName.includes('उकठा') && (q.includes('उकठा') || q.includes('wilt') || q.includes('सूखना'))) ||
             (dName.includes('माहू') && (q.includes('माहू') || q.includes('mahu') || q.includes('aphid') || q.includes('चेपा') || q.includes('मोयला'))) ||
-            (dName.includes('झुलसा') && (q.includes('झुलसा') || q.includes('blight') || q.includes('blast'))) ||
+            (dName.includes('झुलसा') && (q.includes('झुलसा') || q.includes('blight') || q.includes('blite') || q.includes('blast'))) ||
             (dName.includes('सुंडी') && (q.includes('सुंडी') || q.includes('sundi') || q.includes('इल्ली') || q.includes('illad') || q.includes('कैटरपिलर'))) ||
             (dName.includes('चुरड़ा') && (q.includes('चुरड़ा') || q.includes('मुरड़ा') || q.includes('leaf curl') || q.includes('थ्रिप्स') || q.includes('thrips'))) ||
             (dName.includes('रतुआ') && (q.includes('रतुआ') || q.includes('rust') || q.includes('गेरुआ')))
@@ -10664,7 +10671,7 @@ ${chemSeedFormula}
         q.includes('dawa') || q.includes('दवा') || q.includes('keeda') || q.includes('कीड़ा') ||
         q.includes('sundi') || q.includes('सुंडी') || q.includes('illad') || q.includes('इल्ली') ||
         q.includes('mahu') || q.includes('माहू') || q.includes('chepa') || q.includes('चेपा') ||
-        q.includes('fungus') || q.includes('फफूंद') || q.includes('jhulsa') || q.includes('झुलसा') ||
+        q.includes('fungus') || q.includes('फफूंद') || q.includes('jhulsa') || q.includes('झुलसा') || q.includes('blight') || q.includes('blite') ||
         q.includes('uktha') || q.includes('उकठा') || q.includes('murda') || q.includes('चुरड़ा') ||
         q.includes('peela') || q.includes('पीला') || q.includes('sadan') || q.includes('सड़न') ||
         q.includes('tana chhedak') || q.includes('तना छेदक') || q.includes('stem borer') || q.includes('borer') ||
@@ -18059,7 +18066,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       (q.includes('stimrich') && (q.includes('pro') || q.includes('1450')))) {
 
       const title = '🌟 बायोफिट प्रो स्टिमरिच (Pro Stimrich) — प्रीमियम बायोस्टिमुलेंट सम्पूर्ण विवरण';
-      const baseBody = `🌟 **बायोफिट प्रो स्टिमरिच (Biofit Pro Stimrich) — नेट्सर्फ का नया प्रीमियम बायो-एक्टिवेटर:**\n\nबायोफिट प्रो स्टिमरिच नेट्सर्फ रिसर्च एंड डेवलपमेंट (R&D) का अत्याधुनिक नैनो-पेप्टाइड आधारित बायोस्टिमुलेंट है, जिसे उच्च मूल्य वाली नकदी फसलों, बागवानी (फल-सब्जी) और बंपर फूलों-फलों के विकास हेतु तैयार किया गया है।\n\n💰 **आधिकारिक मूल्य व पैकेजिंग:**\n• **MRP:** ₹1,450 (1 लीटर पैक) | ₹780 (500ml पैक)\n• **आरोग्यम 25% विशेष छूट पर मूल्य:** ₹1,088 (1 लीटर) | ₹585 (500ml)\n\n🧪 **मुख्य सक्रिय घटक (Active Ingredients & Formulation):**\n1. **बायो-एक्टिव पेप्टाइड्स व 18+ L-अमीनो एसिड्स (15% w/w):** पौधों की कोशिकाओं को त्वरित पोषण देकर प्रकाश संश्लेषण को 40% तक बढ़ाते हैं।\n2. **फुलविक व ह्यूमिक नैनो-चेलेटेड एक्सट्रैक्ट (10% w/w):** मिट्टी व पत्तों से सूक्ष्म पोषक तत्वों के अवशोषण को 3 गुना तेज करते हैं।\n3. **प्राकृतिक साइटोकिनिन व ऑक्सिन प्रिकर्सर (सी-वीड एक्सट्रैक्ट Ascophyllum Nodosum):** फूलों को झड़ने से रोकते हैं और मादा फूलों की संख्या बढ़ाते हैं।\n4. **प्राकृतिक एंजाइम्स व कार्बनिक सह-कारक:** विपरीत मौसम (पाला, सूखा, तेज गर्मी) में फसल को ग्रीन और तनावमुक्त रखते हैं।\n\n🎯 **डोज व छिड़काव का समय:**\n• **स्प्रे डोज:** 1.5 से 2 ml प्रति लीटर पानी (25-30 ml प्रति 15 लीटर पंप)\n• **अवस्था 1:** वानस्पतिक वृद्धि व कल्ले (फुटाव) के समय\n• **अवस्था 2:** फूल आने से ठीक पहले (Pre-flowering)\n• **अवस्था 3:** फल/दाने बनते समय (Fruit development)\n\n💡 **विशेषता:** इसे **बायो-99 (5ml/पंप)** के साथ मिलाकर छिड़कने पर इसका रिजल्ट 100% अवशोषित होता है।`;
+      const baseBody = `🌟 **बायोफिट प्रो स्टिमरिच (Biofit Pro Stimrich) — नेट्सर्फ का नया प्रीमियम बायो-एक्टिवेटर:**\n\nबायोफिट प्रो स्टिमरिच नेट्सर्फ रिसर्च एंड डेवलपमेंट (R&D) का अत्याधुनिक नैनो-पेप्टाइड आधारित बायोस्टिमुलेंट है, जिसे उच्च मूल्य वाली नकदी फसलों, बागवानी (फल-सब्जी) और बंपर फूलों-फलों के विकास हेतु तैयार किया गया है।\n\n💰 **आधिकारिक मूल्य व पैकेजिंग:**\n• **MRP:** ₹1,450 (1 लीटर पैक) | ₹780 (500ml पैक)\n• **विशेष बचत:** आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध (सलाहकार/ऐप द्वारा पात्रता प्राप्त करें)।\n\n🧪 **मुख्य सक्रिय घटक (Active Ingredients & Formulation):**\n1. **बायो-एक्टिव पेप्टाइड्स व 18+ L-अमीनो एसिड्स (15% w/w):** पौधों की कोशिकाओं को त्वरित पोषण देकर प्रकाश संश्लेषण को 40% तक बढ़ाते हैं।\n2. **फुलविक व ह्यूमिक नैनो-चेलेटेड एक्सट्रैक्ट (10% w/w):** मिट्टी व पत्तों से सूक्ष्म पोषक तत्वों के अवशोषण को 3 गुना तेज करते हैं।\n3. **प्राकृतिक साइटोकिनिन व ऑक्सिन प्रिकर्सर (सी-वीड एक्सट्रैक्ट Ascophyllum Nodosum):** फूलों को झड़ने से रोकते हैं और मादा फूलों की संख्या बढ़ाते हैं।\n4. **प्राकृतिक एंजाइम्स व कार्बनिक सह-कारक:** विपरीत मौसम (पाला, सूखा, तेज गर्मी) में फसल को ग्रीन और तनावमुक्त रखते हैं।\n\n🎯 **डोज व छिड़काव का समय:**\n• **स्प्रे डोज:** 1.5 से 2 ml प्रति लीटर पानी (25-30 ml प्रति 15 लीटर पंप)\n• **अवस्था 1:** वानस्पतिक वृद्धि व कल्ले (फुटाव) के समय\n• **अवस्था 2:** फूल आने से ठीक पहले (Pre-flowering)\n• **अवस्था 3:** फल/दाने बनते समय (Fruit development)\n\n💡 **विशेषता:** इसे **बायो-99 (5ml/पंप)** के साथ मिलाकर छिड़कने पर इसका रिजल्ट 100% अवशोषित होता है।`;
 
       const finalBody = formatAnswerAccordingToDirectives(title, baseBody, directives, cleanQ, 'netsurf');
       renderCrispSpecialBox(title, finalBody, [
@@ -18090,7 +18097,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     // 3. बायोफिट कल्चर (Biofit Culture - Waste & Residue Decomposer)
     if (q.includes('बायोफिट कल्चर') || q.includes('biofit culture') || (q.includes('कल्चर') && (q.includes('नेट्सर्फ') || q.includes('खाद') || q.includes('डीकंपोज') || q.includes('रेट') || q.includes('कीमत')))) {
       const title = '🍂 नेट्सर्फ बायोफिट कल्चर (Biofit Culture) — जैविक डीकंपोजर संपूर्ण विवरण';
-      const baseBody = `🍂 **नेट्सर्फ बायोफिट कल्चर (Biofit Culture) — नरवाई व कचरा डीकंपोजर:**\n\nबायोफिट कल्चर एक अत्याधुनिक बायो-डीकंपोजर कंसोर्टियम है, जो फसल अवशेषों (नरवाई, पराली, गन्ने की पत्ती, गेहूं का भूसा) और कच्चे गोबर को मात्र 30 से 45 दिनों में बिना किसी बदबू या दुर्गंध के उच्च कोटि की भुरभुरी जैविक खाद में बदल देता है।\n\n💰 **आधिकारिक मूल्य व बचत:**\n• **MRP:** ₹750 (1 लीटर बोतल)\n• **आरोग्यम 25% विशेष छूट मूल्य:** ₹562 (1 लीटर)\n\n🧪 **सक्रिय घटक (Composition):**\n• लिग्नो-सेल्युलोलाइटिक व प्रोटीयोलाइटिक बैक्टीरिया, ट्राइकोडर्मा, बेसिलस व एक्टिनोमाइसेट्स (न्यूनतम 1x10^8 CFU/ml)।\n• 100% CIB व ECOCERT प्रमाणित जैविक।\n\n🌾 **प्रयोग विधि (200 लीटर डीकंपोजर घोल):**\n• 200 लीटर पानी + 2 किलो पुराना गुड़ + 2 किलो बेसन + 1L बायोफिट कल्चर + 1L शेत + 250ml बायो-99।\n• 4-5 दिन छाया में किण्वन (फरमेंटेशन) होने दें।\n• **नरवाई पर प्रयोग:** 1 एकड़ में 200 लीटर घोल का छिड़काव कर रोटावेटर चला दें और हल्का पानी दें। 30-40 दिन में नरवाई गलकर कंपोस्ट बन जाएगी।\n• **गोबर ढेर:** गोबर की परतों पर छिड़कें। 35-45 दिन में शानदार कंपोस्ट तैयार।`;
+      const baseBody = `🍂 **नेट्सर्फ बायोफिट कल्चर (Biofit Culture) — नरवाई व कचरा डीकंपोजर:**\n\nबायोफिट कल्चर एक अत्याधुनिक बायो-डीकंपोजर कंसोर्टियम है, जो फसल अवशेषों (नरवाई, पराली, गन्ने की पत्ती, गेहूं का भूसा) और कच्चे गोबर को मात्र 30 से 45 दिनों में बिना किसी बदबू या दुर्गंध के उच्च कोटि की भुरभुरी जैविक खाद में बदल देता है।\n\n💰 **आधिकारिक मूल्य व बचत:**\n• **MRP:** ₹750 (1 लीटर बोतल)\n• **विशेष बचत:** आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध।\n\n🧪 **सक्रिय घटक (Composition):**\n• लिग्नो-सेल्युलोलाइटिक व प्रोटीयोलाइटिक बैक्टीरिया, ट्राइकोडर्मा, बेसिलस व एक्टिनोमाइसेट्स (न्यूनतम 1x10^8 CFU/ml)।\n• 100% CIB व ECOCERT प्रमाणित जैविक।\n\n🌾 **प्रयोग विधि (200 लीटर डीकंपोजर घोल):**\n• 200 लीटर पानी + 2 किलो पुराना गुड़ + 2 किलो बेसन + 1L बायोफिट कल्चर + 1L शेत + 250ml बायो-99।\n• 4-5 दिन छाया में किण्वन (फरमेंटेशन) होने दें।\n• **नरवाई पर प्रयोग:** 1 एकड़ में 200 लीटर घोल का छिड़काव कर रोटावेटर चला दें और हल्का पानी दें। 30-40 दिन में नरवाई गलकर कंपोस्ट बन जाएगी।\n• **गोबर ढेर:** गोबर की परतों पर छिड़कें। 35-45 दिन में शानदार कंपोस्ट तैयार।`;
 
       const finalBody = formatAnswerAccordingToDirectives(title, baseBody, directives, cleanQ, 'netsurf');
       renderCrispSpecialBox(title, finalBody, [
@@ -19374,7 +19381,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
         sakhiConversationState.lastActiveDomain = 'health';
         sakhiConversationState.lastActiveEntity = 'nutri_heart';
         sakhiConversationState.lastActiveEntityName = 'नेचुरामोरे न्यूट्री हार्ट';
-        const resp = `❤️ **नेचुरामोरे न्यूट्री हार्ट (Naturamore Nutri Heart Capsules) — हृदय व कोलेस्ट्रॉल केयर:**\n\n• **सक्रिय आयुर्वेदिक घटक (Active Ingredients):**\n  1. **अर्जुन छाल अर्क (Terminalia Arjuna):** हृदय की मांसपेशियों को स्वाभाविक शक्ति प्रदान करती है।\n  2. **लहसुन अर्क (Garlic Extract):** धमनियों में जमे बैड कोलेस्ट्रॉल (LDL) और ट्राइग्लिसराइड्स को पिघलाता है।\n  3. **अंगूर बीज सत्व (Grape Seed Extract):** रक्त वाहिकाओं की आंतरिक परत की रक्षा करता है।\n  4. **अलसी ओमेगा-3 (Flaxseed):** रक्त को प्राकृतिक रूप से लचीला रखता है।\n  5. **को-एंजाइम Q10 (CoQ10):** हृदय की कोशिकाओं को ऊर्जा प्रदान करता है।\n\n📋 **खुराक एवं सेवन विधि (Dosage):**\n• **मात्रा:** 1 कैप्सूल सुबह और 1 कैप्सूल शाम को।\n• **समय:** भोजन करने के 30 मिनट बाद गुनगुने पानी के साथ लें।\n• **अवधि:** 3 से 6 माह नियमित सेवन से धमनियों में लचीलापन और कोलेस्ट्रॉल संतुलन बना रहता है।\n\n📦 **पैकिंग व आधिकारिक मूल्य:**\n• **पैकिंग:** 30 शाकाहारी कैप्सूल की सीलबंद बोतल\n• **आधिकारिक MRP:** मात्र **₹450**\n• **आरोग्यम विशेष छूट:** फ्लैट **विशेष उपभोक्ता बचत** (मात्र ₹338 में) और 5+1 ऑटो-शिप की सुविधा।`;
+        const resp = `❤️ **नेचुरामोरे न्यूट्री हार्ट (Naturamore Nutri Heart Capsules) — हृदय व कोलेस्ट्रॉल केयर:**\n\n• **सक्रिय आयुर्वेदिक घटक (Active Ingredients):**\n  1. **अर्जुन छाल अर्क (Terminalia Arjuna):** हृदय की मांसपेशियों को स्वाभाविक शक्ति प्रदान करती है।\n  2. **लहसुन अर्क (Garlic Extract):** धमनियों में जमे बैड कोलेस्ट्रॉल (LDL) और ट्राइग्लिसराइड्स को पिघलाता है।\n  3. **अंगूर बीज सत्व (Grape Seed Extract):** रक्त वाहिकाओं की आंतरिक परत की रक्षा करता है।\n  4. **अलसी ओमेगा-3 (Flaxseed):** रक्त को प्राकृतिक रूप से लचीला रखता है।\n  5. **को-एंजाइम Q10 (CoQ10):** हृदय की कोशिकाओं को ऊर्जा प्रदान करता है।\n\n📋 **खुराक एवं सेवन विधि (Dosage):**\n• **मात्रा:** 1 कैप्सूल सुबह और 1 कैप्सूल शाम को।\n• **समय:** भोजन करने के 30 मिनट बाद गुनगुने पानी के साथ लें।\n• **अवधि:** 3 से 6 माह नियमित सेवन से धमनियों में लचीलापन और कोलेस्ट्रॉल संतुलन बना रहता है।\n\n📦 **पैकिंग व आधिकारिक मूल्य:**\n• **पैकिंग:** 30 शाकाहारी कैप्सूल की सीलबंद बोतल\n• **आधिकारिक MRP:** मात्र **₹450**\n• **विशेष बचत:** आधिकारिक उपभोक्ता लाभ व विशेष बचत और 5+1 ऑटो-शिप की सुविधा उपलब्ध।`;
         renderCrispSpecialBox('❤️ नेचुरामोरे न्यूट्री हार्ट — हृदय व कोलेस्ट्रॉल सुरक्षा (MRP ₹450 | विशेष उपभोक्ता बचत)', resp, [
           { text: '🛒 विशेष उपभोक्ता बचत पर Nutri Heart ऑर्डर करें', query: 'नेट्सर्फ विशेष उपभोक्ता बचत और 5+1 ऑफर की शर्तें क्या हैं?' },
           { text: '🩸 लाइफस्टाइल प्लस (शुगर व बीपी)', query: 'लाइफस्टाइल प्लस के फायदे और खुराक' },
@@ -20170,15 +20177,31 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     if (qLower === 'फेफड़े' || qLower === 'फेफड़ा' || qLower === 'lungs') return 'फेफड़ा';
     if (qLower === 'एलोवेरा') return 'घृत कुमारी';
     if (qLower === 'मधुमक्खी पालन' || qLower === 'मौन पालन') return 'मधुमक्खी पालन';
+    if (/(?:sabse\s*bada\s*organ|largest\s*organ|सबसे\s*बड़ा\s*अंग)/i.test(qLower)) return 'मानव त्वचा यकृत';
+    if (/(?:meeti|mitti|खारापन|khara\s*pan)/i.test(qLower)) return 'क्षारीय मृदा सुधार';
 
     return q || query;
+  }
+
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+    let controller = null;
+    let tid = null;
+    try {
+      if (typeof AbortController !== 'undefined') {
+        controller = new AbortController();
+        tid = setTimeout(() => controller.abort(), timeoutMs);
+      }
+      return await fetch(url, controller ? { ...options, signal: controller.signal } : options);
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
   }
 
   async function fetchWikipediaHindiSummary(query) {
     try {
       const cleanSearch = cleanQueryForSearchEngine(query);
       const sUrl = `https://hi.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanSearch)}&utf8=&format=json&origin=*`;
-      const sRes = await fetch(sUrl, { headers: { 'Accept': 'application/json' } });
+      const sRes = await fetchWithTimeout(sUrl, { headers: { 'Accept': 'application/json' } }, 4500);
       if (!sRes.ok) return null;
       const sData = await sRes.json();
       let hits = sData?.query?.search || [];
@@ -20189,7 +20212,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
         if (nounTokens.length > 0 && nounTokens.join(' ') !== cleanSearch) {
           const fbSearch = nounTokens.join(' ');
           const fbUrl = `https://hi.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(fbSearch)}&utf8=&format=json&origin=*`;
-          const fbRes = await fetch(fbUrl, { headers: { 'Accept': 'application/json' } });
+          const fbRes = await fetchWithTimeout(fbUrl, { headers: { 'Accept': 'application/json' } }, 4500);
           if (fbRes.ok) {
             const fbData = await fbRes.json();
             hits = fbData?.query?.search || [];
@@ -20245,7 +20268,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       if (!selectedHit || !selectedHit.pageid) return null;
 
       const eUrl = `https://hi.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=true&explaintext=true&pageids=${selectedHit.pageid}&format=json&origin=*`;
-      const eRes = await fetch(eUrl, { headers: { 'Accept': 'application/json' } });
+      const eRes = await fetchWithTimeout(eUrl, { headers: { 'Accept': 'application/json' } }, 4500);
       if (!eRes.ok) return null;
       const eData = await eRes.json();
       const page = eData?.query?.pages?.[selectedHit.pageid];
@@ -20273,7 +20296,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     try {
       const cleanSearch = cleanQueryForSearchEngine(query);
       const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanSearch)}&format=json&no_html=1&skip_disambig=1`;
-      const res = await fetch(ddgUrl);
+      const res = await fetchWithTimeout(ddgUrl, {}, 4000);
       if (!res.ok) return null;
       const data = await res.json();
       const abstract = (data.Abstract || data.AbstractText || '').trim();
@@ -20291,97 +20314,108 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
   }
 
   async function handleDualSearchEngineAndLearningFallback(rawQ, cleanQ, targetDomain) {
-    // 1. Strict Firewall: Never send Netsurf or internal biz queries to external search engines!
-    if (isNetsurfOrInternalBizQuery(cleanQ)) {
-      synthesizeDynamicAnswer(rawQ, targetDomain);
-      return;
-    }
-
-    const vault = getLocalLearnedVault();
-    // 2. Check if already learned in isolated vault
-    const existing = vault.find(item => {
-      const qL = (item.clean_question || item.question || '').toLowerCase();
-      return qL === cleanQ || cleanQ.includes(qL) || qL.includes(cleanQ);
-    });
-
-    if (existing) {
-      if (existing.status === 'denied') {
-        // Explicitly denied by admin: do not serve!
+    try {
+      // 1. Strict Firewall: Never send Netsurf or internal biz queries to external search engines!
+      if (isNetsurfOrInternalBizQuery(cleanQ)) {
         synthesizeDynamicAnswer(rawQ, targetDomain);
         return;
       }
-      if (existing.status === 'approved' || existing.status === 'quarantine') {
-        renderLearnedVaultAnswerBox(existing);
-        existing.hit_count = (existing.hit_count || 1) + 1;
+
+      const vault = getLocalLearnedVault();
+      // 2. Check if already learned in isolated vault
+      const existing = vault.find(item => {
+        const qL = (item.clean_question || item.question || '').toLowerCase();
+        return qL && qL.length >= 3 && (qL === cleanQ || cleanQ.includes(qL) || qL.includes(cleanQ));
+      });
+
+      if (existing) {
+        if (existing.status === 'denied') {
+          renderFallbackNavigator(rawQ, targetDomain, true);
+          return;
+        }
+        if (existing.status === 'approved' || existing.status === 'quarantine') {
+          renderLearnedVaultAnswerBox(existing);
+          existing.hit_count = (existing.hit_count || 1) + 1;
+          saveLocalLearnedVault(vault);
+          syncVaultItemToSupabase(existing);
+          return;
+        }
+      }
+
+      // 3. Search Wikipedia Hindi first (with 4.5s timeout guard)
+      appendTypingIndicator('सखी ज्ञानकोष व लाइव स्रोतों में खोज रही है... 🌐');
+      let result = await fetchWikipediaHindiSummary(cleanQ);
+
+      // 4. Fallback to DuckDuckGo if Wikipedia had no entry
+      if (!result) {
+        result = await fetchDuckDuckGoInstantSummary(cleanQ);
+      }
+
+      if (result && result.summary) {
+        let cleanSummary = result.summary
+          .replace(/\[\d+\]/g, '')
+          .replace(/http[s]?:\/\/\S+/g, '')
+          .trim();
+
+        // 🛡️ STRICT QUALITY & RELEVANCE FILTER: Discard Western historical/unrelated biographies (e.g. Abbot Suger)
+        const isIrrelevantNoise = /(?:abbot|statesman|crusade|regent\s*during|king\s*louis|12th\s*century|parish|monk)/i.test(cleanSummary);
+        if (isIrrelevantNoise) {
+          console.warn('[Sakhi Search Guard] Discarded irrelevant external noise:', cleanSummary.slice(0, 80));
+          result = null; // Mark as null so Gemini AI fallback can answer it accurately
+        }
+      }
+
+      // 5. 3-Tier Fallback: If Wikipedia & DuckDuckGo returned nothing (or noise), query Gemini Flash AI
+      if (!result && window.SakhiKnowledgeVaultV2 && typeof window.SakhiKnowledgeVaultV2.queryGeminiTextFallback === 'function') {
+        try {
+          const geminiRes = await window.SakhiKnowledgeVaultV2.queryGeminiTextFallback(rawQ, cleanQ, targetDomain);
+          if (geminiRes && geminiRes.summary) {
+            result = geminiRes;
+          }
+        } catch (gErr) {
+          console.warn('[Sakhi Search Gemini Fallback Guard]:', gErr);
+        }
+      }
+
+      removeTypingIndicator();
+
+      if (result && result.summary) {
+        let cleanSummary = result.summary
+          .replace(/\[\d+\]/g, '')
+          .replace(/http[s]?:\/\/\S+/g, '')
+          .trim();
+
+        const newRecord = {
+          id: 'vault_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+          question: rawQ,
+          clean_question: cleanQ,
+          answer: cleanSummary,
+          source: result.source,
+          domain: targetDomain || 'omni',
+          status: 'quarantine', // Admin review required!
+          hit_count: 1,
+          created_at: new Date().toISOString()
+        };
+
+        vault.unshift(newRecord);
         saveLocalLearnedVault(vault);
-        syncVaultItemToSupabase(existing);
+        syncVaultItemToSupabase(newRecord);
+
+        renderLearnedVaultAnswerBox(newRecord);
         return;
       }
-    }
 
-    // 3. Search Wikipedia Hindi first
-    appendTypingIndicator();
-    let result = await fetchWikipediaHindiSummary(cleanQ);
-
-    // 4. Fallback to DuckDuckGo if Wikipedia had no entry
-    if (!result) {
-      result = await fetchDuckDuckGoInstantSummary(cleanQ);
-    }
-
-    removeTypingIndicator();
-
-    if (result && result.summary) {
-      let cleanSummary = result.summary
-        .replace(/\[\d+\]/g, '')
-        .replace(/http[s]?:\/\/\S+/g, '')
-        .trim();
-
-      // 🛡️ STRICT QUALITY & RELEVANCE FILTER: Discard Western historical/unrelated biographies (e.g. Abbot Suger)
-      const isIrrelevantNoise = /(?:abbot|statesman|crusade|regent\s*during|king\s*louis|12th\s*century|parish|monk)/i.test(cleanSummary);
-      if (isIrrelevantNoise) {
-        console.warn('[Sakhi Search Guard] Discarded irrelevant external noise:', cleanSummary.slice(0, 80));
-        result = null; // Mark as null so Gemini AI fallback can answer it accurately
-      }
-    }
-
-    // 5. 3-Tier Fallback: If Wikipedia & DuckDuckGo returned nothing (or noise), query Gemini Flash AI
-    if (!result && window.SakhiKnowledgeVaultV2 && typeof window.SakhiKnowledgeVaultV2.queryGeminiTextFallback === 'function') {
-      appendTypingIndicator();
-      const geminiRes = await window.SakhiKnowledgeVaultV2.queryGeminiTextFallback(rawQ, cleanQ, targetDomain);
+      // 6. If all 3 search tiers returned nothing, show navigator directly WITHOUT looping back into Gemini!
+      logSakhiTelemetry(rawQ, targetDomain || 'omni', false);
+      renderFallbackNavigator(rawQ, targetDomain, true);
+    } catch (fatalSearchErr) {
+      console.error('[Sakhi Dual Search Recovery]:', fatalSearchErr);
       removeTypingIndicator();
-      if (geminiRes && geminiRes.summary) {
-        result = geminiRes;
-      }
+      renderFallbackNavigator(rawQ, targetDomain, true);
+    } finally {
+      removeTypingIndicator();
+      window._inSearchFallback = false;
     }
-
-    if (result && result.summary) {
-      let cleanSummary = result.summary
-        .replace(/\[\d+\]/g, '')
-        .replace(/http[s]?:\/\/\S+/g, '')
-        .trim();
-
-      const newRecord = {
-        id: 'vault_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
-        question: rawQ,
-        clean_question: cleanQ,
-        answer: cleanSummary,
-        source: result.source,
-        domain: targetDomain || 'omni',
-        status: 'quarantine', // Admin review required!
-        hit_count: 1,
-        created_at: new Date().toISOString()
-      };
-
-      vault.unshift(newRecord);
-      saveLocalLearnedVault(vault);
-      syncVaultItemToSupabase(newRecord);
-
-      renderLearnedVaultAnswerBox(newRecord);
-      return;
-    }
-
-    // 6. If all 3 search tiers returned nothing, standard graceful response
-    synthesizeDynamicAnswer(rawQ, targetDomain);
   }
 
   function renderLearnedVaultAnswerBox(item) {
@@ -20742,7 +20776,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     renderFallbackNavigator(query, domain);
   }
 
-  function renderFallbackNavigator(query, domain) {
+  function renderFallbackNavigator(query, domain, skipSearch) {
     const cleanQ = (query || '').toLowerCase();
     consecutiveAmbiguousCount++;
 
@@ -20853,14 +20887,10 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
 
     // 🌐 Multi-Tier Live Search Cascade (Wikipedia -> DuckDuckGo -> Gemini AI)
     // Never defect with "spelling check" if external knowledge can answer!
-    if (!window._inSearchFallback && typeof handleDualSearchEngineAndLearningFallback === 'function') {
+    if (!skipSearch && !window._inSearchFallback && typeof handleDualSearchEngineAndLearningFallback === 'function') {
       window._inSearchFallback = true;
-      try {
-        handleDualSearchEngineAndLearningFallback(query, cleanQ, domain || 'omni');
-        return;
-      } finally {
-        setTimeout(() => { window._inSearchFallback = false; }, 3000);
-      }
+      handleDualSearchEngineAndLearningFallback(query, cleanQ, domain || 'omni');
+      return;
     }
 
     // E. Polite Spelling Check & Topic Navigation (Per User Rule: Never say "Mujhe nahi pata")

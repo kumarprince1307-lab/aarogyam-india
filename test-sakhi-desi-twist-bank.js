@@ -234,7 +234,31 @@ const QUESTION_BANK = [
   { cat: 'Live 25-Dec Fixes', q: 'MERI FASAL ME SAMSYA AA RAHI HAI KYA KARU', expect: /स्टिमरिच.*बायो-?99.*शेत/is },
   { cat: 'Live 25-Dec Fixes', q: 'SUGAR MUJHE NAHI HAI TUM BAR BAR MUJHE SUGAR KI DAWA LENE KE LIYE KYO BATA RAHI HO', expect: /क्षमा|साफ कर दिया/i },
   { cat: 'Live 25-Dec Fixes', setup: 'क्या मैं आज स्प्रे कर सकता हूँ?', q: 'AB MOUSAM KE BARE ME BATAO', asyncWait: 40, expect: /दमोह|इंदौर|मौसम/i, forbid: /Kurdistan/i },
-  { cat: 'Live 25-Dec Fixes', q: 'MERI NETWORK ME KITNE LOGO NE TARGET SET KIYA HAI', expect: /AC Radar|To-Do|My Team/i }
+  { cat: 'Live 25-Dec Fixes', q: 'MERI NETWORK ME KITNE LOGO NE TARGET SET KIYA HAI', expect: /AC Radar|To-Do|My Team/i },
+
+  // ================= 14. LIVE AUDIT REGRESSIONS FROM 27-DEC (16) =================
+  { cat: 'Live 27-Dec Fixes', q: 'SAKHI MERE MEETI ME KHARA PAN BAHUT JYADA HAI KYA KARU', expect: /खारापन|SHET|शेत|जिप्सम|pH/i },
+  { cat: 'Live 27-Dec Fixes', q: 'अमृत मिट्टी और अमृत जल व पंचामृत कैसे बनाएं', expect: /अमृत जल|गोबर|गोमूत्र|शेत/i },
+  { cat: 'Live 27-Dec Fixes', q: 'खेत के लिए पंचामृत बनाने की विधि बताओ', expect: /पंचामृत|पंचगव्य|गाय|दही/i },
+  { cat: 'Live 27-Dec Fixes', q: 'Wrep up aur set kya sath me dal sakte haj', expect: /नहीं.*रैप-अप.*शेत|केवल बायो-?99/is },
+  { cat: 'Live 27-Dec Fixes', q: 'Shet ka kam kya hai', expect: /भुरभुरी|उपजाऊ|Ingredients|घटक|सूक्ष्मजीव/i },
+  { cat: 'Live 27-Dec Fixes', setup: 'Shet ka kam kya hai', q: 'Iska kam kya hai aur iske andar kya haib', expect: /Shet|शेत|सेट|सूक्ष्मजीव|ह्यूमिक/i, forbid: /आरोग्यम इंडिया का मुख्य उद्देश्य/ },
+  { cat: 'Live 27-Dec Fixes', q: 'Mix root ke bare me batao', expect: /925|ह्यूमिक|अमीनो|250 ग्राम/i, forbid: /8 स्प्रे पंप/ },
+  { cat: 'Live 27-Dec Fixes', q: 'Aalu me let blite ka kya ilaj hai', expect: /लेट ब्लाइट|झुलसा|रैप-अप/i, forbid: /फसल का स्वभाव व चक्र/ },
+  { cat: 'Live 27-Dec Fixes', q: '75 दिन की गेहूं की फसल पर क्या डालें', expect: /गभोट|बाली|0:52:34|प्रो स्टिमरिच/i, forbid: /बुवाई का सर्वोत्तम समय/ },
+  { cat: 'Live 27-Dec Fixes', q: 'Kal ka mousam kaisa hai', asyncWait: 40, expect: /कल का.*मौसम|कल स्प्रे/i, forbid: /आज स्प्रे किया जा सकता है/ },
+  { cat: 'Live 27-Dec Fixes', q: 'शुगर के मरीज का सुबह से रात तक डाइट चार्ट', expect: /डाइट|भोजन|मेथी|रोटी/i, forbid: /मेथी-दालचीनी का प्रयोग करें।$/ },
+  { cat: 'Live 27-Dec Fixes', q: 'Ek swasthy vyakti ka sugar kitna hona chahiye', expect: /70 से 99|140 mg\/dL|HbA1c/i, forbid: /मेथी-दालचीनी का प्रयोग करें/ },
+  { cat: 'Live 27-Dec Fixes', q: 'Maine sugar ka level pucha tha ilaj nahi puchja', expect: /70 से 99|Fasting|mg\/dL/i, forbid: /मेथी-दालचीनी का प्रयोग करें/ },
+  { cat: 'Live 27-Dec Fixes', q: 'HbA1c टेस्ट क्या होता है और इसकी सामान्य रेंज कितनी है?', expect: /5\.7%|3 महीने|औसत/i, forbid: /CBC|हीमोग्लोबिन 13\.5/ },
+  { cat: 'Live 27-Dec Fixes', q: 'नेचुरामोर लाइफ स्टाइल प्लस के घटक और खुराक', expect: /Ingredients|घटक|विजयसार|गुड़मार|करेला/i },
+  { cat: 'Live 27-Dec Fixes', q: 'Joint ke andar kya hai', expect: /Joint Care|जॉइंट केयर|हड़जोड़|शल्लाकी|गूगल/i, forbid: /घुटने दो हड्डियों के बीच/ },
+  { cat: 'Live 27-Dec Fixes', q: 'MANAV SHARIR ME SABSE BADA ORGAN KYA HAI', expect: /त्वचा|Skin|यकृत|लिवर/i },
+  { cat: 'Live 27-Dec Fixes', q: 'AAJ BHARAT KI MUKYA SAMACHAR BATAO', expect: /न्यूज़|समाचार|मंडी भाव|मौसम/i },
+  { cat: 'Live 27-Dec Fixes', q: 'mitti me namak aur usar ho gaya hai kya karu', expect: /खारापन|SHET|शेत|जिप्सम|pH/i },
+  { cat: 'Live 27-Dec Fixes', q: 'amrat mitti aur amrat jal kaise banaye', expect: /अमृत जल|अमृत मिट्टी|गोबर|शेत/i },
+  { cat: 'Live 27-Dec Fixes', q: 'bio99 aur wrap up sath me dal sakte hai', expect: /हाँ|बायो-?99.*30\s*ml/is },
+  { cat: 'Live 27-Dec Fixes', q: 'shet aur stimrich sath me dal sakte hai', expect: /हाँ|स्टिमरिच.*शेत/is }
 ];
 
 // Minimal mirror of aarogyam-sakhi-ai.js cross/book handlers & routing order for faithful offline simulation:
@@ -249,7 +273,7 @@ const QUESTION_BANK = [
       (typeof ctx.SakhiConsultationFlow.hasPendingFlow === 'function' && ctx.SakhiConsultationFlow.hasPendingFlow()) ||
       (typeof ctx.SakhiConsultationFlow.shouldHandle === 'function' && ctx.SakhiConsultationFlow.shouldHandle(cleanNormQ, rawQ))
     ));
-    const isBiofitOrVisionFollowUp = isFlowHandled || /(?:स्टिमरिच|stimrich|शेत|shet|बायो-?99|bio-?99|bio99|रैप-?अप|wrap-?up|लार्विसाइड|larvicide|एंटीवायरल|antiviral|मिक्स\s*रूट|mix\s*root|प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|prostimrich|नेट्सर्फ.*(?:प्रोडक्ट|product)|netsurf.*(?:kitne|sabhi|list)|(?:प्रोडक्ट|product).*बीमारी|बीज\s*उपचार|बीज\s*संस्कार|गहराई|beej\s*shodh?an|मौसम|mousam|mausam|weather|पंचांग.*स्प्रे|स्प्रे.*(?:आज|कर\s*सकत|कब)|छिड़क|हाल\s*चाल|घर\s*परिवार|रिपोर्ट\s*नहीं|सीधे\s*सलाह|कोई\s*दवा\s*नहीं|ई-बुक|ईबुक|ebook|book|किताब|बुक|बंडल|bundle|कॉम्बो|लिपिड|कोलेस्ट्रॉल|बहीखाता|कंपाउंडिंग|compounding|खरपतवारनाशक|खरपतवार|जेर|अफारा|पेट[\s-]*वेट|pet[\s-]*vet|गोबर|जायफल|mil\s*nahi|libraryi?|my\s*library|network.*target|to[\s-]*do|pi\s*sakt|पी\s*सकत|मुझे\s*नहीं\s*है|नहीं\s*है\s*तुम|बार[\s-]*बार.*क्यों)/i.test(cleanNormQ);
+    const isBiofitOrVisionFollowUp = isFlowHandled || /(?:स्टिमरिच|stimrich|शेत|shet|\bset\b|बायो-?99|bio-?99|bio99|रैप-?अप|wrap-?up|wrep\s*up|लार्विसाइड|larvicide|एंटीवायरल|antiviral|मिक्स\s*रूट|mix\s*root|प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|prostimrich|नेट्सर्फ.*(?:प्रोडक्ट|product)|netsurf.*(?:kitne|sabhi|list)|(?:प्रोडक्ट|product).*बीमारी|बीज\s*उपचार|बीज\s*संस्कार|गहराई|beej\s*shodh?an|मौसम|mousam|mausam|weather|पंचांग.*स्प्रे|स्प्रे.*(?:आज|कर\s*सकत|कब)|छिड़क|हाल\s*चाल|घर\s*परिवार|रिपोर्ट\s*नहीं|सीधे\s*सलाह|कोई\s*दवा\s*नहीं|ई-बुक|ईबुक|ebook|book|किताब|बुक|बंडल|bundle|कॉम्बो|लिपिड|कोलेस्ट्रॉल|बहीखाता|कंपाउंडिंग|compounding|खरपतवारनाशक|खरपतवार|जेर|अफारा|पेट[\s-]*वेट|pet[\s-]*vet|गोबर|जायफल|mil\s*nahi|libraryi?|my\s*library|network.*target|to[\s-]*do|pi\s*sakt|पी\s*सकत|मुझे\s*नहीं\s*है|नहीं\s*है\s*तुम|बार[\s-]*बार.*क्यों|meeti|mitti|मिट्टी.*खारा|khara\s*pan|kharapan|namak|usar|अमृत\s*मिट्टी|amr[ai]t\s*meeti|amr[ai]t\s*mitti|अमृत\s*जल|amr[ai]t\s*jal|पंचामृत|panchamrit|पंचगव्य|pani\s*ka\s*ph|jamin\s*ka\s*ph|let\s*blite|late\s*blight|\bblite\b|इसके\s*अंदर|iske\s*andar|इसका\s*काम|iska\s*kam|\bjoint\b|जॉइंट|hba1c|डाइट\s*चार्ट|diet\s*chart|ilaj\s*nahi|normal.*sugar|सामान्य.*शुगर|कितना\s*होना\s*चाहिए|\d+\s*दिन\s*की\s*गेहूं|समाचार|samachar|news|सबसे\s*बड़ा\s*अंग|sabse\s*bada\s*organ)/i.test(cleanNormQ);
 
     let cls = null;
     if (!isBiofitOrVisionFollowUp && ctx.SakhiDesiNLP && typeof ctx.SakhiDesiNLP.classify === 'function') {

@@ -44,6 +44,13 @@
   // 2. PHONETIC & DEHATI-HINGLISH NORMALIZER DICTIONARY
   // Maps common regional, misspelled, and Hinglish variants to canonical stems
   const PHONETIC_STEM_MAP = {
+    // Soil, Water, pH, Salinity & Organic Preparations
+    'meeti': 'soil', 'mitti': 'soil', 'mati': 'soil', 'maati': 'soil', 'मिट्टी': 'soil', 'जमीन': 'soil', 'ज़मीन': 'soil', 'jamin': 'soil', 'zameen': 'soil',
+    'kharapan': 'salinity', 'खारापन': 'salinity', 'khari': 'salinity', 'खारी': 'salinity', 'ऊसर': 'salinity', 'क्षारीय': 'salinity',
+    'amrit': 'amrit', 'अमृत': 'amrit', 'panchamrit': 'panchamrit', 'पंचामृत': 'panchamrit', 'panchagavya': 'panchamrit', 'पंचगव्य': 'panchamrit',
+    'blite': 'blight', 'blight': 'blight', 'ब्लिट': 'blight', 'ब्लाइट': 'blight',
+    'ghatak': 'ingredients', 'घटक': 'ingredients', 'samagri': 'ingredients', 'सामग्री': 'ingredients', 'ingredients': 'ingredients',
+    'organ': 'organ', 'अंग': 'organ', 'samachar': 'news', 'समाचार': 'news', 'news': 'news',
     // Crops
     'gehu': 'wheat', 'gehun': 'wheat', 'gheu': 'wheat', 'gehoon': 'wheat', 'गेंहू': 'wheat', 'गेहूं': 'wheat', 'गेहु': 'wheat', 'wheat': 'wheat',
     'sarso': 'mustard', 'sarson': 'mustard', 'sarsho': 'mustard', 'सरसों': 'mustard', 'सरसो': 'mustard', 'mustard': 'mustard', 'raya': 'mustard',
@@ -480,8 +487,8 @@
 
   const RX_HAS_DEVANAGARI = /[\u0900-\u097F]/;
   const RX_HAS_DIGIT = /\d/;
-  const RX_TWIST_MULTI_HI = /(?:छोड़|बाद\s*में|पहले\s+|नहीं\s*चाहिए|मत\s+बता|दोनों|साथ\s*में|एक\s*साथ|दो\s*हिस्सों|2\s*हिस्से|उल्टा\s*दावा|निष्कर्ष|बंद\s*कर\s*दूं|गोली.*बंद|इंसान\s*पी|जायफल|पेट[\s-]*वेट|अफारा|जेर|मुझे\s*नहीं\s*है|नहीं\s*है\s*तुम|बार\s*बार.*क्यों|और\s+(?:मेरी|मेरे|मुझे|हमारा|हमारे|सास|पति|पत्नी|बेटा|बेटी|फसल|गाय|भैंस|शुगर|घुटने|चेहरे|बाल)|तथा\s+)/;
-  const RX_TWIST_MULTI_EN = /(?:chhodo|chhod\s*do|baad\s*me|pehle\s+|nahi\s+chahiye|pet[\s-]*vet|aqua\s*clear|mujhe\s*nahi\s*hai|bar\s*bar.*kyo|pi\s*sakt)/i;
+  const RX_TWIST_MULTI_HI = /(?:छोड़|बाद\s*में|पहले\s+|नहीं\s*चाहिए|मत\s+बता|दोनों|साथ\s*में|एक\s*साथ|दो\s*हिस्सों|2\s*हिस्से|उल्टा\s*दावा|निष्कर्ष|बंद\s*कर\s*दूं|गोली.*बंद|इंसान\s*पी|जायफल|पेट[\s-]*वेट|अफारा|जेर|मुझे\s*नहीं\s*है|नहीं\s*है\s*तुम|बार\s*बार.*क्यों|डाइट\s*चार्ट|सुबह\s*से\s*रात|इलाज\s*नहीं|लेवल|नॉर्मल|सामान्य\s*रेंज|कितना\s*होना\s*चाहिए|के\s*अंदर|घटक|सामग्री|\d+\s*दिन\s*की|लेट\s*ब्लाइट|खारापन|अमृत\s*मिट्टी|अमृत\s*जल|पंचामृत|समाचार|सबसे\s*बड़ा\s*अंग|और\s+(?:मेरी|मेरे|मुझे|हमारा|हमारे|सास|पति|पत्नी|बेटा|बेटी|फसल|गाय|भैंस|शुगर|घुटने|चेहरे|बाल)|तथा\s+)/;
+  const RX_TWIST_MULTI_EN = /(?:chhodo|chhod\s*do|baad\s*me|pehle\s+|nahi\s+chahiye|pet[\s-]*vet|aqua\s*clear|mujhe\s*nahi\s*hai|bar\s*bar.*kyo|pi\s*sakt|diet\s*chart|ilaj\s*nahi|normal\s*(?:level|range|sugar)|kitna\s*hona\s*chahiye|ke\s*andar|ghatak|ingredients|let\s*blite|late\s*blight|\bblite\b|khara\s*pan|kharapan|meeti|mitti|amrit\s*(?:jal|mitti|meeti)|panchamrit|samachar|sabse\s*bada\s*organ)/i;
   const RX_CTX_FOLLOWUP_HI = /(?:इसका|इसकी|इसके|इसको|इससे|इसपर|इस\s+(?:दवा|बीमारी|पौधे|फसल)|उसका|उसकी|उसके|उसको|उससे|उसपर|यह|ये|वह|वो|उसे)/;
   const RX_CTX_FOLLOWUP_EN = /(?:^|\s)(?:iska|iski|iske|isko|isse|ispar|isake|isaki|uska|uski|uske|usko|usse|uspar|ye|yeh|wo|woh|this|that|it)(?:\s|$)/i;
   const RX_ESTIMATE_HI = /(?:एस्टीमेट|अनुमान|अंदाज़ा|अंदाजा|लागत|खर्च|बजट|कीमत|दाम)/;
@@ -489,7 +496,7 @@
   const RX_NETSURF_WORD = /(?:नेट्सर्फ|नेटसर्फ|netsurf|natesurf|netsuraf)/i;
   const RX_PROD_ASK_WORD = /(?:प्रोडक्ट|product|pruduct|produta|दवा|dawa|सभी|sabhi|62|कितने|kitne|लिस्ट|list|कौनसे|कौन\s*सा|prostimrich|pro\s*stimrich)/i;
   const RX_CLINICAL_OR_FEATURE_HI = /(?:बवासीर|स्वप्नदोष|हेक्टर|फूल\s*फल|फूलों|स्किन\s*केयर|पिम्पल|झाइयां|मेडिकल|रिपोर्ट|बहीखाता|पिन|डिवाइस\s*रीसेट|ई-बुक|बुक|बंडल|कॉम्बो|जेनरेशन|खुल\s*नहीं|ओपन\s*नहीं|खरीदी\s*है|खरीदने\s*के\s*बाद|रीडर)/;
-  const RX_CLINICAL_OR_FEATURE_EN = /(?:babasir|swapna|sawpana|mix\s*root|pro\s*stimrich|prostimrich|antiviral|larvicide|wrap-?up|\bnpk\b|hector|hba1c|\bcbc\b|ac\s*radar|power\s*carry|cross\s*line|to[\s-]*do|\bpin\b|ebook|\bbook\b|bundle|generation|open\s*nahi|mil\s*nahi|libraryi?|reader|network.*target)/i;
+  const RX_CLINICAL_OR_FEATURE_EN = /(?:babasir|swapna|sawpana|mix\s*root|pro\s*stimrich|prostimrich|antiviral|larvicide|wrap-?up|wrep\s*up|\bnpk\b|\bshet\b|\bset\b|hector|hba1c|\bcbc\b|ac\s*radar|power\s*carry|cross\s*line|to[\s-]*do|\bpin\b|ebook|\bbook\b|bundle|generation|open\s*nahi|mil\s*nahi|libraryi?|reader|network.*target)/i;
   const RX_LAB_NUM_EN = /\b(?:hb|sugar|sgpt)\s*\d/i;
 
   // 4. DESI NLP CLASSIFIER & CONFIDENCE SCORER

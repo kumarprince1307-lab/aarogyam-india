@@ -55,7 +55,7 @@
     if (cache.loaded) return cache;
     if (cache.loading) return cache.loading;
     cache.loading = (async () => {
-      const v = '?v=20261224_v3';
+      const v = '?v=20261227_v826';
       const [ext, prods, bks, bdl, deh, clin, well, car, cc, pc, hd] = await Promise.all([
         safeJsonFetch('/data/sakhi-2026-extension.json' + v),
         safeJsonFetch('/data/netsurf-products-master.json' + v),
@@ -104,6 +104,19 @@
       [/\b(?:fal|phool)\s*(?:ful|phal)\b|\bful\s*fal\b/gi, 'फूल फल'],
       [/\bmix\s*root[s]?\b/gi, 'मिक्स रूट्स'],
       [/मिक्स\s*रूट(?![्स])/gi, 'मिक्स रूट्स'],
+      [/\bmeeti\b|\bmitti\b|\bmaati\b|\bmati\b/gi, 'मिट्टी'],
+      [/\bkhara\s*pan\b|\bkharapan\b|\bkhari\b/gi, 'खारापन'],
+      [/\bjamin\b|\bzameen\b|\bjameen\b/gi, 'ज़मीन'],
+      [/\bpani\b|\bpaani\b/gi, 'पानी'],
+      [/\bamr[ai]t\s*(?:mitti|meeti)\b/gi, 'अमृत मिट्टी'],
+      [/\bamr[ai]t\s*jal\b/gi, 'अमृत जल'],
+      [/\bpanchamrit\b|\bpanchgavy[a]?\b|\bpanchagavya\b/gi, 'पंचामृत'],
+      [/\bkheti\b|\bkhet\b/gi, 'खेती'],
+      [/\busar\b|\bkal[l]?ar\b|\bnamak\b/gi, 'खारापन'],
+      [/\b(?:let|late)\s*(?:blite|blight)\b|\bblite\b/gi, 'लेट ब्लाइट झुलसा'],
+      [/\bsamachar\b|\bmukya\s*samachar\b|\bmukhya\s*samachar\b/gi, 'समाचार'],
+      [/\bghatak\b/gi, 'घटक'],
+      [/\borgan\b/gi, 'अंग'],
       [/\bhactore[s]?\b|\bhectare[s]?\b/gi, 'हेक्टेयर'],
       [/\bdtrim\s*rich\b/gi, 'डिट्रिम रिच'],
       [/\bshair\s*id\b|\bshar\s*id\b|शेर\s*आईडी/gi, 'शेयर आईडी'],
@@ -536,20 +549,103 @@
     if (/प्रो[\s-]*स्टिमरिच/i.test(q) && !asksEstimate && !/(?:एकड़|हेक्टेयर|बीघा)/i.test(q)) {
       const pPro = (cache.products || []).find(p => /pro[\s-]*stimrich/i.test(p.name || ''));
       const mrp = pPro ? pPro.mrp : 1450;
+      const ing = pPro?.ingredients || 'बायो-एक्टिव पेप्टाइड्स, L-अमीनो एसिड्स, फुल्विक-ह्यूमिक चेलेट व सीवीड अर्क।';
+      if (typeof window !== 'undefined' && window.sakhiConversationState) window.sakhiConversationState.lastActiveProduct = pPro || { id: 'ns_prod_pro_stimrich', name: 'Biofit Pro Stimrich', mrp, ingredients: ing };
       return renderOut(
-        `🌸 बायोफिट प्रो-स्टिमरिच (Biofit Pro Stimrich) — आधिकारिक विवरण व उपयोग`,
+        `🌸 बायोफिट प्रो-स्टिमरिच (Biofit Pro Stimrich) — आधिकारिक विवरण, घटक व उपयोग`,
         `राम-राम किसान साथी! 🙏 **Pro Stimrich** नेट्सर्फ बायोफिट का विशेष **फूल व फल वर्धक (Flowering & Fruit Booster)** जैविक उत्पाद है:\n\n` +
         `• **अधिकृत MRP:** **₹${Number(mrp).toLocaleString('en-IN')}** *(आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध)*\n` +
+        `• **मुख्य सक्रिय घटक (Ingredients):** ${ing}\n` +
         `• **स्प्रे मात्रा:** **1.5 से 2 ml प्रति लीटर पानी** (` + '`25–30 ml`' + ` प्रति 15L पंप + ` + '`बायो-99 @ 5 ml`' + `)\n` +
         `• **ड्रिप / सिंचाई मात्रा:** **500 ml से 1 लीटर प्रति एकड़** (फूल बनने, परागण व फल सेटिंग के समय)\n` +
         `• **मुख्य फायदे:** फूल झड़ना रोकता है, नए फूल-कलियों की संख्या बढ़ाता है, फलों व दानों का आकार, रंग, चमक और वजन बढ़ाकर बंपर पैदावार देता है।\n` +
         `• ⚠️ **नोट:** **रैप-अप** के साथ कभी न मिलाएं; फफूंद होने पर रैप-अप + Bio-99 का स्प्रे 3–5 दिन अलग करें।`,
         [
           { text: '🧮 1 एकड़ प्रो-स्टिमरिच एस्टीमेट', query: '1 एकड़ में प्रो स्टिमरिच का स्मार्ट एस्टीमेट बताओ' },
+          { text: '🧪 साधारण स्टिमरिच और प्रो-स्टिमरिच में अंतर?', query: 'स्टिमरिच और प्रो स्टिमरिच में क्या अंतर है' },
           { text: '🛍️ स्टोर में सभी उत्पाद देखें', url: '/store.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' }
         ],
         'agri',
         'biofit_pro_stimrich_official_card'
+      );
+    }
+
+    // Compatibility Check: Wrap-Up + Bio-99 ONLY (YES!) vs Wrap-Up + SHET/Stimrich/NPK (NO!) vs SHET + Stimrich (YES!)
+    const hasWrapMention = /रैप[\s-]*अप|wrap[\s-]*up/i.test(q);
+    const hasBio99Mention = /बायो[\s-]*99|bio[\s-]*99|bio99/i.test(q);
+    const hasShetMention = /शेत|shet|\bset\b/i.test(q);
+    const hasStimMention = /स्टिमरिच|stimrich/i.test(q);
+    const hasOtherBiofit = /(?:शेत|shet|\bset\b|स्टिमरिच|stimrich|लार्विसाइड|larvicide|मिक्स\s*रूट|npk)/i.test(q);
+    const asksMixCompat = /(?:साथ\s*में|sath\s*me|ek\s*sath|एक\s*साथ|मिला\s*सक|mila\s*sak|mix\s*kar|डाल\s*सक|dal\s*sak|सकते\s*ह|sakte\s*h)/i.test(q);
+    if (hasWrapMention && hasBio99Mention && !hasOtherBiofit && asksMixCompat) {
+      return renderOut(
+        '✅ हाँ! बायोफिट रैप-अप (Wrap-Up) और बायो-99 (Bio-99) एक साथ मिला सकते हैं',
+        `राम-राम किसान साथी! 🙏 **सीधा उत्तर: हाँ, बिल्कुल!**\n\n` +
+        `• **रैप-अप (30 ml) + बायो-99 (5 ml)** प्रति 15 लीटर पंप का ही सबसे सटीक व अधिकृत संयोजन है (Bio-99 दवा को पत्ते के ऊपर-नीचे समान फैलाता है)।\n` +
+        `• ⚠️ **ध्यान रखें:** रैप-अप के साथ केवल **बायो-99** ही मिलाएं — इसमें स्टिमरिच, शेत, लार्विसाइड या NPK न मिलाएं।`,
+        [
+          { text: '🧪 रैप-अप के अंदर क्या है?', query: 'रैप-अप के अंदर क्या है और कैसे काम करता है' },
+          { text: '⚠️ क्या रैप-अप और शेत साथ डालें?', query: 'रैप-अप और शेत क्या साथ में डाल सकते हैं' }
+        ],
+        'agri',
+        'wrapup_bio99_compatible_yes'
+      );
+    }
+    if (hasShetMention && hasStimMention && !hasWrapMention && asksMixCompat) {
+      return renderOut(
+        '✅ हाँ! बायोफिट शेत (SHET) और स्टिमरिच (Stimrich) साथ में प्रयोग कर सकते हैं',
+        `राम-राम किसान साथी! 🙏 **सीधा उत्तर: हाँ!**\n\n` +
+        `• **सबसे उत्तम तरीका:** पत्तियों पर **स्टिमरिच (30ml) + बायो-99 (5ml)** प्रति 15L पंप से स्प्रे करें और ज़मीन में सिंचाई/ड्रिप के साथ **बायोफिट शेत (1 लीटर/एकड़)** दें — दोनों मिलकर जड़ व कल्ले में 2 गुना असर दिखाते हैं।\n` +
+        `• **स्प्रे में साथ डालने पर:** यदि खेत में ड्रेंचिंग/स्प्रे साथ करना हो तो 15L पंप में स्टिमरिच (30ml) + शेत (30ml) + बायो-99 (5ml) मिला सकते हैं *(लेकिन यदि **रैप-अप** डालना हो तो इन दोनों को न मिलाएं)*।`,
+        [
+          { text: '🌱 बायोफिट शेत के घटक व काम', query: 'शेत का काम क्या है और इसके अंदर क्या है' },
+          { text: '🌿 स्टिमरिच के घटक व डोज़', query: 'स्टिमरिच के अंदर क्या है' }
+        ],
+        'agri',
+        'shet_stimrich_compatible_yes'
+      );
+    }
+    if (hasWrapMention && hasOtherBiofit && asksMixCompat) {
+      return renderOut(
+        '⚠️ बायोफिट रैप-अप (Wrap-Up) और शेत (SHET) साथ में डालने का सख्त नियम',
+        `राम-राम किसान साथी! 🙏 **सीधा उत्तर: नहीं — रैप-अप (Wrap-Up) और शेत (SHET) को एक साथ टैंक में मिलाकर बिल्कुल न डालें!**\n\n` +
+        `1️⃣ **रैप-अप (Wrap-Up) का सख्त नियम:**\n` +
+        `• **रैप-अप (30ml/15L पंप)** पौधों पर सुरक्षात्मक परत बनाने वाला बायो-प्रोटेक्टेंट है — **इसे केवल बायो-99 (5ml) के साथ ही मिलाकर स्प्रे करें**, किसी भी जीवित बैक्टीरिया उत्पाद (शेत, Bio-NPK) या स्टिमरिच/लार्विसाइड के साथ न मिलाएं।\n\n` +
+        `2️⃣ **शेत (SHET) को अलग से कैसे दें:**\n` +
+        `• **बायोफिट शेत (1 लीटर/एकड़)** जीवित मृदा सूक्ष्मजीव कल्चर है — इसे **सिंचाई, ड्रिप या गोबर खाद के साथ अलग से ज़मीन में दें**, और रैप-अप स्प्रे/ड्रेंचिंग के बीच **कम से कम 3 से 5 दिन का अंतर** रखें।\n\n` +
+        `3️⃣ **अन्य सुरक्षित मिश्रण:**\n` +
+        `• **ग्रोथ के लिए:** स्टिमरिच (30ml) + बायो-99 (5ml) एक साथ स्प्रे कर सकते हैं।\n` +
+        `• **इल्ली के लिए:** बायो लार्विसाइड (30ml) + बायो-99 (5ml) एक साथ स्प्रे कर सकते हैं।`,
+        [
+          { text: '🧪 रैप-अप के अंदर क्या है?', query: 'रैप-अप के अंदर क्या है और कैसे काम करता है' },
+          { text: '🌱 बायोफिट शेत के अंदर क्या है?', query: 'शेत के अंदर क्या है और इसका काम क्या है' },
+          { text: '📋 बायोफिट संपूर्ण स्प्रे चार्ट देखें', query: 'फसलों के लिए जैविक कीटनाशक व टॉनिक स्प्रे चार्ट बताएं' }
+        ],
+        'agri',
+        'wrapup_shet_compatibility_rule'
+      );
+    }
+
+    // Standalone Mix Roots Pouch card when user asks "mix root ke bare me batao" without area/estimate!
+    if (/मिक्स\s*रूट/i.test(q) && !asksEstimate && !/(?:एकड़|हेक्टेयर|बीघा|स्टिमरिच|शेत|ग्रोथ|पीलापन)/i.test(q)) {
+      const pMix = (cache.products || []).find(p => /mix\s*root/i.test(p.name || ''));
+      const mrp = pMix ? pMix.mrp : 925;
+      const ing = pMix?.ingredients || 'ह्यूमिक एसिड (Humic Acid), अमीनो एसिड (Amino Acids), विटामिन्स और पौधों से प्राप्त बायोएक्टिव यौगिक।';
+      if (typeof window !== 'undefined' && window.sakhiConversationState) window.sakhiConversationState.lastActiveProduct = pMix || { id: 'ns_prod_72797', name: 'Mix Roots Pouch', mrp, ingredients: ing };
+      return renderOut(
+        '🌱 बायोफिट मिक्स रूट्स पाउच (Mix Roots Pouch) — घटक, कार्य व सही मात्रा',
+        `राम-राम किसान साथी! 🙏 **Biofit Mix Roots (मिक्स रूट्स पाउच)** जड़ों के तेज़ विकास और मिट्टी से पोषण सोखने की क्षमता बढ़ाने वाला बहु-कार्यात्मक **बायो-स्टिमुलेंट पाउडर** है:\n\n` +
+        `• **अधिकृत MRP:** **₹${Number(mrp).toLocaleString('en-IN')}** *(500g / 250g पैकिंग — आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध)*\n` +
+        `• **मुख्य घटक (Ingredients):** ${ing}\n` +
+        `• **सही मात्रा व प्रयोग विधि:** **250 ग्राम प्रति हेक्टेयर** (लगभग **100 ग्राम प्रति एकड़**) — मिट्टी में दो बार सिंचाई, ड्रिप या खाद के साथ जड़ क्षेत्र में दें।\n` +
+        `• **मुख्य काम व फायदे:** नई सफेद जड़ों (Feeder Roots) का जाल 5 गुना बढ़ाता है, मिट्टी में जमे पोषक तत्वों का अवशोषण तेज करता है और सूखे/ठंड के तनाव से फसल को बचाता है।`,
+        [
+          { text: '🧮 1 एकड़ मिक्स रूट्स व खाद एस्टीमेट', query: '1 एकड़ में मिक्स रूट्स और ग्रोथ का स्मार्ट एस्टीमेट बताओ' },
+          { text: '🌱 मिक्स रूट्स और शेत में क्या अंतर है?', query: 'शेत का काम क्या है और इसके अंदर क्या है' },
+          { text: '🛍️ स्टोर में उत्पाद देखें', url: '/store.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' }
+        ],
+        'agri',
+        'biofit_mix_roots_official_card'
       );
     }
 
@@ -677,6 +773,108 @@
   }
 
   // -------------------------------------------------------------------------
+  // 5.5 SOIL SALINITY, pH, AMRIT MITTI/JAL, PANCHAMRIT, SUGAR RANGES, GK & CROP STAGES
+  // -------------------------------------------------------------------------
+  function handleSoilWaterAmritAndGK(q) {
+    const ext = cache.ext || {};
+    const soilKb = ext.soil_water_amrit_science || {};
+    const sugarKb = ext.sugar_levels_and_hba1c || {};
+    const gkKb = ext.general_knowledge_and_news || {};
+
+    // 1. Soil / Water pH, Salinity (खारापन), Home pH Test, Amrit Mitti, Amrit Jal, Panchamrit
+    if (/अमृत\s*जल/.test(q) && !/(?:धनिया|शुगर|डायबिटीज)/.test(q)) {
+      const d = soilKb.amrit_jal_krishi;
+      if (d) return renderOut(d.title, d.body, d.followups, 'agri', 'amrit_jal_krishi');
+    }
+    if (/पंचामृत/.test(q) && /(?:खेत|खेती|ज़मीन|मिट्टी|फसल|पौध|गोबर|गाय|कैसे\s*बना|क्या\s*है|बनाने|डाल|kaise|kya\s*hai)/i.test(q)) {
+      const d = soilKb.panchamrit_krishi;
+      if (d) return renderOut(d.title, d.body, d.followups, 'agri', 'panchamrit_krishi');
+    }
+    if (/अमृत\s*मिट्टी|धारा\s*संस्कार/.test(q)) {
+      const d = soilKb.amrit_mitti;
+      if (d) return renderOut(d.title, d.body, d.followups, 'agri', 'amrit_mitti');
+    }
+    if (/(?:घर\s*पर|कैसे\s*चेक|कैसे\s*जांच).*(?:ph|पीएच)|(?:ph|पीएच).*(?:कैसे\s*चेक|कैसे\s*जांच)/.test(q)) {
+      const d = soilKb.soil_ph_home_test;
+      if (d) return renderOut(d.title, d.body, d.followups, 'agri', 'soil_ph_home_test');
+    }
+    if (/(?:मिट्टी|ज़मीन).*(?:खारापन|ऊसर|कल्लर|क्षारीय|तेजाबी|अम्लीय|\bph\b|पीएच)|(?:खारापन|ऊसर|कल्लर|क्षारीय).*(?:मिट्टी|ज़मीन|खेत|क्या\s*कर)|(?:पानी).*(?:\bph\b|पीएच|tds|खारापन)/.test(q)) {
+      const d = soilKb.soil_salinity_ph;
+      if (d) return renderOut(d.title, d.body, d.followups, 'agri', 'soil_salinity_ph');
+    }
+
+    // 2. General Knowledge: Largest organ in human body + News boundary
+    if (/(?:मानव\s*शरीर|शरीर|human\s*body|manav\s*sharir|sharir).*(?:सबसे\s*बड़ा|largest|sabse\s*bada).*(?:अंग|ऑर्गन)|(?:सबसे\s*बड़ा|largest|sabse\s*bada)\s*(?:अंग|ऑर्गन)/i.test(q)) {
+      const d = gkKb.largest_organ;
+      if (d) return renderOut(d.title, d.body, d.followups, 'health', 'gk_largest_organ');
+    }
+    if (/(?:आज|aaj|ताजा|taja|taaza|मुख्य|mukhya|mukya|बड़े|breaking|latest|bharat|भारत).*(?:समाचार|खबर|खबरें|न्यूज़|news)|(?:समाचार|न्यूज़|news)\s*(?:बताओ|बताएं|batao|bataye|सुनाओ|sunao|दिखाओ|dikhao|क्या\s*हैं?|kya)/i.test(q)) {
+      const d = gkKb.news_guidance;
+      if (d) return renderOut(d.title, d.body, d.followups, 'omni', 'news_live_guidance');
+    }
+
+    // 3. Sugar Normal Levels / Diet Chart / User Complaint ("ilaj nahi level pucha") / HbA1c Test Definition
+    if (/(?:शुगर|sugar|मधुमेह|diabetes).*(?:डाइट|diet|सुबह\s*से\s*रात|subah\s*se\s*raat|चार्ट|chart)/i.test(q)) {
+      const d = sugarKb.sugar_diet_chart;
+      if (d) return renderOut(d.title, d.body, d.followups, 'health', 'sugar_diet_chart');
+    }
+    if (/(?:शुगर|sugar|मधुमेह).*(?:इलाज\s*नहीं|ilaj\s*nahi|दवा\s*नहीं|लेवल\s*पूछा|level\s*puch)/i.test(q) ||
+      (/(?:स्वस्थ|swasthy[a]?|normal|सामान्य|नॉर्मल|हेल्दी|healthy).*(?:शुगर|sugar|ब्लड\s*शुगर).*(?:कितना|kitna|रेंज|range|लेवल|level|होना\s*चाहिए|hona\s*chahiye)|(?:शुगर|sugar).*(?:लेवल|level|रेंज|range)\s*(?:कितना|kitna|क्या|kya|बताओ|batao)/i.test(q) && !/रिपोर्ट\s*\d/.test(q))) {
+      const d = sugarKb.normal_sugar_levels;
+      if (d) return renderOut(d.title, d.body, d.followups, 'health', 'normal_sugar_levels');
+    }
+    if (/hba1c/i.test(q) && !/\bhba1c\s*[:=]?\s*\d/i.test(q)) {
+      const d = sugarKb.hba1c_test_guide;
+      if (d) return renderOut(d.title, d.body, d.followups, 'health', 'hba1c_test_guide');
+    }
+
+    // 4. 75-day Wheat stage-specific advice ("75 दिन की गेहूं की फसल पर क्या डालें")
+    if (/(?:गेहूं|गेहूँ|wheat|gehu)/i.test(q) && /(?:6[5-9]|7\d|80)\s*दिन|गभोट|बालिय[ाां]/i.test(q) && !/(?:एस्टीमेट|estimate)/i.test(q)) {
+      return renderOut(
+        '🌾 65–80 दिन की गेहूँ फसल (गभोट व बाली अवस्था) — सटीक खाद व स्प्रे योजना',
+        `राम-राम किसान साथी! 🙏 **65 से 80 दिन** की गेहूँ फसल अब **गभोट / बाली निकलने (Booting & Heading)** की सबसे महत्वपूर्ण अवस्था में है। इस समय दाने चमकदार व वजनी बनाने के लिए:\n\n` +
+        `1️⃣ **बाली व दाना भराव स्प्रे (प्रति 15 लीटर पंप):**\n` +
+        `• **बायोफिट प्रो स्टिमरिच (25–30 ml)** *(या स्टिमरिच 30 ml)* + **बायो-99 (5 ml)** + **NPK 0:52:34 या 0:0:50 (75–100 ग्राम)** छिड़कें *(यदि 70+ दिन में बाली बाहर आ रही हो तो हल्की नमी रखें)*।\n` +
+        `2️⃣ **सिंचाई व जड़ पोषण:**\n` +
+        `• गभोट और दूधिया अवस्था में खेत सूखने न दें (हल्की सिंचाई करें); यदि पहले नहीं दिया तो सिंचाई में **बायोफिट शेत (1L/एकड़)** दें।\n` +
+        `3️⃣ **माहू (चेपा) या पीला रतुआ दिखने पर सावधानी:**\n` +
+        `• पत्तियों पर पीला पाउडर/फफूंद दिखे तो **केवल बायोफिट रैप-अप (30 ml) + बायो-99 (5 ml)** का अलग स्प्रे करें *(इसे स्टिमरिच या NPK में न मिलाएं)*।`,
+        [
+          { text: '🌸 प्रो-स्टिमरिच के घटक व डोज़', query: 'प्रो स्टिमरिच के बारे में बताओ' },
+          { text: '🌾 गेहूं फसल का आगे का पूरा प्लान', query: 'गेहूं फसल का आगे का पूरा प्लान बताएं' },
+          { text: '🧮 1 एकड़ गेहूं स्मार्ट एस्टीमेट', query: '1 एकड़ गेहूं के लिए स्मार्ट एस्टीमेट बताओ' }
+        ],
+        'agri',
+        'wheat_75_day_stage_guide'
+      );
+    }
+
+    // 5. Potato Late Blight ("Aalu me let blite ka kya ilaj hai")
+    if (/(?:आलू|aaloo|aalu|potato)/i.test(q) && /(?:लेट\s*ब्लाइट|झुलसा|blight|blite|फफूंद|काली\s*पत्ती)/i.test(q)) {
+      return renderOut(
+        '🥔 आलू में पछेती / अगेती झुलसा (Late & Early Blight) — सटीक इलाज व बचाव नियम',
+        `राम-राम किसान साथी! 🙏 आलू में **लेट ब्लाइट (पछेती झुलसा)** ठंड, कोहरे व नमी में तेजी से फैलता है और 4–5 दिन में पूरी फसल काली कर सकता है:\n\n` +
+        `1️⃣ **जैविक सुरक्षा व रोकथाम (तुरंत स्प्रे — प्रति 15L पंप):**\n` +
+        `• **बायोफिट रैप-अप (Wrap-Up): 30 ml + बायो-99: 5 ml** मिलाकर पत्तियों के ऊपर-नीचे अच्छी तरह स्प्रे करें। हर 7 दिन पर दोहराएं।\n` +
+        `• ⚠️ **सख्त टैंक नियम:** **रैप-अप को केवल बायो-99 के साथ ही डालें** — इसे स्टिमरिच, शेत या किसी अन्य खाद-दवा के साथ न मिलाएं।\n\n` +
+        `2️⃣ **कंद (आलू) मोटा करने व फुटाव के लिए (3–5 दिन अलग से):**\n` +
+        `• फफूंद नियंत्रित होने के 4–5 दिन बाद **स्टिमरिच (30 ml) + बायो-99 (5 ml)** या प्रो-स्टिमरिच स्प्रे करें और सिंचाई में **बायोफिट शेत (1L/एकड़)** दें।\n\n` +
+        `3️⃣ **आपातकालीन रासायनिक विकल्प (यदि प्रकोप बहुत अधिक हो):**\n` +
+        `• कृषि विशेषज्ञ/दुकान की सलाह से Cymoxanil + Mancozeb (2.5 g/लीटर) या Metalaxyl + Mancozeb का अलग से सुरक्षा स्प्रे करें।`,
+        [
+          { text: '🛡️ रैप-अप के घटक व नियम', query: 'रैप-अप के अंदर क्या है और कैसे काम करता है' },
+          { text: '⚠️ क्या रैप-अप और शेत साथ डालें?', query: 'रैप-अप और शेत क्या साथ में डाल सकते हैं' },
+          { text: '🧮 1 एकड़ आलू फफूंद एस्टीमेट', query: '1 एकड़ आलू में फफूंद के लिए स्मार्ट एस्टीमेट बताओ' }
+        ],
+        'agri',
+        'potato_late_blight_master'
+      );
+    }
+
+    return false;
+  }
+
+  // -------------------------------------------------------------------------
   // 6. MEDICAL REPORT, SKINCARE, MEN'S WELLNESS, PILES & 62 PRODUCTS LOOKUP
   // -------------------------------------------------------------------------
   function handleHealthSkinAnd62Products(q) {
@@ -684,10 +882,10 @@
 
     // A. Medical Reports (CBC, Sugar/HbA1c, LFT, KFT, Lipid, Thyroid, Vitamin D + live clinical ranges)
     const reports = ext.medical_reports_guide || [];
-    const looksLikeReportAsk = /(?:रिपोर्ट|report|cbc|hba1c|lft|kft|sgot|sgpt|bilirubin|creatinine|lipid|लिपिड|cholesterol|कोलेस्ट्रॉल|ट्राइग्लिसराइड|triglyceride|thyroid|थायरॉयड|tsh|प्लेटलेट|हीमोग्लोबिन|फास्टिंग\s*शुगर|\bhb\b\s*\d|\bsugar\b\s*\d|\btsh\b\s*\d|\bsgpt\b\s*\d)/i.test(q);
+    const looksLikeReportAsk = /(?:रिपोर्ट|report|\bcbc\b|\bhba1c\b|\blft\b|\bkft\b|\bsgot\b|\bsgpt\b|bilirubin|creatinine|lipid|लिपिड|cholesterol|कोलेस्ट्रॉल|ट्राइग्लिसराइड|triglyceride|thyroid|थायरॉयड|\btsh\b|प्लेटलेट|हीमोग्लोबिन|फास्टिंग\s*शुगर|\bhb\b\s*\d|\bsugar\b\s*\d|\btsh\b\s*\d|\bsgpt\b\s*\d)/i.test(q);
     if (looksLikeReportAsk) {
       const matchedReps = reports.filter(rep =>
-        rep.keys.some(k => q.includes(k)) ||
+        rep.keys.some(k => (k === 'hb' || k === 'b12') ? new RegExp('(?:^|[^a-z0-9])' + k + '(?:$|[^a-z0-9])', 'i').test(q) : q.includes(k)) ||
         (/\bsugar\b\s*\d/i.test(q) && rep.keys.includes('hba1c'))
       );
       const labClin = cache.clinical?.lab_reports_interpretation;
@@ -962,12 +1160,12 @@
       [/स्टिमरिच|स्टीमरिच|stimrich/i, 'stimrich'],
       [/प्रो\s*स्टिमरिच|pro\s*stimrich/i, 'pro stimrich'],
       [/बायो[\s-]*99|bio[\s-]*99/i, 'bio-99'],
-      [/शेत|सेट|shet/i, 'biofit shet'],
+      [/शेत|सेट|\bshet\b|\bsheth\b|(?:\bset\b(?=.*(?:काम|का|की|के|में|अंदर|रैप|स्टिमरिच|बायो|फसल|ज़मीन|मिट्टी|डाल|मिला|mrp|price|कीमत|डोज|dose|kam|andar|kya)))/i, 'biofit shet'],
       [/रैप[\s-]*अप|wrap[\s-]*up/i, 'wrapup'],
       [/बायोफिट\s*एनपीके|biofit\s*npk/i, 'biofit npk'],
       [/एक्टिव\s*चॉकलेट|naturamore\s*active/i, 'naturamore active'],
       [/ओरिजिनल\s*वैनिला|naturamore\s*original/i, 'naturamore original'],
-      [/जॉइंट\s*केयर|joint\s*care/i, 'joint care'],
+      [/जॉइंट\s*केयर|joint\s*care|\bjoint\b(?=.*(?:अंदर|घटक|सामग्री|ingredient|काम|डोज|dose|mrp|price|कीमत|के\s*बारे|kya\s*hai))/i, 'joint care'],
       [/लाइफ\s*स्टाइल\s*प्लस|lifestyle\s*plus/i, 'lifestyle plus'],
       [/हार्ट\s*केयर|nutri\s*heart|न्यूट्री\s*हार्ट/i, 'nutri heart'],
       [/ईज़ी\s*डिटॉक्स|easy\s*detox/i, 'easy detox'],
@@ -1017,31 +1215,63 @@
             if (sc > bestScore) { bestScore = sc; bestP = p; }
           }
           if (bestP && bestScore >= 2) {
-            const isWrap = /wrap|रैप/i.test(bestP.name || '');
-            const isHealthCat = /health|wellness|naturamore|ayurved|स्वास्थ्य/i.test(`${bestP.category || ''} ${bestP.name || ''}`);
-            const extraNote = isWrap
-              ? `\n\n⚠️ **सख्त नियम:** **Wrap-Up को केवल Bio-99 के साथ ही डालें**, किसी अन्य उत्पाद के साथ न मिलाएं!`
-              : (isHealthCat
-                ? `\n\n🩺 **स्वास्थ्य सुरक्षा नियम:** यह **केवल पोषण सप्लीमेंट (Nutritional Supplement)** है, किसी बीमारी की दवा नहीं। अपने डॉक्टर द्वारा दी गई दवा बंद न करें व उनसे परामर्श अवश्य लें।`
-                : '');
-            return renderOut(
-              `📦 ${bestP.name} — आधिकारिक विवरण (MRP ₹${bestP.mrp})`,
-              `✅ **${bestP.name} (${bestP.category || 'Aarogyam / Netsurf'}):**\n\n` +
-              `• **एमआरपी (MRP):** **₹${bestP.mrp}** *(आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध)*\n` +
-              `• **सही डोज़ / प्रयोग विधि:** ${bestP.dose || bestP.dosage || 'पैकिंग निर्देश अनुसार प्रयोग करें।'}\n` +
-              `${bestP.benefits ? `• **प्रमुख लाभ:** ${String(bestP.benefits).slice(0, 220)}` : ''}${extraNote}`,
-              [
-                { text: '🛍️ स्टोर में उत्पाद देखें', url: '/store.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' }
-              ],
-              bestP.category === 'agri' || bestP.category === 'agriculture' ? 'agri' : (bestP.category === 'cattle' ? 'pashu' : 'health'),
-              'product_62_lookup_' + (bestP.id || 'item')
-            );
+            return renderProduct62DetailCard(bestP);
           }
         }
       }
     }
 
     return false;
+  }
+
+  function renderProduct62DetailCard(bestP) {
+    if (!bestP) return false;
+    if (typeof window !== 'undefined') {
+      window.sakhiConversationState = window.sakhiConversationState || {};
+      window.sakhiConversationState.lastActiveProduct = bestP;
+    }
+    const isWrap = /wrap|रैप/i.test(bestP.name || '');
+    const isHealthCat = /health|wellness|naturamore|ayurved|स्वास्थ्य/i.test(`${bestP.category || ''} ${bestP.name || ''}`);
+    const descTxt = String(bestP.description || bestP.benefits || '').trim();
+    const ingTxt = String(bestP.ingredients || '').trim();
+    const precTxt = String(bestP.precautions || '').trim();
+    const extraNote = isWrap
+      ? `\n\n⚠️ **सख्त नियम:** **Wrap-Up को केवल Bio-99 के साथ ही डालें**, किसी अन्य उत्पाद (SHET, Stimrich, NPK) के साथ न मिलाएं!`
+      : (isHealthCat
+        ? `\n\n🩺 **स्वास्थ्य सुरक्षा नियम:** यह **केवल पोषण सप्लीमेंट (Nutritional Supplement)** है, किसी बीमारी की दवा नहीं। अपने डॉक्टर द्वारा दी गई दवा बंद न करें व उनसे परामर्श अवश्य लें।`
+        : (precTxt ? `\n• **सावधानी:** ${precTxt}` : ''));
+
+    const prodShort = String(bestP.name || '').split('(')[0].trim();
+    const chips = [
+      { text: `🧪 ${prodShort.slice(0, 18)} के घटक और काम?`, query: `${prodShort} के अंदर क्या है और इसका काम क्या है` },
+      { text: '🛍️ स्टोर में उत्पाद देखें', url: '/store.html', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' }
+    ];
+    if (bestP.category === 'agri' || bestP.category === 'agriculture') {
+      chips.splice(1, 0, { text: '⚠️ किसके साथ मिलाएं / किसके साथ नहीं?', query: 'रैप-अप और शेत क्या साथ में डाल सकते हैं' });
+    }
+
+    return renderOut(
+      `📦 ${bestP.name} — आधिकारिक विवरण, काम व घटक (MRP ₹${bestP.mrp})`,
+      `✅ **${bestP.name}** *(${bestP.pack_size || bestP.category_label || bestP.category || 'Aarogyam / Netsurf'})*:\n\n` +
+      `• **एमआरपी (MRP):** **₹${bestP.mrp}** *(आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध)*\n` +
+      (descTxt ? `• **मुख्य काम व लाभ:** ${descTxt}\n` : '') +
+      (ingTxt ? `• **इसके अंदर क्या है (Ingredients / घटक):** ${ingTxt}\n` : '') +
+      `• **सही डोज़ / प्रयोग विधि:** ${bestP.dose || bestP.dosage || 'पैकिंग निर्देश अनुसार प्रयोग करें।'}${extraNote}`,
+      chips,
+      bestP.category === 'agri' || bestP.category === 'agriculture' ? 'agri' : (bestP.category === 'cattle' ? 'pashu' : 'health'),
+      'product_62_lookup_' + (bestP.id || 'item')
+    );
+  }
+
+  // Follow-up Pronoun Resolver for last discussed product ("iska kam kya hai aur iske andar kya hai")
+  function handleProductFollowUpPronoun(q) {
+    const activeProd = typeof window !== 'undefined' && window.sakhiConversationState ? window.sakhiConversationState.lastActiveProduct : null;
+    if (!activeProd) return false;
+    const isFollowUpAsk = /(?:इसका|इसकी|इसके|इसमें|इस\s*प्रोडक्ट|is\s*product|iska|iski|iske|isme)/i.test(q) &&
+      /(?:काम|अंदर|घटक|सामग्री|ingredient|composition|डोज|dose|कैसे|उपयोग|फायदे|क्या\s*है|कीमत|mrp|kam|kaam|andar|kya\s*hai|kaise|fayde)/i.test(q) &&
+      !/(?:आरोग्यम|aarogyam|फोटो|photo|बुक|book|ई-बुक)/i.test(q);
+    if (!isFollowUpAsk) return false;
+    return renderProduct62DetailCard(activeProd);
   }
 
   // -------------------------------------------------------------------------
@@ -1246,6 +1476,8 @@
     if (handleDownlineAndShareIdLookup(q)) return true;
     if (handleBooksAndBundles(q)) return true;
     if (handleApp2026Features(q)) return true;
+    if (handleProductFollowUpPronoun(q)) return true;
+    if (handleSoilWaterAmritAndGK(q)) return true;
     // Run Mixed Multi-Topic ONLY if it spans non-estimate or multiple domains; keep single-crop multi-symptom estimates unified!
     const hasCrossDomain = /(?:शुगर|मधुमेह|जोड़ों|घुटने|स्किन|पिम्पल|बहीखाता|ac\s*radar|power|ई-बुक|बंडल)/i.test(q) && /(?:गेहूं|चना|सरसों|फसल|पीलापन|इल्ली|फफूंद|कुकड़ा|एस्टीमेट|बहीखाता|radar|power)/i.test(q);
     if (hasCrossDomain && handleMixedMultiTopics(q, rawQ)) return true;
