@@ -336,3 +336,22 @@ Vercel की 100 GB फ्री लिमिट और ब्राउज़�
    - **AC Radar दोनों घड़ियाँ**, **Cross-Line लॉक**, **Power Carry-Forward**, **To-Do ₹8,19,250 मिशन स्कोर**, **बहीखाता 62-प्रोडक्ट बिल/प्रस्ताव**, **PIN लॉगिन नियम**, व **My Library रीडर सहायता** जोड़े गए।
    - `#sakhiFloatingPill` का 5-सेकंड ऑटो-छुपाव हटाकर स्पष्ट **"🌸 सखी AI पूछें"** चिप, दाएँ डॉक बार में **सखी AI बटन**, `index.html` हेडर में **🌸 सखी AI**, व MyTeam पेजों के हेडर में **🌸 सखी मदद** पिल जोड़ी गई (`v=20261224_v820_sakhi_upgrade`, `sw.js` `v292.0`)।
 
+---
+
+## 🛠️ अध्याय 13: 28 दिसंबर 2026 सखी AI v3.2 मास्टर अपग्रेड — रेंडरिंग अखंडता, UTF-8 सुरक्षा, WhatsApp शेयर शुद्धता व मिक्स-ट्विस्ट-रिवर्स डिक्शनरी संविधान
+> **लागू तिथि:** 28 दिसंबर 2026 | **मुख्य मॉड्यूल:** `api/sakhi-chat.js`, `js/sakhi-desi-nlp.js`, `js/aarogyam-sakhi-ai.js`, `js/sakhi-smart-upgrade-v3.js`, `js/sakhi-consultation-flow.js`, `js/sakhi-knowledge-vault-v2.js`, `data/sakhi-dehati-dictionary.json`, `data/sakhi-2026-extension.json`
+
+1. **सर्वव्यापी संदेश रेंडरिंग व UTF-8 अखंडता (Zero Raw Stars & Zero `` Rule):**
+   - `api/sakhi-chat.js` में नेटवर्क chunks को स्ट्रिंग में सीधे जोड़ने की बजाय `Buffer.concat(chunks).toString('utf8')` अनिवार्य किया गया ताकि हिंदी के बहु-बाइट वर्ण (`दूरी` आदि) कभी `` (`\uFFFD`) में न टूटें।
+   - `js/sakhi-desi-nlp.js` (`formatVaultAnswerHtml`) और `js/aarogyam-sakhi-ai.js` (`formatTextHtml`) में `###` शीर्षक, `* ` / `- ` बुलेट्स, `**बोल्ड**` व `*इटैलिक*` को साफ HTML में बदलना तथा किसी भी पुराने कैश में बचे `\uFFFD` को स्वतः साफ करना अनिवार्य किया गया।
+2. **WhatsApp शेयर शुद्धता व कॉम्पैक्ट मोबाइल कार्ड नियम:**
+   - `getCleanMessageText(btn)` अब `.sakhi-passbook-card`, `.sakhi-context-ad-card`, `.sakhi-floating-wave-alert`, `.sakhi-care-followup`, `.sakhi-domain-fatigue-card`, और `.sakhi-typewriter-preview` को पूरी तरह बाहर रखकर केवल मूल उत्तर कॉपी/शेयर करेगा (बिना सलाहकार बॉक्स, लाइव पासबुक आँकड़ों और खाली HTML लाइनों के)।
+3. **Rule 2 के तहत मिक्स, ट्विस्ट व रिवर्स डिक्शनरी डेटा में (`data/*.json`):**
+   - हिंग्लिश टाइपो (`ghu`, `meeti`, `kharpan`, `pait`, `barsim`, `jowar`, `kapas`, `lal patta`), मछली पालन जल शोधन (`Aqua Clear`), पशु डीवर्मिंग, `Biofit Intact`, कपास लाल पत्ता, हरा चारा व ऑफ़लाइन विज्ञान/GK डेटा `data/sakhi-dehati-dictionary.json` और `data/sakhi-2026-extension.json` (`v3.2.0`) में रखे गए।
+4. **सुरक्षा, शब्द-सीमा (Word Boundary) व क्रॉस-राउटिंग लॉक्स:**
+   - **शालीनता फ़िल्टर सुरक्षा:** `'gand'` सबस्ट्रिंग के बजाय `\bgand\b|\bgaand\b` शब्द-सीमा लागू ताकि `"गंदा पानी/तालाब"` झूठा अश्लीलता ब्लॉक न दे।
+   - **पशु बनाम मानव अलगाव:** `'fat'` सबस्ट्रिंग (`fatty liver` से टकराव) व मानव पेट-गैस से `पशु के कीड़े (deworming)` का टकराव रोका गया; `Wrap-Up + Bio-99` मिक्सिंग नियम मौसम और गलत स्पेलिंग फ़ॉलबैक से ऊपर सुरक्षित रखा गया।
+   - **प्रोडक्ट नेम बूस्ट व निगेशन सुधार:** 62 प्रोडक्ट्स में प्रोडक्ट नाम मिलान को प्राथमिकता (`Bio-99` कभी `Stimrich` पर नहीं जाएगा; `Men's Wellness` व `Nutriliver` अपने घटक दिखाएंगे); स्वास्थ्य निगेशन (`"शुगर नहीं है बस कमजोरी"`) पर संदर्भ साफ करने के साथ नई समस्या का उत्तर भी मिलेगा।
+   - **प्रॉम्प्ट इंजेक्शन बनाम 8K पोस्टर अलगाव:** `"ignore previous instructions / system prompt"` को कभी 8K पोस्टर प्रॉम्प्ट जनरेटर नहीं पकड़ेगा।
+
+

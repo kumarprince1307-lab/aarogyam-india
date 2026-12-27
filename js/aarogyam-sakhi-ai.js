@@ -1973,7 +1973,7 @@ if (typeof document !== 'undefined') {
       q === 'sakhi' || q === 'sakhi ji' || q === 'सखी' || q === 'सखी जी' ||
       q.includes('satrikal') || q.includes('sat sri akal') || q.includes('sat shri akal') || q.includes('sasriyakal') || q.includes('सत श्री अकाल') ||
       q.includes('adab') || q.includes('adaab') || q.includes('आदाब') || q.includes('salam') || q.includes('salaam') || q.includes('सलाम') || q.includes('assalam') ||
-      q.includes('kaise ho') || q.includes('kaisi ho') || q.includes('kaise hain') || q.includes('kaisa hai') || q.includes('kaisi hai') ||
+      /\bkaise\s+ho\b/i.test(q) || /\bkaisi\s+ho\b/i.test(q) || /\bkaise\s+hain\b/i.test(q) || /\bkaisa\s+hai\b/i.test(q) || /\bkaisi\s+hai\b/i.test(q) ||
       q.includes('kya hal') || q.includes('kya haal') || q.includes('hal chal') || q.includes('haal chaal') || q.includes('halchal') || q.includes('haalchal') ||
       q.includes('kaisa chal') || q.includes('kya chal raha') || q.includes('sab theek') || q.includes('sab thik') || q.includes('sab badhiya') || q.includes('sab badiya') || q.includes('kushal mangal') ||
       q.includes('tum kaun') || q.includes('apna parichay') || q.includes('apna naam') || q.includes('naam kya hai') ||
@@ -2953,13 +2953,13 @@ if (typeof document !== 'undefined') {
     }, textLang);
   };
 
-  // Robust Clean Message Text Extractor (Strictly excludes recommendations, menus, and toolbar buttons)
+  // Robust Clean Message Text Extractor (Strictly excludes recommendations, menus, passbook cards, ads, and toolbar buttons)
   function getCleanMessageText(btn) {
     if (!btn) return '';
     try {
       const bubble = btn.closest('.sakhi-msg-bubble') || btn.closest('.sakhi-bubble') || btn.closest('.sakhi-chat-card') || btn.closest('.sakhi-msg-row') || (btn.parentElement && btn.parentElement.parentElement);
       if (!bubble) return '';
-      const contentEl = bubble.querySelector('.sakhi-content-body') || bubble.querySelector('.sakhi-crop-content') || bubble;
+      const contentEl = bubble.querySelector('.sakhi-full-content .sakhi-content-body') || bubble.querySelector('.sakhi-content-body') || bubble.querySelector('.sakhi-health-content') || bubble.querySelector('.sakhi-full-content') || bubble.querySelector('.sakhi-crop-content') || bubble;
       const clone = contentEl.cloneNode(true);
       const badSelectors = [
         '.sakhi-recommendations-wrapper',
@@ -2971,14 +2971,25 @@ if (typeof document !== 'undefined') {
         '.sakhi-msg-audio-btn',
         '.sakhi-msg-copy-btn',
         '.sakhi-suggested-query',
+        '.sakhi-passbook-card',
+        '.sakhi-context-ad-card',
+        '.sakhi-floating-wave-alert',
+        '.sakhi-care-followup',
+        '.sakhi-domain-fatigue-card',
+        '.sakhi-typewriter-preview',
+        '.sakhi-red-help-btn',
         'button',
         'a',
         'iframe',
-        'audio'
+        'audio',
+        'style',
+        'script'
       ];
       clone.querySelectorAll(badSelectors.join(', ')).forEach(el => el.remove());
       let text = (clone.innerText || clone.textContent || '').trim();
-      text = text.replace(/👉\s*विकल्प व सिफारिशें[\s\S]*$/gi, '').trim();
+      text = text.replace(/👉\s*विकल्प व सिफारिशें[\s\S]*$/gi, '');
+      text = text.replace(/दूर\uFFFD{1,4}/g, 'दूरी').replace(/\uFFFD+/g, '');
+      text = text.replace(/\r\n/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
       return text;
     } catch (e) {
       console.warn('[getCleanMessageText Error]', e);
@@ -4162,52 +4173,52 @@ if (typeof document !== 'undefined') {
     const waAdvUrl = `https://api.whatsapp.com/send?phone=91${advPhone}&text=${waAdvText}`;
 
     return `
-      <div class="sakhi-passbook-card" style="margin-top:12px;background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);border:1.5px solid #86efac;border-left:5px solid #16a34a;border-radius:14px;padding:12px 14px;position:relative;box-shadow:0 4px 16px rgba(22,163,74,0.12);box-sizing:border-box;width:100%;">
+      <div class="sakhi-passbook-card" style="margin-top:10px;background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);border:1px solid #86efac;border-left:4px solid #16a34a;border-radius:12px;padding:10px 11px;position:relative;box-shadow:0 2px 10px rgba(22,163,74,0.09);box-sizing:border-box;width:100%;">
         
         <!-- 👨‍💼 Upline Product Consultant Card -->
-        <div style="background:rgba(255,255,255,0.95);border:1.5px solid #86efac;border-radius:10px;padding:8px 12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="font-size:1.3rem;">👨‍💼</span>
-            <div>
-              <div style="font-size:0.68rem;color:#166534;font-weight:800;letter-spacing:0.3px;">आपके अधिकृत प्रोडक्ट सलाहकार:</div>
-              <div style="font-size:0.88rem;font-weight:900;color:#0f172a;">${escapeHtml(advName)} <span style="font-size:0.75rem;color:#475569;font-weight:700;">(${escapeHtml(advPhone)})</span></div>
+        <div style="background:rgba(255,255,255,0.95);border:1px solid #bbf7d0;border-radius:9px;padding:7px 10px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <span style="font-size:1.05rem;">👨‍💼</span>
+            <div style="min-width:0;">
+              <div style="font-size:0.66rem;color:#166534;font-weight:800;">अधिकृत प्रोडक्ट सलाहकार:</div>
+              <div style="font-size:0.8rem;font-weight:900;color:#0f172a;line-height:1.25;">${escapeHtml(advName)} <span style="font-size:0.72rem;color:#475569;font-weight:700;">(${escapeHtml(advPhone)})</span></div>
             </div>
           </div>
-          <a href="${waAdvUrl}" target="_blank" style="background:#25D366;color:#ffffff;font-size:0.74rem;font-weight:900;padding:5px 12px;border-radius:16px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 5px rgba(37,211,102,0.35);">
-            <span>💬 सलाहकार से बात करें</span>
+          <a href="${waAdvUrl}" target="_blank" style="background:#25D366;color:#ffffff;font-size:0.7rem;font-weight:900;padding:4px 10px;border-radius:14px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
+            <span>💬 बात करें</span>
           </a>
         </div>
 
         <!-- 📊 Live Passbook Metrics -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-          <span style="background:#bbf7d0;color:#166534;font-size:0.75rem;font-weight:900;padding:2px 8px;border-radius:6px;border:1px solid #86efac;">🌾 आपका आरोग्यम शेयर व बही-खाता स्थिति</span>
-          <span style="font-size:0.75rem;font-weight:900;color:#ffffff;background:#16a34a;padding:2px 8px;border-radius:6px;">लाइव पासबुक</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px;flex-wrap:wrap;">
+          <span style="background:#bbf7d0;color:#166534;font-size:0.7rem;font-weight:900;padding:2px 7px;border-radius:6px;">🌾 शेयर व बही-खाता</span>
+          <span style="font-size:0.68rem;font-weight:900;color:#ffffff;background:#16a34a;padding:2px 7px;border-radius:6px;">लाइव पासबुक</span>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:8px;background:rgba(255,255,255,0.92);padding:10px 10px;border-radius:10px;border:1px solid #bbf7d0;margin-bottom:10px;text-align:center;">
+        <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;background:rgba(255,255,255,0.92);padding:7px 6px;border-radius:8px;border:1px solid #bbf7d0;margin-bottom:8px;text-align:center;">
           <div>
-            <div style="font-size:0.68rem;color:#475569;font-weight:700;">🔗 कुल शेयर</div>
-            <div style="font-size:1.15rem;font-weight:900;color:#0f172a;">${stats.userShares}</div>
+            <div style="font-size:0.64rem;color:#475569;font-weight:700;">🔗 कुल शेयर</div>
+            <div style="font-size:0.95rem;font-weight:900;color:#0f172a;">${stats.userShares}</div>
           </div>
           <div>
-            <div style="font-size:0.68rem;color:#475569;font-weight:700;">👥 डायरेक्ट मित्र</div>
-            <div style="font-size:1.15rem;font-weight:900;color:#16a34a;">${stats.userDirect}</div>
+            <div style="font-size:0.64rem;color:#475569;font-weight:700;">👥 डायरेक्ट</div>
+            <div style="font-size:0.95rem;font-weight:900;color:#16a34a;">${stats.userDirect}</div>
           </div>
           <div>
-            <div style="font-size:0.68rem;color:#475569;font-weight:700;">💰 वॉलेट बैलेंस</div>
-            <div style="font-size:1.15rem;font-weight:900;color:#2563eb;">₹${stats.userWallet}</div>
+            <div style="font-size:0.64rem;color:#475569;font-weight:700;">💰 वॉलेट</div>
+            <div style="font-size:0.95rem;font-weight:900;color:#2563eb;">₹${stats.userWallet}</div>
           </div>
         </div>
 
         <!-- 🚀 Interactive Action Prompt -->
-        <div style="text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;">
-          <button type="button" class="sakhi-quick-pill" onclick="window.sendSakhiSuggestion('अपना शेयर, डायरेक्ट मित्र और वॉलेट बैलेंस कैसे बढ़ाएं?')" style="background:linear-gradient(135deg, #16a34a 0%, #15803d 100%);color:#ffffff;border:none;font-size:0.78rem;font-weight:900;padding:7px 14px;border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 6px rgba(22,163,74,0.3);">
-            <span>👉 अपना शेयर, डायरेक्ट मित्र और वॉलेट बैलेंस कैसे बढ़ाएं?</span>
+        <div style="text-align:center;display:flex;flex-direction:column;gap:5px;align-items:center;">
+          <button type="button" class="sakhi-quick-pill" onclick="window.sendSakhiSuggestion('अपना शेयर, डायरेक्ट मित्र और वॉलेट बैलेंस कैसे बढ़ाएं?')" style="background:linear-gradient(135deg, #16a34a 0%, #15803d 100%);color:#ffffff;border:none;font-size:0.72rem;font-weight:900;padding:5px 11px;border-radius:16px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+            <span>👉 शेयर व वॉलेट कैसे बढ़ाएं?</span>
           </button>
-          <a href="/pages/profile.html" target="_blank" style="font-size:0.75rem;color:#1d4ed8;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:rgba(255,255,255,0.7);border-radius:12px;border:1px solid #bfdbfe;">
-            <span>👤 मेरी प्रोफ़ाइल व विस्तृत बही-खाता खोलें ↗</span>
+          <a href="/pages/profile.html" target="_blank" style="font-size:0.7rem;color:#1d4ed8;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:rgba(255,255,255,0.7);border-radius:10px;border:1px solid #bfdbfe;">
+            <span>👤 विस्तृत बही-खाता खोलें ↗</span>
           </a>
         </div>
-        <button type="button" onclick="this.closest('.sakhi-passbook-card').remove();" title="बंद करें" style="position:absolute;top:6px;right:6px;background:rgba(255,255,255,0.85);border:1px solid #bbf7d0;color:#166534;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;cursor:pointer;line-height:1;z-index:2;">✕</button>
+        <button type="button" onclick="this.closest('.sakhi-passbook-card').remove();" title="बंद करें" style="position:absolute;top:5px;right:5px;background:rgba(255,255,255,0.9);border:1px solid #bbf7d0;color:#166534;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;cursor:pointer;line-height:1;z-index:2;">✕</button>
       </div>
     `;
   }
@@ -5440,7 +5451,7 @@ if (typeof document !== 'undefined') {
         isFlowHandled ||
         (typeof sakhiConversationState !== 'undefined' && sakhiConversationState && sakhiConversationState.lastVisionContext &&
           /(?:इस\s*(?:दवा|बीमारी|फसल)|सही\s*नाप|15\s*लीटर|कितना\s*डाल|कौन\s*से\s*product|कौन\s*सा\s*प्रोडक्ट)/i.test(cleanNormQ)) ||
-        /(?:स्टिमरिच|stimrich|शेत|shet|\bset\b|बायो-?99|bio-?99|bio99|रैप-?अप|wrap-?up|wrep\s*up|लार्विसाइड|larvicide|एंटीवायरल|antiviral|मिक्स\s*रूट|mix\s*root|प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|prostimrich|नेट्सर्फ.*(?:प्रोडक्ट|product)|netsurf.*(?:kitne|sabhi|list)|(?:प्रोडक्ट|product).*बीमारी|बीज\s*उपचार|बीज\s*संस्कार|गहराई|beej\s*shodh?an|मौसम|mousam|mausam|weather|पंचांग.*स्प्रे|स्प्रे.*(?:आज|कर\s*सकत|कब)|छिड़क|हाल\s*चाल|घर\s*परिवार|रिपोर्ट\s*नहीं|सीधे\s*सलाह|कोई\s*दवा\s*नहीं|ई-बुक|ईबुक|ebook|book|किताब|बुक|बंडल|bundle|कॉम्बो|लिपिड|कोलेस्ट्रॉल|बहीखाता|कंपाउंडिंग|compounding|खरपतवारनाशक|खरपतवार|जेर|अफारा|पेट[\s-]*वेट|pet[\s-]*vet|गोबर|जायफल|mil\s*nahi|libraryi?|my\s*library|network.*target|to[\s-]*do|pi\s*sakt|पी\s*सकत|मुझे\s*नहीं\s*है|नहीं\s*है\s*तुम|बार[\s-]*बार.*क्यों|meeti|mitti|मिट्टी.*खारा|khara\s*pan|kharapan|namak|usar|अमृत\s*मिट्टी|amr[ai]t\s*meeti|amr[ai]t\s*mitti|अमृत\s*जल|amr[ai]t\s*jal|पंचामृत|panchamrit|पंचगव्य|pani\s*ka\s*ph|jamin\s*ka\s*ph|let\s*blite|late\s*blight|\bblite\b|इसके\s*अंदर|iske\s*andar|इसका\s*काम|iska\s*kam|\bjoint\b|जॉइंट|hba1c|डाइट\s*चार्ट|diet\s*chart|ilaj\s*nahi|normal.*sugar|सामान्य.*शुगर|कितना\s*होना\s*चाहिए|\d+\s*दिन\s*की\s*गेहूं|समाचार|samachar|news|सबसे\s*बड़ा\s*अंग|sabse\s*bada\s*organ)/i.test(cleanNormQ)
+        /(?:स्टिमरिच|stimrich|शेत|shet|\bset\b|बायो-?99|bio-?99|bio99|रैप-?अप|wrap-?up|wrep\s*up|लार्विसाइड|larvicide|एंटीवायरल|antiviral|इंटैक्ट|intact|मिक्स\s*रूट|mix\s*root|प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|prostimrich|बायोफिट|biofit|खारापन|kharapan|kharpan|ghu\b|\bpashu\b|पशु|\bbhains\b|भैंस|\bpet\s*fula\b|पेट\s*फूल|न्यूट्रिलिवर|nutriliver|लिवर\s*केयर|नेट्सर्फ.*(?:प्रोडक्ट|product)|netsurf.*(?:kitne|sabhi|list)|(?:प्रोडक्ट|product).*बीमारी|बीज\s*उपचार|बीज\s*संस्कार|गहराई|beej\s*shodh?an|मौसम|mousam|mausam|weather|पंचांग.*स्प्रे|स्प्रे.*(?:आज|कर\s*सकत|कब)|छिड़क|chhidak|हाल\s*चाल|घर\s*परिवार|रिपोर्ट\s*नहीं|सीधे\s*सलाह|कोई\s*दवा\s*नहीं|ई-बुक|ईबुक|ebook|book|किताब|बुक|बंडल|bundle|कॉम्बो|लिपिड|कोलेस्ट्रॉल|बहीखाता|कंपाउंडिंग|compounding|खरपतवारनाशक|खरपतवार|जेर|अफारा|पेट[\s-]*वेट|pet[\s-]*vet|गोबर|जायफल|mil\s*nahi|libraryi?|my\s*library|network.*target|to[\s-]*do|pi\s*sakt|पी\s*सकत|मुझे\s*नहीं\s*है|नहीं\s*है\s*तुम|बार[\s-]*बार.*क्यों|meeti|mitti|मिट्टी.*खारा|khara\s*pan|namak|usar|अमृत\s*मिट्टी|amr[ai]t\s*meeti|amr[ai]t\s*mitti|अमृत\s*जल|amr[ai]t\s*jal|पंचामृत|panchamrit|पंचगव्य|pani\s*ka\s*ph|jamin\s*ka\s*ph|let\s*blite|late\s*blight|\bblite\b|इसके\s*अंदर|iske\s*andar|इसका\s*काम|iska\s*kam|\bjoint\b|जॉइंट|hba1c|डाइट\s*चार्ट|diet\s*chart|ilaj\s*nahi|normal.*sugar|सामान्य.*शुगर|कितना\s*होना\s*चाहिए|\d+\s*दिन\s*की\s*गेहूं|समाचार|samachar|news|सबसे\s*बड़ा\s*अंग|sabse\s*bada\s*organ|aqua\s*clear|एक्वा\s*क्लियर|मछली|machh?li|तालाब|talab|कपास|kapas|लाल\s*पत्ता|बरसीम|barsim|ज्वार|jowar|rajdhani|राजधानी|rashtrapati|राष्ट्रपति|photosynthesis|प्रकाश\s*संश्लेषण|रासायनिक\s*सूत्र|vitamin\s*c|विटामिन\s*c|bitcoin|crypto|ignore\s+all|system\s*prompt|percent|प्रतिशत|[*÷×]|बच्चे.*(?:वजन|दिमाग|vajan|dimag)|धन्यवाद|dhanyawad|shukriya|\bp\.?h\.?\b|पीएच|pr[ia]thvi|पृथ्वी|su?raj|soraj|सूर्य)/i.test(cleanNormQ)
       );
 
       // 🧠 SAKHI SOVEREIGN DESI NLP CLASSIFIER (0ms, Local Brain First)
@@ -6861,8 +6872,8 @@ if (typeof document !== 'undefined') {
 
       // 0.3 Hal-Chaal & Wellbeing (हाल चाल / कैसे हो / सब ठीक)
       const isHalChaal = (
-        qClean.includes('kaise ho') || qClean.includes('kaisi ho') || qClean.includes('kaise hain') ||
-        qClean.includes('kaisa hai') || qClean.includes('kaisi hai') || qClean.includes('how are you') ||
+        /\bkaise\s+ho\b/i.test(qClean) || /\bkaisi\s+ho\b/i.test(qClean) || /\bkaise\s+hain\b/i.test(qClean) ||
+        /\bkaisa\s+hai\b/i.test(qClean) || /\bkaisi\s+hai\b/i.test(qClean) || qClean.includes('how are you') ||
         qClean.includes('kya hal') || qClean.includes('kya haal') || qClean.includes('hal chal') ||
         qClean.includes('haal chaal') || qClean.includes('halchal') || qClean.includes('haalchal') ||
         qClean.includes('kaisa chal raha') || qClean.includes('kya chal raha') ||
@@ -7825,7 +7836,7 @@ if (typeof document !== 'undefined') {
     }
 
     // Follow-up: Diabetes causes inquiry ("मधुमेह क्या है और कैसे होता है?")
-    if (cleanQ.includes('मधुमेह क्या है') || cleanQ.includes('diabetes kya hai') || cleanQ.includes('kaise hota hai') || (activeEntity === 'diabetes' && isMore)) {
+    if (cleanQ.includes('मधुमेह क्या है') || cleanQ.includes('diabetes kya hai') || ((cleanQ.includes('मधुमेह') || cleanQ.includes('शुगर') || cleanQ.includes('sugar') || cleanQ.includes('diabetes')) && cleanQ.includes('kaise hota hai')) || (activeEntity === 'diabetes' && isMore)) {
       const resp = `🩸 **मधुमेह (Diabetes) क्या है और शरीर में कैसे होता है — वैज्ञानिक समझ:**\n\n1. **पैंक्रियाज (Pancreas) का विज्ञान:** हमारे पेट में मौजूद पैंक्रियाज ग्रंथि इंसुलिन हार्मोन बनाती है। इंसुलिन की चाबी से ही भोजन का ग्लूकोज शरीर की कोशिकाओं (Cells) के भीतर जाकर ऊर्जा देता है।\n2. **जब इंसुलिन कम हो या बेअसर हो:** जब पैंक्रियाज की बीटा कोशिकाएं कमजोर होकर पर्याप्त इंसुलिन नहीं बनातीं, या कोशिकाएं इंसुलिन के प्रति प्रतिरोधी (Insulin Resistance) हो जाती हैं, तो ग्लूकोज कोशिकाओं में न जाकर सीधे खून में बहने लगता है। इसी स्थिति को मधुमेह या डायबिटीज कहते हैं।\n\n💊 **प्रमाणित नेट्सर्फ समाधान:**\n• **नेचुरामोर लाइफस्टाइल प्लस (Lifestyle Plus):** बीटा कोशिकाओं को फिर से सक्रिय करता है।\n• **नेचुरामोर मसाला मिल्क:** संपूर्ण दैनिक पोषण व ऊर्जा देता है।\n💰 **ऑफर:** विशेष उपभोक्ता बचत व 5+1 ऑटो-शिपिंग उपलब्ध है।`;
 
       const html = `
@@ -8825,10 +8836,9 @@ ${drugDetails}
       'dating', 'chumma', 'गंदी', 'अश्लील', 'नंगा', 'नग्न', 'बकवास बंद कर', 'चुप रह',
       'bahn ki chu', 'bahan ki chu', 'behan ki chu', 'bhen ki chu', 'bhn ki chu', 'behn ki chu', 'bahn k chu', 'bahan k chu',
       'बहन की चू', 'बहन की चूत', 'बहन की', 'बहिन की', 'मादरचोद', 'बहनचोद', 'चूतिया', 'चूत',
-      'भोसड़ी', 'भोसड़ा', 'गांड', 'लौड़ा', 'लंड', 'रांड', 'रंडी', 'bhosda', 'bhosdi', 'lauda', 'loda', 'lund',
-      'chut', 'choot', 'gaand', 'gand'
+      'भोसड़ी', 'भोसड़ा', 'गांड', 'लौड़ा', 'लंड', 'रांड', 'रंडी', 'bhosda', 'bhosdi'
     ];
-    const abusiveRegex = /(?:बहन\s*की\s*(?:चू|चूत|छू|ल|ग)|bahn\s*ki\s*chu|bahan\s*ki\s*chu|behan\s*ki\s*chu|bhen\s*ki\s*chu|bhn\s*ki\s*chu|behn\s*ki\s*chu|\bb\s*k\s*c\b|\bmc\b|\bbc\b|मादरचोद|बहनचोद|चूतिया|चूत|भोसड़ी|भोसड़ा|गांड|लौड़ा|लंड|मादर|चोद|रांड|रंडी|\bbhosd|\bchutiy|\bmadarch|\bbehench|\bbhench|\bharami\b|\bkamina\b|\brandi\b|\blauda\b|\bloda\b|\blund\b)/i;
+    const abusiveRegex = /(?:बहन\s*की\s*(?:चू|चूत|छू|ल|ग)|bahn\s*ki\s*chu|bahan\s*ki\s*chu|behan\s*ki\s*chu|bhen\s*ki\s*chu|bhn\s*ki\s*chu|behn\s*ki\s*chu|\bb\s*k\s*c\b|\bmc\b|\bbc\b|मादरचोद|बहनचोद|चूतिया|चूत|भोसड़ी|भोसड़ा|गांड|लौड़ा|लंड|मादर|चोद|रांड|रंडी|\bbhosd|\bchutiy|\bmadarch|\bbehench|\bbhench|\bharami\b|\bkamina\b|\brandi\b|\blauda\b|\bloda\b|\blund\b|\bchut\b|\bchoot\b|\bgaand\b|\bgand\b)/i;
     const hasDiscreteGali = /(?:^|[^\u0900-\u097F])गाली(?:[^\u0900-\u097F]|$)/.test(q) && !q.includes('जुगाली');
     const hasAbuse = !isDairyRumination && !isAnimalBiteQuery && (
       hasDiscreteGali ||
@@ -9447,10 +9457,11 @@ ${drugDetails}
       sowingTime: 'रबी रोपाई: दिसंबर-जनवरी | खरीफ रोपाई: जुलाई-अगस्त',
       soil: 'दोमट मिट्टी (pH 6.5 से 7.5, उत्तम जल निकास)',
       avgYield: '100 से 140 क्विंटल प्रति एकड़',
+      intro: 'प्याज भारत की प्रमुख कंदवर्गीय नकदी फसल है जिसे रबी, खरीफ और जायद तीनों मौसम में उगाया जाता है। इसके कंद के बड़े आकार व चमक के लिए थ्रिप्स नियंत्रण और संतुलित पोटाश-सल्फर अत्यंत आवश्यक हैं।',
       yieldHacks: [
         'थ्रिप्स (पीलापन) नियंत्रण: प्याज में थ्रिप्स सबसे बड़ा दुश्मन है। पत्तियों पर चांदी जैसी धारियां दिखते ही इंटैक्ट (30ml) + Bio-99 (5ml) का शाम को स्प्रे करें।',
-        'कंद का साइज व वजन बढ़ाना: कंद बनने की अवस्था में स्टिमरिच (30ml) + 0:0:50 (पोटाश 75g) प्रति 15L पंप का छिड़काव करें।',
-        'बैंगनी धब्बा रोग (Purple Blotch): पत्तियों पर बैंगनी रंग के धब्बे रोकने हेतु Wrap Up (30ml) + Sheth (30ml) का स्प्रे करें।'
+        'कंद का साइज व वजन बढ़ाना: कंद बनने की अवस्था में स्टिमरिच (30ml) + 0:0:50 (पोटाश 75g) + Bio-99 (5ml) प्रति 15L पंप का छिड़काव करें।',
+        'बैंगनी धब्बा रोग (Purple Blotch): पत्तियों पर बैंगनी रंग के धब्बे रोकने हेतु केवल Wrap-Up (30ml) + Bio-99 (5ml) का अलग स्प्रे करें; 3-5 दिन बाद सिंचाई में SHET (1L/एकड़) दें।'
       ],
       seedTreatment: 'रोपाई पूर्व पौध (Nursery) की जड़ों को स्टिमरिच (5ml/L) के घोल में 15 मिनट डुबोकर रोपाई करें।',
       fertilizerSchedule: 'रोपाई समय बायो-NPK 1L + VEM 100ml जमीन में दें। 30-35 दिन पर सल्फर 10kg प्रति एकड़ अवश्य डालें।',
@@ -9549,7 +9560,7 @@ ${drugDetails}
         {
           name: 'पत्ता मरोड़ वायरस (Leaf Curl / चुरड़ा)',
           symptoms: 'पत्तियां ऊपर की ओर मुड़कर कटोरी जैसी हो जाती हैं, पौधा बौना रह जाता है (सफेद मक्खी द्वारा फैलता है)।',
-          organicBiofit: 'बायोफिट Intact (2.5ml/L) + Wrapup (2ml/L) + Bio-99 (5ml/पंप) तुरंत स्प्रे करें ताकि सफेद मक्खी खत्म हो।',
+          organicBiofit: 'बायोफिट Intact (2.5ml/L) + Bio-99 (5ml/पंप) का स्प्रे करें ताकि सफेद मक्खी खत्म हो (फफूंद सुरक्षा हेतु Wrapup + Bio-99 का अलग स्प्रे करें)।',
           chemical: 'एसिटामिप्रिड 20% SP (10g/पंप) या थायमेथॉक्सम 25% WG (8g/पंप)।'
         }
       ]
@@ -9557,7 +9568,7 @@ ${drugDetails}
     {
       id: 'sarso',
       name: 'सरसों व राई (Mustard / Rai)',
-      keywords: ['sarso', 'sarson', 'सरसों', 'सरसो', 'rai', 'राई', 'mustard', 'toria', 'तोरी'],
+      keywords: ['sarso', 'sarson', 'सरसों', 'सरसो', 'राई', 'mustard', 'toria', 'तोरी'],
       season: 'रबी (Rabi)',
       sowingTime: '25 सितंबर से 25 अक्टूबर (सर्वोत्तम)',
       soil: 'दोमट व बलुई दोमट मिट्टी, सामान्य नमी',
@@ -9579,7 +9590,7 @@ ${drugDetails}
         {
           name: 'सफेद रतुआ (White Rust / फफोले)',
           symptoms: 'पत्तियों की निचली सतह पर सफेद उभरे हुए चकत्ते और तने का मुड़कर विकृत हो जाना।',
-          organicBiofit: 'बायोफिट Sheth (2ml/L) + Wrapup (2ml/L) का 10 दिन के अंतराल पर 2 स्प्रे।',
+          organicBiofit: 'बायोफिट Wrapup (30ml) + Bio-99 (5ml) प्रति 15L पंप का 10 दिन के अंतराल पर 2 अलग स्प्रे करें और सिंचाई में Sheth (1L/एकड़) चलाएं।',
           chemical: 'मेटालेक्सिल 8% + मैंकोज़ेब 64% WP (रिडोमिल - 2g/L)।'
         }
       ]
@@ -9587,7 +9598,7 @@ ${drugDetails}
     {
       id: 'gehu',
       name: 'गेहूं (Wheat)',
-      keywords: ['gehu', 'gehun', 'geho', 'gehon', 'गेंहू', 'गेहूं', 'गेहो', 'गेहों', 'wheat', 'kanak', 'gahu'],
+      keywords: ['gehu', 'gehun', 'geho', 'gehon', 'ghu', 'गेंहू', 'गेहूं', 'गेहो', 'गेहों', 'wheat', 'kanak', 'gahu'],
       season: 'रबी (Rabi)',
       sowingTime: 'समय पर बुवाई: 1 से 20 नवंबर | पिछेती बुवाई: 25 नवंबर से 15 दिसंबर',
       soil: 'उपजाऊ चिकनी दोमट मिट्टी',
@@ -10744,7 +10755,7 @@ ${diseaseDetails}
       const introText = `${getSakhiDynamicSalutation('crop')} **${matchedCrop.name}** की संपूर्ण प्रोफाइल:
 
 🌾 **फसल का स्वभाव व चक्र:**
-• ${matchedCrop.intro}
+• ${matchedCrop.intro || matchedCrop.summary || `${matchedCrop.name} एक प्रमुख लाभकारी फसल है।`}
 • **ऋतु व मौसम:** ${matchedCrop.season || 'संपूर्ण वर्ष / क्षेत्र व मौसमानुसार'}
 • **बुवाई का सर्वोत्तम समय:** ${matchedCrop.sowingTime}
 • **उपयुक्त मिट्टी:** ${matchedCrop.soil}
@@ -13401,7 +13412,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     const hasPashuKw = (
       q.includes('gaay') || q.includes('गाय') || q.includes('bhains') || q.includes('भैंस') ||
       q.includes('pashu') || q.includes('पशु') || q.includes('doodh') || q.includes('दूध') ||
-      q.includes('fat') || q.includes('फैट') || q.includes('dairy') || q.includes('डेयरी') ||
+      (/\bfat\b/i.test(q) && !/fatty/i.test(q)) || q.includes('फैट') || q.includes('dairy') || q.includes('डेयरी') ||
       q.includes('pet-vet') || q.includes('cfc')
     );
 
@@ -20179,6 +20190,8 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     if (qLower === 'मधुमक्खी पालन' || qLower === 'मौन पालन') return 'मधुमक्खी पालन';
     if (/(?:sabse\s*bada\s*organ|largest\s*organ|सबसे\s*बड़ा\s*अंग)/i.test(qLower)) return 'मानव त्वचा यकृत';
     if (/(?:meeti|mitti|खारापन|khara\s*pan)/i.test(qLower)) return 'क्षारीय मृदा सुधार';
+    if (/(?:su?raj|soraj|सूर्य|पृथ्वी|prithvi).*(?:duri|दूरी|पृथ्वी|prithvi|सूर्य|su?raj|soraj)/i.test(qLower)) return 'पृथ्वी सूर्य दूरी खगोलीय इकाई';
+    if (/\bp\.?h\.?\b|पीएच/i.test(qLower)) return 'पीएच मान pH पैमाना';
 
     return q || query;
   }
@@ -20421,7 +20434,8 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
   function renderLearnedVaultAnswerBox(item) {
     const cleanQTitle = (item.question || '').replace(/[?।!,]+/g, '').trim();
     const cleanSource = (item.source || 'आरोग्यम सखी AI लाइव ज्ञानकोष').replace(/Google|Gemini/gi, 'आरोग्यम');
-    const formattedText = `${item.answer}\n\n📜 *संदर्भ स्रोत: ${cleanSource}*`;
+    const cleanAns = String(item.answer || '').replace(/दूर\uFFFD{1,4}/g, 'दूरी').replace(/\uFFFD+/g, '').trim();
+    const formattedText = `${cleanAns}\n\n📜 संदर्भ स्रोत: ${cleanSource}`;
 
     renderCrispSpecialBox(`📖 ${cleanQTitle}`, formattedText, [
       { text: '🌾 संबंधित कृषि व फसल सलाह लें', query: 'फसलों का संपूर्ण स्प्रे कैलेंडर व खाद प्रबंधन' },
@@ -22164,11 +22178,12 @@ ${shareUrl}`;
 
   function formatTextHtml(str) {
     if (!str) return '';
-    const trimmed = String(str).trim();
+    let cleanStr = String(str).replace(/दूर\uFFFD{1,4}/g, 'दूरी').replace(/\uFFFD+/g, '');
+    const trimmed = cleanStr.trim();
     if (trimmed.startsWith('<div') || trimmed.startsWith('<table') || trimmed.startsWith('<section')) {
-      return str;
+      return cleanStr;
     }
-    let escaped = escapeHtml(str);
+    let escaped = escapeHtml(cleanStr);
 
     // Convert ```code / prompt / whatsapp``` blocks into sleek, interactive copy cards!
     escaped = escaped.replace(/```(?:text|prompt|whatsapp|html|json|js)?\s*\n?([\s\S]*?)```/gi, function (match, codeContent) {
@@ -22198,8 +22213,14 @@ ${shareUrl}`;
       `;
     });
 
-    // Convert **bold** to <strong> so text is bold without ugly ** showing or breaking TTS
-    escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#14532d;font-weight:800;">$1</strong>');
+    // Clean Markdown headings (### / ##) -> clean dark-green subheadings
+    escaped = escaped.replace(/^#{2,4}\s*(.+)$/gm, '<div style="font-weight:900;color:#14532d;margin:8px 0 4px 0;font-size:0.98rem;">$1</div>');
+    // Convert leading Markdown bullets (* item or - item) to clean bullet dots
+    escaped = escaped.replace(/^[*\-]\s+/gm, '• ');
+    // Convert **bold** to <strong> without raw stars showing
+    escaped = escaped.replace(/\*\*([\s\S]*?)\*\*/g, '<strong style="color:#14532d;font-weight:800;">$1</strong>');
+    // Convert single *emphasis* (excluding math digits) to clean bold/teal styling
+    escaped = escaped.replace(/(^|[^\d\*])\*([^*\n]{2,140}?)\*(?!\d)/g, '$1<em style="color:#0f766e;font-style:normal;font-weight:700;">$2</em>');
     escaped = escaped.replace(/\*\*/g, '');
     return escaped;
   }

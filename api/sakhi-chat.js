@@ -31,9 +31,12 @@ function forwardToGemini(model, payload, apiKey) {
     };
 
     const req = https.request(options, (res) => {
-      let data = '';
-      res.on('data', (chunk) => { data += chunk; });
+      const chunks = [];
+      res.on('data', (chunk) => {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      });
       res.on('end', () => {
+        const data = Buffer.concat(chunks).toString('utf8');
         try {
           const parsed = JSON.parse(data);
           resolve({ status: res.statusCode, data: parsed });

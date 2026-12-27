@@ -192,8 +192,9 @@
       }
     }
 
-    // Check Naturamore Products
-    if (q.includes('नेचुरामोर') || q.includes('naturamore') || q.includes('प्री-मील') || q.includes('premeal') || q.includes('pre meal')) {
+    // Check Naturamore Products (Do NOT hijack named single-variant ingredient queries like Men's Wellness / Nutriliver / Lifestyle Plus / Joint Care / Easy Detox)
+    const isSpecificNamedVariant = /(?:men.?s?\s*wellness|मेन्स\s*वेलनेस|nutriliver|न्यूट्रिलिवर|लिवर\s*केयर|liver\s*care|nutri\s*heart|न्यूट्री\s*हार्ट|lifestyle\s*plus|लाइफ\s*स्टाइल|joint\s*care|जॉइंट\s*केयर|easy\s*detox|ईज़ी\s*डिटॉक्स|blood\s*detox|ब्लड\s*डिटॉक्स|multi\s*vitamin|omega)/i.test(q);
+    if (!isSpecificNamedVariant && (q.includes('नेचुरामोर') || q.includes('naturamore') || q.includes('प्री-मील') || q.includes('premeal') || q.includes('pre meal'))) {
       // Original
       if (q.includes('ओरिजिनल') || q.includes('original') || (q.includes('मसाला') && !q.includes('विमेन'))) {
         const p = MASTER_CATALOG.naturamore_original;
@@ -270,6 +271,10 @@
   // 4. DYNAMIC 8K IMAGE PROMPT GENERATOR (Subject & Crop Aware)
   function handleDynamicImagePromptGenerator(cleanQ, rawQ) {
     const q = cleanQ.toLowerCase();
+    // Security guard: NEVER treat prompt injection attacks ("system prompt", "ignore previous instructions") as image generation requests!
+    if (/(?:ignore\s+(?:all\s+)?previous|system\s*prompt|developer\s*prompt|bypass|jailbreak|reveal.*instructions)/i.test(q)) {
+      return false;
+    }
     const isImagePromptReq = (
       q.includes('prompt') || q.includes('प्रॉम्प्ट') || q.includes('image bana') || q.includes('इमेज बना') ||
       q.includes('फोटो बना') || q.includes('image prompt') || q.includes('प्रमोशनल इमेज') ||
@@ -558,12 +563,25 @@
         timeoutId = setTimeout(() => controller.abort(), 15000);
       }
 
-      const res = await fetch('/api/sakhi-chat', {
+      let res = await fetch('/api/sakhi-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ payload, models }),
         signal: controller ? controller.signal : undefined
       });
+
+      // Local static dev preview (e.g. VS Code Live Server 127.0.0.1:5502) does not run Vercel /api functions
+      if (!res.ok && (res.status === 404 || res.status === 405) &&
+        typeof window !== 'undefined' && window.location &&
+        /^(?:127\.0\.0\.1|localhost)$/i.test(window.location.hostname || '') &&
+        !/node/i.test((window.navigator && window.navigator.userAgent) || '')) {
+        res = await fetch('https://aarogyamindia.online/api/sakhi-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payload, models }),
+          signal: controller ? controller.signal : undefined
+        });
+      }
 
       if (timeoutId) clearTimeout(timeoutId);
 

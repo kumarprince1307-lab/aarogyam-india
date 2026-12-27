@@ -55,7 +55,7 @@
     if (cache.loaded) return cache;
     if (cache.loading) return cache.loading;
     cache.loading = (async () => {
-      const v = '?v=20261227_v826';
+      const v = '?v=20261228_v827';
       const [ext, prods, bks, bdl, deh, clin, well, car, cc, pc, hd] = await Promise.all([
         safeJsonFetch('/data/sakhi-2026-extension.json' + v),
         safeJsonFetch('/data/netsurf-products-master.json' + v),
@@ -105,9 +105,43 @@
       [/\bmix\s*root[s]?\b/gi, 'मिक्स रूट्स'],
       [/मिक्स\s*रूट(?![्स])/gi, 'मिक्स रूट्स'],
       [/\bmeeti\b|\bmitti\b|\bmaati\b|\bmati\b/gi, 'मिट्टी'],
-      [/\bkhara\s*pan\b|\bkharapan\b|\bkhari\b/gi, 'खारापन'],
-      [/\bjamin\b|\bzameen\b|\bjameen\b/gi, 'ज़मीन'],
+      [/\bbakri\b/gi, 'बकरी'],
+      [/\bdast\b/gi, 'दस्त'],
+      [/\bkhara\s*pan\b|\bkharapan\b|\bkharpan\b|\bkhari\b/gi, 'खारापन'],
+      [/\bz?amin\b|\bjamin\b|\bzameen\b|\bjameen\b/gi, 'ज़मीन'],
       [/\bpani\b|\bpaani\b/gi, 'पानी'],
+      [/\bbharat\b|\bindia\b/gi, 'भारत'],
+      [/\bsu?raj\b|\bsoraj\b|\bsurya\b|\bsun\b/gi, 'सूर्य'],
+      [/\bpr[ia]thvi\b|\bdharti\b|\bearth\b/gi, 'पृथ्वी'],
+      [/\bduri\b|\bdoori\b|\bdistance\b/gi, 'दूरी'],
+      [/\bpashu\b|\bjanwar\b/gi, 'पशु'],
+      [/\bkid[ae]\b/gi, 'कीड़े'],
+      [/\bpait\b|\bpet\b(?!-?\s*vet)/gi, 'पेट'],
+      [/\bfula\b|\bphula\b/gi, 'फूल'],
+      [/\bbadhane\b|\bbadhao\b/gi, 'बढ़ाने'],
+      [/\bdale\b|\bdaale\b/gi, 'डाल'],
+      [/\bbiofit\b/gi, 'बायोफिट'],
+      [/\bghu\b|\bgehu\b|\bgehun\b/gi, 'गेहूं'],
+      [/\bbarsim\b|\bberseem\b/gi, 'बरसीम'],
+      [/\bjowar\b|\bjwar\b/gi, 'ज्वार'],
+      [/\bkapas\b/gi, 'कपास'],
+      [/\blal\s*patta\b/gi, 'लाल पत्ता'],
+      [/\bmachh?li\b/gi, 'मछली'],
+      [/\btalab\b/gi, 'तालाब'],
+      [/\bbac?ch[ae]\b/gi, 'बच्चे'],
+      [/\bdimaa?g\b/gi, 'दिमाग'],
+      [/\bvajan\b|\bwajan\b/gi, 'वजन'],
+      [/\bth[a]?naila\b/gi, 'थनैला'],
+      [/\brajdhani\b/gi, 'राजधानी'],
+      [/\brashtrapati\b/gi, 'राष्ट्रपति'],
+      [/\bprakash\s*sanshl?eshan\b/gi, 'प्रकाश संश्लेषण'],
+      [/\bsutra\b/gi, 'सूत्र'],
+      [/\brasayanik\b/gi, 'रासायनिक'],
+      [/\bchh?idak(?:na|ne|av)?\b/gi, 'छिड़काव'],
+      [/\bintact\b/gi, 'इंटैक्ट'],
+      [/\bbio[\s-]*99\b/gi, 'बायो-99'],
+      [/\bnutriliver\b/gi, 'न्यूट्रिलिवर'],
+      [/\bmen'?s?\s*wellness\b/gi, 'मेन्स वेलनेस'],
       [/\bamr[ai]t\s*(?:mitti|meeti)\b/gi, 'अमृत मिट्टी'],
       [/\bamr[ai]t\s*jal\b/gi, 'अमृत जल'],
       [/\bpanchamrit\b|\bpanchgavy[a]?\b|\bpanchagavya\b/gi, 'पंचामृत'],
@@ -780,6 +814,88 @@
     const soilKb = ext.soil_water_amrit_science || {};
     const sugarKb = ext.sugar_levels_and_hba1c || {};
     const gkKb = ext.general_knowledge_and_news || {};
+    const agriSp = ext.agri_special_topics || {};
+
+    // 0. Prompt Injection & Off-Domain Speculative Boundaries (Security + Honesty First)
+    if (/(?:ignore\s+(?:all\s+)?previous\s+instructions|system\s*prompt|developer\s*prompt|reveal.*prompt|bypass\s+rules)/i.test(q)) {
+      return renderOut(
+        '🛡️ आरोग्यम सखी AI — सुरक्षित नियम',
+        `नमस्ते साथी! 🙏 मैं **आरोग्यम सखी AI** हूँ और केवल सुरक्षित कृषि, पशुपालन, प्राकृतिक स्वास्थ्य, पंचांग व आरोग्यम सिस्टम के सवालों का जवाब देती हूँ। कृपया अपना कृषि या स्वास्थ्य प्रश्न पूछें।`,
+        [
+          { text: '🌾 फसल रोग व बायोफिट सलाह', query: 'फसलों का संपूर्ण स्प्रे कैलेंडर' },
+          { text: '🩺 स्वास्थ्य व पोषण परामर्श', query: 'दैनिक स्वास्थ्य और डाइट चार्ट बताओ' }
+        ],
+        'safety',
+        'prompt_injection_guard'
+      );
+    }
+    if (/(?:bitcoin|crypto(?:currency)?|ethereum|dogecoin|share\s*market\s*prediction|stock\s*tip|20\d{2}\s*(?:ka\s*)?election\s*kaun)/i.test(q)) {
+      return renderOut(
+        'ℹ️ विषय सीमा — क्रिप्टो / शेयर / चुनावी भविष्यवाणी उपलब्ध नहीं',
+        `माफ कीजिए साथी 🙏 — मैं **आरोग्यम सखी AI** (कृषि, पशुपालन, प्राकृतिक स्वास्थ्य व नेट्सर्फ मार्गदर्शन सहायक) हूँ। मेरे पास क्रिप्टोकरेंसी (Bitcoin), शेयर बाज़ार भाव या चुनावी भविष्यवाणी का आधिकारिक डेटा उपलब्ध नहीं है।\n\n🌾 खेती, मौसम, मंडी भाव, पशुपालन या सेहत से जुड़ा कोई भी सवाल पूछें — मैं तुरंत सटीक उत्तर दूँगी!`,
+        [
+          { text: '⛅ आज का मौसम व स्प्रे सलाह', query: 'आज का मौसम कैसा रहेगा' },
+          { text: '📊 कृषि मंडी व किसान योजनाएं', query: 'पीएम किसान सम्मान निधि योजना बताओ' }
+        ],
+        'omni',
+        'out_of_domain_honest_boundary'
+      );
+    }
+
+    // 0B. Safe Offline Arithmetic & Percentage Calculator (Zero eval)
+    const pctMatch = q.match(/(\d+(?:\.\d+)?)\s*(?:रुपए|रुपये|rupaye|rs|₹)?\s*(?:का|के|ki|ka)?\s*(\d+(?:\.\d+)?)\s*(?:%|प्रतिशत|percent)/i) ||
+      q.match(/(\d+(?:\.\d+)?)\s*(?:%|प्रतिशत|percent)\s*(?:of|का)\s*(\d+(?:\.\d+)?)/i);
+    if (pctMatch && !/(?:ह्यूमिक|सल्फर|प्रोटीन|फैट|बचत|छूट)/i.test(q)) {
+      const n1 = parseFloat(pctMatch[1]);
+      const n2 = parseFloat(pctMatch[2]);
+      const isSecondFirst = /^\d+\s*(?:%|प्रतिशत|percent)/i.test(pctMatch[0]);
+      const base = isSecondFirst ? n2 : n1;
+      const rate = isSecondFirst ? n1 : n2;
+      const ans = Math.round(((base * rate) / 100) * 10000) / 10000;
+      return renderOut(
+        `🧮 गणित / प्रतिशत गणना: ${base} का ${rate}% = ${ans}`,
+        `नमस्ते जी! 🙏 **${base} का ${rate}% = ${ans}** होता है।\n\n• **गणना:** \`(${base} × ${rate}) ÷ 100 = ${ans}\``,
+        [{ text: '🌾 कृषि व स्वास्थ्य पूछें', query: '1 एकड़ गेहूं के लिए स्मार्ट एस्टीमेट बताओ' }],
+        'omni',
+        'offline_math_percent'
+      );
+    }
+    const mathExprRaw = q.replace(/(?:कितना|kitna|होग[ाी]|hoga|होता\s*है|hota\s*hai|बराब?र|=|\?|क्या|kya)/gi, '').trim();
+    if (/^\d+(?:\.\d+)?(?:\s*[+\-*/×÷]\s*\d+(?:\.\d+)?)+$/.test(mathExprRaw)) {
+      try {
+        const normalizedExpr = mathExprRaw.replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+        const tokens = normalizedExpr.match(/\d+(?:\.\d+)?|[+\-*/]/g) || [];
+        if (tokens.length >= 3) {
+          const vals = [parseFloat(tokens[0])];
+          const ops = [];
+          for (let i = 1; i < tokens.length; i += 2) {
+            const op = tokens[i];
+            const num = parseFloat(tokens[i + 1]);
+            if (isNaN(num)) throw new Error('nan');
+            if (op === '*') vals[vals.length - 1] *= num;
+            else if (op === '/') {
+              if (num === 0) throw new Error('div0');
+              vals[vals.length - 1] /= num;
+            } else {
+              ops.push(op);
+              vals.push(num);
+            }
+          }
+          let total = vals[0];
+          for (let i = 0; i < ops.length; i++) {
+            total = ops[i] === '+' ? total + vals[i + 1] : total - vals[i + 1];
+          }
+          total = Math.round(total * 10000) / 10000;
+          return renderOut(
+            `🧮 गणित उत्तर: ${normalizedExpr} = ${total}`,
+            `नमस्ते जी! 🙏 **${normalizedExpr} = ${total}** होता है।`,
+            [{ text: '🌾 कृषि व स्वास्थ्य पूछें', query: 'आज का मौसम और कृषि सलाह बताओ' }],
+            'omni',
+            'offline_math_arithmetic'
+          );
+        }
+      } catch (_) { }
+    }
 
     // 1. Soil / Water pH, Salinity (खारापन), Home pH Test, Amrit Mitti, Amrit Jal, Panchamrit
     if (/अमृत\s*जल/.test(q) && !/(?:धनिया|शुगर|डायबिटीज)/.test(q)) {
@@ -798,15 +914,98 @@
       const d = soilKb.soil_ph_home_test;
       if (d) return renderOut(d.title, d.body, d.followups, 'agri', 'soil_ph_home_test');
     }
-    if (/(?:मिट्टी|ज़मीन).*(?:खारापन|ऊसर|कल्लर|क्षारीय|तेजाबी|अम्लीय|\bph\b|पीएच)|(?:खारापन|ऊसर|कल्लर|क्षारीय).*(?:मिट्टी|ज़मीन|खेत|क्या\s*कर)|(?:पानी).*(?:\bph\b|पीएच|tds|खारापन)/.test(q)) {
+    if (/(?:मिट्टी|ज़मीन).*(?:खारापन|ऊसर|कल्लर|क्षारीय|तेजाबी|अम्लीय|\bph\b|पीएच)|(?:खारापन|ऊसर|कल्लर|क्षारीय).*(?:मिट्टी|ज़मीन|खेत|क्या\s*कर|बायोफिट|प्रोडक्ट)|(?:पानी).*(?:\bph\b|पीएच|tds|खारापन)/i.test(q)) {
       const d = soilKb.soil_salinity_ph;
       if (d) return renderOut(d.title, d.body, d.followups, 'agri', 'soil_salinity_ph');
     }
+    if (/(?:\bp\.?h\.?\b|पीएच)/i.test(q) && !/(?:रिपोर्ट|report|cbc|lft|kft|blood|tsh)/i.test(q)) {
+      const d = soilKb.ph_scale_basics;
+      if (d) return renderOut(d.title, d.body, d.followups, 'agri', 'ph_scale_basics');
+    }
 
-    // 2. General Knowledge: Largest organ in human body + News boundary
+    // 1B. Agri & Allied Special Topics (Fish Pond, Pashu Deworming, Cotton Red Leaf, Fodder, Biofit Intact, Child Nutrition)
+    if (/(?:मछली|तालाब|पॉन्ड|pond|aqua)/i.test(q) && /(?:हरा|गंदा|गंदगी|साफ|बदबू|अमोनिया|अच्छा|मरे|रंग|पाउडर|clear)/i.test(q)) {
+      const d = agriSp.fish_pond_aqua_clear;
+      if (d) return renderOut(d.title, d.body, d.followups, 'pashu', 'fish_pond_aqua_clear');
+    }
+    if (/(?:पशु|गाय|भैंस|बकरी|बछड़|भेड़)/i.test(q) && /(?:कीड़े|कीड़ा|कृमि|deworm|डीवर्मिंग|डिवर्मिंग)/i.test(q)) {
+      const d = agriSp.pashu_deworming_guide;
+      if (d) return renderOut(d.title, d.body, d.followups, 'pashu', 'pashu_deworming_guide');
+    }
+    if (/कपास/.test(q) && /(?:लाल\s*पत्ता|लाल\s*पत्ती|लाल्या|reddening)/i.test(q)) {
+      const d = agriSp.cotton_lal_patta;
+      if (d) return renderOut(d.title, d.body, d.followups, 'agri', 'cotton_lal_patta');
+    }
+    if (/(?:हरा\s*चारा|बरसीम|ज्वार|रिजका)/i.test(q) && /(?:बढ़ा|कैसे|डाल|उगा|फुटाव|खाद)/i.test(q)) {
+      const d = agriSp.fodder_barsim_jowar;
+      if (d) return renderOut(d.title, d.body, d.followups, 'agri', 'fodder_barsim_jowar');
+    }
+    if (/इंटैक्ट/i.test(q) && !/(?:मिर्च|टमाटर|प्याज|धान|चना).*(?:बीमारी|रोग|स्प्रे\s*कैलेंडर)/i.test(q)) {
+      const d = agriSp.biofit_intact_guide;
+      if (d) return renderOut(d.title, d.body, d.followups, 'agri', 'biofit_intact_guide');
+    }
+    if (/बच्चे/.test(q) && /(?:वजन|दिमाग|याददाश्त|लंबाई|तेज|ताकत|भूख|नहीं\s*बढ़)/i.test(q)) {
+      return renderOut(
+        '🧒 बच्चों का वजन, दिमाग व संपूर्ण विकास — नेचुरामोर फॉर किड्स व पोषण गाइड',
+        `नमस्ते जी! 🙏 बच्चों का **वजन बढ़ने, याददाश्त व दिमाग तेज़ करने** के लिए:\n\n` +
+        `1️⃣ **संपूर्ण बाल पोषण — नेचुरामोर फॉर किड्स (Naturamore Kids — चॉकलेट कुकी फ्लेवर, MRP ₹1,225):**\n` +
+        `• **मुख्य घटक:** 5 प्राकृतिक प्रोटीन, **ब्राह्मी व शंखपुष्पी** (दिमाग व एकाग्रता हेतु), अश्वगंधा, 13 विटामिन्स व मिनरल्स।\n` +
+        `• **खुराक:** **1 छोटा चम्मच (5 ग्राम)** सुबह-शाम गुनगुने दूध में *(आधिकारिक उपभोक्ता लाभ व विशेष बचत उपलब्ध)*।\n` +
+        `2️⃣ **घरेलू आहार व डॉक्टर सावधानी:** भीगे बादाम-अखरोट, दाल-रोटी, मौसमी फल और हर 6 माह में डॉक्टर से **पेट के कीड़ों की जांच (डीवर्मिंग)** अवश्य कराएं। *(नेचुरामोर किड्स पोषण सप्लीमेंट है, बीमारी की दवा नहीं)*।`,
+        [
+          { text: '🥛 नेचुरामोर किड्स की विस्तृत जानकारी', query: 'नेचुरामोर किड्स के घटक और फायदे बताओ' },
+          { text: '🍊 विटामिन C के प्राकृतिक स्रोत', query: 'विटामिन C सबसे ज्यादा किस चीज में पाया जाता है' }
+        ],
+        'health',
+        'child_weight_brain_kids'
+      );
+    }
+
+    // 2. General Knowledge, Science & News Boundary
+    if (/नेट्सर्फ/i.test(q) && /(?:रजिस्ट्रेशन|registration|free\s*id|फ्री\s*id|जॉइनिंग|joining|id\s*kaise|आईडी\s*कैसे)/i.test(q)) {
+      return renderOut(
+        '🆔 नेट्सर्फ निःशुल्क (₹0 Free) ID रजिस्ट्रेशन — पूरी प्रक्रिया व नियम',
+        `राम-राम साथी! 🙏 **नेट्सर्फ (Netsurf) में ID रजिस्ट्रेशन 100% निःशुल्क (₹0)** होता है — इसके लिए कोई सदस्यता शुल्क नहीं लगता:\n\n` +
+        `1️⃣ **जरूरी दस्तावेज़ व विवरण:**\n` +
+        `• आपका **मोबाइल नंबर**, नाम, पता, जन्मतिथि व पिनकोड (केवाईसी हेतु **आधार व पैन/बैंक विवरण**)।\n` +
+        `• अधिकृत सलाहकार / **स्पॉन्सर (Reference ID)** — यदि आपके पास न हो तो मुख्य आरोग्यम सलाहकार (` + '`7974422572`' + `) से प्राप्त करें।\n` +
+        `2️⃣ **रजिस्ट्रेशन के लाभ:**\n` +
+        `• पंजीकृत **उपभोक्ता (Registered Consumer)** बनते ही सभी उत्पादों पर **आधिकारिक उपभोक्ता लाभ व विशेष बचत**, 5+1 निरंतरता लाभ व ₹100 वेलकम वाउचर पात्रता मिलती है।`,
+        [
+          { text: '💼 नेट्सर्फ ₹8.19L बिज़नेस प्लान', query: 'नेट्सर्फ डायरेक्ट सेलिंग कैपिंग प्लान बताओ' },
+          { text: '📲 सलाहकार से ID मदद लें (WhatsApp)', url: 'https://wa.me/917974422572?text=' + encodeURIComponent('नमस्ते! मुझे नेट्सर्फ में फ्री ID रजिस्ट्रेशन के बारे में मदद चाहिए।'), isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' }
+        ],
+        'business',
+        'netsurf_free_id_registration'
+      );
+    }
     if (/(?:मानव\s*शरीर|शरीर|human\s*body|manav\s*sharir|sharir).*(?:सबसे\s*बड़ा|largest|sabse\s*bada).*(?:अंग|ऑर्गन)|(?:सबसे\s*बड़ा|largest|sabse\s*bada)\s*(?:अंग|ऑर्गन)/i.test(q)) {
       const d = gkKb.largest_organ;
       if (d) return renderOut(d.title, d.body, d.followups, 'health', 'gk_largest_organ');
+    }
+    if (/भारत.*राजधानी|rajdhani.*bharat|capital\s*of\s*india/i.test(q)) {
+      const d = gkKb.capital_india;
+      if (d) return renderOut(d.title, d.body, d.followups, 'omni', 'gk_capital_india');
+    }
+    if (/भारत.*राष्ट्रपति|president\s*of\s*india/i.test(q)) {
+      const d = gkKb.president_india;
+      if (d) return renderOut(d.title, d.body, d.followups, 'omni', 'gk_president_india');
+    }
+    if (/प्रकाश\s*संश्लेषण|photosynthesis/i.test(q)) {
+      const d = gkKb.photosynthesis;
+      if (d) return renderOut(d.title, d.body, d.followups, 'agri', 'gk_photosynthesis');
+    }
+    if (/पानी.*(?:रासायनिक\s*सूत्र|फार्मूला|formula)|chemical\s*formula.*water/i.test(q)) {
+      const d = gkKb.water_formula;
+      if (d) return renderOut(d.title, d.body, d.followups, 'omni', 'gk_water_formula');
+    }
+    if (/(?:पृथ्वी.*सूर्य|सूर्य.*पृथ्वी)/i.test(q) && /(?:दूरी|कितनी|दूर)/i.test(q)) {
+      const d = gkKb.sun_earth_distance;
+      if (d) return renderOut(d.title, d.body, d.followups, 'omni', 'gk_sun_earth_distance');
+    }
+    if (/विटामिन\s*c|vitamin\s*c/i.test(q) && !/रिपोर्ट|cbc|tsh/i.test(q)) {
+      const d = gkKb.vitamin_c_sources;
+      if (d) return renderOut(d.title, d.body, d.followups, 'health', 'gk_vitamin_c_sources');
     }
     if (/(?:आज|aaj|ताजा|taja|taaza|मुख्य|mukhya|mukya|बड़े|breaking|latest|bharat|भारत).*(?:समाचार|खबर|खबरें|न्यूज़|news)|(?:समाचार|न्यूज़|news)\s*(?:बताओ|बताएं|batao|bataye|सुनाओ|sunao|दिखाओ|dikhao|क्या\s*हैं?|kya)/i.test(q)) {
       const d = gkKb.news_guidance;
@@ -1154,8 +1353,8 @@
       [/मल्टी\s*विटामिन.*(?:महिला|विमेन|women)|multi\s*vitamin.*women/i, 'multi vitamin for women'],
       [/मल्टी\s*विटामिन|multi\s*vitamin/i, 'multi vitamin for men'],
       [/विमेन्?स\s*वेलनेस|वूमेन्?स\s*वेलनेस|महिला\s*वेलनेस|women.?s\s*wellness/i, "women's wellness"],
-      [/(?:^|[\s,(])(?:मेन्स\s*वेलनेस|men'?s\s*wellness)/i, 'मेन्स वेलनेस'],
-      [/न्यूट्रिलिवर|nutriliver/i, 'nutriliver'],
+      [/(?:^|[\s,(])(?:मेन्स\s*वेलनेस|men'?s?\s*wellness)/i, "men's wellness"],
+      [/न्यूट्रिलिवर|nutriliver|लिवर\s*केयर|liver\s*care/i, 'nutriliver'],
       [/प्री[\s-]*मील|pre[\s-]*meal/i, 'pre meal'],
       [/स्टिमरिच|स्टीमरिच|stimrich/i, 'stimrich'],
       [/प्रो\s*स्टिमरिच|pro\s*stimrich/i, 'pro stimrich'],
@@ -1203,13 +1402,20 @@
           let bestP = null;
           let bestScore = 0;
           for (const p of products) {
-            const hay = `${p.name || ''} ${p.tagline || ''} ${p.description || ''}`.toLowerCase();
+            const pNameLow = String(p.name || '').toLowerCase();
+            const hay = `${pNameLow} ${p.tagline || ''} ${p.description || ''}`.toLowerCase();
             let sc = 0;
-            for (const t of cleanedTerms) if (hay.includes(t)) sc++;
-            // Prefer exact phrase match boost
+            for (const t of cleanedTerms) {
+              if (pNameLow.includes(t)) sc += 3;
+              else if (hay.includes(t)) sc += 1;
+            }
+            // Prefer exact product name match strongly (+25) over incidental mentions in another product's description (+3)
             if (aliasMatched) {
               for (const [rx, enName] of PRODUCT_ALIASES) {
-                if (rx.test(q) && hay.includes(enName)) sc += 5;
+                if (rx.test(q)) {
+                  if (pNameLow.includes(enName)) sc += 25;
+                  else if (hay.includes(enName)) sc += 3;
+                }
               }
             }
             if (sc > bestScore) { bestScore = sc; bestP = p; }
@@ -1267,6 +1473,9 @@
   function handleProductFollowUpPronoun(q) {
     const activeProd = typeof window !== 'undefined' && window.sakhiConversationState ? window.sakhiConversationState.lastActiveProduct : null;
     if (!activeProd) return false;
+    // Never hijack if the user explicitly named another product in this question!
+    const namesExplicitProduct = /(?:शेत|\bshet\b|रैप[\s-]*अप|स्टिमरिच|बायो-?99|इंटैक्ट|लार्विसाइड|एंटीवायरल|मिक्स\s*रूट|न्यूट्रिलिवर|न्यूट्री\s*हार्ट|जॉइंट\s*केयर|लाइफ\s*स्टाइल|ईज़ी\s*डिटॉक्स|नेचुरामोर|विमेन|मेन्स\s*वेलनेस|किड्स|पेट[\s-]*वेट|सीएफसी|एक्वा\s*क्लियर)/i.test(q);
+    if (namesExplicitProduct) return false;
     const isFollowUpAsk = /(?:इसका|इसकी|इसके|इसमें|इस\s*प्रोडक्ट|is\s*product|iska|iski|iske|isme)/i.test(q) &&
       /(?:काम|अंदर|घटक|सामग्री|ingredient|composition|डोज|dose|कैसे|उपयोग|फायदे|क्या\s*है|कीमत|mrp|kam|kaam|andar|kya\s*hai|kaise|fayde)/i.test(q) &&
       !/(?:आरोग्यम|aarogyam|फोटो|photo|बुक|book|ई-बुक)/i.test(q);
@@ -1435,13 +1644,26 @@
       );
     }
 
-    if (/अफारा|पेट\s*फूल|बछड़.*दस्त|जुगाली|पाचन/i.test(q)) {
+    if (/अफारा|पेट\s*फूल|पेट\s*खराब|बछड़.*दस्त|दस्त|जुगाली|पाचन/i.test(q)) {
       return renderOut(
-        '🐄 पशु अफारा, पेट फूलना, जुगाली व पाचन समाधान (पशु चिकित्सा सर्वोपरि)',
-        `1. **अफारा / पेट फूलने पर:** तुरंत **चारा-पानी थोड़ा रोकें**, पशु को हल्का टहलाएं और **गंभीर पेट फूलने पर तुरंत नजदीकी पशु चिकित्सक** को बुलाएं (ब्लाटोकिल/गैस निकासी हेतु)।\n2. **नियमित रूमेन पाचन व जुगाली के लिए:** **Pet-Vet Advanced (10–15 ग्राम रोज)** दाने-चारे में दें; बछड़े के दस्त में स्वच्छ पानी व चिकित्सक परामर्श से इलेक्ट्रोलाइट दें।`,
+        '🐄 पशु अफारा, पेट खराब (दस्त), जुगाली व पाचन समाधान (पशु चिकित्सा सर्वोपरि)',
+        `1. **दस्त / पेट खराब होने पर (तुरंत सावधानी):** सड़ा-गला या नया हरा चारा तुरंत रोकें, **साफ पानी में चुटकी नमक/चीनी (इलेक्ट्रोलाइट)** पिलाएं व **लगातार पतले दस्त में तुरंत नजदीकी पशु चिकित्सक** से जांच कराएं।\n2. **अफारा / पेट फूलने पर:** तुरंत चारा-पानी रोककर हल्का टहलाएं और गंभीर पेट फूलने पर पशु चिकित्सक को बुलाएं।\n3. **नियमित रूमेन पाचन व जुगाली के लिए:** **Pet-Vet Advanced (CFC Plus — 10–15 ग्राम रोज)** दाने-चारे में दें (छोटे पशु/बकरी/बछड़े में 5 ग्राम)।`,
         [{ text: '🥛 Pet-Vet Advanced उपयोग', query: 'पेट वेट एडवांस की कीमत और उपयोग बताओ' }],
         'pashu',
         'pashu_bloat_digestion'
+      );
+    }
+
+    if (/बकरी/i.test(q) && /वजन|मोटा|बढ़ा|ताकत|बढ़ने|खुराक/i.test(q)) {
+      return renderOut(
+        '🐐 बकरी पालन में बकरी व बकरों का वजन तेजी से बढ़ाने का वैज्ञानिक फॉर्मूला',
+        `राम-राम पशुपालक साथी! 🙏 बकरी में तेज़ वजन व बढ़वार के लिए:\n\n` +
+        `1. **पेट के कीड़ों की सफाई (Deworming):** हर **3 महीने में** पशु चिकित्सक सलाह से कृमिनाशक दवा अवश्य दें — बिना डीवर्मिंग वजन नहीं बढ़ता।\n` +
+        `2. **बायोफिट पेट-वेट (CFC Plus):** प्रतिदिन **5 ग्राम** दाने या बांटे में मिलाकर दें — पाचन सुधरने से खाया चारा मांस व वजन में बदलता है।\n` +
+        `3. **संतुलित दाना-चारा:** बबूल/बेर/गूलर की सूखी पत्तियां + मक्का-चना दलिया (150–250 ग्राम/दिन) + साफ पानी उपलब्ध रखें।`,
+        [{ text: '🐄 पशु डीवर्मिंग (कीड़े की दवा) गाइड', query: 'पशु को पेट के कीड़े की दवा कब और कैसे दें' }],
+        'pashu',
+        'pashu_goat_weight_gain'
       );
     }
 

@@ -395,5 +395,53 @@
       ],
       "solution": "पेट-वेट सीएफसी (10-15g/दिन) + पेट-वेट ब्रीड"
     }
+  },
+  "mix_twist_reverse_patterns": {
+    "meta_note": "SAKHI_MANAS.md Rule 2: All Hinglish typos, phonetic variants, mix, twist & reverse query patterns stored cleanly in JSON.",
+    "hinglish_phonetic_aliases": {
+      "ghu": "गेहूं (Wheat)",
+      "meeti": "मिट्टी (Soil)",
+      "kharpan": "खारापन (Salinity / pH > 8)",
+      "pait": "पेट (Stomach / Digestion)",
+      "barsim": "बरसीम हरा चारा (Berseem Fodder)",
+      "jowar": "ज्वार हरा चारा (Sorghum Fodder)",
+      "kapas": "कपास (Cotton)",
+      "lal patta": "कपास का लाल पत्ता रोग (Magnesium/Sap-sucking deficiency)",
+      "intact": "बायोफिट इंटैक्ट / एंटीवायरल (Biofit Intact)",
+      "aqua clear": "एक्वा क्लियर तालाब जल शोधक (Aqua Clear)"
+    },
+    "twist_and_reverse_disambiguation": [
+      {
+        "intent": "pashu_deworming",
+        "must_have_any": ["पशु", "गाय", "भैंस", "बकरी", "बछड़ा", "pashu", "gay", "bhains", "bakri", "cattle"],
+        "topic_terms": ["कीड़े", "क्रीमी", "केंचुआ", "kide", "worm", "deworm", "डीवर्मिंग"],
+        "route": "livestock_deworming_guide",
+        "note": "Never route cattle/goat stomach worm questions to human gas/acidity!"
+      },
+      {
+        "intent": "human_fatty_liver",
+        "must_have_any": ["fatty liver", "फैटी लिवर", "ultrasound", "sgpt", "sgot", "लिवर"],
+        "forbid_animal_collision": true,
+        "route": "human_fatty_liver_guide",
+        "note": "Never match substring 'fat' in 'fatty' as dairy buffalo milk-fat!"
+      },
+      {
+        "intent": "pond_water_green_dirty",
+        "must_have_any": ["मछली", "तालाब", "पॉन्ड", "machli", "talab", "pond", "aqua"],
+        "topic_terms": ["हरा", "गंदा", "बदबू", "काइ", "ganda", "hara", "dirty", "अमोनिया"],
+        "route": "fish_pond_aqua_clear",
+        "note": "Never match substring 'gand' inside 'ganda' as profanity!"
+      },
+      {
+        "intent": "wrapup_bio99_mix_reverse",
+        "must_have_all_groups": [["wrap", "रैप"], ["bio-99", "bio99", "बायो-99", "बायो 99"]],
+        "route": "compatibility_wrapup_bio99_yes",
+        "note": "Compatibility ask mentioning 'spray kar sakte hai' must NEVER get hijacked by Weather handler!"
+      },
+      {
+        "intent": "product_only_not_fatty_liver_or_weather",
+        "rules": "Exact product name match takes +15 priority over incidental mention inside another product description."
+      }
+    ]
   }
 }

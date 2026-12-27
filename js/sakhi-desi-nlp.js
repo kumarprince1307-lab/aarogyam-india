@@ -499,6 +499,25 @@
   const RX_CLINICAL_OR_FEATURE_EN = /(?:babasir|swapna|sawpana|mix\s*root|pro\s*stimrich|prostimrich|antiviral|larvicide|wrap-?up|wrep\s*up|\bnpk\b|\bshet\b|\bset\b|hector|hba1c|\bcbc\b|ac\s*radar|power\s*carry|cross\s*line|to[\s-]*do|\bpin\b|ebook|\bbook\b|bundle|generation|open\s*nahi|mil\s*nahi|libraryi?|reader|network.*target)/i;
   const RX_LAB_NUM_EN = /\b(?:hb|sugar|sgpt)\s*\d/i;
 
+  function cleanGarbledUtf8(text) {
+    return String(text || '')
+      .replace(/दूर\uFFFD{1,4}/g, 'दूरी')
+      .replace(/\uFFFD+/g, '')
+      .trim();
+  }
+
+  function formatVaultAnswerHtml(rawAnswer) {
+    let txt = cleanGarbledUtf8(rawAnswer);
+    txt = txt.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    let esc = SecurityGuard.escapeHtml(txt);
+    esc = esc.replace(/^#{2,4}\s*(.+)$/gm, '<div style="font-weight:900;color:#14532d;margin:8px 0 4px 0;">$1</div>');
+    esc = esc.replace(/^[*\-]\s+/gm, '• ');
+    esc = esc.replace(/\*\*([\s\S]*?)\*\*/g, '<strong style="color:#14532d;font-weight:800;">$1</strong>');
+    esc = esc.replace(/(^|[^\d\*])\*([^*\n]{2,120}?)\*(?!\d)/g, '$1<em style="color:#0f766e;font-style:normal;font-weight:700;">$2</em>');
+    esc = esc.replace(/\*\*/g, '');
+    return esc;
+  }
+
   // 4. DESI NLP CLASSIFIER & CONFIDENCE SCORER
   const SakhiDesiNLP = {
     getAddressPreference: function () {
@@ -729,23 +748,24 @@
                 const vScore = queryTerms.size > 0 ? (vMatch / queryTerms.size) * 90 : 0;
                 if (queryTerms.size >= 2 && vMatch >= 2 && vScore > highestScore && vScore >= 65) {
                   highestScore = vScore;
+                  const cleanAns = cleanGarbledUtf8(item.answer);
+                  if (cleanAns !== item.answer) {
+                    item.answer = cleanAns;
+                    try { localStorage.setItem('SAKHI_LEARNED_VAULT_V2', JSON.stringify(vault)); } catch (_) {}
+                  }
                   bestMatch = {
                     id: 'vault_' + item.id,
                     domain: item.domain || 'आरोग्यम ज्ञानकोष',
                     entity: item.question,
                     confidence: Math.round(vScore),
-                    speech: item.answer.replace(/<[^>]*>?/gm, '').slice(0, 150),
+                    speech: cleanAns.replace(/<[^>]*>?/gm, '').replace(/[*#]+/g, '').slice(0, 150),
                     renderHtml: function () {
-                      return `
-                        <div style="background:#ffffff;border:1.5px solid #10b981;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(16,185,129,0.08);">
-                          <div style="font-weight:900;color:#047857;font-size:1.02rem;margin-bottom:8px;">
-                            <span>🧠</span> <span>${SecurityGuard.escapeHtml(item.question)}</span>
-                          </div>
-                          <div style="font-size:0.92rem;color:#334155;line-height:1.65;white-space:pre-line;">
-                            ${item.answer}
-                          </div>
-                        </div>
-                      `;
+                      const bodyHtml = formatVaultAnswerHtml(cleanAns);
+                      return `<div class="sakhi-content-body" style="font-size:0.94rem;color:#1e293b;line-height:1.65;white-space:pre-line;">` +
+                        `<div style="font-weight:900;color:#047857;font-size:1rem;margin-bottom:6px;display:flex;align-items:center;gap:6px;">` +
+                        `<span>📖</span><span>${SecurityGuard.escapeHtml(item.question)}</span></div>` +
+                        bodyHtml +
+                        `</div>`;
                     },
                     matchedTags: tokenized.tags
                   };
@@ -774,7 +794,7 @@
         const entry = {
           id: 'learned_' + Date.now(),
           question: SecurityGuard.sanitizeText(question),
-          answer: answer,
+          answer: cleanGarbledUtf8(answer),
           domain: domain || 'health',
           learned_at: new Date().toISOString()
         };
