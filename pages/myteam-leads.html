@@ -14,14 +14,20 @@
   <link rel="stylesheet" href="/css/smart-etailer.css?v=20261224_v113_keep_dark_hbar">
   <script src="/js/team-security-guard.js?v=20261223_v83_persistent_pin_sync"></script>
   <style>
-    body {
+    html, body {
       font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif !important;
       background: #f0fdfa !important;
       color: #0f172a !important;
       margin: 0;
-      padding-bottom: 84px;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
     }
-    .flg-container { max-width: 980px; margin: 14px auto; padding: 0 12px; }
+    body { padding-bottom: 84px; }
+    .flg-container { max-width: 980px; margin: 14px auto; padding: 0 12px; box-sizing: border-box; width: 100%; }
+    #flgShareLinkPreview, #flgShareMsgPreview, #flgWelcomeMsgPreview, #flgReferralList, #flgOsmResults {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
     .flg-card {
       background: #ffffff;
       border: 1.5px solid #cbd5e1;
@@ -121,13 +127,15 @@
     .flg-tab-btn {
       border: none;
       border-radius: 9px;
-      padding: 9px 6px;
+      padding: 9px 4px;
       font-weight: 900;
-      font-size: 0.82rem;
+      font-size: clamp(0.71rem, 2.5vw, 0.85rem);
+      line-height: 1.25;
       cursor: pointer;
       background: transparent;
       color: #334155;
       transition: all 0.15s ease;
+      word-break: break-word;
     }
     .flg-tab-btn.active {
       background: #1d4ed8;
@@ -551,7 +559,7 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261228_v848_butter"></script>
   <script src="/js/india-states-districts.js?v=20261228_v833"></script>
-  <script src="/js/free-lead-gen-engine.js?v=20261228_v850_auditfix"></script>
+  <script src="/js/free-lead-gen-engine.js?v=20261228_v852_auditfix"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
 </body>
 </html>

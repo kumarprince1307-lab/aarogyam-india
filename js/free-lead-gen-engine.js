@@ -1060,6 +1060,28 @@
       });
     } catch (_) { }
 
+    // Cross-device sync: also mirror Search lead into smart_diary_vault (WITHOUT creating a profiles row!)
+    if (!id.isGuest && id.mobile) {
+      try {
+        const vr = await fetch(`${SUPABASE_URL}/rest/v1/smart_diary_vault?mobile=eq.${encodeURIComponent(id.mobile)}&select=entries&limit=1`, { headers: HDRS });
+        let vaultList = [];
+        if (vr.ok) {
+          const rows = await vr.json();
+          const raw = rows && rows[0] ? rows[0].entries : [];
+          vaultList = typeof raw === 'string' ? JSON.parse(raw) : (Array.isArray(raw) ? raw : []);
+        }
+        if (!Array.isArray(vaultList)) vaultList = [];
+        if (!vaultList.some(e => e && cleanMob10(e.mobile) === mob10)) {
+          vaultList.unshift(localEntry);
+          await fetch(`${SUPABASE_URL}/rest/v1/smart_diary_vault?on_conflict=mobile`, {
+            method: 'POST',
+            headers: Object.assign({}, HDRS, { Prefer: 'resolution=merge-duplicates' }),
+            body: JSON.stringify({ mobile: id.mobile, entries: JSON.stringify(vaultList), updated_at: nowIso })
+          });
+        }
+      } catch (_) { }
+    }
+
     notify(addedLocally ? `✅ "${item.name}" डायरी में जुड़ गए!` : `ℹ️ "${item.name}" पहले से डायरी में हैं।`, 'success');
     syncReferralsIncremental(true);
     return true;
@@ -1819,9 +1841,15 @@
     const cat = document.getElementById('flgCatSelect')?.value || 'agri';
     const cfg = OSM_CATEGORIES[cat] || OSM_CATEGORIES.agri;
     const extUrl = `https://www.google.com/maps/search/${encodeURIComponent(cfg.mapsQuery + ' near ' + fullPlace)}`;
+    let opened = null;
     if (typeof window.open === 'function') {
-      const w = window.open(extUrl, 'AarogyamDesktopGmap', 'popup=yes,width=1024,height=720,left=40,top=40,resizable=yes,scrollbars=yes');
-      if (!w) window.open(extUrl, '_blank');
+      try {
+        opened = window.open(extUrl, 'AarogyamDesktopGmap', 'popup=yes,width=1024,height=720,left=40,top=40,resizable=yes,scrollbars=yes');
+        if (!opened) opened = window.open(extUrl, '_blank');
+      } catch (_) { }
+    }
+    if (!opened) {
+      notify('ℹ️ ब्राउज़र ने पॉपअप रोका है — ऊपर "↗ बड़ा नक्शा" बटन पर टैप करें!', 'error');
     }
     return extUrl;
   }

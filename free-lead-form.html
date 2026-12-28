@@ -14,6 +14,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
+    html, body {
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
     body {
       margin: 0;
       font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
@@ -22,7 +26,7 @@
       min-height: 100vh;
       padding: 14px 12px 48px 12px;
     }
-    .fl-wrap { max-width: 580px; margin: 0 auto; }
+    .fl-wrap { max-width: 620px; margin: 0 auto; width: 100%; overflow-wrap: anywhere; }
     .fl-hero {
       background: linear-gradient(135deg, #065f46 0%, #15803d 60%, #16a34a 100%);
       color: #ffffff;

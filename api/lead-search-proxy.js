@@ -78,7 +78,7 @@ async function handleGeoapify(q) {
   const catKey = String(q.cat || 'agri');
   const cats = GEOAPIFY_CAT_MAP[catKey] || GEOAPIFY_CAT_MAP.agri;
 
-  const listUrl = `https://api.geoapify.com/v2/places?categories=${encodeURIComponent(cats)}&filter=circle:${lon},${lat},${radiusM}&limit=40&apiKey=${encodeURIComponent(key)}`;
+  const listUrl = `https://api.geoapify.com/v2/places?categories=${encodeURIComponent(cats)}&filter=circle:${lon},${lat},${radiusM}&limit=100&apiKey=${encodeURIComponent(key)}`;
   const listRes = await fetchJsonSafe(listUrl, 12000);
   if (!listRes.ok || !listRes.json) {
     return { status: listRes.status || 502, body: { ok: false, error: 'Geoapify API त्रुटि (HTTP ' + listRes.status + ')' } };
@@ -94,7 +94,7 @@ async function handleGeoapify(q) {
     const name = p.name || p.address_line1 || '';
     if (!name) continue;
     const raw = (p.datasource && p.datasource.raw) || {};
-    const rawPhone = (p.contact && p.contact.phone) || raw.phone || raw['contact:phone'] || raw['contact:mobile'] || raw.mobile || '';
+    const rawPhone = (p.contact && (p.contact.phone || p.contact.mobile)) || raw.phone || raw['contact:phone'] || raw['contact:mobile'] || raw.mobile || raw['contact:whatsapp'] || raw.whatsapp || '';
     const phInfo = classifyIndianPhone(rawPhone);
     const ph10 = phInfo.phone;
     const place = [p.address_line2, p.city || p.state_district, p.state].filter(Boolean).join(', ') || p.formatted || '';
@@ -111,12 +111,12 @@ async function handleGeoapify(q) {
           source: 'geoapify'
         });
       }
-    } else if (p.place_id && needDetails.length < 10) {
+    } else if (p.place_id && needDetails.length < 15) {
       needDetails.push({ place_id: p.place_id, name, place });
     }
   }
 
-  // Only enrich up to 10 candidates via Place Details if initial payload had < 5 phone leads (saves 3,000 daily credits!)
+  // Only enrich up to 15 candidates via Place Details if initial payload had < 5 phone leads (saves 3,000 daily credits!)
   if (rows.length < 5 && needDetails.length > 0) {
     const detChecks = await Promise.allSettled(
       needDetails.map(cand => fetchJsonSafe(`https://api.geoapify.com/v2/place-details?id=${encodeURIComponent(cand.place_id)}&apiKey=${encodeURIComponent(key)}`, 7000))
@@ -126,7 +126,7 @@ async function handleGeoapify(q) {
       const feat = (resObj.value.json.features && resObj.value.json.features[0]) || {};
       const dp = feat.properties || {};
       const draw = (dp.datasource && dp.datasource.raw) || {};
-      const rawPh = (dp.contact && dp.contact.phone) || draw.phone || draw['contact:phone'] || draw['contact:mobile'] || '';
+      const rawPh = (dp.contact && (dp.contact.phone || dp.contact.mobile)) || draw.phone || draw['contact:phone'] || draw['contact:mobile'] || draw['contact:whatsapp'] || '';
       const phInfo = classifyIndianPhone(rawPh);
       const ph10 = phInfo.phone;
       if (ph10 && !seenPhone.has(ph10)) {

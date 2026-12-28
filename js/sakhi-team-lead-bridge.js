@@ -199,10 +199,10 @@
       /(?:किसका|किसके|कौ?न)\s*(?:टारगेट|target).*(?:बाकी|बचा|अधूरा)/i.test(text)) {
       return 'team_targets';
     }
-    if (/(?:फ्री\s*लीड|free\s*lead|लीड\s*जनरेशन|lead\s*gen|नई\s*लीड|नए\s*ग्राहक\s*खोज|ऑटो\s*रेफरल|लीड\s*फ़ॉर्म|lead\s*form|4\s*बटन)/i.test(text)) {
+    if (/(?:फ्री\s*लीड|free\s*lead|लीड\s*जनरेशन|lead\s*gen|नई\s*लीड|नए\s*ग्राहक\s*खोज|ऑटो\s*रेफरल|लीड\s*फ़ॉर्म|lead\s*form|4\s*बटन|5\s*बटन|पांच\s*बटन|सर्च\s*कोटा|कोटा\s*कितना|geoapify|openstreetmap|social\s*web|farmer\s*fpo|थोक\s*पेस्ट|इनएक्टिव\s*ब्लर)/i.test(text)) {
       return 'lead_hub';
     }
-    if (/(?:डायरी|diary|सर्वे|survey).*(?:कौन|कितने|नाम|लिस्ट|लीड|आज|फॉलो)/i.test(text)) {
+    if (/(?:डायरी|diary|सर्वे|survey|फॉलो\s*अप\s*सूची).*(?:कौन|कितने|नाम|लिस्ट|लीड|आज|फॉलो|कहां|अलग)/i.test(text)) {
       return 'diary_leads';
     }
     return null;
@@ -266,26 +266,49 @@
       const origin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://aarogyamindia.online';
       const formUrl = `${origin}/free-lead-form.html?share_id=${encodeURIComponent(user.shareId)}`;
       const { diary, refCache } = getLocalDiaryAndReferrals(user);
-      const body = `राम-राम **${user.name} जी**! 🙏 अब नया **Free Lead Generation** और **4-बटन शेयर लीड फ़ॉर्म** सिस्टम चालू हो चुका है:\n\n` +
-        `1️⃣ **आपका पर्सनल 4-बटन लीड लिंक (Agri • Health • Beauty • Network):**\n   👉 ${formUrl}\n   *(इस लिंक से जो भी जुड़ेगा, उसका मुफ़्त खाता बनेगा और वह सीधे आपकी Survey डायरी में दिखेगा!)*\n\n` +
-        `2️⃣ **फ्री API से दुकान/केंद्र खोजना:** किसी भी शहर के कृषि केंद्र, डेयरी, मेडिकल व ब्यूटी पार्लर की सूची 1-क्लिक में निकालकर डायरी में जोड़ें।\n` +
-        `3️⃣ **वर्तमान डायरी व रेफ़रल:** अभी आपकी स्थानीय डायरी में **${diary.length}** तथा सिंक रेफ़रल में **${refCache.length}** संपर्क दर्ज हैं।`;
+      const linkLeads = refCache.filter(x => x && x.origin !== 'search');
+      const searchLeads = refCache.filter(x => x && x.origin === 'search');
+      const activeCnt = linkLeads.filter(x => x.memberActive).length;
+      const inactiveCnt = Math.max(0, linkLeads.length - activeCnt);
 
-      render('🔎 Free Lead Generation व 4-बटन लीड फ़ॉर्म हब', body, [
+      const body = `राम-राम **${user.name} जी**! 🙏 **Free Lead Generation Hub** के सभी 3 टैब और नए नियम अब पूरी तरह सक्रिय हैं:\n\n` +
+        `1️⃣ **टैब 1 — रेफ़रल लीड शेयर व 5 कस्टम बैनर (` + `All / कृषि / स्वास्थ्य / ब्यूटी / बिज़नेस` + `):**\n   👉 ${formUrl}\n   *(इस लिंक से जुड़ने वाले व्यक्ति का **profiles + referrals + surveys** में तुरंत पूरा खाता बन जाता है, और पहले से जुड़े यूज़र का फॉर्म अपने-आप 1-क्लिक में भर जाता है!)*\n\n` +
+        `2️⃣ **टैब 2 — 5 बटन स्मार्ट लीड सर्च (केवल मोबाइल नंबर वाली लीड्स):**\n` +
+        `   • **OpenStreetMap**, **Geoapify** (शुद्ध श्रेणियाँ व लैंडलाइन अलगाव), **Farmer / FPO**, **Google Maps** (नक्शा + थोक/Bulk मल्टी-नंबर पेस्ट एक्सट्रैक्टर) व **Social / Web (∞ असीमित)**।\n` +
+        `   • **कोटा नियम:** Inactive ID (` + `5/दिन • Geoapify 2` + `), Active ID (` + `100/दिन • Geoapify 15` + `), Admin (` + `∞` + `)। बिना नंबर मिले कोटा कभी नहीं कटता!\n\n` +
+        `3️⃣ **टैब 3 — फॉलो-अप सूची (Share ID बनाम खोज लीड अलग-अलग, 15/पेज):**\n` +
+        `   • Share ID रेफ़रल: **${linkLeads.length}** *(🟢 Active: ${activeCnt} • ⚪ Inactive: ${inactiveCnt})*\n` +
+        `   • खोज (Maps / API) लीड्स: **${searchLeads.length}** *(सिर्फ़ Survey/डायरी में, अलग पिल फ़िल्टर)* • लोकल डायरी: **${diary.length}**`;
+
+      render('🔎 Free Lead Generation, 5-बटन सर्च व फॉलो-अप गाइड', body, [
         { text: '🚀 Free Lead Generation खोलें', url: '/pages/myteam-leads.html', isExternal: true, style: 'background:#0f766e;color:#fff;font-weight:900;' },
-        { text: '📝 अपना 4-बटन लीड फ़ॉर्म देखें', url: formUrl, isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' },
-        { text: '🎯 मेरा टीम टारगेट दिखाओ', query: 'मेरी टीम और इस साइकिल का टारगेट कितना बाकी है?' }
+        { text: '📝 अपना लीड फ़ॉर्म देखें', url: formUrl, isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:800;' },
+        { text: '🎯 मेरी डायरी व फॉलो-अप दिखाओ', query: 'मेरी डायरी में कौन-कौन जुड़े हैं?' }
       ], 'business', 'sakhi_free_lead_hub');
       return true;
     }
 
     if (kind === 'diary_leads') {
       const { diary, refCache } = getLocalDiaryAndReferrals(user);
-      const all = (refCache.length ? refCache : diary).slice(0, 8);
+      const sourceList = refCache.length ? refCache : diary;
+      const linkLeads = refCache.filter(x => x && x.origin !== 'search');
+      const searchLeads = refCache.filter(x => x && x.origin === 'search');
+      const activeCnt = linkLeads.filter(x => x.memberActive).length;
+      const inactiveCnt = Math.max(0, linkLeads.length - activeCnt);
+
+      const all = sourceList.slice(0, 8);
       const listTxt = all.length
-        ? all.map((e, i) => `${i + 1}. **${e.name || e.mobile}** (${e.need || e.place || 'लीड'})`).join('\n')
+        ? all.map((e, i) => {
+            const tag = e.origin === 'search' ? '🗺️ खोज' : (e.memberActive ? '🟢 Active लिंक' : '⚪ Inactive लिंक');
+            return `${i + 1}. **${e.name || e.mobile}** [${tag}] — ${e.filled_answer || e.need || e.place || 'लीड'}`;
+          }).join('\n')
         : '• अभी लोकल डायरी खाली दिख रही है — नीचे **Free Lead Generation** खोलकर सिंक व नई लीड्स निकालें!';
-      render(`📒 ${user.name} जी — Survey डायरी व रेफ़रल लीड्स`, `आपकी **Share ID: ${user.shareId}** से जुड़ी ताज़ा डायरी व रेफ़रल सूची:\n\n${listTxt}`, [
+
+      const summaryHdr = refCache.length
+        ? `आपकी **Share ID: ${user.shareId}** में कुल **${refCache.length}** लीड्स सिंक हैं *(🔗 रेफ़रल: ${linkLeads.length} [🟢${activeCnt} / ⚪${inactiveCnt}] • 🗺️ खोज: ${searchLeads.length})*:\n\n`
+        : `आपकी **Share ID: ${user.shareId}** से जुड़ी ताज़ा डायरी व रेफ़रल सूची:\n\n`;
+
+      render(`📒 ${user.name} जी — Survey डायरी व रेफ़रल लीड्स`, `${summaryHdr}${listTxt}`, [
         { text: '🔎 Free Lead Generation व डायरी सिंक', url: '/pages/myteam-leads.html', isExternal: true, style: 'background:#0f766e;color:#fff;font-weight:900;' },
         { text: '🎯 स्मार्ट फ़ॉलो-अप खोलें', url: '/pages/myteam-followup.html', isExternal: true }
       ], 'business', 'sakhi_diary_leads_summary');
