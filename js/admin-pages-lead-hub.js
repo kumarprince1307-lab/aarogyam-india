@@ -99,11 +99,11 @@ export async function initFreeLeadHub() {
 
       (Array.isArray(survs) ? survs : []).forEach(s => {
         const ans = s.category_answers || {};
-        const src = String(ans.source || '');
-        const isFreeSystem = src.includes('free_lead_form') || src.includes('osm_free_api') || src.includes('google_maps_manual') || ans.lead_origin;
+        const src = String(ans.source || '').toLowerCase();
+        const isFreeSystem = src.includes('free_lead_form') || src.includes('osm_free_api') || src.includes('google_maps_manual') || src.includes('geoapify') || src.includes('datagov') || ans.lead_origin;
         if (!isFreeSystem) return;
         const m = cleanMob10(s.mobile);
-        const origin = ans.lead_origin === 'search_api' || /osm|maps|manual/.test(src) ? 'search' : 'link';
+        const origin = ans.lead_origin === 'search_api' || /osm|maps|manual|geoapify|datagov/.test(src) ? 'search' : 'link';
         const topic = ans.topic || 'agri';
         byKey.set((m || s.id) + '_' + origin, {
           name: s.name || m,
@@ -119,6 +119,7 @@ export async function initFreeLeadHub() {
       });
 
       (Array.isArray(profs) ? profs : []).forEach(p => {
+        if (String(p.registration_source || '').toUpperCase() === 'DELETED_BY_ADMIN') return;
         const m = cleanMob10(p.mobile);
         const k = (m || p.id) + '_link';
         if (!byKey.has(k)) {
