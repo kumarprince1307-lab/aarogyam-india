@@ -300,6 +300,11 @@
           <button type="submit" id="flSubmitBtn" class="fl-submit-btn">
             ✅ सबमिट करें व तुरंत सखी AI सहायता पाएं →
           </button>
+          <div style="text-align:center;margin-top:10px;">
+            <a id="flFormFacebookShareBtn" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;background:#1877f2;color:#ffffff;padding:8px 14px;border-radius:10px;text-decoration:none;font-size:0.82rem;font-weight:800;">
+              <i class="fa-brands fa-facebook"></i> <span>Facebook पर यह फ़ॉर्म शेयर करें</span>
+            </a>
+          </div>
         </div>
         <div id="flStatusMsg" class="fl-status-msg"></div>
       </form>
@@ -318,6 +323,10 @@
       <a id="flWhatsAppCta" href="#" target="_blank" class="fl-cta-btn" style="background:#25D366; color:#ffffff;">
         <i class="fa-brands fa-whatsapp"></i>
         <span id="flWhatsAppCtaTxt">सीधे सलाहकार से WhatsApp पर बात करें</span>
+      </a>
+      <a id="flFacebookShareCta" href="#" target="_blank" rel="noopener" class="fl-cta-btn" style="background:#1877f2; color:#ffffff;">
+        <i class="fa-brands fa-facebook"></i>
+        <span>Facebook पर शेयर करें</span>
       </a>
       <a href="/store.html" class="fl-cta-btn" style="background:#f1f5f9; color:#0f172a; border:1.5px solid #cbd5e1;">
         <span>🛍️ आरोग्यम स्टोर व ई-बुक्स देखें</span>
@@ -824,6 +833,11 @@
           const waText = `नमस्ते ${sponsor.name} जी! 🙏 मैंने आरोग्यम इंडिया के "${topicCfg.label}" लिंक से रजिस्ट्रेशन किया है।\nनाम: ${name}\nजिला/राज्य: ${distVal}, ${stateName}\nविषय: ${needText}`;
           document.getElementById('flWhatsAppCta').href = `https://wa.me/91${sponsor.mobile}?text=${encodeURIComponent(waText)}`;
           document.getElementById('flWhatsAppCtaTxt').textContent = `${sponsor.name} जी (${sponsor.mobile}) से WhatsApp पर बात करें`;
+          const fbCtaEl = document.getElementById('flFacebookShareCta');
+          if (fbCtaEl) {
+            const sharePageUrl = `https://aarogyamindia.online/free-lead-form.html?share_id=${encodeURIComponent(sponsor.shareId)}&topic=${encodeURIComponent(selectedTopic)}`;
+            fbCtaEl.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(sharePageUrl)}&quote=${encodeURIComponent(topicCfg.heroTitle)}`;
+          }
 
           setTimeout(() => {
             window.location.href = sakhiRedirectUrl;
@@ -837,7 +851,13 @@
       });
 
       setTopic(selectedTopic);
-      resolveSponsor();
+      resolveSponsor().then(() => {
+        const fbTop = document.getElementById('flFormFacebookShareBtn');
+        if (fbTop) {
+          const liveUrl = `https://aarogyamindia.online/free-lead-form.html?share_id=${encodeURIComponent(sponsor.shareId || shareParam || '')}&topic=${encodeURIComponent(selectedTopic)}`;
+          fbTop.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(liveUrl)}`;
+        }
+      });
 
       // Auto-Fill from local session if user already used Aarogyam India
       function autoFillVisitorFromLocal() {

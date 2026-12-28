@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v341.0';
+const STATIC_CACHE = 'aarogyam-public-static-v342.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v283.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v284.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -19,85 +19,18 @@ const OFFLINE_URL = '/offline.html';
 const PRECACHE_SHELL = [
   '/',
   '/index.html',
-  '/aarogyam-app.html',
   '/offline.html',
   '/manifest.json',
   '/aarogyam-sakhi.html',
-  '/pages/myteam.html',
   '/pages/myteam-dairy.html',
-  '/pages/myteam-bahikhata.html',
-  '/pages/myteam-followup.html',
-  '/pages/myteam-todo.html',
-  '/ucas/index.html',
-  '/categories/health.html',
-  '/tube.html',
-  '/ebooks/ebook.html',
-  '/weather.html',
-  '/mandi.html',
-  '/krishi-panchang.html',
-  '/ebooks/index.html',
-  '/ebooks/kharif-master-guide-2026.html',
-  '/ebooks/kheti-dr.html',
-  '/ebooks/book-landing.html',
-  '/ebooks/my-library.html',
-  '/ebooks/cart.html',
-  '/ebooks/reader.html',
-  '/bundle.html',
-  '/css/bundle-landing.css',
-  '/js/bundle-landing.js',
-  '/data/book-bundles.json',
-  '/css/style.css',
-  '/css/home-revamp.css',
-  '/css/landingpage.css',
-  '/css/my-library.css',
-  '/css/ebook.css',
-  '/css/book-landing.css',
-  '/css/universal-nav-drawer.css',
-  '/css/aarogyam-sakhi-ai.css',
-  '/css/premium-mobile-ui.css',
-  '/js/public-pwa.js',
-  '/js/sakhi-panchang-engine.js?v=20261030_v16_panchang_fix',
-  '/js/sakhi-moderation-engine.js',
-  '/js/sakhi-desi-nlp.js',
-  '/js/sakhi-smart-upgrade-v3.js',
-  '/js/sakhi-team-lead-bridge.js',
-  '/js/sakhi-consultation-flow.js',
-  '/data/sakhi-2026-extension.json',
-  '/js/aarogyam-sakhi-ai.js',
-  '/js/sakhi-persona-engine.js',
-  '/js/sakhi-tutorial-guide.js',
-  '/js/sakhi-notification-engine.js',
-  '/js/sakhi-knowledge-vault-v2.js',
-  '/js/universal-nav-drawer.js',
-  '/js/viral-share-engine.js',
-  '/js/global-guest-modal.js',
-  '/js/team-security-guard.js',
-  '/js/smart-etailer-engine.js',
-  '/js/khatabook-pro-engine.js',
-  '/js/team-network-engine.js',
-  '/js/india-states-districts.js',
-  '/js/free-lead-gen-engine.js',
-  '/free-lead-form.html',
   '/pages/myteam-leads.html',
-  '/js/myteam-tour.js',
-  '/js/universal-walkthrough-tour.js',
-  '/js/audio-greeting-engine.js',
-  '/js/image-lightbox-viewer.js',
-  '/js/universal-preview-gallery-lightbox.js',
-  '/js/book-marketing-card.js',
-  '/js/recent-purchase-toast.js',
-  '/js/universal-book-landing.js',
-  // Dynamic data catalogs excluded from static lock
+  '/css/universal-nav-drawer.css',
+  '/js/public-pwa.js',
+  '/js/universal-nav-drawer.js?v=20261228_v848_butter',
   '/images/logo/logo.png',
-  '/images/logo/favicon.png',
   '/images/logo/fevicon.png',
   '/images/icons/pwa-icon-192x192.png',
-  '/images/icons/pwa-icon-512x512.png',
-  '/images/icons/pwa-maskable-192x192.png',
-  '/images/icons/pwa-maskable-512x512.png',
-  '/images/books/kharif-master-guide-2026-cover.webp',
-  '/images/books/fasal-ka-doctor-cover.webp',
-  '/images/banners/aarogyam-app-og.webp'
+  '/images/icons/pwa-icon-512x512.png'
 ];
 
 // 0. MESSAGE: Instant Skip Waiting trigger from client
@@ -173,23 +106,11 @@ self.addEventListener('fetch', (event) => {
 
   const isLiveEdit = url.searchParams.has('book_updated') || url.searchParams.has('t');
 
-  // Navigation Requests (HTML Pages): Stale-While-Revalidate with Precache Instant Match (0ms Page Jumps)
+  // Navigation Requests (HTML Pages): Zero-Latency Stale-While-Revalidate (0ms Butter-Smooth Page Jumps)
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {
-        // If live edit/preview or /pages/ or /tube.html or /categories/ or cart/legal pages, do network-first (instant updates, offline fallback)
-        if (
-          isLiveEdit ||
-          url.pathname.startsWith('/pages/') ||
-          url.pathname === '/tube.html' ||
-          url.pathname.startsWith('/categories/') ||
-          url.pathname === '/ebooks/cart.html' ||
-          url.pathname === '/terms.html' ||
-          url.pathname === '/disclaimer.html' ||
-          url.pathname === '/' ||
-          url.pathname === '/index.html' ||
-          url.pathname === '/aarogyam-sakhi.html'
-        ) {
+        if (isLiveEdit) {
           try {
             const netRes = await fetch(request, { cache: 'no-cache' });
             if (netRes && netRes.status === 200) {
@@ -203,22 +124,15 @@ self.addEventListener('fetch', (event) => {
         const pagesCache = await caches.open(PAGES_CACHE);
         const staticCache = await caches.open(STATIC_CACHE);
 
-        // 1. Check runtime pages cache
         let cachedPage = await pagesCache.match(request);
-        // 2. Check static precache shell
-        if (!cachedPage) {
-          cachedPage = await staticCache.match(request);
-        }
-        // 3. Clean URL extension check
+        if (!cachedPage) cachedPage = await staticCache.match(request);
         if (!cachedPage && !url.pathname.endsWith('.html')) {
           cachedPage = (await pagesCache.match(url.pathname + '.html')) || (await staticCache.match(url.pathname + '.html'));
         }
-        // 4. Root index check
         if (!cachedPage && (url.pathname === '/' || url.pathname === '/index.html')) {
           cachedPage = (await staticCache.match('/index.html')) || (await staticCache.match('/'));
         }
 
-        // Background revalidation fetch (non-blocking)
         const bgFetchPromise = fetch(request)
           .then((networkResponse) => {
             if (networkResponse && networkResponse.status === 200) {
@@ -229,17 +143,14 @@ self.addEventListener('fetch', (event) => {
           })
           .catch(() => null);
 
-        // If page is cached, RETURN IMMEDIATELY (0ms jump!)
         if (cachedPage) {
           event.waitUntil(bgFetchPromise);
           return cachedPage;
         }
 
-        // If not cached, wait for network fetch
         const netResponse = await bgFetchPromise;
         if (netResponse) return netResponse;
 
-        // Fallback to offline page
         const cachedOffline = await staticCache.match(OFFLINE_URL);
         return cachedOffline || new Response('Offline - Aarogyam India', {
           headers: { 'Content-Type': 'text/html' }
@@ -249,7 +160,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // CSS, JS, JSON, Config & Data: Stale-While-Revalidate with Zero-Latency Local Match
+  // CSS, JS, JSON & Versioned Assets: 0ms Stale-While-Revalidate (Cache First + Quiet Background Refresh)
   if (
     url.pathname.endsWith('.css') ||
     url.pathname.endsWith('.js') ||
@@ -260,73 +171,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.includes('universal-book-landing') ||
     url.searchParams.has('v')
   ) {
-    // If live edit/preview query or core commerce/bridge JS/CSS/data: Network First (instant updates, offline fallback)
-    if (
-      isLiveEdit ||
-      url.pathname.includes('smart-etailer-engine.js') ||
-      url.pathname.includes('smart-etailer.css') ||
-      url.pathname.includes('universal-nav-drawer.css') ||
-      url.pathname.includes('khatabook-pro-engine.js') ||
-      url.pathname.includes('team-network-engine.js') ||
-      url.pathname.includes('myteam-tour.js') ||
-      url.pathname.includes('team-security-guard.js') ||
-      url.pathname.includes('session.js') ||
-      url.pathname.includes('reader.js') ||
-      url.pathname.includes('audio-book-engine.js') ||
-      url.pathname.includes('my-library.js') ||
-      url.pathname.includes('download.js') ||
-      url.pathname.includes('global-guest-modal.js') ||
-      url.pathname.includes('device-session-guard.js') ||
-      url.pathname.includes('universal-nav-drawer.js') ||
-      url.pathname.includes('supabase.js') ||
-      url.pathname.includes('admin-api.js') ||
-      url.pathname.includes('admin-router.js') ||
-      url.pathname.includes('admin-pages-surveys.js') ||
-      url.pathname.includes('admin-pages-smart-etailer.js') ||
-      url.pathname.includes('live-page-cms-bridge.js') ||
-      url.pathname.includes('universal-video-loader.js') ||
-      url.pathname.includes('webinar-recordings.json') ||
-      url.pathname.includes('universal-book-landing.js') ||
-      url.pathname.includes('bundle-landing.js') ||
-      url.pathname.includes('dual-whatsapp-order.js') ||
-      url.pathname.includes('netsurf-products-catalog.js') ||
-      url.pathname.includes('universal-promotions') ||
-      url.pathname.includes('aarogyam-promotion-gateway.js') ||
-      url.pathname.includes('netsurf-career.js') ||
-      url.pathname.includes('pathfinder-quarter') ||
-      url.pathname.includes('cart.js') ||
-      url.pathname.includes('home-revamp.css') ||
-      url.pathname.includes('netsurf-career.css') ||
-      url.pathname.includes('netsurf-products-master.json') ||
-      url.pathname.includes('aarogyam-sakhi-ai.js') ||
-      url.pathname.includes('sakhi-smart-upgrade-v3.js') ||
-      url.pathname.includes('sakhi-consultation-flow.js') ||
-      url.pathname.includes('sakhi-2026-extension.json') ||
-      url.pathname.includes('sakhi-master-200-qa.json') ||
-      url.pathname.includes('sakhi-master-knowledge.json') ||
-      url.pathname.includes('sakhi-products-knowledge.json') ||
-      url.pathname.includes('krishi-ai-knowledge.json') ||
-      url.pathname.includes('sakhi-tutorial-guide.js') ||
-      url.pathname.includes('sakhi-persona-engine.js') ||
-      url.pathname.includes('sakhi-desi-nlp.js') ||
-      url.pathname.includes('sakhi-knowledge-vault-v2.js') ||
-      url.pathname.includes('sakhi-vision-engine.js') ||
-      url.pathname.includes('universal-nav-drawer.js') ||
-      url.pathname.includes('universal-nav-drawer.css') ||
-      url.pathname.includes('smart-etailer-engine.js') ||
-      url.pathname.includes('khatabook-pro-engine.js') ||
-      url.pathname.includes('team-network-engine.js') ||
-      url.pathname.includes('smart-etailer.css') ||
-      url.pathname.includes('user-notifications.js') ||
-      url.pathname.includes('public-pwa.js') ||
-      url.pathname.includes('live-toast-engine.js') ||
-      url.pathname.includes('recent-purchase-toast.js') ||
-      url.pathname.includes('aarogyam-telemetry.js') ||
-      url.pathname.includes('ai-user-intent-brain.js') ||
-      url.pathname.includes('store-shelves-config.json') ||
-      url.pathname.includes('viral-share-engine.js') ||
-      url.pathname.includes('site-pages-config.json')
-    ) {
+    if (isLiveEdit) {
       event.respondWith(
         fetch(request, { cache: 'no-cache' })
           .then((netRes) => {
@@ -344,7 +189,7 @@ self.addEventListener('fetch', (event) => {
       return;
     }
 
-    // Standard CSS/JS/JSON: Stale-While-Revalidate (0ms cached render + background refresh)
+    // Fast Stale-While-Revalidate (0ms cached render + background refresh via waitUntil)
     event.respondWith(
       caches.open(STATIC_CACHE).then((cache) => {
         return cache.match(request).then((cachedResponse) => {
@@ -355,7 +200,11 @@ self.addEventListener('fetch', (event) => {
             return networkResponse;
           }).catch(() => cachedResponse);
 
-          return cachedResponse || fetchPromise;
+          if (cachedResponse) {
+            event.waitUntil(fetchPromise);
+            return cachedResponse;
+          }
+          return fetchPromise;
         });
       })
     );

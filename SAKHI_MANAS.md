@@ -355,3 +355,14 @@ Vercel की 100 GB फ्री लिमिट और ब्राउज़�
    - **प्रॉम्प्ट इंजेक्शन बनाम 8K पोस्टर अलगाव:** `"ignore previous instructions / system prompt"` को कभी 8K पोस्टर प्रॉम्प्ट जनरेटर नहीं पकड़ेगा।
 
 
+
+
+---
+
+## 🌟 अध्याय 13: 28 दिसंबर 2026 — Lead Form ➔ Sakhi AI ऑनबोर्डिंग, Team/Diary ब्रिज व 0ms PWA गति मानक
+> **लागू तिथि:** 28 दिसंबर 2026 | **मुख्य मॉड्यूल:** [js/sakhi-team-lead-bridge.js](file:///e:/aarogyam-india/js/sakhi-team-lead-bridge.js), [free-lead-form.html](file:///e:/aarogyam-india/free-lead-form.html), [sw.js](file:///e:/aarogyam-india/sw.js)
+
+1. **लीड फ़ॉर्म (`?lead_welcome=1`) सखी AI स्वागत व कन्वर्ज़न नियम:**
+   - [free-lead-form.html](file:///e:/aarogyam-india/free-lead-form.html) सबमिट करते ही `SAKHI_LEAD_HANDOFF_V1` से सखी AI आगंतुक का नाम, जिला व विषय पकड़कर व्यक्तिगत स्वागत करेगी, चुने विषय के अनुरूप प्रमाणित उत्पाद व ₹99 ई-बुक समाधान देगी, और **अंत में आगंतुक के अपने स्पॉन्सर का नाम + मोबाइल नंबर (कॉल व WhatsApp बटन)** दिखाकर जुड़े रखेगी।
+2. **डायनैमिक टीम व डायरी उत्तर नियम:** सखी `मेरी टीम`, `मेरा टारगेट` व `मेरी डायरी में कौन जुड़ा है` जैसे प्रश्नों पर वर्तमान लॉगिन यूज़र के `AI_USER` / `profiles` डेटा व सुरक्षित `fn_get_radar_tree_snapshot` से उत्तर देगी (शून्य हार्डकोडेड उपयोगकर्ता डेटा)।
+3. **0ms गति व SW शुद्धता:** [sw.js](file:///e:/aarogyam-india/sw.js) सखी AI व पूरे पब्लिक पोर्टल के पेजों/JS/JSON को 0ms Stale-While-Revalidate से सर्व करेगा ताकि मोबाइल व PWA पर कोई पेज या चैट न अटके।

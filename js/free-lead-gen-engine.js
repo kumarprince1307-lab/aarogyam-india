@@ -350,7 +350,7 @@
   }
 
   function getUserIdentity() {
-    let mob = '', name = '', shareId = '';
+    let mob = '', name = '', shareId = '', uuid = '';
     try {
       const u = JSON.parse(localStorage.getItem('AI_USER') || '{}');
       const p = JSON.parse(localStorage.getItem('AI_PROFILE') || '{}');
@@ -365,10 +365,61 @@
         u.mobile || p.mobile || s.mobile || s.user_mobile || ''
       );
       name = u.full_name || p.name || localStorage.getItem('aarogyam_user_name') || 'आरोग्यम साथी';
-      shareId = u.share_id || p.share_id || localStorage.getItem('user_share_id') || '';
+      shareId = String(u.share_id || u.referral_code || p.share_id || localStorage.getItem('user_share_id') || '').trim();
+      uuid = String(u.id || u.profile_id || p.id || s.id || localStorage.getItem('user_id') || '').trim();
     } catch (_) { }
-    if (!shareId) shareId = mob ? (mob === '7974422572' ? 'AI000004' : ('AI' + mob.slice(-6))) : 'GUEST';
-    return { mobile: mob, isGuest: !mob, name, shareId: shareId.toUpperCase() };
+    if (!mob) shareId = 'GUEST';
+    return { mobile: mob, uuid, isGuest: !mob, name, shareId: shareId ? shareId.toUpperCase() : '' };
+  }
+
+  async function resolveSelfProfileFromCloud(id) {
+    if (!id || !id.mobile || (id.uuid && id.shareId)) return id;
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?mobile=eq.${encodeURIComponent(id.mobile)}&select=id,full_name,share_id,is_active&limit=1`, { headers: HDRS });
+      if (r.ok) {
+        const rows = await r.json();
+        const me = Array.isArray(rows) ? rows[0] : null;
+        if (me) {
+          id.uuid = String(me.id || id.uuid || '').trim();
+          if (me.share_id) id.shareId = String(me.share_id).trim().toUpperCase();
+          if (me.full_name && id.name === 'आरोग्यम साथी') id.name = me.full_name;
+          if (me.is_active === true) {
+            state.cloudActiveOverride = true;
+            try { localStorage.setItem('aarogyam_user_active', 'true'); } catch (_) { }
+          }
+          try {
+            if (id.shareId) localStorage.setItem('user_share_id', id.shareId);
+            if (id.uuid) localStorage.setItem('user_id', id.uuid);
+            const curU = JSON.parse(localStorage.getItem('AI_USER') || '{}');
+            if (curU && typeof curU === 'object') {
+              if (id.uuid && !curU.id) curU.id = id.uuid;
+              if (id.shareId && !curU.share_id) curU.share_id = id.shareId;
+              localStorage.setItem('AI_USER', JSON.stringify(curU));
+            }
+          } catch (_) { }
+          renderShareTools();
+          renderQuotaUI();
+        }
+      }
+    } catch (_) { }
+    return id;
+  }
+
+  async function fetchAllPaginatedSupabase(basePathAndQuery) {
+    const allRows = [];
+    const batchSize = 1000;
+    const maxPages = 10; // Safety ceiling: up to 10,000 rows dynamically
+    const sep = basePathAndQuery.includes('?') ? '&' : '?';
+    for (let page = 0; page < maxPages; page++) {
+      const off = page * batchSize;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${basePathAndQuery}${sep}limit=${batchSize}&offset=${off}`, { headers: HDRS });
+      if (!res.ok) break;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) break;
+      allRows.push(...rows);
+      if (rows.length < batchSize) break;
+    }
+    return allRows;
   }
 
   function getDiaryStorageKey(mob) {
@@ -1027,31 +1078,47 @@
     return /osm|maps|search|manual|geoapify|datagov|lead_form|referral_link/.test(src);
   }
 
-  // 2. ZERO-EGRESS INCREMENTAL REFERRAL + SEARCH LEAD SYNC (Excludes old G1 / Team Entry contacts!)
+  // 2. ZERO-EGRESS DYNAMIC PAGINATED REFERRAL + SEARCH LEAD SYNC (100% Own Referrals, Zero 100-Row Cap, Excludes old G1!)
   async function syncReferralsIncremental(force) {
-    const id = getUserIdentity();
-    const cacheKey = `FLG_REF_CACHE_V2_${id.mobile}`;
+    let id = getUserIdentity();
     const statusEl = document.getElementById('flgSyncStatus');
 
+    if (id.isGuest) {
+      state.leads = [];
+      if (statusEl) statusEl.textContent = '🔒 अपने रेफ़रल व लीड्स देखने के लिए ऊपर लॉगिन करें।';
+      renderFollowupList();
+      return;
+    }
+
+    const cacheKey = `FLG_REF_CACHE_V3_${id.mobile}`;
     try {
       const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
       if (!force && cached && Array.isArray(cached.rows) && (Date.now() - cached.ts < 5 * 60 * 1000)) {
         state.leads = cached.rows;
-        if (statusEl) statusEl.textContent = `📋 कुल ${cached.rows.length} रेफ़रल व खोज लीड्स तैयार हैं।`;
+        if (statusEl) statusEl.textContent = `📋 कुल ${cached.rows.length} रेफ़रल व खोज लीड्स तैयार हैं (15/पेज)।`;
         renderFollowupList();
         return;
       }
     } catch (_) { }
 
-    if (statusEl) statusEl.textContent = '⏳ Share ID रेफ़रल व खोजे गए नंबर सिंक हो रहे हैं...';
+    if (statusEl) statusEl.textContent = '⏳ आपके सभी Share ID रेफ़रल व खोजे गए नंबर सिंक हो रहे हैं...';
     try {
-      const [profRes, survRes] = await Promise.all([
-        fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(referral_code.eq.${encodeURIComponent(id.shareId)},referral_mobile.eq.${encodeURIComponent(id.mobile)})&select=id,full_name,mobile,State,district,share_id,interest,occupation,registration_source,is_active,created_at&order=created_at.desc&limit=100`, { headers: HDRS }),
-        fetch(`${SUPABASE_URL}/rest/v1/surveys?or=(category_answers-%3E%3Ecreated_by_mobile.eq.${encodeURIComponent(id.mobile)},category_answers-%3E%3Edistributor_mobile.eq.${encodeURIComponent(id.mobile)})&select=id,name,mobile,state,district,occupation,category_answers,created_at&order=created_at.desc&limit=100`, { headers: HDRS })
-      ]);
+      id = await resolveSelfProfileFromCloud(id);
 
-      const profs = profRes.ok ? await profRes.json() : [];
-      const survs = survRes.ok ? await survRes.json() : [];
+      const profOrParts = [];
+      if (id.shareId && id.shareId !== 'GUEST') profOrParts.push(`referral_code.eq.${encodeURIComponent(id.shareId)}`);
+      if (id.mobile) profOrParts.push(`referral_mobile.eq.${encodeURIComponent(id.mobile)}`);
+      if (id.uuid) profOrParts.push(`referred_by.eq.${encodeURIComponent(id.uuid)}`);
+
+      const profPromise = profOrParts.length
+        ? fetchAllPaginatedSupabase(`profiles?or=(${profOrParts.join(',')})&select=id,full_name,mobile,State,district,share_id,interest,occupation,registration_source,is_active,created_at&order=created_at.desc`)
+        : Promise.resolve([]);
+
+      const survPromise = id.mobile
+        ? fetchAllPaginatedSupabase(`surveys?or=(category_answers-%3E%3Ecreated_by_mobile.eq.${encodeURIComponent(id.mobile)},category_answers-%3E%3Edistributor_mobile.eq.${encodeURIComponent(id.mobile)})&select=id,name,mobile,state,district,occupation,category_answers,created_at&order=created_at.desc`)
+        : Promise.resolve([]);
+
+      const [profs, survs] = await Promise.all([profPromise, survPromise]);
       const byMob = new Map();
       const profActiveByMob = new Map();
 
@@ -1376,15 +1443,18 @@
 
     const previewEl = document.getElementById('flgShareLinkPreview');
     const waBtn = document.getElementById('flgShareWaBtn');
+    const fbBtn = document.getElementById('flgShareFbBtn');
     const msgEl = document.getElementById('flgShareMsgPreview');
     const formPrevBtn = document.getElementById('flgFormPreviewBtn');
     const thumbImg = document.getElementById('flgShareThumbImg');
     const thumbTitle = document.getElementById('flgShareThumbTitle');
     const thumbDesc = document.getElementById('flgShareThumbDesc');
 
+    const liveShareUrl = `https://aarogyamindia.online/free-lead-form.html?share_id=${encodeURIComponent(id.shareId)}&topic=${encodeURIComponent(topic)}`;
     if (previewEl) previewEl.value = url;
     if (msgEl) msgEl.textContent = waText;
     if (waBtn) waBtn.href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+    if (fbBtn) fbBtn.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(liveShareUrl)}&quote=${encodeURIComponent(waText)}`;
     if (formPrevBtn) formPrevBtn.href = `/free-lead-form.html?share_id=${encodeURIComponent(id.shareId)}&topic=${encodeURIComponent(topic)}`;
     if (thumbImg) thumbImg.src = meta.thumb;
     if (thumbTitle) thumbTitle.textContent = meta.label;

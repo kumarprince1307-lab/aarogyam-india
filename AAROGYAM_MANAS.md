@@ -913,3 +913,26 @@
    - **सखी AI नेविगेशन प्लेसमेंट ([index.html](file:///e:/aarogyam-india/index.html), [universal-nav-drawer.js](file:///e:/aarogyam-india/js/universal-nav-drawer.js)):** हेडर व बॉटम मोबाइल नेविगेशन बार से सखी बटन हटा दिए गए हैं; सखी केवल टॉप-लेफ़्ट ऑटो-कोलैप्स `#sakhiFloatingPill` व दाएँ फ़्लोटिंग `#universal-sticky-sakhi-btn` पर रहेगी।
 
 
+
+
+---
+
+## XLV. Free Lead Generation Hub, Share ID फ़ॉलो-अप एवं इनएक्टिव ब्लर, AC रडार स्लिम UI व 0ms Butter-Speed PWA नियमावली
+> **लागू तिथि:** 28 दिसंबर 2026 | **मुख्य मॉड्यूल:** [free-lead-gen-engine.js](file:///e:/aarogyam-india/js/free-lead-gen-engine.js), [myteam-leads.html](file:///e:/aarogyam-india/pages/myteam-leads.html), [free-lead-form.html](file:///e:/aarogyam-india/free-lead-form.html), [lead-search-proxy.js](file:///e:/aarogyam-india/api/lead-search-proxy.js), [myteam-dairy.html](file:///e:/aarogyam-india/pages/myteam-dairy.html), [universal-nav-drawer.js](file:///e:/aarogyam-india/js/universal-nav-drawer.js), [sw.js](file:///e:/aarogyam-india/sw.js)
+
+1. **Free Lead Generation Hub (`pages/myteam-leads.html`) एवं 100% डायनैमिक रेफ़रल नियम (Zero Hardcoding):**
+   - **क्लीन रॉयल ब्लू (`#1d4ed8`) + सफेद 3-टैब UI:** डिफ़ॉल्ट `🔗 1. रेफ़रल लीड` टैब खुलेगा (टॉप यूज़र-सेशन स्ट्रिप लॉगिन यूज़र के लिए छिपा रहेगा; WhatsApp, Facebook `sharer.php` और कॉपी लिंक बटन एक साथ)।
+   - **2-स्टेप रेफ़रल लीड फ़ॉर्म ([free-lead-form.html](file:///e:/aarogyam-india/free-lead-form.html)):** स्टेप 1 में नाम+मोबाइल (लोकल ऑटो-फ़िल व पहले से रजिस्टर्ड यूज़र जाँच) → स्टेप 2 में राज्य-जिला-समस्या, फिर सीधे स्पॉन्सर के रेफ़रल/डायरी में एंट्री, स्पॉन्सर अलर्ट, Facebook शेयर व **Sakhi AI (`?lead_welcome=1`)** पर रीडायरेक्ट।
+   - **डायनैमिक पेजिनेटेड रेफ़रल सिंक (कोई 100-सीमा या हार्डकोडिंग नहीं):** `syncReferralsIncremental` हमेशा वर्तमान लॉगिन यूज़र के अपने `id` (`referred_by`), `share_id` (`referral_code`) और `mobile` (`referral_mobile`) से `fetchAllPaginatedSupabase` (1000-रो बैच में सभी 567+ या अधिक डायरेक्ट रेफ़रल) लोड करेगा, गेस्ट होने पर खाली रहेगा, और **केवल Share ID रेफ़रल तथा खोज (Search API/Maps) लीड्स** दिखाएगा (पुराने मैनुअल G1/टीम सर्वे कभी मिक्स नहीं होंगे)। DOM में प्रदर्शन हमेशा **15 प्रति पेज** (`PAGE_SIZE = 15`) रहेगा।
+   - **फ़ॉलो-अप सूची (`📋 3. फॉलो-अप सूची`) स्थायी लॉक व सर्च:** एक बार फ़ॉलो-अप सूची में जुड़ने के बाद कार्ड पर कोई **हटाएं (`🗑️`) बटन नहीं** रहेगा; ऊपर केवल **नाम/मोबाइल सर्च बार** (`#flgFollowupSearchInput`) व स्रोत/विषय फ़िल्टर रहेंगे।
+   - **My Profile जैसा इनएक्टिव ब्लर व एक्टिवेशन नियम:** यदि देखने वाले की ID इनएक्टिव (`!isUserActiveTierSync`) है तो लॉक बैनर दिखेगा व रेफ़रल नाम/नंबर `blur(4px)` रहेंगे; यदि देखने वाला Active है तो प्रत्येक जुड़ा रेफ़रल `🟢 Active` / `⚪ Inactive` दिखेगा और हर Inactive रेफ़रल के सामने **1-टैप `⚡ ID एक्टिव कराएं` WhatsApp बटन** रहेगा।
+2. **लीड खोजें टैब (`🔎 2. लीड खोजें`) कोटा, पेस्ट सुरक्षा व प्रॉक्सी नियम:**
+   - 5 एकसमान नीले बटन (बिना इमोजी, सफेद टेक्स्ट): `OpenStreetMap`, `Geoapify`, `Farmer / FPO`, `Google Maps`, `Social / Web`।
+   - **कोटा नियम:** Admin (`7974422572` / `7049294111`) पर सभी 5 असीमित (`∞`), सभी यूज़र्स के लिए `Social / Web` असीमित (`∞`, इसी पेज iframe में `igu=1`), गैर-एडमिन Inactive (`2` Geoapify / `5` अन्य) व Active (`15` Geoapify / `100` अन्य) सीमा। कोटा केवल तभी घटेगा जब वैध 10-अंकीय मोबाइल नंबर मिलें। `GEOAPIFY_API_KEY` व `DATA_GOV_API_KEY` कभी क्लाइंट JS में नहीं रहेंगे — केवल Vercel सर्वर प्रॉक्सी (`/api/lead-search-proxy.js`) में सुरक्षित रहेंगे।
+   - **खोजे गए नंबर रिफ़्रेश पर सुरक्षित व सेल्फ़-पेस्ट ब्लॉक:** `FLG_PERSISTED_SEARCH_V1_<mob>` के कारण पेज रिफ्रेश या डायरी सेव करने पर भी खोजे गए नंबर तब तक नहीं हटेंगे जब तक यूज़र खुद `🗑️` या `🧹 सूची हटाएं` न दबाए। क्लिपबोर्ड पेस्ट पार्सर (`parseGmapPastedText`) हमेशा अपना खुद का मोबाइल नंबर, `Share ID:` व पुराने स्वागत संदेश ब्लॉक कर देगा।
+3. **बॉटम नेविगेशन, 6-बटन क्रम एवं AC रडार स्लिम UI व ऑडियो नियम:**
+   - **बॉटम नेविगेशन ("My Team") → सीधे AC Radar ([myteam-dairy.html](file:///e:/aarogyam-india/pages/myteam-dairy.html)):** सभी HTML पेजों पर एक समान `?v=` टैग से हर पेज पर बॉटम `My Team` टैब केवल **AC Radar** ही खोलेगा।
+   - **6-बटन क्विक नेविगेशन अनिवार्य क्रम (सभी 6 पेजों पर):** `1. Lead Gen` → `2. Team Entry` → `3. Follow-up` → `4. To-Do` → `5. AC Radar` → `6. Bahi Khata`।
+   - **AC रडार स्लिम लेआउट व अद्यतन ऑडियो:** साइकिल टाइमर (`#nsCycleBannerBox`) मोबाइल-रिस्पॉन्सिव 1-पंक्ति पैरेलल (`flex-wrap: nowrap`, बाएँ 3 साफ़ लाइनें + दाएँ `DAYS/HOURS/MIN/SEC`), अतिरिक्त `Universal Target` व `AC Radar - Target Meter` हेडर हटाए गए, दूसरी वॉच शीर्षक केवल `⚡ Team Target (Working Team 2): ₹...`, `💼 My Account` व `⚙️ मासिक लक्ष्य सेट करें` पहली वॉच के नीचे रखे गए, और [audio-greeting-engine.js](file:///e:/aarogyam-india/js/audio-greeting-engine.js) + [smart-etailer-engine.js](file:///e:/aarogyam-india/js/smart-etailer-engine.js) का ऑडियो टारगेट व मल्टी-लेवल टीम ट्री के अनुरूप अपडेट रहेगा।
+4. **0ms Butter-Speed Service Worker एवं PWA नियम ([sw.js](file:///e:/aarogyam-india/sw.js)):**
+   - सार्वजनिक HTML नेविगेशन तथा `.js`, `.css`, `.json` व वर्ज़न्ड एसेट्स पर अवरोधक `{ cache: 'no-cache' }` नेटवर्क-फ़र्स्ट वर्ज़ित रहेगा (केवल `?book_updated=`, `?t=`, `/admin/*`, `/api/*` व Supabase को छोड़कर); सभी सामान्य पेज **0ms Stale-While-Revalidate (`event.waitUntil` बैकग्राउंड अपडेट)** से खुलेंगे और `PRECACHE_SHELL` हल्का रहेगा।

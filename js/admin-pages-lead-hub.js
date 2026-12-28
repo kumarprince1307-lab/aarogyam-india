@@ -89,8 +89,8 @@ export async function initFreeLeadHub() {
     if (wrap) wrap.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;">⏳ Supabase से लीड्स लोड हो रही हैं...</div>';
     try {
       const [survRes, profRes] = await Promise.all([
-        fetch(`${SUPABASE_URL}/rest/v1/surveys?select=id,name,mobile,state,district,occupation,selected_categories,category_answers,created_at&order=created_at.desc&limit=300`, { headers: HDRS }),
-        fetch(`${SUPABASE_URL}/rest/v1/profiles?registration_source=like.FreeLeadForm_*&select=id,full_name,mobile,State,district,referral_code,referral_mobile,interest,occupation,registration_source,created_at&order=created_at.desc&limit=200`, { headers: HDRS })
+        fetch(`${SUPABASE_URL}/rest/v1/surveys?select=id,name,mobile,state,district,occupation,selected_categories,category_answers,created_at&order=created_at.desc&limit=1000`, { headers: HDRS }),
+        fetch(`${SUPABASE_URL}/rest/v1/profiles?registration_source=like.FreeLeadForm_*&select=id,full_name,mobile,State,district,referral_code,referral_mobile,interest,occupation,registration_source,created_at&order=created_at.desc&limit=1000`, { headers: HDRS })
       ]);
 
       const survs = survRes.ok ? await survRes.json() : [];
@@ -109,7 +109,7 @@ export async function initFreeLeadHub() {
           name: s.name || m,
           mobile: m,
           place: [s.district || ans.district, s.state || ans.state].filter(Boolean).join(', ') || '—',
-          sponsor: ans.referred_by || ans.created_by_mobile || 'AI000004',
+          sponsor: ans.referred_by || ans.created_by_mobile || '—',
           sponsorMob: ans.created_by_mobile || '',
           origin,
           topic,
@@ -126,7 +126,7 @@ export async function initFreeLeadHub() {
             name: p.full_name || m,
             mobile: m,
             place: [p.district, p.State].filter(Boolean).join(', ') || '—',
-            sponsor: p.referral_code || p.referral_mobile || 'AI000004',
+            sponsor: p.referral_code || p.referral_mobile || '—',
             sponsorMob: p.referral_mobile || '',
             origin: 'link',
             topic: p.interest || 'agri',
