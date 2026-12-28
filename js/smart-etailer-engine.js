@@ -677,34 +677,31 @@
         const cycleEndDDMMYY = endParts.length === 3 ? `${endParts[2]}.${endParts[1]}.${endParts[0].slice(-2)}` : '--.--.--';
         const cycleLabelTxt = (activeMeta && activeMeta.label) ? activeMeta.label : '15-दिन साइकिल';
         timerMount.innerHTML = `
-          <div id="nsCycleBannerBox" style="background:#f1f5f9; border:1.5px solid #cbd5e1; border-radius:10px; padding:6px 10px; color:#0f172a; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <div style="line-height:1.25;">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.70rem; font-weight:800; color:#475569;">
-                <span id="nsCycleNowDate">Date : --</span>
-                <span>•</span>
-                <span id="nsCycleNowTime" style="color:#0f172a; font-weight:900;">Time : --:--:--</span>
-              </div>
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px;">
+          <div id="nsCycleBannerBox" style="background:#f1f5f9; border:1.5px solid #cbd5e1; border-radius:10px; padding:7px 9px; color:#0f172a; display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:6px;">
+            <div style="flex:1; min-width:0; line-height:1.3;">
+              <div id="nsCycleNowDate" style="font-size:0.74rem; font-weight:800; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Date : --</div>
+              <div id="nsCycleNowTime" style="font-size:0.84rem; font-weight:900; color:#0f172a; white-space:nowrap;">Time : --:--:--</div>
+              <div style="display:flex; align-items:center; gap:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                 <span id="nsCycleEndsTxt" style="font-size:0.78rem; font-weight:900; color:#0f172a;">CYCLE ENDS: ${cycleEndDDMMYY}</span>
-                <span id="nsCycleLabelTxt" style="font-size:0.68rem; font-weight:800; color:#1d4ed8;">${cycleLabelTxt}</span>
+                <span id="nsCycleLabelTxt" style="display:none;">${cycleLabelTxt}</span>
               </div>
             </div>
-            <div style="display:grid; grid-template-columns:repeat(4, minmax(36px, 1fr)); gap:4px; text-align:center; margin-left:auto;">
+            <div style="display:grid; grid-template-columns:repeat(4, minmax(33px, 1fr)); gap:4px; text-align:center; flex-shrink:0;">
               <div>
-                <div style="font-size:0.56rem; font-weight:900; color:#334155; margin-bottom:1px;">DAYS</div>
-                <div id="nsCycleDaysVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:0.84rem; padding:3px 5px; border-radius:6px; min-width:34px;">${isGraceOverdue ? ('-' + cycDays) : cycDays}</div>
+                <div style="font-size:0.56rem; font-weight:900; color:#334155; margin-bottom:2px;">DAYS</div>
+                <div id="nsCycleDaysVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:0.88rem; padding:4px 5px; border-radius:6px; min-width:32px;">${isGraceOverdue ? ('-' + cycDays) : cycDays}</div>
               </div>
               <div>
-                <div style="font-size:0.56rem; font-weight:900; color:#334155; margin-bottom:1px;">HOURS</div>
-                <div id="nsCycleHoursVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:0.84rem; padding:3px 5px; border-radius:6px; min-width:34px;">${String(cycHours).padStart(2, '0')}</div>
+                <div style="font-size:0.56rem; font-weight:900; color:#334155; margin-bottom:2px;">HOURS</div>
+                <div id="nsCycleHoursVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:0.88rem; padding:4px 5px; border-radius:6px; min-width:32px;">${String(cycHours).padStart(2, '0')}</div>
               </div>
               <div>
-                <div style="font-size:0.56rem; font-weight:900; color:#334155; margin-bottom:1px;">MIN.</div>
-                <div id="nsCycleMinsVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:0.84rem; padding:3px 5px; border-radius:6px; min-width:34px;">${String(cycMins).padStart(2, '0')}</div>
+                <div style="font-size:0.56rem; font-weight:900; color:#334155; margin-bottom:2px;">MIN.</div>
+                <div id="nsCycleMinsVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:0.88rem; padding:4px 5px; border-radius:6px; min-width:32px;">${String(cycMins).padStart(2, '0')}</div>
               </div>
               <div>
-                <div style="font-size:0.56rem; font-weight:900; color:#334155; margin-bottom:1px;">SEC.</div>
-                <div id="nsCycleSecsVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:0.84rem; padding:3px 5px; border-radius:6px; min-width:34px;">${String(cycSecs).padStart(2, '0')}</div>
+                <div style="font-size:0.56rem; font-weight:900; color:#334155; margin-bottom:2px;">SEC.</div>
+                <div id="nsCycleSecsVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:0.88rem; padding:4px 5px; border-radius:6px; min-width:32px;">${String(cycSecs).padStart(2, '0')}</div>
               </div>
             </div>
           </div>
@@ -6254,9 +6251,7 @@ ${link}
             style="background:#ffffff; border:2px solid #0052cc; border-radius:14px; padding:14px 12px; text-align:center; cursor:pointer; box-shadow:0 4px 14px rgba(0,82,204,0.08);"
             title="क्लिक करके नीचे देखें कि किस साथी ने कितना टारगेट दिया है">
             <div style="background:#eff6ff; border:1.5px solid #93c5fd; color:#0f172a; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:0.90rem; font-weight:900;">
-              ⚡ Team Target (Working): ₹${allocatedTarget.toLocaleString('hi-IN')} <span style="color:#15803d; font-weight:900;">(Team 2 assigned targets included)</span>
-              ${unified.cloudT2ProposedTarget > 0 ? `<div style="font-size:0.68rem;color:#b45309;font-weight:800;margin-top:2px;">📩 प्रस्तावित लक्ष्य भी Watch में शामिल: ₹${unified.cloudT2ProposedTarget.toLocaleString('hi-IN')}</div>` : ''}
-              ${unified.cloudT1Target > 0 || unified.cloudT1Ach > 0 ? `<div style="font-size:0.68rem;color:#92400e;font-weight:800;margin-top:2px;">💪 Power Team 1: ₹${(unified.cloudT1Target || unified.cloudT1Ach).toLocaleString('hi-IN')} (Watch से अलग)</div>` : ''}
+              ⚡ Team Target (Working Team 2): ₹${allocatedTarget.toLocaleString('hi-IN')}
             </div>
             <div style="max-width:240px; margin:0 auto; position:relative;">
               <svg width="240" height="140" viewBox="0 0 240 145" style="width:100%; max-width:240px; height:140px; display:block; margin:0 auto; overflow:visible;">
