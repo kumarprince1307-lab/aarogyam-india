@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="hi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <title>Free Lead Generation — मुफ़्त लीड व रेफ़रल डायरी हब | Aarogyam India</title>
+  <meta name="description" content="फ्री API से नए ग्राहक व दुकान लीड्स खोजें, 4-बटन लीड लिंक शेयर करें और लिंक व सर्च से आए लोगों का अलग फॉलो-अप देखें।">
+  <link rel="icon" type="image/png" href="/images/logo/fevicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/universal-nav-drawer.css?v=20261224_v707_sakhi_upgrade">
+  <link rel="stylesheet" href="/css/home-revamp.css?v=20261125_v210">
+  <link rel="stylesheet" href="/css/smart-etailer.css?v=20261224_v113_keep_dark_hbar">
+  <script src="/js/team-security-guard.js?v=20261223_v83_persistent_pin_sync"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif !important;
+      background: #f0fdfa !important;
+      color: #0f172a !important;
+      margin: 0;
+      padding-bottom: 84px;
+    }
+    .flg-container { max-width: 980px; margin: 14px auto; padding: 0 12px; }
+    .flg-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .flg-title {
+      margin: 0 0 10px 0;
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .flg-input, .flg-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+      box-sizing: border-box;
+    }
+    .flg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .flg-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .flg-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .flg-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .flg-pill.active {
+      background: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+    }
+    .flg-pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #334155;
+      flex-wrap: wrap;
+    }
+    .flg-pager button {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .flg-pager button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .flg-main-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .flg-tab-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 6px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+      background: transparent;
+      color: #334155;
+      transition: all 0.15s ease;
+    }
+    .flg-tab-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+    }
+    .flg-search-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 720px) {
+      .flg-search-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+    .flg-src-btn {
+      background: #1d4ed8 !important;
+      color: #ffffff !important;
+      border: 1.5px solid #1e40af !important;
+      border-radius: 10px;
+      padding: 10px 10px;
+      font-weight: 900;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      box-sizing: border-box;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2);
+    }
+    .flg-src-btn:hover { background: #1e40af !important; }
+    .flg-thumb-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .flg-thumb-box img {
+      width: 112px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+    #flgToastBox {
+      display: none;
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1.5px solid #16a34a;
+      font-weight: 800;
+      font-size: 0.86rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      max-width: 92vw;
+    }
+  </style>
+</head>
+<body class="light-theme" style="background:#f8fafc !important;">
+  <!-- Sticky Live Real-Time Social Proof Ticker (Identical to all MyTeam pages) -->
+  <div class="home-live-ticker-wrap">
+    <div class="container">
+      <div class="home-ticker-flex">
+        <div class="ticker-pulse-badge">
+          <span class="ticker-dot-pulse"></span>
+          <span>🟢 लाइव</span>
+        </div>
+        <div style="flex:1;overflow:hidden;">
+          <div class="ticker-marquee-scroll" id="home-live-ticker-track">
+            🔎 लीड व रेफ़रल केंद्र सक्रिय! लिंक शेयर करें, नए ग्राहक खोजें और 1-टैप फ़ॉलो-अप बढ़ाएं
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="header header-tiranga-animated" id="header" style="position:sticky;top:0;z-index:99999;background:linear-gradient(135deg,#1e40af 0%,#1d4ed8 100%) !important;border-bottom:2px solid #93c5fd !important;">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;gap:8px;max-width:1200px;margin:0 auto;flex-wrap:nowrap;">
+      <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+        <a href="/pages/myteam.html" class="kb-back-btn" title="My Team मुख्य पेज पर जाएं" style="background:#ffffff !important;color:#1e40af !important;font-weight:900 !important;border:none !important;padding:6px 11px;border-radius:20px;font-size:0.78rem;display:inline-flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.15);">
+          <span>←</span> <span>Team Entry</span>
+        </a>
+        <span style="background:rgba(255,255,255,0.18) !important;color:#ffffff !important;border:1.5px solid rgba(255,255,255,0.45) !important;font-weight:900 !important;padding:4px 10px;border-radius:20px;font-size:0.78rem;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          🔎 Lead Gen
+        </span>
+      </div>
+
+      <div class="header-actions" style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button type="button" onclick="if(window.triggerUniversalShare){window.triggerUniversalShare();}else if(window.openUniversalShareModal){window.openUniversalShareModal();}" title="पेज शेयर करें" style="background:#1d4ed8;border:1.5px solid rgba(255,255,255,0.55);box-shadow:0 2px 8px rgba(0,0,0,0.18);font-weight:900;padding:6px 11px;border-radius:20px;font-size:0.78rem;cursor:pointer;color:#ffffff !important;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">
+          <span>🔗 शेयर</span>
+        </button>
+        <button type="button" class="menu-button" id="btn-drawer-toggle" onclick="if(window.openUniversalDrawer){window.openUniversalDrawer(event);}else{window.location.href='/index.html';}" title="Open Menu" style="background:#0f172a;border:1.5px solid rgba(255,255,255,0.45);color:#ffffff !important;width:38px;height:38px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;">
+          <i class="fa-solid fa-bars" style="color:#ffffff !important;"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flg-container">
+    <!-- User Session Bar -->
+    <div style="background:#ffffff;border:1.5px solid #bfdbfe;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(29,78,216,0.06);">
+      <div id="flgUserIdentity" style="font-size:0.82rem;color:#1e40af;font-weight:900;">सत्र जांच हो रही है...</div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <button type="button" id="flgHeaderLoginBtn" onclick="window.FreeLeadGenEngine && window.FreeLeadGenEngine.openLogin()" style="display:none;background:#1d4ed8;color:#ffffff;border:none;padding:6px 12px;border-radius:18px;font-weight:900;font-size:0.76rem;cursor:pointer;">🔐 लॉगिन करें</button>
+      </div>
+    </div>
+
+    <!-- Clean 3-Tab Switcher (Starts on Referral Lead by Default!) -->
+    <div class="flg-main-tabs" id="flgMainTabBar">
+      <button type="button" class="flg-tab-btn active" data-maintab="tab_referral">🔗 1. रेफ़रल लीड</button>
+      <button type="button" class="flg-tab-btn" data-maintab="tab_search">🔎 2. लीड खोजें</button>
+      <button type="button" class="flg-tab-btn" data-maintab="tab_followup">📋 3. फॉलो-अप सूची</button>
+    </div>
+
+    <!-- TAB 1: Referral Lead Share Link & Preview (DEFAULT ACTIVE) -->
+    <div id="flgTabReferral" class="flg-card" style="border-color:#bfdbfe;background:#ffffff;">
+      <div class="flg-title">
+        <span>🔗 रेफ़रल लीड फ़ॉर्म शेयर करें</span>
+        <a id="flgFormPreviewBtn" href="/free-lead-form.html" target="_blank" style="font-size:0.82rem;background:#1d4ed8;color:#fff;padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:900;">👁️ फ़ॉर्म प्रीव्यू देखें ↗</a>
+      </div>
+      <div class="flg-thumb-box" style="border-color:#bfdbfe;">
+        <img id="flgShareThumbImg" src="/images/banners/aarogyam-home-og.jpg" alt="थंबनेल प्रीव्यू">
+        <div style="flex:1;min-width:190px;">
+          <div id="flgShareThumbTitle" style="font-weight:900;font-size:0.92rem;color:#1e3a8a;">🌟 All</div>
+          <div id="flgShareThumbDesc" style="font-size:0.78rem;color:#334155;font-weight:700;margin-top:2px;">
+            नीचे से विषय चुनें और अपना लिंक WhatsApp पर शेयर करें।
+          </div>
+        </div>
+      </div>
+
+      <div class="flg-grid-3" style="grid-template-columns:1fr;margin-bottom:10px;">
+        <select id="flgShareTopicSelect" class="flg-select">
+          <option value="all">🌟 All</option>
+          <option value="agri">🌾 कृषि व पशुपालन</option>
+          <option value="health">🩺 स्वास्थ्य व पोषण</option>
+          <option value="beauty">✨ ब्यूटी व स्किन केयर</option>
+          <option value="network">💼 नेटवर्क व कमाई</option>
+        </select>
+        <input id="flgShareLinkPreview" type="text" readonly class="flg-input" style="background:#f8fafc;color:#1e40af;">
+      </div>
+      <div id="flgShareMsgPreview" style="background:#f8fafc;border:1px dashed #93c5fd;border-radius:9px;padding:10px;font-size:0.82rem;color:#1e293b;white-space:pre-line;margin-bottom:10px;font-weight:600;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a id="flgShareWaBtn" href="#" target="_blank" class="flg-btn" style="background:#1d4ed8;color:#ffffff;">
+          <i class="fa-brands fa-whatsapp"></i> WhatsApp पर शेयर करें
+        </a>
+        <button type="button" id="flgCopyShareBtn" class="flg-btn" style="background:#1e3a8a;color:#ffffff;">
+          📋 लिंक कॉपी करें
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 2: Clean Unified Lead Search (Single Royal Blue Theme) -->
+    <div id="flgTabSearch" class="flg-card" style="display:none;border-color:#bfdbfe;">
+      <div class="flg-title">
+        <span>🔍 राज्य व जिला चुनकर मोबाइल नंबर सहित लीड खोजें</span>
+      </div>
+      <div class="flg-grid-3">
+        <div>
+          <label style="display:block;font-size:0.8rem;font-weight:800;margin-bottom:4px;">🗺️ राज्य (State):</label>
+          <select id="flgStateSelect" class="flg-select"></select>
+        </div>
+        <div>
+          <label style="display:block;font-size:0.8rem;font-weight:800;margin-bottom:4px;">📍 जिला (District):</label>
+          <select id="flgDistrictSelect" class="flg-select"></select>
+        </div>
+        <div>
+          <label style="display:block;font-size:0.8rem;font-weight:800;margin-bottom:4px;">🎯 श्रेणी:</label>
+          <select id="flgCatSelect" class="flg-select">
+            <option value="agri">🌾 कृषि, खाद-बीज, ट्रैक्टर व नर्सरी</option>
+            <option value="dairy">🥛 डेयरी, पशुपालन व पशु चिकित्सक</option>
+            <option value="fishery">🐟 मछली पालन, फिश सीड व एक्वाकल्चर</option>
+            <option value="medical">🩺 मेडिकल, आयुर्वेद, डॉक्टर, क्लिनिक व MR</option>
+            <option value="health_gym">💪 जिम, फिटनेस, योग व हेल्थ सेंटर</option>
+            <option value="beauty">✨ ब्यूटी पार्लर, स्पा, सैलून व कॉस्मेटिक</option>
+            <option value="network">💼 बिज़नेस, MLM, नेटवर्क व डिस्ट्रीब्यूटर</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flg-grid-3" style="grid-template-columns:2fr 1fr;margin-bottom:10px;">
+        <div>
+          <label style="display:block;font-size:0.8rem;font-weight:800;margin-bottom:4px;">🏘️ कस्बा/तहसील/पिनकोड (वैकल्पिक — सटीक खोज के लिए):</label>
+          <input id="flgCityInput" type="text" class="flg-input" placeholder="खाली छोड़ने पर चुना हुआ जिला खोजा जाएगा (जैसे: Mhow / Rewa)">
+        </div>
+        <div>
+          <label style="display:block;font-size:0.8rem;font-weight:800;margin-bottom:4px;">📡 खोज दायरा:</label>
+          <select id="flgRadiusSelect" class="flg-select">
+            <option value="5">5 किमी</option>
+            <option value="10" selected>10 किमी</option>
+            <option value="20">20 किमी</option>
+            <option value="40">40 किमी</option>
+            <option value="all">🌐 All — पूरा क्षेत्र</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flg-search-grid">
+        <button type="button" id="flgSearchOsmBtn" class="flg-src-btn">
+          <span style="color:#ffffff !important;">OpenStreetMap</span>
+          <span id="flgBtnQ_osm" style="background:rgba(255,255,255,0.22);color:#ffffff !important;padding:2px 7px;border-radius:99px;font-size:0.72rem;">5/5</span>
+        </button>
+        <button type="button" id="flgGeoapifyBtn" class="flg-src-btn" title="Geoapify Places (Free: 2/दिन, Active: 15/दिन)">
+          <span style="color:#ffffff !important;">Geoapify</span>
+          <span id="flgBtnQ_geo" style="background:rgba(255,255,255,0.22);color:#ffffff !important;padding:2px 7px;border-radius:99px;font-size:0.72rem;">2/2</span>
+        </button>
+        <button type="button" id="flgDataGovBtn" class="flg-src-btn" title="किसान / FPO / डेयरी व मंडी खोज">
+          <span style="color:#ffffff !important;">Farmer / FPO</span>
+          <span id="flgBtnQ_fpo" style="background:rgba(255,255,255,0.22);color:#ffffff !important;padding:2px 7px;border-radius:99px;font-size:0.72rem;">5/5</span>
+        </button>
+        <button type="button" id="flgGoogleMapsBtn" class="flg-src-btn" title="इसी पेज में नक्शा व Desktop List खोलें">
+          <span style="color:#ffffff !important;">Google Maps</span>
+          <span id="flgBtnQ_maps" style="background:rgba(255,255,255,0.22);color:#ffffff !important;padding:2px 7px;border-radius:99px;font-size:0.72rem;">5/5</span>
+        </button>
+        <button type="button" id="flgMlmBtn" class="flg-src-btn" title="इसी पेज में चुनी श्रेणी व जिले से वेब/सोशल संपर्क खोजें (असीमित)">
+          <span style="color:#ffffff !important;">Social / Web</span>
+          <span id="flgBtnQ_mlm" style="background:rgba(255,255,255,0.22);color:#ffffff !important;padding:2px 7px;border-radius:99px;font-size:0.72rem;">∞</span>
+        </button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <button type="button" id="flgClearOsmBtn" onclick="window.FreeLeadGenEngine && window.FreeLeadGenEngine.clearOsmSearchResults()" class="flg-btn" style="display:none;background:#e2e8f0;color:#0f172a;padding:6px 11px;font-size:0.76rem;">
+          🧹 सूची हटाएं / नया खोजें
+        </button>
+        <div id="flgQuotaBadge" style="margin-left:auto;background:#eff6ff;border:1.5px solid #93c5fd;color:#1e3a8a;padding:5px 12px;border-radius:999px;font-size:0.74rem;font-weight:900;">
+          ⏳ कोटा जांच हो रही है...
+        </div>
+      </div>
+
+      <!-- Red Quota Limit Card (Shown when Inactive hits 5/day or Geoapify 2/day) -->
+      <div id="flgQuotaLimitCard" style="display:none;background:#fef2f2;border:2px solid #dc2626;border-left:6px solid #dc2626;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(220,38,38,0.16);">
+        <div style="font-weight:900;color:#b91c1c;font-size:0.98rem;margin-bottom:6px;">
+          🔴 आज की दैनिक सर्च सीमा समाप्त!
+        </div>
+        <div id="flgQuotaLimitText" style="font-size:0.84rem;color:#7f1d1d;font-weight:700;line-height:1.5;margin-bottom:10px;">
+          अतिथि / गैर-सक्रिय आईडी पर रोज़ाना सीमित सर्च मिलती हैं (Geoapify: 2/दिन, अन्य: 5/दिन)। <strong>Active ID (Geoapify 15/दिन व अन्य 100/दिन)</strong> चालू करने के लिए मात्र ₹99 में ई-बुक या सब्सक्रिप्शन लें:
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="/ebooks/checkout.html?product=kheti-dr&amount=99&title=Kheti%20Doctor%20Book" class="flg-btn" style="background:#dc2626;color:#ffffff;">
+            💳 ₹99 में सब्सक्रिप्शन / ई-बुक लें (Active अनलॉक)
+          </a>
+          <a href="/store.html" class="flg-btn" style="background:#0f172a;color:#ffffff;">
+            📚 कोई भी ई-बुक चुनें
+          </a>
+          <a href="/subscription.html" class="flg-btn" style="background:#ffffff;color:#0f172a;border:1.5px solid #94a3b8;">
+            👑 VIP पास देखें
+          </a>
+        </div>
+      </div>
+      <div id="flgOsmStatus" style="font-size:0.82rem;color:#475569;font-weight:700;margin-bottom:10px;">
+        राज्य, जिला और श्रेणी चुनकर खोजें — केवल <strong>मोबाइल/फ़ोन नंबर वाली लीड्स</strong> ही दिखाई व जोड़ी जाएंगी (यदि नंबर न मिले तो आपका दैनिक कोटा नहीं घटेगा)।
+      </div>
+      <div id="flgOsmResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="flgOsmPager" class="flg-pager" style="display:none;"></div>
+
+      <!-- Inline Google Maps Explorer (Opens INSIDE this page, no forced redirect) -->
+      <div id="flgGmapInlineBox" style="display:none;margin-top:12px;border:2px solid #2563eb;border-radius:12px;background:#eff6ff;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <strong style="color:#1e3a8a;font-size:0.9rem;">🗺️ इसी पेज में Google Maps: <span id="flgGmapLocLabel"></span></strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="flgGmapDesktopPopupBtn" onclick="window.FreeLeadGenEngine && window.FreeLeadGenEngine.openDesktopGoogleMapsPopup()" class="flg-btn" style="background:#16a34a;color:#fff;padding:6px 11px;font-size:0.75rem;">🖥️ Desktop List में खोलें (नंबर दिखेंगे)</button>
+            <a id="flgGmapExternalFallback" href="#" target="_blank" rel="noopener" class="flg-btn" style="background:#2563eb;color:#fff;padding:6px 10px;font-size:0.75rem;">↗ बड़ा नक्शा</a>
+            <button type="button" onclick="document.getElementById('flgGmapInlineBox').style.display='none';" class="flg-btn" style="background:#e2e8f0;color:#0f172a;padding:6px 10px;font-size:0.75rem;">✕ बंद करें</button>
+          </div>
+        </div>
+        <div style="font-size:0.74rem;color:#1e40af;background:#dbeafe;border-radius:8px;padding:6px 9px;margin-bottom:8px;font-weight:800;">
+          💡 नीचे छोटे नक्शे में Google केवल पिन दिखाता है — पूरे फ़ोन नंबर देखने के लिए हरा <strong>"🖥️ Desktop List में खोलें"</strong> बटन दबाएं और वहाँ से दुकान कॉपी कर के नीचे पेस्ट करें।
+        </div>
+        <iframe id="flgGmapIframe" title="Google Maps Explorer" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:340px;border:1.5px solid #93c5fd;border-radius:10px;background:#fff;"></iframe>
+        <div style="margin-top:10px;background:#ffffff;border:1.5px solid #bfdbfe;border-radius:10px;padding:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <span style="font-size:0.8rem;font-weight:900;color:#1e40af;">⚡ नक्शे से कॉपी किया विवरण यहाँ पेस्ट करें (नाम, फ़ोन व पता अपने आप अलग होगा):</span>
+            <button type="button" id="flgClipboardPasteBtn" class="flg-btn" style="background:#16a34a;color:#fff;padding:6px 11px;font-size:0.76rem;">📋 1-टैप पेस्ट व फ़िल्टर करें</button>
+          </div>
+          <textarea id="flgGmapPasteBox" class="flg-input" rows="2" placeholder="Google Maps से दुकान की जानकारी कॉपी कर यहाँ पेस्ट करें (पेस्ट करते ही नीचे फ़ॉर्म अपने आप भर जाएगा)..."></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center;">
+            <button type="button" id="flgParseGmapTextBtn" class="flg-btn" style="background:#0284c7;color:#fff;padding:7px 12px;font-size:0.78rem;">⚡ नाम, नंबर व पता फ़िल्टर करें</button>
+            <span style="font-size:0.72rem;color:#475569;font-weight:700;">ℹ️ नक्शा यहीं देखें, दुकान का विवरण कॉपी करें — नाम, 10-अंकीय नंबर व पता तुरंत नीचे आ जाएगा।</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instant Professional Welcome WhatsApp Action Banner (Triggered when adding a phone lead) -->
+      <div id="flgWelcomeSendBanner" style="display:none;margin-top:12px;background:#f0fdf4;border:2px solid #16a34a;border-radius:12px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong style="color:#166534;font-size:0.9rem;">✅ लीड डायरी में सेव हो गई — अब सम्मानजनक परिचय संदेश भेजें:</strong>
+          <button type="button" onclick="document.getElementById('flgWelcomeSendBanner').style.display='none';" style="background:#dcfce7;color:#166534;border:none;border-radius:6px;padding:3px 8px;font-weight:800;cursor:pointer;">✕</button>
+        </div>
+        <div id="flgWelcomeMsgPreview" style="font-size:0.78rem;background:#ffffff;border:1px dashed #86efac;border-radius:8px;padding:8px;color:#0f172a;white-space:pre-line;font-weight:600;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a id="flgWelcomeWaCta" href="#" target="_blank" rel="noopener" class="flg-btn" style="background:#25D366;color:#fff;">💬 अभी WhatsApp पर परिचय भेजें ↗</a>
+          <button type="button" id="flgWelcomeCopyBtn" class="flg-btn" style="background:#0f766e;color:#fff;">📋 संदेश कॉपी करें</button>
+        </div>
+      </div>
+
+      <!-- Quick Save from Google Maps into Survey Diary (Mobile Required) -->
+      <form id="flgManualAddForm" style="margin-top:14px;padding-top:12px;border-top:1px dashed #cbd5e1;">
+        <div style="font-size:0.84rem;font-weight:900;color:#1e3a8a;margin-bottom:8px;">
+          📥 Google Maps / फ़ील्ड से मिला 10-अंकीय नंबर डायरी में जोड़ें (बिना मोबाइल नंबर सेव नहीं होगा):
+        </div>
+        <div class="flg-grid-3" style="margin-bottom:8px;">
+          <input id="flgManName" type="text" class="flg-input" placeholder="दुकान / व्यक्ति नाम (खाली छोड़ने पर 'श्रीमान जी' जाएगा)">
+          <input id="flgManMobile" type="tel" maxlength="10" pattern="[6-9][0-9]{9}" class="flg-input" placeholder="10 अंक मोबाइल नंबर (अनिवार्य) *" required>
+          <input id="flgManNeed" type="text" class="flg-input" placeholder="पता / दुकान श्रेणी (उदा. कृषि सेवा केंद्र)">
+        </div>
+        <button type="submit" class="flg-btn" style="background:#16a34a;color:#ffffff;">➕ सेव करें व परिचय WhatsApp भेजें</button>
+      </form>
+    </div>
+
+    <!-- TAB 3: Segregated Follow-up Hub (Link Leads vs Search Leads, 15 per page) -->
+    <div id="flgTabFollowup" class="flg-card" style="display:none;border-color:#bfdbfe;">
+      <div class="flg-title">
+        <span>📋 फॉलो-अप सूची (<span id="flgRefCountBadge">0</span>)</span>
+        <button type="button" id="flgRefreshSyncBtn" class="flg-btn" style="background:#1d4ed8;color:#ffffff;padding:6px 12px;font-size:0.78rem;">🔄 सिंक रिफ्रेश करें</button>
+      </div>
+      <div id="flgSyncStatus" style="font-size:0.78rem;color:#64748b;font-weight:700;margin-bottom:10px;">जाँच हो रही है...</div>
+
+      <!-- Origin Split Filter -->
+      <div class="flg-pill-row" id="flgOriginPills">
+        <button type="button" class="flg-pill active" data-origin="all">📋 सभी</button>
+        <button type="button" class="flg-pill" data-origin="link">🔗 लिंक से पंजीकृत (<span id="flgCntLink">0</span>)</button>
+        <button type="button" class="flg-pill" data-origin="search">🗺️ Maps / OpenStreetMap (<span id="flgCntSearch">0</span>)</button>
+      </div>
+
+      <!-- Topic Category Filter -->
+      <div class="flg-pill-row" id="flgTopicPills">
+        <button type="button" class="flg-pill active" data-topic="all">सभी विषय</button>
+        <button type="button" class="flg-pill" data-topic="agri">🌾 कृषि</button>
+        <button type="button" class="flg-pill" data-topic="health">🩺 स्वास्थ्य</button>
+        <button type="button" class="flg-pill" data-topic="beauty">✨ ब्यूटी</button>
+        <button type="button" class="flg-pill" data-topic="network">💼 नेटवर्क</button>
+      </div>
+
+      <div id="flgReferralList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="flgLeadPager" class="flg-pager" style="display:none;"></div>
+    </div>
+
+    <!-- Identical 6-Card MyTeam Navigation Grid -->
+    <div style="margin-top:16px;margin-bottom:24px;">
+      <h3 style="font-size:1.1rem;font-weight:900;color:#0f172a;margin:0 0 12px 0;">🚀 My Team क्विक नेविगेशन — सभी 6 पेज</h3>
+      <div id="myTeamQuickNavGrid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:12px;">
+        <a href="/pages/myteam.html" class="myteam-quick-card" style="text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;background:#0052cc;border-radius:12px;padding:14px;color:#fff;border:2px solid #003d99;">
+          <div><div style="font-size:1.6rem;">✍️</div><div style="font-weight:900;">Team Entry</div><div style="font-size:0.76rem;color:#e0e7ff;">किसान व टीम एंट्री</div></div>
+          <div style="margin-top:10px;background:#fff;color:#0052cc;padding:6px;border-radius:8px;text-align:center;font-weight:900;font-size:0.8rem;">खोलें →</div>
+        </a>
+        <a href="/pages/myteam-bahikhata.html" class="myteam-quick-card" style="text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;background:#dc2626;border-radius:12px;padding:14px;color:#fff;border:2px solid #b91c1c;">
+          <div><div style="font-size:1.6rem;">📕</div><div style="font-weight:900;">आरोग्यम बहीखाता</div><div style="font-size:0.76rem;color:#fee2e2;">उधारी-जमा व पासबुक</div></div>
+          <div style="margin-top:10px;background:#fff;color:#dc2626;padding:6px;border-radius:8px;text-align:center;font-weight:900;font-size:0.8rem;">खोलें →</div>
+        </a>
+        <a href="/pages/myteam-followup.html" class="myteam-quick-card" style="text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;background:#16a34a;border-radius:12px;padding:14px;color:#fff;border:2px solid #15803d;">
+          <div><div style="font-size:1.6rem;">🎯</div><div style="font-weight:900;">स्मार्ट फ़ॉलो-अप</div><div style="font-size:0.76rem;color:#dcfce7;">1-टैप कॉल व संदेश</div></div>
+          <div style="margin-top:10px;background:#fff;color:#16a34a;padding:6px;border-radius:8px;text-align:center;font-weight:900;font-size:0.8rem;">खोलें →</div>
+        </a>
+        <a href="/pages/myteam-todo.html" class="myteam-quick-card" style="text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;background:#0284c7;border-radius:12px;padding:14px;color:#fff;border:2px solid #0369a1;">
+          <div><div style="font-size:1.6rem;">📋</div><div style="font-weight:900;">To-Do कार्य-डायरी</div><div style="font-size:0.76rem;color:#e0f2fe;">आज के कार्य व स्कोर</div></div>
+          <div style="margin-top:10px;background:#fff;color:#0284c7;padding:6px;border-radius:8px;text-align:center;font-weight:900;font-size:0.8rem;">खोलें →</div>
+        </a>
+        <a href="/pages/myteam-dairy.html" class="myteam-quick-card" style="text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;background:#9333ea;border-radius:12px;padding:14px;color:#fff;border:2px solid #7e22ce;">
+          <div><div style="font-size:1.6rem;">🎁</div><div style="font-weight:900;">Auto Consumer</div><div style="font-size:0.76rem;color:#f3e8ff;">6-माह गिफ़्ट व खर्च</div></div>
+          <div style="margin-top:10px;background:#fff;color:#9333ea;padding:6px;border-radius:8px;text-align:center;font-weight:900;font-size:0.8rem;">खोलें →</div>
+        </a>
+        <a href="/pages/myteam-leads.html" class="myteam-quick-card" style="text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;background:#0f766e;border-radius:12px;padding:14px;color:#fff;border:2px solid #115e59;">
+          <div><div style="font-size:1.6rem;">🔎</div><div style="font-weight:900;">Free Lead Generation</div><div style="font-size:0.76rem;color:#ccfbf1;">लीड खोज व 4-बटन शेयर</div></div>
+          <div style="margin-top:10px;background:#fff;color:#0f766e;padding:6px;border-radius:8px;text-align:center;font-weight:900;font-size:0.8rem;">वर्तमान पेज ✓</div>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <div id="flgToastBox"></div>
+
+  <!-- Live Dynamic Search Progress Popup Modal -->
+  <div id="flgSearchProgressModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:99999;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);">
+    <div style="background:#ffffff;border:2px solid #0f766e;border-radius:18px;max-width:440px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.35);text-align:center;">
+      <div style="font-size:2rem;margin-bottom:6px;">📡</div>
+      <div id="flgSearchRoundTitle" style="font-size:1.05rem;font-weight:900;color:#0f766e;margin-bottom:4px;">राउंड 1/3 चल रहा है...</div>
+      <div id="flgSearchRoundSub" style="font-size:0.82rem;color:#475569;font-weight:700;margin-bottom:12px;">कम से कम 5–10 वैध मोबाइल नंबर खोजे जा रहे हैं...</div>
+      <div style="background:#ecfdf5;border:2px solid #16a34a;border-radius:14px;padding:12px;margin-bottom:12px;">
+        <div style="font-size:0.76rem;color:#15803d;font-weight:800;">अभी तक मिले मोबाइल नंबर</div>
+        <div id="flgSearchCountNum" style="font-size:2.1rem;font-weight:900;color:#14532d;line-height:1.15;">0</div>
+        <div id="flgSearchLatestNames" style="font-size:0.75rem;color:#334155;font-weight:700;margin-top:4px;min-height:18px;">खोज शुरू हो रही है...</div>
+      </div>
+      <button type="button" id="flgSearchStopBtn" style="width:100%;padding:11px 14px;border-radius:10px;border:none;background:#dc2626;color:#ffffff;font-weight:900;font-size:0.9rem;cursor:pointer;box-shadow:0 4px 12px rgba(220,38,38,0.28);">
+        ⏹️ यहीं रोकें और मिले नंबर दिखाएं
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase.js?v=20261203_v301_prelogout_backup"></script>
+  <script src="/session.js?v=20261203_v3"></script>
+  <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
+  <script src="/js/universal-nav-drawer.js?v=20261228_v835_leads"></script>
+  <script src="/js/india-states-districts.js?v=20261228_v833"></script>
+  <script src="/js/free-lead-gen-engine.js?v=20261228_v844_clean_save"></script>
+  <script type="module" src="/js/public-pwa.js?v=1.2"></script>
+</body>
+</html>

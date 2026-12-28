@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v326.0';
+const STATIC_CACHE = 'aarogyam-public-static-v338.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v268.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v280.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -60,6 +60,7 @@ const PRECACHE_SHELL = [
   '/js/sakhi-moderation-engine.js',
   '/js/sakhi-desi-nlp.js',
   '/js/sakhi-smart-upgrade-v3.js',
+  '/js/sakhi-team-lead-bridge.js',
   '/js/sakhi-consultation-flow.js',
   '/data/sakhi-2026-extension.json',
   '/js/aarogyam-sakhi-ai.js',
@@ -74,6 +75,10 @@ const PRECACHE_SHELL = [
   '/js/smart-etailer-engine.js',
   '/js/khatabook-pro-engine.js',
   '/js/team-network-engine.js',
+  '/js/india-states-districts.js',
+  '/js/free-lead-gen-engine.js',
+  '/free-lead-form.html',
+  '/pages/myteam-leads.html',
   '/js/myteam-tour.js',
   '/js/universal-walkthrough-tour.js',
   '/js/audio-greeting-engine.js',

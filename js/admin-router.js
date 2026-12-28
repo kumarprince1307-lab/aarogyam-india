@@ -29,6 +29,7 @@ const ROUTES = {
   'promotions': () => import('./admin-pages-promotions.js?v=20261204_v8_cloud_git_sync').then(m => m.initPromotionsPage()),
   'broadcast': () => import('./admin-pages-reports.js?v=21.0').then(m => (m.initReports ? m.initReports() : m.renderReports(document.getElementById('page-content')))),
   'google-leads': () => import('./admin-pages-google-leads.js?v=1.0').then(m => m.initGoogleLeads()),
+  'free-lead-hub': () => import('./admin-pages-lead-hub.js?v=20261228_v833').then(m => m.initFreeLeadHub()),
   'auto-whatsapp': () => import('./admin-pages-auto-whatsapp.js?v=1.0').then(m => m.initAutoWhatsapp()),
   'all-webinars': () => import(`./admin-pages-webinars.js?v=34.2`).then(m => m.initWebinars()),
   'webinars': () => import(`./admin-pages-webinars.js?v=34.2`).then(m => m.initWebinars()),

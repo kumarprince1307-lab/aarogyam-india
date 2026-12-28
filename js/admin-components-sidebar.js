@@ -71,6 +71,7 @@ const MENU = [
   { label: 'Marketing (मार्केटिंग)', icon: '📣', children: [ 
     { label: 'UCAS Landing Pages', href: 'all-landing-pages.html', route: 'all-landing-pages' }, 
     { label: '🌐 Google Lead Generation', href: 'google-leads.html', route: 'google-leads' },
+    { label: '🔎 Free Lead Gen & API Monitor', href: 'free-lead-hub.html', route: 'free-lead-hub' },
     { label: '🤖 Auto WhatsApp Bot', href: 'auto-whatsapp.html', route: 'auto-whatsapp' },
     { label: 'Hook Templates & Shayari', href: 'smart-etailer.html?tab=adm-sec-marketing', route: 'marketing-templates' }, 
     { label: '👥 Share Links Analytics', href: 'reports.html#share-report', route: 'reports' }, 

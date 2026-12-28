@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title id="flPageTitle">मुफ़्त सलाह व बिज़नेस जुड़ें — कृषि, स्वास्थ्य, ब्यूटी व नेटवर्क | Aarogyam India</title>
+  <meta name="description" content="खेती-पशुपालन, स्वास्थ्य-पोषण, आयुर्वेदिक ब्यूटी या आत्मनिर्भर नेटवर्क बिज़नेस से जुड़ने के लिए अपनी जानकारी भरें और 30 सेकंड में मुफ़्त मार्गदर्शन पाएं।">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="🌿 मुफ्त सलाह व अवसर चुनें — कृषि, स्वास्थ्य, ब्यूटी व नेटवर्क | आरोग्यम इंडिया">
+  <meta property="og:description" content="विषय चुनें — 30 सेकंड में सखी AI व अधिकृत सलाहकार से सीधी मुफ़्त सहायता पाएं!">
+  <meta property="og:image" content="https://aarogyamindia.online/images/banners/aarogyam-home-og.jpg">
+  <link rel="icon" type="image/png" href="/images/logo/fevicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 45%, #eff6ff 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      padding: 14px 12px 48px 12px;
+    }
+    .fl-wrap { max-width: 580px; margin: 0 auto; }
+    .fl-hero {
+      background: linear-gradient(135deg, #065f46 0%, #15803d 60%, #16a34a 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(21, 128, 61, 0.25);
+      margin-bottom: 14px;
+    }
+    .fl-hero-thumb-wrap {
+      width: 100%;
+      max-height: 200px;
+      overflow: hidden;
+      background: #064e3b;
+      position: relative;
+    }
+    .fl-hero-thumb-wrap img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+    }
+    .fl-hero-body { padding: 14px 16px 16px 16px; text-align: center; }
+    .fl-ref-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .fl-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+    .fl-topic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .fl-topic-btn {
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 0;
+      overflow: hidden;
+      background: #f8fafc;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      font-family: inherit;
+    }
+    .fl-topic-btn .thumb {
+      width: 100%;
+      height: 76px;
+      object-fit: cover;
+      display: block;
+    }
+    .fl-topic-btn .txt { padding: 8px 10px; }
+    .fl-topic-btn .ttl { font-size: 0.9rem; font-weight: 900; color: #0f172a; }
+    .fl-topic-btn .sub { font-size: 0.71rem; font-weight: 700; color: #475569; line-height: 1.3; margin-top: 2px; }
+    .fl-topic-btn.active[data-topic="agri"] { background: #dcfce7; border-color: #16a34a; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25); }
+    .fl-topic-btn.active[data-topic="health"] { background: #fee2e2; border-color: #dc2626; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22); }
+    .fl-topic-btn.active[data-topic="beauty"] { background: #fce7f3; border-color: #db2777; box-shadow: 0 4px 12px rgba(219, 39, 119, 0.22); }
+    .fl-topic-btn.active[data-topic="network"] { background: #dbeafe; border-color: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+    .fl-single-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 2px solid #16a34a;
+      background: #f0fdf4;
+      font-weight: 900;
+      color: #14532d;
+    }
+    .fl-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .fl-input, .fl-select, .fl-textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+      font-family: inherit;
+      outline: none;
+    }
+    .fl-input:focus, .fl-select:focus, .fl-textarea:focus {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+    }
+    .fl-field { margin-bottom: 12px; }
+    .fl-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 480px) { .fl-2col { grid-template-columns: 1fr; } }
+    .fl-submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+      font-family: inherit;
+    }
+    .fl-submit-btn:disabled { opacity: 0.6; cursor: wait; }
+    .fl-status-msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: none;
+    }
+    .fl-success-box { display: none; text-align: center; }
+    .fl-cta-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 11px;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 0.94rem;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="fl-wrap">
+    <div class="fl-hero" id="flHeroCard">
+      <div class="fl-hero-thumb-wrap">
+        <img id="flHeroThumb" src="/images/banners/aarogyam-home-og.jpg" alt="आरोग्यम इंडिया विषय बैनर" onerror="this.src='/images/banners/aarogyam-home-og.jpg'">
+      </div>
+      <div class="fl-hero-body">
+        <div class="fl-ref-badge">
+          <span>🤝</span>
+          <span id="flReferrerText">आमंत्रण: आरोग्यम इंडिया साथी</span>
+        </div>
+        <h1 id="flHeroHeading" style="margin:0 0 6px 0; font-size:1.3rem; font-weight:900; line-height:1.25;">
+          🌿 अपना विषय चुनें — तुरंत मुफ़्त मार्गदर्शन व जुड़ने का अवसर पाएं
+        </h1>
+        <p id="flHeroSub" style="margin:0; font-size:0.83rem; color:#ecfdf5; font-weight:700;">
+          सही विवरण भरते ही सखी AI सहायता और आपका मुफ़्त खाता सक्रिय हो जाएगा।
+        </p>
+      </div>
+    </div>
+
+    <div class="fl-card" id="flFormCard">
+      <!-- Shown ONLY in 'all' mode -->
+      <div id="flAllModeSection">
+        <div style="font-size:0.95rem; font-weight:900; color:#0f172a; margin-bottom:10px;">
+          1️⃣ आप किस विषय में जानकारी चाहते हैं? (1 कार्ड चुनें)
+        </div>
+        <div class="fl-topic-grid" id="flTopicGrid">
+          <button type="button" class="fl-topic-btn active" data-topic="agri">
+            <img class="thumb" src="/images/banners/agriculture-hero-banner-1.webp" alt="कृषि व पशुपालन">
+            <div class="txt">
+              <div class="ttl">🌾 कृषि व पशुपालन</div>
+              <div class="sub">फसल रोग, बायोफिट व दूध-फैट</div>
+            </div>
+          </button>
+          <button type="button" class="fl-topic-btn" data-topic="health">
+            <img class="thumb" src="/images/banners/health-banner.jpeg" alt="स्वास्थ्य व पोषण">
+            <div class="txt">
+              <div class="ttl">🩺 स्वास्थ्य व पोषण</div>
+              <div class="sub">शुगर, जोड़ दर्द, लिवर व रिपोर्ट</div>
+            </div>
+          </button>
+          <button type="button" class="fl-topic-btn" data-topic="beauty">
+            <img class="thumb" src="/images/banners/og_image-skine-1-794718-e42c.webp" alt="ब्यूटी व स्किन केयर">
+            <div class="txt">
+              <div class="ttl">✨ ब्यूटी व स्किन केयर</div>
+              <div class="sub">चेहरे की चमक, दाग व बाल</div>
+            </div>
+          </button>
+          <button type="button" class="fl-topic-btn" data-topic="network">
+            <img class="thumb" src="/images/banners/og_image-netsurf-2026-bright.webp" alt="नेटवर्क व कमाई">
+            <div class="txt">
+              <div class="ttl">💼 नेटवर्क व कमाई</div>
+              <div class="sub">₹0 मुफ़्त आईडी व ई-टेलर आय</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shown ONLY when locked to a specific single topic (?topic=agri|health|beauty|network) -->
+      <div id="flSingleModeBadge" class="fl-single-pill" style="display:none;">
+        <span id="flSingleBadgeIcon" style="font-size:1.4rem;">🌾</span>
+        <div>
+          <div id="flSingleBadgeTitle" style="font-size:0.95rem;">कृषि व पशुपालन — मुफ़्त सहायता फ़ॉर्म</div>
+          <div id="flSingleBadgeSub" style="font-size:0.76rem;font-weight:700;opacity:0.88;">केवल इसी विषय से जुड़ा विवरण नीचे भरें</div>
+        </div>
+      </div>
+
+      <form id="flLeadForm">
+        <!-- STEP 1: Friendly 2-Field Onboarding (Name + 10-Digit Mobile + Auto-Fill) -->
+        <div id="flStep1">
+          <div id="flAutoFillHint" style="display:none;background:#eff6ff;border:1.5px solid #93c5fd;color:#1e3a8a;border-radius:10px;padding:8px 10px;font-size:0.78rem;font-weight:800;margin-bottom:10px;">
+            ✨ आपके खाते की जानकारी अपने आप भर दी गई है — जांच कर आगे बढ़ें।
+          </div>
+          <div class="fl-field">
+            <label class="fl-label" for="flName">👤 आपका पूरा नाम: *</label>
+            <input type="text" id="flName" class="fl-input" placeholder="उदा. रमेश कुमार पटेल" required minlength="2">
+          </div>
+
+          <div class="fl-field">
+            <label class="fl-label" for="flMobile">📱 मोबाइल / WhatsApp नंबर (10 अंक): *</label>
+            <input type="tel" id="flMobile" class="fl-input" placeholder="उदा. 9876543210" maxlength="10" inputmode="numeric" required>
+          </div>
+
+          <button type="button" id="flNextStepBtn" class="fl-submit-btn" style="background:linear-gradient(135deg,#0284c7,#0f766e);">
+            आगे बढ़ें (जिला व समस्या चुनें) →
+          </button>
+        </div>
+
+        <!-- STEP 2: Existing User Status Badge + District + Issue + Final Submit -->
+        <div id="flStep2" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:0.8rem;font-weight:900;color:#0f766e;">कदम 2 / 2 • स्थान व ज़रूरत चुनें</span>
+            <button type="button" id="flBackStepBtn" style="background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:8px;padding:4px 10px;font-size:0.76rem;font-weight:800;cursor:pointer;">← नाम/नंबर बदलें</button>
+          </div>
+
+          <div id="flExistingUserBanner" style="display:none;background:#f0fdf4;border:1.5px solid #16a34a;color:#14532d;border-radius:10px;padding:9px 11px;font-size:0.8rem;font-weight:800;margin-bottom:10px;"></div>
+
+          <div class="fl-field fl-2col">
+            <div>
+              <label class="fl-label" for="flStateSelect">🗺️ राज्य (State): *</label>
+              <select id="flStateSelect" class="fl-select" required></select>
+            </div>
+            <div>
+              <label class="fl-label" for="flDistrictSelect">📍 जिला (District): *</label>
+              <select id="flDistrictSelect" class="fl-select" required></select>
+            </div>
+          </div>
+
+          <div class="fl-field" id="flCustomDistWrap" style="display:none;">
+            <label class="fl-label" for="flCustomDistInput">✍️ अपना जिला लिखें: *</label>
+            <input type="text" id="flCustomDistInput" class="fl-input" placeholder="अपने जिले का नाम लिखें">
+          </div>
+
+          <div class="fl-field">
+            <label class="fl-label" for="flVillage">🏘️ गाँव / तहसील / कस्बा (वैकल्पिक):</label>
+            <input type="text" id="flVillage" class="fl-input" placeholder="उदा. महू / सिरमौर / तहसील का नाम">
+          </div>
+
+          <div class="fl-field">
+            <label class="fl-label" for="flNeed">📝 आपकी मुख्य समस्या या जानकारी की ज़रूरत: *</label>
+            <select id="flQuickIssue" class="fl-select" style="margin-bottom:8px;"></select>
+            <textarea id="flNeed" class="fl-textarea" rows="2" placeholder="विस्तार से लिखें (जैसे: फसल का नाम, रोग, या किस बारे में जानकारी चाहिए)..."></textarea>
+          </div>
+
+          <button type="submit" id="flSubmitBtn" class="fl-submit-btn">
+            ✅ सबमिट करें व तुरंत सखी AI सहायता पाएं →
+          </button>
+        </div>
+        <div id="flStatusMsg" class="fl-status-msg"></div>
+      </form>
+    </div>
+
+    <div class="fl-card fl-success-box" id="flSuccessCard">
+      <div style="font-size:2.6rem; margin-bottom:6px;">🎉</div>
+      <h2 style="margin:0 0 6px 0; font-size:1.25rem; color:#15803d; font-weight:900;">
+        बधाई हो! आपका मुफ़्त खाता व विवरण दर्ज हो गया
+      </h2>
+      <p id="flSuccessSummary" style="font-size:0.88rem; color:#334155; font-weight:700; line-height:1.55; margin-bottom:12px;"></p>
+
+      <a id="flSakhiCta" href="/aarogyam-sakhi.html" class="fl-cta-btn" style="background:linear-gradient(135deg,#16a34a,#15803d); color:#ffffff;">
+        <span>🤖 सखी AI से अभी सवाल पूछें / फोटो भेजें</span>
+      </a>
+      <a id="flWhatsAppCta" href="#" target="_blank" class="fl-cta-btn" style="background:#25D366; color:#ffffff;">
+        <i class="fa-brands fa-whatsapp"></i>
+        <span id="flWhatsAppCtaTxt">सीधे सलाहकार से WhatsApp पर बात करें</span>
+      </a>
+      <a href="/store.html" class="fl-cta-btn" style="background:#f1f5f9; color:#0f172a; border:1.5px solid #cbd5e1;">
+        <span>🛍️ आरोग्यम स्टोर व ई-बुक्स देखें</span>
+      </a>
+    </div>
+  </div>
+
+  <script src="/js/india-states-districts.js?v=20261228_v833"></script>
+  <script>
+    (function () {
+      'use strict';
+      const SUPABASE_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
+      const DEFAULT_SPONSOR = {
+        id: '52ef705c-bb45-4137-bee4-a3f8df73b676',
+        name: 'आरोग्यम मुख्य मार्गदर्शन केंद्र',
+        mobile: '7974422572',
+        shareId: 'AI000004'
+      };
+
+      const TOPIC_CFG = {
+        agri: {
+          icon: '🌾',
+          label: 'कृषि व पशुपालन',
+          occupation: 'किसान / पशुपालक',
+          diaryType: 'customer',
+          thumb: '/images/banners/agriculture-hero-banner-1.webp',
+          heroBg: 'linear-gradient(135deg, #14532d 0%, #15803d 60%, #16a34a 100%)',
+          heroTitle: '🌾 कृषि व पशुपालन — मुफ़्त वैज्ञानिक सलाह व जैविक समाधान',
+          heroSub: 'फसल रोग, बायोफिट खाद-दवा व गाय-भैंस का दूध-फैट बढ़ाने की पक्की सलाह पाएं।',
+          sakhiQ: 'मेरी फसल की ग्रोथ, कीट व पैदावार बढ़ाने की सही जानकारी दें',
+          issues: [
+            'गेहूं/चना/सरसों में कल्ले व पैदावार बढ़ाना',
+            'फसल में इल्ली, माहू या फफूंद रोग नियंत्रण',
+            'खारी/कड़क मिट्टी का सुधार (Biofit SHET)',
+            'गाय-भैंस का दूध और फैट बढ़ाना (CFC Plus / Pet-Vet)',
+            'सब्जी / बागवानी की खेती व स्प्रे चार्ट'
+          ]
+        },
+        health: {
+          icon: '🩺',
+          label: 'स्वास्थ्य व पोषण',
+          occupation: 'स्वास्थ्य ग्राहक',
+          diaryType: 'customer',
+          thumb: '/images/banners/health-banner.jpeg',
+          heroBg: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 60%, #dc2626 100%)',
+          heroTitle: '🩺 स्वास्थ्य व पोषण — आयुर्वेदिक गाइड व रिपोर्ट विश्लेषण',
+          heroSub: 'शुगर, जोड़ों के दर्द, लिवर, पाचन और ब्लड रिपोर्ट की सरल हिंदी में मुफ़्त सलाह पाएं।',
+          sakhiQ: 'मेरी स्वास्थ्य समस्या और नेचुरामोर पोषण सलाह बताएं',
+          issues: [
+            'शुगर (डायबिटीज) व HbA1c नियंत्रण सलाह',
+            'घुटनों, कमर व जोड़ों के दर्द में आराम',
+            'लिवर, गैस, कब्ज व पाचन सुधार (Nutriliver / Easy Detox)',
+            'दिल, कोलेस्ट्रॉल व बीपी देखभाल (Nutri Heart)',
+            'महिला / पुरुष व बच्चों की दैनिक कमजोरी व पोषण'
+          ]
+        },
+        beauty: {
+          icon: '✨',
+          label: 'ब्यूटी व स्किन केयर',
+          occupation: 'ब्यूटी व पर्सनल केयर',
+          diaryType: 'customer',
+          thumb: '/images/banners/og_image-skine-1-794718-e42c.webp',
+          heroBg: 'linear-gradient(135deg, #831843 0%, #be185d 60%, #db2777 100%)',
+          heroTitle: '✨ ब्यूटी, स्किन व हेयर केयर — हर्बल समाधान पाएं',
+          heroSub: 'चेहरे की चमक, दाग-झाइयां, पिम्पल व बाल झड़ने की केमिकल-मुक्त सलाह।',
+          sakhiQ: 'चेहरे, पिम्पल, झाइयां और बालों के लिए आयुर्वेदिक सलाह दें',
+          issues: [
+            'चेहरे पर पिम्पल, मुंहासे व काले दाग/झाइयां',
+            'बालों का झड़ना, रूसी व रूखापन रोकना',
+            'डार्क सर्कल व चेहरे की चमक बढ़ाना',
+            'केमिकल-मुक्त डेली स्किन व हेयर केयर सेट',
+            'ब्यूटी पार्लर / सैलून उत्पाद जानकारी'
+          ]
+        },
+        network: {
+          icon: '💼',
+          label: 'नेटवर्क व बिज़नेस अवसर',
+          occupation: 'नया बिज़नेस पार्टनर लीड',
+          diaryType: 'prospect',
+          thumb: '/images/banners/og_image-netsurf-2026-bright.webp',
+          heroBg: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #2563eb 100%)',
+          heroTitle: '💼 घर बैठे मुफ़्त बिज़नेस व ई-टेलर आय अवसर (नेट्सर्फ)',
+          heroSub: '₹0 जॉइनिंग में डिजिटल ई-टेलर, बचत लाभ और टीम कमाई की पूरी जानकारी पाएं।',
+          sakhiQ: 'नेट्सर्फ आत्मनिर्भर बिज़नेस प्लान, मुफ़्त आईडी व कमाई की जानकारी दें',
+          issues: [
+            '₹0 में मुफ़्त रजिस्ट्रेशन व बचत योजना समझनी है',
+            'E-Teller बनकर बिना स्टॉक घर बैठे कमाई करना',
+            'नेट्सर्फ प्रोडक्ट की फ्रेंचाइजी / डिस्ट्रीब्यूटर बनना',
+            'फुल-टाइम या पार्ट-टाइम टीम बिज़नेस प्लान',
+            'किसान सेवा केंद्र / डेयरी शॉप पर उत्पाद रखना है'
+          ]
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const urlShare = (params.get('share_id') || params.get('share_token') || params.get('ref') || localStorage.getItem('AOI_REFERRER_ID') || 'AI000004').trim().toUpperCase();
+      const rawTopicParam = (params.get('topic') || 'all').toLowerCase().trim();
+      const isSingleLocked = Boolean(TOPIC_CFG[rawTopicParam]);
+      let selectedTopic = isSingleLocked ? rawTopicParam : 'agri';
+      let sponsor = Object.assign({}, DEFAULT_SPONSOR);
+
+      const headers = {
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      };
+
+      function cleanMob10(v) {
+        const d = String(v || '').replace(/\D/g, '');
+        return d.length >= 10 ? d.slice(-10) : d;
+      }
+
+      function populateIssues(topicKey) {
+        const sel = document.getElementById('flQuickIssue');
+        if (!sel) return;
+        const cfg = TOPIC_CFG[topicKey] || TOPIC_CFG.agri;
+        sel.innerHTML = '<option value="">-- मुख्य ज़रूरत चुनें (या नीचे लिखें) --</option>' +
+          cfg.issues.map(i => `<option value="${i}">${i}</option>`).join('');
+      }
+
+      function applyVisualTheme(topicKey, lockedSingle) {
+        const cfg = TOPIC_CFG[topicKey] || TOPIC_CFG.agri;
+        const thumbEl = document.getElementById('flHeroThumb');
+        const heroCard = document.getElementById('flHeroCard');
+        const heroTitle = document.getElementById('flHeroHeading');
+        const heroSub = document.getElementById('flHeroSub');
+
+        if (lockedSingle) {
+          if (thumbEl) thumbEl.src = cfg.thumb;
+          if (heroCard) heroCard.style.background = cfg.heroBg;
+          if (heroTitle) heroTitle.textContent = cfg.heroTitle;
+          if (heroSub) heroSub.textContent = cfg.heroSub;
+          document.title = cfg.label + ' — मुफ़्त सहायता फ़ॉर्म | Aarogyam India';
+          document.getElementById('flAllModeSection').style.display = 'none';
+          const singleBox = document.getElementById('flSingleModeBadge');
+          singleBox.style.display = 'flex';
+          document.getElementById('flSingleBadgeIcon').textContent = cfg.icon;
+          document.getElementById('flSingleBadgeTitle').textContent = `${cfg.label} — विशेष मुफ़्त सहायता फ़ॉर्म`;
+        } else {
+          if (thumbEl) thumbEl.src = cfg.thumb || '/images/banners/aarogyam-home-og.jpg';
+          if (heroCard) heroCard.style.background = cfg.heroBg;
+          document.getElementById('flAllModeSection').style.display = 'block';
+          document.getElementById('flSingleModeBadge').style.display = 'none';
+        }
+      }
+
+      function setTopic(topicKey) {
+        selectedTopic = TOPIC_CFG[topicKey] ? topicKey : 'agri';
+        document.querySelectorAll('.fl-topic-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-topic') === selectedTopic);
+        });
+        populateIssues(selectedTopic);
+        applyVisualTheme(selectedTopic, isSingleLocked);
+      }
+
+      // Bind State & District Cascading Dropdowns
+      const stateSel = document.getElementById('flStateSelect');
+      const distSel = document.getElementById('flDistrictSelect');
+      const customWrap = document.getElementById('flCustomDistWrap');
+      if (window.AAROGYAM_INDIA_GEO) {
+        window.AAROGYAM_INDIA_GEO.bindStateDistrictDropdowns(stateSel, distSel, {
+          defaultState: 'मध्य प्रदेश (Madhya Pradesh)',
+          defaultDistrict: 'Indore',
+          allowCustom: true
+        });
+      }
+      distSel.addEventListener('change', () => {
+        customWrap.style.display = distSel.value === '__CUSTOM__' ? 'block' : 'none';
+      });
+
+      async function resolveSponsor() {
+        const rawRef = urlShare;
+        if (!rawRef || rawRef === 'AI000004') {
+          document.getElementById('flReferrerText').textContent = `आमंत्रण: ${sponsor.name} (${sponsor.shareId})`;
+          return;
+        }
+        try {
+          const mobRef = cleanMob10(rawRef);
+          const qUrl = /^[6-9]\d{9}$/.test(mobRef)
+            ? `${SUPABASE_URL}/rest/v1/profiles?mobile=eq.${encodeURIComponent(mobRef)}&select=id,full_name,mobile,share_id&limit=1`
+            : `${SUPABASE_URL}/rest/v1/profiles?share_id=ilike.${encodeURIComponent(rawRef)}&select=id,full_name,mobile,share_id&limit=1`;
+          const r = await fetch(qUrl, { headers });
+          if (r.ok) {
+            const rows = await r.json();
+            if (Array.isArray(rows) && rows[0]) {
+              sponsor = {
+                id: rows[0].id || DEFAULT_SPONSOR.id,
+                name: rows[0].full_name || 'आरोग्यम सलाहकार',
+                mobile: cleanMob10(rows[0].mobile) || DEFAULT_SPONSOR.mobile,
+                shareId: rows[0].share_id || rawRef
+              };
+            }
+          }
+        } catch (_) { }
+        document.getElementById('flReferrerText').textContent = `आमंत्रण: ${sponsor.name} (${sponsor.shareId})`;
+        try { localStorage.setItem('AOI_REFERRER_ID', sponsor.shareId); } catch (_) { }
+      }
+
+      function showStatus(msg, isErr) {
+        const el = document.getElementById('flStatusMsg');
+        if (!el) return;
+        el.style.display = 'block';
+        el.style.background = isErr ? '#fef2f2' : '#f0fdf4';
+        el.style.color = isErr ? '#b91c1c' : '#166534';
+        el.style.border = `1.5px solid ${isErr ? '#fca5a5' : '#86efac'}`;
+        el.textContent = msg;
+      }
+
+      async function ensureVisitorProfile(name, mob, stateName, distName, topicCfg) {
+        const chk = await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${encodeURIComponent(mob)},mobile.eq.91${encodeURIComponent(mob)})&select=id,full_name,mobile,share_id&limit=1`, { headers });
+        if (chk.ok) {
+          const rows = await chk.json();
+          if (Array.isArray(rows) && rows[0] && rows[0].id) {
+            return { profile: rows[0], isNew: false };
+          }
+        }
+        const genShareId = 'AI' + mob.slice(-6);
+        let finalShareId = genShareId;
+        try {
+          const sChk = await fetch(`${SUPABASE_URL}/rest/v1/profiles?share_id=eq.${encodeURIComponent(genShareId)}&select=id&limit=1`, { headers });
+          if (sChk.ok) {
+            const sRows = await sChk.json();
+            if (Array.isArray(sRows) && sRows.length > 0) {
+              finalShareId = 'AI' + Math.floor(100000 + Math.random() * 900000);
+            }
+          }
+        } catch (_) { }
+
+        const ins = await fetch(`${SUPABASE_URL}/rest/v1/profiles`, {
+          method: 'POST',
+          headers: Object.assign({}, headers, { Prefer: 'return=representation' }),
+          body: JSON.stringify([{
+            full_name: name,
+            mobile: mob,
+            State: stateName,
+            district: distName,
+            share_id: finalShareId,
+            referred_by: sponsor.id,
+            referral_code: sponsor.shareId,
+            referral_mobile: sponsor.mobile,
+            interest: selectedTopic,
+            occupation: topicCfg.occupation,
+            registration_source: 'FreeLeadForm_' + selectedTopic,
+            landing_page: window.location.pathname + (isSingleLocked ? `?topic=${selectedTopic}` : ''),
+            profile_complete: false,
+            is_active: false
+          }])
+        });
+        if (!ins.ok) {
+          const txt = await ins.text().catch(() => '');
+          throw new Error('प्रोफाइल सेव त्रुटि: ' + txt);
+        }
+        const created = await ins.json();
+        const prof = Array.isArray(created) ? created[0] : created;
+
+        await Promise.allSettled([
+          fetch(`${SUPABASE_URL}/rest/v1/referrals`, {
+            method: 'POST',
+            headers: Object.assign({}, headers, { Prefer: 'return=minimal' }),
+            body: JSON.stringify([{
+              referred_by: sponsor.id,
+              referral_code: sponsor.shareId,
+              status: 'success',
+              joined_at: new Date().toISOString()
+            }])
+          }),
+          fetch(`${SUPABASE_URL}/rest/v1/share_logs`, {
+            method: 'POST',
+            headers: Object.assign({}, headers, { Prefer: 'return=minimal' }),
+            body: JSON.stringify([{
+              profile_id: prof && prof.id ? prof.id : null,
+              mobile: mob,
+              source: 'free_lead_form_' + selectedTopic,
+              share_channel: 'whatsapp_link',
+              share_token: sponsor.shareId,
+              referral_code: sponsor.shareId,
+              referral_mobile: sponsor.mobile,
+              asset_type: 'free_lead_form',
+              asset_id: selectedTopic,
+              event_type: 'registration'
+            }])
+          })
+        ]);
+        return { profile: prof, isNew: true };
+      }
+
+      async function saveLeadToSponsorDiary(name, mob, stateName, distName, village, topicCfg, needText, visitorProfileId) {
+        const nowIso = new Date().toISOString();
+        const fullPlace = [village, distName, stateName].filter(Boolean).join(', ');
+        const formattedNeed = `🔗 लिंक [${topicCfg.icon} ${topicCfg.label}]: ${needText}`;
+
+        const surveyPayload = {
+          profile_id: visitorProfileId || sponsor.id,
+          name: name,
+          mobile: mob,
+          state: stateName,
+          district: distName,
+          village: village || distName,
+          occupation: `${topicCfg.icon} ${topicCfg.label} (लिंक लीड)`,
+          selected_categories: [selectedTopic, 'free_lead_form'],
+          category_answers: {
+            need: formattedNeed,
+            filled_answer: needText,
+            lead_origin: 'link_form',
+            topic: selectedTopic,
+            topic_label: topicCfg.label,
+            state: stateName,
+            district: distName,
+            source: 'free_lead_form_' + selectedTopic,
+            timestamp: nowIso,
+            entity_type: topicCfg.diaryType,
+            referred_by: sponsor.shareId,
+            created_by_mobile: sponsor.mobile,
+            distributor_mobile: sponsor.mobile
+          },
+          created_at: nowIso,
+          updated_at: nowIso
+        };
+
+        const tasks = [
+          fetch(`${SUPABASE_URL}/rest/v1/surveys`, {
+            method: 'POST',
+            headers: Object.assign({}, headers, { Prefer: 'return=minimal' }),
+            body: JSON.stringify([surveyPayload])
+          })
+        ];
+
+        tasks.push((async () => {
+          try {
+            const vr = await fetch(`${SUPABASE_URL}/rest/v1/smart_diary_vault?mobile=eq.${encodeURIComponent(sponsor.mobile)}&select=entries&limit=1`, { headers });
+            let list = [];
+            if (vr.ok) {
+              const rows = await vr.json();
+              const raw = rows && rows[0] ? rows[0].entries : [];
+              list = typeof raw === 'string' ? JSON.parse(raw) : (Array.isArray(raw) ? raw : []);
+            }
+            if (!Array.isArray(list)) list = [];
+            const exists = list.some(e => e && cleanMob10(e.mobile) === mob);
+            if (!exists) {
+              list.unshift({
+                id: 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name: name,
+                mobile: mob,
+                place: fullPlace,
+                type: topicCfg.diaryType,
+                need: formattedNeed,
+                source: 'free_lead_form_' + selectedTopic,
+                topic: selectedTopic,
+                filled_answer: needText,
+                referred_by: sponsor.shareId,
+                distributor_mobile: sponsor.mobile,
+                created_at: nowIso,
+                followup_done: false,
+                activity_log: [{
+                  timestamp: nowIso,
+                  type: 'lead_joined',
+                  remark: `🔗 4-बटन लिंक (${topicCfg.label}) से जुड़ा — भरा गया विषय: ${needText} (${fullPlace})`
+                }]
+              });
+              await fetch(`${SUPABASE_URL}/rest/v1/smart_diary_vault?on_conflict=mobile`, {
+                method: 'POST',
+                headers: Object.assign({}, headers, { Prefer: 'resolution=merge-duplicates' }),
+                body: JSON.stringify({
+                  mobile: sponsor.mobile,
+                  entries: JSON.stringify(list),
+                  updated_at: nowIso
+                })
+              });
+            }
+          } catch (_) { }
+        })());
+
+        try {
+          const spKey = 'AAROGYAM_SMART_DIARY_ENTRIES_' + sponsor.mobile;
+          if (localStorage.getItem(spKey)) {
+            const localArr = JSON.parse(localStorage.getItem(spKey) || '[]');
+            if (Array.isArray(localArr) && !localArr.some(e => e && cleanMob10(e.mobile) === mob)) {
+              localArr.unshift({
+                id: 'lead_' + Date.now(),
+                name, mobile: mob, place: fullPlace,
+                type: topicCfg.diaryType,
+                need: formattedNeed,
+                source: 'free_lead_form_' + selectedTopic,
+                topic: selectedTopic,
+                filled_answer: needText,
+                referred_by: sponsor.shareId,
+                distributor_mobile: sponsor.mobile,
+                created_at: nowIso,
+                followup_done: false,
+                activity_log: [{ timestamp: nowIso, remark: `🔗 लिंक लीड (${topicCfg.label}): ${needText}` }]
+              });
+              localStorage.setItem(spKey, JSON.stringify(localArr));
+            }
+          }
+        } catch (_) { }
+
+        await Promise.allSettled(tasks);
+      }
+
+      document.getElementById('flTopicGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.fl-topic-btn');
+        if (btn) setTopic(btn.getAttribute('data-topic'));
+      });
+
+      document.getElementById('flMobile').addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+      });
+
+      document.getElementById('flLeadForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('flName').value.trim();
+        const mob = cleanMob10(document.getElementById('flMobile').value);
+        const stateName = stateSel.value.trim();
+        const distVal = distSel.value === '__CUSTOM__'
+          ? document.getElementById('flCustomDistInput').value.trim()
+          : distSel.value.trim();
+        const village = document.getElementById('flVillage').value.trim();
+        const qIssue = document.getElementById('flQuickIssue').value.trim();
+        const customNeed = document.getElementById('flNeed').value.trim();
+        const needText = [qIssue, customNeed].filter(Boolean).join(' — ') || TOPIC_CFG[selectedTopic].label;
+
+        if (name.length < 2) { showStatus('कृपया अपना सही नाम दर्ज करें।', true); return; }
+        if (!/^[6-9]\d{9}$/.test(mob)) { showStatus('कृपया 10 अंकों का मान्य मोबाइल नंबर दर्ज करें।', true); return; }
+        if (!stateName || !distVal) { showStatus('कृपया राज्य और जिला चुनें।', true); return; }
+
+        const btn = document.getElementById('flSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ आपका खाता व विवरण सेव हो रहा है...';
+
+        try {
+          const topicCfg = TOPIC_CFG[selectedTopic];
+          const { profile } = await ensureVisitorProfile(name, mob, stateName, distVal, topicCfg);
+          await saveLeadToSponsorDiary(name, mob, stateName, distVal, village, topicCfg, needText, profile && profile.id);
+
+          try {
+            if (profile) {
+              localStorage.setItem('AI_USER', JSON.stringify(profile));
+              localStorage.setItem('AI_PROFILE', JSON.stringify({
+                name: profile.full_name || name,
+                mobile: mob,
+                location: `${distVal}, ${stateName}`,
+                district: distVal,
+                state: stateName,
+                share_id: profile.share_id || ('AI' + mob.slice(-6))
+              }));
+              localStorage.setItem('user_phone', mob);
+              localStorage.setItem('sakhi_user_phone', mob);
+              localStorage.setItem('aarogyam_user_name', name);
+              localStorage.setItem('aarogyam_logged_in', 'true');
+            }
+            const advisorPayload = {
+              name: sponsor.name,
+              phone: sponsor.mobile,
+              shareId: sponsor.shareId,
+              isPersonalized: true
+            };
+            localStorage.setItem('aim_upline_for_user_' + mob, JSON.stringify(advisorPayload));
+            localStorage.setItem('aim_cached_sakhi_advisor', JSON.stringify(advisorPayload));
+            localStorage.setItem('aarogyam_upline_phone', sponsor.mobile);
+            localStorage.setItem('AOI_REFERRER_ID', sponsor.shareId);
+            localStorage.setItem('SAKHI_LEAD_HANDOFF_V1', JSON.stringify({
+              visitorName: name,
+              visitorMobile: mob,
+              state: stateName,
+              district: distVal,
+              village: village,
+              topic: selectedTopic,
+              topicLabel: topicCfg.label,
+              need: needText,
+              sponsorName: sponsor.name,
+              sponsorMobile: sponsor.mobile,
+              sponsorShareId: sponsor.shareId,
+              ts: Date.now()
+            }));
+          } catch (_) { }
+
+          // Fire Push Notification Alert to Sponsor/Introducer (non-blocking)
+          try {
+            const isLocal = /^(?:127\.0\.0\.1|localhost)$/i.test(window.location.hostname || '');
+            const pushUrl = isLocal ? 'https://aarogyamindia.online/api/send-wake-up-push' : '/api/send-wake-up-push';
+            fetch(pushUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                targetMobile: sponsor.mobile,
+                toast: {
+                  id: 'lead_' + Date.now(),
+                  title: `🔔 नया लीड फ़ॉर्म जुड़ा (${topicCfg.icon} ${topicCfg.label})`,
+                  message: `${name} (${distVal}) ने "${needText}" के लिए फ़ॉर्म भरा है — अभी फ़ॉलो-अप करें!`,
+                  action_url: '/pages/myteam-leads.html'
+                }
+              })
+            }).catch(() => { });
+          } catch (_) { }
+
+          const sakhiRedirectUrl = `/aarogyam-sakhi.html?lead_welcome=1&share_id=${encodeURIComponent(sponsor.shareId)}&topic=${encodeURIComponent(selectedTopic)}`;
+          document.getElementById('flFormCard').style.display = 'none';
+          document.getElementById('flSuccessCard').style.display = 'block';
+          document.getElementById('flSuccessSummary').innerHTML =
+            `नमस्ते <strong>${name} जी</strong> (${distVal})! आपका विषय <strong>"${topicCfg.icon} ${topicCfg.label}"</strong> (${needText}) आपके सलाहकार <strong>${sponsor.name}</strong> तक पहुँच गया है।<br/><span style="color:#0f766e;">⏳ 2 सेकंड में आपको सखी AI सलाहकार से जोड़ा जा रहा है...</span>`;
+
+          document.getElementById('flSakhiCta').href = sakhiRedirectUrl;
+          const waText = `नमस्ते ${sponsor.name} जी! 🙏 मैंने आरोग्यम इंडिया के "${topicCfg.label}" लिंक से रजिस्ट्रेशन किया है।\nनाम: ${name}\nजिला/राज्य: ${distVal}, ${stateName}\nविषय: ${needText}`;
+          document.getElementById('flWhatsAppCta').href = `https://wa.me/91${sponsor.mobile}?text=${encodeURIComponent(waText)}`;
+          document.getElementById('flWhatsAppCtaTxt').textContent = `${sponsor.name} जी (${sponsor.mobile}) से WhatsApp पर बात करें`;
+
+          setTimeout(() => {
+            window.location.href = sakhiRedirectUrl;
+          }, 1600);
+        } catch (err) {
+          console.error(err);
+          showStatus('❌ अभी कनेक्शन में समस्या आई, कृपया दोबारा प्रयास करें: ' + (err.message || ''), true);
+          btn.disabled = false;
+          btn.textContent = '✅ मुफ़्त खाता बनाएं व तुरंत सहायता पाएं →';
+        }
+      });
+
+      setTopic(selectedTopic);
+      resolveSponsor();
+
+      // Auto-Fill from local session if user already used Aarogyam India
+      function autoFillVisitorFromLocal() {
+        try {
+          const u = JSON.parse(localStorage.getItem('AI_USER') || '{}');
+          const p = JSON.parse(localStorage.getItem('AI_PROFILE') || '{}');
+          const mob = cleanMob10(localStorage.getItem('user_phone') || localStorage.getItem('sakhi_user_phone') || u.mobile || p.mobile || '');
+          const nm = (u.full_name || p.name || localStorage.getItem('aarogyam_user_name') || '').trim();
+          const st = u.State || p.state || '';
+          const dt = u.district || p.district || '';
+          if (/^[6-9]\d{9}$/.test(mob)) {
+            const mobIn = document.getElementById('flMobile');
+            const nameIn = document.getElementById('flName');
+            const hint = document.getElementById('flAutoFillHint');
+            if (mobIn && !mobIn.value) mobIn.value = mob;
+            if (nameIn && !nameIn.value && nm && nm !== 'आरोग्यम साथी') nameIn.value = nm;
+            if (st && window.AAROGYAM_INDIA_GEO) {
+              window.AAROGYAM_INDIA_GEO.bindStateDistrictDropdowns(stateSel, distSel, { defaultState: st, defaultDistrict: dt || 'Indore', allowCustom: true });
+            }
+            if (hint) hint.style.display = 'block';
+          }
+        } catch (_) { }
+      }
+      autoFillVisitorFromLocal();
+
+      // 2-Step Wizard Controller + Existing Registered User Check
+      const step1 = document.getElementById('flStep1');
+      const step2 = document.getElementById('flStep2');
+      const nextBtn = document.getElementById('flNextStepBtn');
+      const backBtn = document.getElementById('flBackStepBtn');
+      const existingBanner = document.getElementById('flExistingUserBanner');
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', async () => {
+          const nm = (document.getElementById('flName')?.value || '').trim();
+          const mb = cleanMob10(document.getElementById('flMobile')?.value || '');
+          if (nm.length < 2) { showStatus('कृपया अपना सही नाम दर्ज करें।', true); return; }
+          if (!/^[6-9]\d{9}$/.test(mb)) { showStatus('कृपया 10 अंकों का मान्य मोबाइल नंबर दर्ज करें।', true); return; }
+          document.getElementById('flStatusMsg').style.display = 'none';
+          nextBtn.disabled = true;
+          nextBtn.textContent = '⏳ खाता जाँचा जा रहा है...';
+
+          try {
+            const chk = await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${encodeURIComponent(mb)},mobile.eq.91${encodeURIComponent(mb)})&select=id,full_name,mobile,State,district,share_id&limit=1`, { headers });
+            const rows = chk.ok ? await chk.json() : [];
+            const ex = Array.isArray(rows) ? rows[0] : null;
+            if (ex && ex.id) {
+              if (ex.full_name) document.getElementById('flName').value = ex.full_name;
+              if (ex.State && window.AAROGYAM_INDIA_GEO) {
+                window.AAROGYAM_INDIA_GEO.bindStateDistrictDropdowns(stateSel, distSel, { defaultState: ex.State, defaultDistrict: ex.district || 'Indore', allowCustom: true });
+              }
+              if (existingBanner) {
+                existingBanner.style.display = 'block';
+                existingBanner.innerHTML = `✅ नमस्ते <strong>${ex.full_name || nm} जी</strong>! आपका आरोग्यम खाता (<strong>${ex.share_id || 'सक्रिय'}</strong>) पहले से पंजीकृत है — आपका नाम व क्षेत्र भर दिया गया है, कृपया केवल आज की समस्या चुनें!`;
+              }
+              document.getElementById('flSubmitBtn').textContent = '✅ जानकारी सेव करें व सखी AI से सलाह लें →';
+            } else {
+              if (existingBanner) {
+                existingBanner.style.display = 'block';
+                existingBanner.innerHTML = `✨ नए साथी का स्वागत है! नीचे अपना जिला व ज़रूरत चुनकर मुफ़्त खाता व सखी AI सलाह पाएं।`;
+              }
+            }
+          } catch (_) { }
+
+          nextBtn.disabled = false;
+          nextBtn.textContent = 'आगे बढ़ें (जिला व समस्या चुनें) →';
+          if (step1) step1.style.display = 'none';
+          if (step2) step2.style.display = 'block';
+        });
+      }
+      if (backBtn) {
+        backBtn.addEventListener('click', () => {
+          if (step2) step2.style.display = 'none';
+          if (step1) step1.style.display = 'block';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

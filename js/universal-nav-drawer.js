@@ -2021,6 +2021,9 @@
               <a href="/pages/myteam-dairy.html" class="drawer-sub-link-item ${currentPath.includes('dairy') ? 'active-pill' : ''}">
                 <div class="drawer-item-left"><div class="drawer-sub-icon-box" style="background:#f3e8ff;color:#9333ea;"><i class="fa-solid fa-arrows-rotate"></i></div><span>ऑटोशिप व डेली डायरी</span></div>
               </a>
+              <a href="/pages/myteam-leads.html" class="drawer-sub-link-item ${currentPath.includes('leads') ? 'active-pill' : ''}">
+                <div class="drawer-item-left"><div class="drawer-sub-icon-box" style="background:#ccfbf1;color:#0f766e;"><i class="fa-solid fa-magnifying-glass-location"></i></div><span>Free Lead Generation</span></div>
+              </a>
             </div>
 
             <!-- 9. AAROGYAM TUBE (Direct Button with Real Official Logo) -->

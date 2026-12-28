@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin - Free Lead Generation &amp; API Monitor</title>
+  <link rel="icon" type="image/png" href="../images/logo/fevicon.png">
+  <link rel="manifest" href="admin-manifest.json?v=1.1">
+  <meta name="theme-color" content="#0f172a">
+  <script>
+    const adminSession = localStorage.getItem('admin_session');
+    if (!adminSession) {
+      window.location.replace('login.html');
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/admin-panel.css?v=27.0">
+  <link rel="stylesheet" href="../css/admin-components.css?v=27.0">
+</head>
+<body>
+  <div id="admin-app" class="admin-app">
+    <div id="sidebar-placeholder"></div>
+    <div id="sidebar-backdrop"></div>
+    <div id="main-area" class="admin-main">
+      <div id="header-placeholder"></div>
+      <div style="height:8px"></div>
+      <div id="page-content" class="admin-container">
+        <div class="admin-loading">🔎 Free Lead Generation व API Monitor लोड हो रहा है...</div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/device-session-guard.js?v=20261029_master"></script>
+  <script type="module" src="../js/admin-main.js?v=20261115_v83_user_credit_live"></script>
+</body>
+</html>
