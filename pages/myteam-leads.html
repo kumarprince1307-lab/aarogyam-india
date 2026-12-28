@@ -240,8 +240,8 @@
   </header>
 
   <main class="flg-container">
-    <!-- User Session Bar -->
-    <div style="background:#ffffff;border:1.5px solid #bfdbfe;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(29,78,216,0.06);">
+    <!-- User Session Bar (Hidden for logged-in users; shown only to Guests for Login) -->
+    <div id="flgSessionBar" style="display:none;background:#ffffff;border:1.5px solid #bfdbfe;border-radius:12px;padding:10px 12px;margin-bottom:12px;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(29,78,216,0.06);">
       <div id="flgUserIdentity" style="font-size:0.82rem;color:#1e40af;font-weight:900;">सत्र जांच हो रही है...</div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
         <button type="button" id="flgHeaderLoginBtn" onclick="window.FreeLeadGenEngine && window.FreeLeadGenEngine.openLogin()" style="display:none;background:#1d4ed8;color:#ffffff;border:none;padding:6px 12px;border-radius:18px;font-weight:900;font-size:0.76rem;cursor:pointer;">🔐 लॉगिन करें</button>
@@ -456,6 +456,11 @@
       </div>
       <div id="flgSyncStatus" style="font-size:0.78rem;color:#64748b;font-weight:700;margin-bottom:10px;">जाँच हो रही है...</div>
 
+      <!-- Follow-up Name / Mobile Search Bar -->
+      <div style="margin-bottom:10px;">
+        <input id="flgFollowupSearchInput" type="search" class="flg-input" placeholder="🔍 नाम या मोबाइल नंबर से फॉलो-अप सूची में खोजें...">
+      </div>
+
       <!-- Origin Split Filter -->
       <div class="flg-pill-row" id="flgOriginPills">
         <button type="button" class="flg-pill active" data-origin="all">📋 सभी</button>
@@ -533,7 +538,7 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261228_v835_leads"></script>
   <script src="/js/india-states-districts.js?v=20261228_v833"></script>
-  <script src="/js/free-lead-gen-engine.js?v=20261228_v844_clean_save"></script>
+  <script src="/js/free-lead-gen-engine.js?v=20261228_v845_persist"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
 </body>
 </html>
