@@ -636,6 +636,12 @@
           }
         } catch (_) { }
 
+        let clientDevToken = '';
+        try {
+          clientDevToken = localStorage.getItem('AI_DEVICE_TOKEN') || ('DEV_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36));
+          localStorage.setItem('AI_DEVICE_TOKEN', clientDevToken);
+        } catch (_) { }
+
         const ins = await fetch(`${SUPABASE_URL}/rest/v1/profiles`, {
           method: 'POST',
           headers: Object.assign({}, headers, { Prefer: 'return=representation' }),
@@ -652,6 +658,7 @@
             occupation: topicCfg.occupation,
             registration_source: 'FreeLeadForm_' + selectedTopic,
             landing_page: window.location.pathname + (isSingleLocked ? `?topic=${selectedTopic}` : ''),
+            current_device_id: clientDevToken || null,
             profile_complete: true,
             is_active: false
           }])
@@ -745,8 +752,13 @@
               list = typeof raw === 'string' ? JSON.parse(raw) : (Array.isArray(raw) ? raw : []);
             }
             if (!Array.isArray(list)) list = [];
-            const exists = list.some(e => e && cleanMob10(e.mobile) === mob);
-            if (!exists) {
+            const exIdx = list.findIndex(e => e && cleanMob10(e.mobile) === mob);
+            const actNote = {
+              timestamp: nowIso,
+              type: 'lead_joined',
+              remark: `🔗 4-बटन लिंक (${topicCfg.label}) — भरा गया विषय: ${needText} (${fullPlace})`
+            };
+            if (exIdx === -1) {
               list.unshift({
                 id: 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 name: name,
@@ -761,22 +773,27 @@
                 distributor_mobile: sponsor.mobile,
                 created_at: nowIso,
                 followup_done: false,
-                activity_log: [{
-                  timestamp: nowIso,
-                  type: 'lead_joined',
-                  remark: `🔗 4-बटन लिंक (${topicCfg.label}) से जुड़ा — भरा गया विषय: ${needText} (${fullPlace})`
-                }]
+                activity_log: [actNote]
               });
-              await fetch(`${SUPABASE_URL}/rest/v1/smart_diary_vault?on_conflict=mobile`, {
-                method: 'POST',
-                headers: Object.assign({}, headers, { Prefer: 'resolution=merge-duplicates' }),
-                body: JSON.stringify({
-                  mobile: sponsor.mobile,
-                  entries: JSON.stringify(list),
-                  updated_at: nowIso
-                })
-              });
+            } else {
+              const cur = list[exIdx];
+              cur.name = name || cur.name;
+              cur.place = fullPlace || cur.place;
+              cur.need = formattedNeed;
+              cur.source = 'free_lead_form_' + selectedTopic;
+              cur.topic = selectedTopic;
+              cur.filled_answer = needText;
+              cur.activity_log = Array.isArray(cur.activity_log) ? [actNote, ...cur.activity_log] : [actNote];
             }
+            await fetch(`${SUPABASE_URL}/rest/v1/smart_diary_vault?on_conflict=mobile`, {
+              method: 'POST',
+              headers: Object.assign({}, headers, { Prefer: 'resolution=merge-duplicates' }),
+              body: JSON.stringify({
+                mobile: sponsor.mobile,
+                entries: JSON.stringify(list),
+                updated_at: nowIso
+              })
+            });
           } catch (_) { }
         })());
 
@@ -784,21 +801,29 @@
           const spKey = 'AAROGYAM_SMART_DIARY_ENTRIES_' + sponsor.mobile;
           if (localStorage.getItem(spKey)) {
             const localArr = JSON.parse(localStorage.getItem(spKey) || '[]');
-            if (Array.isArray(localArr) && !localArr.some(e => e && cleanMob10(e.mobile) === mob)) {
-              localArr.unshift({
-                id: 'lead_' + Date.now(),
-                name, mobile: mob, place: fullPlace,
-                type: topicCfg.diaryType,
-                need: formattedNeed,
-                source: 'free_lead_form_' + selectedTopic,
-                topic: selectedTopic,
-                filled_answer: needText,
-                referred_by: sponsor.shareId,
-                distributor_mobile: sponsor.mobile,
-                created_at: nowIso,
-                followup_done: false,
-                activity_log: [{ timestamp: nowIso, remark: `🔗 लिंक लीड (${topicCfg.label}): ${needText}` }]
-              });
+            if (Array.isArray(localArr)) {
+              const lIdx = localArr.findIndex(e => e && cleanMob10(e.mobile) === mob);
+              if (lIdx === -1) {
+                localArr.unshift({
+                  id: 'lead_' + Date.now(),
+                  name, mobile: mob, place: fullPlace,
+                  type: topicCfg.diaryType,
+                  need: formattedNeed,
+                  source: 'free_lead_form_' + selectedTopic,
+                  topic: selectedTopic,
+                  filled_answer: needText,
+                  referred_by: sponsor.shareId,
+                  distributor_mobile: sponsor.mobile,
+                  created_at: nowIso,
+                  followup_done: false,
+                  activity_log: [{ timestamp: nowIso, remark: `🔗 लिंक लीड (${topicCfg.label}): ${needText}` }]
+                });
+              } else {
+                localArr[lIdx].need = formattedNeed;
+                localArr[lIdx].topic = selectedTopic;
+                localArr[lIdx].filled_answer = needText;
+                localArr[lIdx].place = fullPlace || localArr[lIdx].place;
+              }
               localStorage.setItem(spKey, JSON.stringify(localArr));
             }
           }
@@ -868,8 +893,19 @@
               }));
               localStorage.setItem('user_phone', mob);
               localStorage.setItem('sakhi_user_phone', mob);
+              localStorage.setItem('SAKHI_USER_PHONE', mob);
+              localStorage.setItem('aarogyam_user_phone', mob);
+              localStorage.setItem('aim_user_mobile', mob);
+              localStorage.setItem('user_share_id', finalShareIdForStore);
               localStorage.setItem('aarogyam_user_name', name);
               localStorage.setItem('aarogyam_logged_in', 'true');
+              try {
+                const dTok = localStorage.getItem('AI_DEVICE_TOKEN');
+                if (dTok) {
+                  localStorage.setItem('AI_AUTH_DEV_' + mob, dTok);
+                  localStorage.setItem('AI_AUTH_DEV_TIME_' + mob, String(Date.now()));
+                }
+              } catch (_) { }
             }
             localStorage.setItem('FL_SAVED_FORM_DATA_V1', JSON.stringify({
               name,

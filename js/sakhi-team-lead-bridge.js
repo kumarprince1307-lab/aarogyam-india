@@ -380,8 +380,9 @@
     const origRender = window.renderCrispSpecialBox;
     const wrapped = function (title, body, chips, category, boxId) {
       const handoff = getActiveLeadHandoff();
+      const bId = String(boxId || '');
       let nextChips = Array.isArray(chips) ? chips.slice() : [];
-      if (handoff && String(boxId || '').indexOf('sakhi_lead_onboarding_') !== 0 && String(boxId || '').indexOf('sakhi_symbiotic_') !== 0) {
+      if (handoff && bId.indexOf('sakhi_lead_onboarding_') !== 0 && bId.indexOf('sakhi_symbiotic_') !== 0) {
         const ctx = getEffectiveAdvisorContext();
         const hasIntroWa = nextChips.some(c => c && c.url && String(c.url).includes(ctx.sponsorMob));
         if (!hasIntroWa) {
@@ -389,7 +390,24 @@
           nextChips.push(waBtns[0]);
         }
       }
-      return origRender.call(this, title, body, nextChips, category, boxId);
+      const res = origRender.call(this, title, body, nextChips, category, boxId);
+      if (/^(sakhi_lead_onboarding_|sakhi_symbiotic_|sakhi_free_lead_hub|sakhi_diary_leads_summary|sakhi_team_target_)/.test(bId)) {
+        try {
+          setTimeout(() => {
+            const wrap = document.getElementById('sakhiMessagesWrap');
+            if (!wrap || !wrap.children || !wrap.children.length) return;
+            const lastMsg = wrap.children[wrap.children.length - 1];
+            if (lastMsg && typeof lastMsg.querySelectorAll === 'function') {
+              lastMsg.querySelectorAll('.sakhi-followup-chip').forEach(btn => {
+                if ((btn.textContent || '').includes('सर्च करके बताओ')) {
+                  btn.style.display = 'none';
+                }
+              });
+            }
+          }, 0);
+        } catch (_) { }
+      }
+      return res;
     };
     wrapped._leadIntroducerWrapped = true;
     window.renderCrispSpecialBox = wrapped;
@@ -473,6 +491,26 @@
         return origClassify(rawQuery);
       };
       window.SakhiDesiNLP._teamLeadBypassInstalled = true;
+    }
+    if (window.SakhiConsultationFlow && !window.SakhiConsultationFlow._teamLeadBridgeWrapped) {
+      const origFlowShould = window.SakhiConsultationFlow.shouldHandle;
+      const origFlowHandle = window.SakhiConsultationFlow.handleQuery;
+      if (typeof origFlowShould === 'function') {
+        window.SakhiConsultationFlow.shouldHandle = function (cleanQ, rawQ) {
+          if (matchesTeamTargetOrLeadQuery(rawQ || cleanQ)) return false;
+          return origFlowShould.apply(this, arguments);
+        };
+      }
+      if (typeof origFlowHandle === 'function') {
+        window.SakhiConsultationFlow.handleQuery = function (cleanQ, rawQ) {
+          const kind = matchesTeamTargetOrLeadQuery(rawQ || cleanQ);
+          if (kind && buildAndRenderResponse(kind, rawQ || cleanQ)) {
+            return true;
+          }
+          return origFlowHandle.apply(this, arguments);
+        };
+      }
+      window.SakhiConsultationFlow._teamLeadBridgeWrapped = true;
     }
     if (window.SakhiSmartUpgradeV3._teamLeadBridgeInstalled) return true;
     const origHandle = window.SakhiSmartUpgradeV3.handleQuery;
