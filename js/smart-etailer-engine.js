@@ -3871,20 +3871,38 @@
     if (typeof updateHubQueueProgressUI === 'function') updateHubQueueProgressUI();
   }
 
+  function clearStaleFollowupSelections() {
+    selectedContactIds.clear();
+    hubCurrentQueueIndex = 0;
+    lastAlignedTargetId = null;
+    followupCurrentPage = 1;
+    const sa = document.getElementById('selectAllFollowupCheckbox');
+    if (sa) sa.checked = false;
+    updateQueueBadge();
+  }
+
   function applyFollowupMultiFilters() {
     const catEl = document.getElementById('fuFilterCategory');
     const subjEl = document.getElementById('fuFilterSubject');
     const statEl = document.getElementById('fuFilterStatus');
 
-    if (catEl) {
-      const val = catEl.value || 'all';
-      followupMultiFilter.categories = [val];
-      followupMultiFilter.category = val;
-    }
+    const val = (catEl && catEl.value) ? catEl.value : 'all';
+    followupMultiFilter.categories = [val];
+    followupMultiFilter.category = val;
     if (subjEl) followupMultiFilter.subject = subjEl.value || 'all';
     if (statEl) followupMultiFilter.status = statEl.value || 'all';
 
-    currentFollowupFilter = followupMultiFilter.category;
+    currentFollowupFilter = val;
+    clearStaleFollowupSelections();
+
+    if (val === 'aarogyam_inactive') {
+      const sel = document.getElementById('hubMainSubjectSelect');
+      if (sel && sel.value !== 'custom_msg') {
+        sel.value = 'id_activation';
+        handleMainSubjectChange('id_activation');
+      }
+    }
+
     updateFollowupFilterBadgesUI();
     renderDiaryFollowups();
     if (typeof updateHubQueueProgressUI === 'function') updateHubQueueProgressUI();
@@ -3900,20 +3918,17 @@
     if (statEl) statEl.value = 'all';
 
     currentFollowupFilter = 'all';
+    clearStaleFollowupSelections();
     updateFollowupFilterBadgesUI();
     renderDiaryFollowups();
     if (typeof updateHubQueueProgressUI === 'function') updateHubQueueProgressUI();
   }
 
   function setFollowupQuickFilter(catValue) {
-    toggleFollowupMultiFilter(catValue);
-    if (catValue === 'aarogyam_inactive') {
-      const sel = document.getElementById('hubMainSubjectSelect');
-      if (sel && sel.value !== 'custom_msg') {
-        sel.value = 'id_activation';
-        handleMainSubjectChange('id_activation');
-      }
-    }
+    const val = catValue || 'all';
+    const catEl = document.getElementById('fuFilterCategory');
+    if (catEl) catEl.value = val;
+    applyFollowupMultiFilters();
   }
 
   function setFollowupFilter(filter) {
@@ -5078,20 +5093,25 @@ ${link}
       if (e.is_network_member || e.is_side_diary || e.promoted_to_team || e.type === 'team' || (m.length === 10 && netMobSet.has(m))) return false;
       return true;
     });
-    // Update live Active vs Inactive counter badges on Follow-up filter pills
+    // Update live Active vs Inactive counter labels inside unified Select Audience dropdown
     try {
-      const elAll = document.getElementById('fuRefAllCnt');
-      const elAct = document.getElementById('fuRefActiveCnt');
-      const elInact = document.getElementById('fuRefInactiveCnt');
       const actCnt = entries.filter(x => Boolean(x.is_active === true || x.is_active === 'true' || x.role === 'admin' || x.membership_level === 'vip' || (x.custom_filter && x.custom_filter.includes('aarogyam_active')))).length;
       const inactCnt = entries.filter(x => {
         const isActB = Boolean(x.is_active === true || x.is_active === 'true' || x.role === 'admin' || x.membership_level === 'vip' || (x.custom_filter && x.custom_filter.includes('aarogyam_active')));
         if (isActB) return false;
         return Boolean(x.is_referral_lead || x.custom_filter === 'aarogyam_inactive' || x.source === 'referral_link' || String(x.source || '').toLowerCase().includes('free_lead_form'));
       }).length;
-      if (elAll) elAll.textContent = String(entries.length);
-      if (elAct) elAct.textContent = String(actCnt);
-      if (elInact) elInact.textContent = String(inactCnt);
+      const noteEl = document.getElementById('fuAudienceCountsNote');
+      if (noteEl) noteEl.textContent = `कुल ${entries.length} • 🟢 ${actCnt} • ⚪ ${inactCnt}`;
+      const catSel = document.getElementById('fuFilterCategory');
+      if (catSel && catSel.options) {
+        const optAll = catSel.querySelector('option[value="all"]');
+        const optAct = catSel.querySelector('option[value="aarogyam_active"]');
+        const optInact = catSel.querySelector('option[value="aarogyam_inactive"]');
+        if (optAll) optAll.textContent = `All Contacts (${entries.length})`;
+        if (optAct) optAct.textContent = `🟢 Active (Share ID रेफ़रल) (${actCnt})`;
+        if (optInact) optInact.textContent = `⚪ Inactive (Share ID रेफ़रल) (${inactCnt})`;
+      }
     } catch (_) { }
     if (!entries || entries.length === 0) {
       wrap.innerHTML = '<div style="text-align:center; padding:25px; color:#475569; font-size:0.95rem; font-weight:800; background:#f8fafc; border:2px dashed #94a3b8; border-radius:10px;">📭 कोई डायरी फॉलो-अप प्रविष्टि उपलब्ध नहीं है। ऊपर "सरल एंट्री" से किसान या साथी जोड़ें!</div>';
