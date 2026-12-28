@@ -3701,7 +3701,10 @@
               return Boolean(e.is_active === true || e.is_active === 'true' || e.role === 'admin' || e.membership_level === 'vip' || (e.custom_filter && e.custom_filter.includes('aarogyam_active')));
             }
             if (s === 'aarogyam_inactive') {
-              return (!e.is_active || e.is_active === 'false' || e.is_active === false) || (e.custom_filter && e.custom_filter.includes('aarogyam_inactive'));
+              const isActBool = Boolean(e.is_active === true || e.is_active === 'true' || e.role === 'admin' || e.membership_level === 'vip' || (e.custom_filter && e.custom_filter.includes('aarogyam_active')));
+              if (isActBool) return false;
+              const isRefEntry = Boolean(e.is_referral_lead || e.custom_filter === 'aarogyam_inactive' || e.source === 'referral_link' || String(e.source || '').toLowerCase().includes('free_lead_form'));
+              return isRefEntry;
             }
             if (s === 'phonebook') {
               return e.custom_filter === 'phonebook' || e.source === 'phonebook' || e.is_phonebook;
@@ -3904,6 +3907,13 @@
 
   function setFollowupQuickFilter(catValue) {
     toggleFollowupMultiFilter(catValue);
+    if (catValue === 'aarogyam_inactive') {
+      const sel = document.getElementById('hubMainSubjectSelect');
+      if (sel && sel.value !== 'custom_msg') {
+        sel.value = 'id_activation';
+        handleMainSubjectChange('id_activation');
+      }
+    }
   }
 
   function setFollowupFilter(filter) {
@@ -5063,9 +5073,26 @@ ${link}
       const m = sanitize10DigitMobile(e.mobile || '');
       if (hiddenSet.has(m) || hiddenSet.has(e.id)) return false;
       if (e.cross_line_locked === true && !(m.length === 10 && netMobSet.has(m))) return true; // Cross-line contacts stay in Side Diary purely for Follow-up (target locked)
+      const isDirectRefLead = Boolean(e.is_referral_lead || e.custom_filter === 'aarogyam_active' || e.custom_filter === 'aarogyam_inactive');
+      if (isDirectRefLead && !e.is_network_member && !(m.length === 10 && netMobSet.has(m))) return true;
       if (e.is_network_member || e.is_side_diary || e.promoted_to_team || e.type === 'team' || (m.length === 10 && netMobSet.has(m))) return false;
       return true;
     });
+    // Update live Active vs Inactive counter badges on Follow-up filter pills
+    try {
+      const elAll = document.getElementById('fuRefAllCnt');
+      const elAct = document.getElementById('fuRefActiveCnt');
+      const elInact = document.getElementById('fuRefInactiveCnt');
+      const actCnt = entries.filter(x => Boolean(x.is_active === true || x.is_active === 'true' || x.role === 'admin' || x.membership_level === 'vip' || (x.custom_filter && x.custom_filter.includes('aarogyam_active')))).length;
+      const inactCnt = entries.filter(x => {
+        const isActB = Boolean(x.is_active === true || x.is_active === 'true' || x.role === 'admin' || x.membership_level === 'vip' || (x.custom_filter && x.custom_filter.includes('aarogyam_active')));
+        if (isActB) return false;
+        return Boolean(x.is_referral_lead || x.custom_filter === 'aarogyam_inactive' || x.source === 'referral_link' || String(x.source || '').toLowerCase().includes('free_lead_form'));
+      }).length;
+      if (elAll) elAll.textContent = String(entries.length);
+      if (elAct) elAct.textContent = String(actCnt);
+      if (elInact) elInact.textContent = String(inactCnt);
+    } catch (_) { }
     if (!entries || entries.length === 0) {
       wrap.innerHTML = '<div style="text-align:center; padding:25px; color:#475569; font-size:0.95rem; font-weight:800; background:#f8fafc; border:2px dashed #94a3b8; border-radius:10px;">📭 कोई डायरी फॉलो-अप प्रविष्टि उपलब्ध नहीं है। ऊपर "सरल एंट्री" से किसान या साथी जोड़ें!</div>';
       renderFollowupPagination(0, 1, 1);
@@ -5103,7 +5130,14 @@ ${link}
         const upLabel = String(e.locked_upline_name || e.locked_upline_cid || 'Cross-Line').replace(/[<>&"]/g, c => ({ '<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;' }[c]));
         typeBadge = `<span style="background:#fff1f2 !important; color:#be123c !important; font-size:0.72rem !important; padding:3px 8px; border-radius:6px; font-weight:900 !important; border:1.5px solid #fda4af !important;">🔒 अन्य टीम (${upLabel}) • केवल फ़ॉलो-अप (टारगेट लॉक)</span>`;
       } else if (e.type === 'customer') {
-        typeBadge = '<span style="background:#f0fdf4 !important; color:#16a34a !important; font-size:0.72rem !important; padding:3px 8px; border-radius:6px; font-weight:900 !important; border:1.5px solid #16a34a !important;">🌾 किसान ग्राहक</span>';
+        const isRefC = Boolean(e.is_referral_lead || e.custom_filter === 'aarogyam_active' || e.custom_filter === 'aarogyam_inactive' || e.share_id);
+        const refStBadge = isRefC
+          ? (isMemberActive
+            ? ' <span style="background:#f0fdf4 !important; color:#16a34a !important; font-size:0.70rem !important; font-weight:900 !important; padding:2px 6px; border-radius:4px; border:1px solid #16a34a !important;">🟢 एक्टिव</span>'
+            : ' <span style="background:#fef2f2 !important; color:#991b1b !important; font-size:0.70rem !important; font-weight:900 !important; padding:2px 6px; border-radius:4px; border:1px solid #fca5a5 !important;">⚪ इनएक्टिव</span>')
+          : '';
+        const lblC = isRefC ? '🔗 Share ID रेफ़रल' : '🌾 किसान ग्राहक';
+        typeBadge = `<span style="background:#f0fdf4 !important; color:#16a34a !important; font-size:0.72rem !important; padding:3px 8px; border-radius:6px; font-weight:900 !important; border:1.5px solid #16a34a !important;">${lblC}</span>${refStBadge}`;
       } else if (e.type === 'autoship' || e.is_autoship) {
         typeBadge = `<span style="background:#fef3c7 !important; color:#92400e !important; font-size:0.72rem !important; padding:3px 8px; border-radius:6px; font-weight:900 !important; border:1.5px solid #fde68a !important;">🎁 ऑटो कंज्यूमर (AC) (${e.autoship_month || 1}/6)</span>`;
       } else {
@@ -8431,6 +8465,26 @@ ${link}
       { id: 'BK001', title: 'खरीफ मास्टर गाइड 2026', link: 'https://aarogyamindia.online/ebooks/kharif-master-guide-2026.html', benefit: 'सोयाबीन, धान, मक्का व कपास की संपूर्ण वैज्ञानिक व जैविक मार्गदर्शिका।' },
       { id: 'BK002', title: 'खेती का डॉक्टर', link: 'https://aarogyamindia.online/ebooks/kheti-dr.html', benefit: 'फसलों के रोग, कीट पहचान व जैविक निदान की संपूर्ण ई-बुक।' }
     ],
+    id_activation: [
+      {
+        id: 'act_lifetime_99',
+        title: '⚡ Inactive ID ₹99 ई-बुक से लाइफटाइम Active करें',
+        link: 'https://aarogyamindia.online/ebooks/my-library.html?tab=available#available',
+        benefit: 'आपकी आरोग्यम ID अभी इनएक्टिव है। मात्र ₹99 की कोई 1 ई-बुक लेते ही आपकी ID लाइफटाइम Active हो जाएगी — जिससे Share ID रेफ़रल अनलॉक, 10% वॉलेट बचत, रोज़ 200 सखी AI सवाल व 100 लीड सर्च चालू हो जाएंगे!'
+      },
+      {
+        id: 'act_second_book',
+        title: '📚 दूसरी (2nd) ई-बुक से ID Active + नया ज्ञान पाएं',
+        link: 'https://aarogyamindia.online/store.html',
+        benefit: 'यदि आपने पहले 1 ई-बुक देखी थी या ID अभी इनएक्टिव है, तो आज अपनी दूसरी (2nd) उपयोगी ई-बुक (खेती का डॉक्टर / रबी-खरीफ / पशुपालन / हेल्थ) मात्र ₹99 में लेकर अपनी ID तुरंत Active करें व अतिरिक्त वॉलेट लाभ पाएं!'
+      },
+      {
+        id: 'act_free_lead_100',
+        title: '🔎 Active पावर: रोज़ 100 फ्री लीड्स व ई-टेलर कमाई खोलें',
+        link: 'https://aarogyamindia.online/pages/myteam-leads.html',
+        benefit: 'Inactive ID में सर्च सीमित रहती है। ₹99 से Active बनते ही आप रोज़ 100 नए किसान/ग्राहक नंबर निकालकर बिना दुकान व बिना स्टॉक ई-टेलर आय शुरू कर सकते हैं!'
+      }
+    ],
     // सुविचार, शायरी व प्रेरणा संदेश (24 आकर्षक टेम्पलेट)
     suvichar: [
       {
@@ -9498,6 +9552,12 @@ ${link}
             '🔗 ' + prodLink + '\n\n' +
             '✨ *सुविधा:* ' + (item.benefit || '100% मुफ़्त व उपयोगी डिजिटल सेवा।') + '\n' +
             '🌿 — *' + sName + '* (' + sMob + ')';
+        } else if (mainSubj === 'id_activation') {
+          msg = '⚡ *नमस्ते ' + (target.name || 'साथी') + ' जी!* 🙏\n' +
+            '👉 *' + (item.title || 'अपनी आरोग्यम ID अभी Active करें') + '*\n' +
+            '🔗 ' + prodLink + '\n\n' +
+            '👑 *खास लाभ:* ' + (item.benefit || 'मात्र ₹99 की 1 ई-बुक (या 2nd बुक) लेकर अपनी ID लाइफटाइम Active करें — Share ID रेफ़रल अनलॉक, 10% वॉलेट बचत व रोज़ 100 लीड सर्च चालू करें!') + '\n' +
+            '🤝 — *' + sName + '* (' + sMob + ')';
         } else if (mainSubj === 'ebooks_guides') {
           msg = '📚 *नमस्ते ' + target.name + ' जी!* 🙏\n' +
             '👉 *' + (item.title || 'डिजिटल ई-बुक गाइड') + '*\n' +
@@ -15043,6 +15103,7 @@ ${link}
     updateTeamCalcPct: updateTeamCalcPct,
     updateClosingTimers: updateClosingTimers,
     getTargetDaysRemainingInfo: getTargetDaysRemainingInfo,
+    syncAllDirectReferralsToDiaryAsync: syncAllDirectReferralsToDiaryAsync,
     manualCloudBackupNow: manualCloudBackupNow,
     closeCurrentCycleFinal: closeCurrentCycleFinal,
     renderCycleAndQuarterSection: renderCycleAndQuarterSection,
@@ -15991,6 +16052,110 @@ ${link}
   // -------------------------------------------------------------
   // 16. INIT ENGINE CALL ON DOM READY
   // -------------------------------------------------------------
+  async function syncAllDirectReferralsToDiaryAsync(force) {
+    try {
+      const myMob = getUserMobile();
+      const myShareId = getAppUserShareId();
+      const myProfileId = getAppUserProfileId();
+      if (!myMob && !myShareId) return 0;
+      const syncKey = 'AI_FOLLOWUP_DIRECT_REFS_SYNC_' + (myMob || myShareId);
+      const lastTs = Number(sessionStorage.getItem(syncKey) || 0);
+      if (!force && lastTs && (Date.now() - lastTs < 300000)) return 0;
+      sessionStorage.setItem(syncKey, String(Date.now()));
+
+      const isUuid = (str) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || ''));
+      const orParts = [];
+      if (myShareId && myShareId !== 'GUEST') orParts.push(`referral_code.eq.${encodeURIComponent(myShareId)}`);
+      if (/^[0-9]{10}$/.test(myMob)) orParts.push(`referral_mobile.eq.${encodeURIComponent(myMob)}`);
+      if (myProfileId && isUuid(myProfileId)) orParts.push(`referred_by.eq.${encodeURIComponent(myProfileId)}`);
+      if (!orParts.length || typeof fetch !== 'function') return 0;
+
+      const allProfs = [];
+      let offset = 0;
+      const batchSize = 1000;
+      while (offset < 10000) {
+        const qUrl = `https://qjhjrzsnrtahmhswxyvb.supabase.co/rest/v1/profiles?or=(${orParts.join(',')})&select=id,full_name,mobile,State,district,share_id,interest,occupation,registration_source,is_active,role,membership_level,created_at&order=created_at.desc&limit=${batchSize}&offset=${offset}`;
+        const res = await fetch(qUrl, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } });
+        if (!res.ok) break;
+        const rows = await res.json().catch(() => []);
+        if (!Array.isArray(rows) || rows.length === 0) break;
+        allProfs.push(...rows);
+        if (rows.length < batchSize) break;
+        offset += batchSize;
+      }
+
+      if (!allProfs.length) return 0;
+      localStorage.setItem('AI_DIRECT_REFERRALS_CACHE', JSON.stringify(allProfs));
+
+      const entries = getLocalDiaryEntries();
+      const byMob = new Map();
+      entries.forEach(e => {
+        const m = sanitize10DigitMobile(e.mobile || '');
+        if (m.length === 10) byMob.set(m, e);
+      });
+
+      let changed = false;
+      allProfs.forEach(p => {
+        if (!p || String(p.registration_source || '').toUpperCase() === 'DELETED_BY_ADMIN') return;
+        const m = sanitize10DigitMobile(p.mobile || '');
+        if (m.length !== 10 || m === myMob) return;
+        const act = Boolean(p.is_active === true || p.is_active === 'true' || p.role === 'admin' || p.membership_level === 'vip');
+        const cfStatus = act ? 'aarogyam_active' : 'aarogyam_inactive';
+        const existing = byMob.get(m);
+        if (existing) {
+          if (existing.is_active !== act || !existing.is_referral_lead || existing.custom_filter === 'aarogyam_active' || existing.custom_filter === 'aarogyam_inactive' || !existing.custom_filter) {
+            existing.is_active = act;
+            existing.is_referral_lead = true;
+            if (!existing.custom_filter || existing.custom_filter === 'aarogyam_active' || existing.custom_filter === 'aarogyam_inactive') {
+              existing.custom_filter = cfStatus;
+            }
+            if (p.share_id && !existing.share_id) {
+              existing.share_id = p.share_id;
+              existing.aarogyam_id = p.share_id;
+            }
+            changed = true;
+          }
+        } else {
+          const item = {
+            id: 'ref_' + (p.id || m),
+            name: p.full_name || m,
+            mobile: m,
+            place: [p.district, p.State].filter(Boolean).join(', ') || 'ऑनलाइन रेफ़रल',
+            type: 'customer',
+            is_referral_lead: true,
+            is_active: act,
+            role: p.role || 'user',
+            membership_level: p.membership_level || '',
+            aarogyam_id: p.share_id || ('AI' + m.slice(-6)),
+            share_id: p.share_id || '',
+            custom_filter: cfStatus,
+            need: p.interest || p.occupation || 'ऑनलाइन रेफ़रल',
+            source: p.registration_source || 'referral_link',
+            distributor_mobile: myMob,
+            referred_by: myShareId,
+            created_at: p.created_at || new Date().toISOString(),
+            followup_done: false,
+            activity_log: []
+          };
+          entries.unshift(item);
+          byMob.set(m, item);
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        saveLocalDiaryEntries(entries);
+      }
+      renderDiaryFollowups();
+      if (force && typeof showToast === 'function') {
+        showToast(`✅ कुल ${allProfs.length} Share ID रेफ़रल Follow-up डायरी में सिंक हो गए!`, 'success');
+      }
+      return allProfs.length;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   async function initEngine() {
     loadLocalVault();
     try {
@@ -16189,6 +16354,9 @@ ${link}
     try { updateCloudBackupStatusBanner(); } catch (_) { }
     renderDirectTeamCards();
     renderDiaryFollowups();
+    if (document.getElementById('diaryFollowupList')) {
+      syncAllDirectReferralsToDiaryAsync(false).catch(() => { });
+    }
     try {
       await loadFollowupHubCatalogData();
     } catch (_) { }

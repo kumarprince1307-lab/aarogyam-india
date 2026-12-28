@@ -252,6 +252,8 @@
               onchange="window.AarogyamETailer.applyFollowupMultiFilters()"
               style="width:100%; margin:0; padding:10px 12px; background:#ffffff; color:#0f172a; font-weight:800; border:1.5px solid #0f172a; border-radius:8px; font-size:0.92rem;">
               <option value="all">All Contacts</option>
+              <option value="aarogyam_active">🟢 Active (Share ID रेफ़रल)</option>
+              <option value="aarogyam_inactive">⚪ Inactive (Share ID रेफ़रल)</option>
               <option value="new_probable_team">New Probable Team</option>
               <option value="crop_doctor">Agri</option>
               <option value="pashupalan">Pashupalan / Livestock</option>
@@ -262,6 +264,27 @@
               <option value="done">Done</option>
               <option value="dues">Dues</option>
             </select>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;">
+            <button type="button" class="fu-quick-pill" data-filter="all" data-bg="#f1f5f9" data-color="#0f172a" data-border="#cbd5e1"
+              onclick="window.AarogyamETailer.setFollowupQuickFilter('all')"
+              style="padding:5px 10px;border-radius:999px;border:1.5px solid #cbd5e1;background:#f1f5f9;color:#0f172a;font-size:0.78rem;font-weight:800;cursor:pointer;">
+              📋 सभी (<span id="fuRefAllCnt">0</span>)
+            </button>
+            <button type="button" class="fu-quick-pill" data-filter="aarogyam_active" data-bg="#f0fdf4" data-color="#166534" data-border="#86efac"
+              onclick="window.AarogyamETailer.setFollowupQuickFilter('aarogyam_active')"
+              style="padding:5px 10px;border-radius:999px;border:1.5px solid #86efac;background:#f0fdf4;color:#166534;font-size:0.78rem;font-weight:800;cursor:pointer;">
+              🟢 Active (<span id="fuRefActiveCnt">0</span>)
+            </button>
+            <button type="button" class="fu-quick-pill" data-filter="aarogyam_inactive" data-bg="#fef2f2" data-color="#991b1b" data-border="#fca5a5"
+              onclick="window.AarogyamETailer.setFollowupQuickFilter('aarogyam_inactive')"
+              style="padding:5px 10px;border-radius:999px;border:1.5px solid #fca5a5;background:#fef2f2;color:#991b1b;font-size:0.78rem;font-weight:800;cursor:pointer;">
+              ⚪ Inactive (<span id="fuRefInactiveCnt">0</span>)
+            </button>
+            <button type="button" onclick="window.AarogyamETailer.syncAllDirectReferralsToDiaryAsync && window.AarogyamETailer.syncAllDirectReferralsToDiaryAsync(true)"
+              style="margin-left:auto;padding:5px 10px;border-radius:999px;border:1.5px solid #1d4ed8;background:#eff6ff;color:#1e40af;font-size:0.76rem;font-weight:800;cursor:pointer;">
+              🔄 Share ID रेफ़रल सिंक
+            </button>
           </div>
           <input type="hidden" id="fuFilterSubject" value="all">
           <input type="hidden" id="fuFilterStatus" value="all">
@@ -368,6 +391,7 @@
                 <select id="hubMainSubjectSelect"
                   style="width:100%; margin:0; padding:10px 12px; background:#ffffff; color:#000000; font-weight:800; border:1.5px solid #0f172a; border-radius:8px; outline:none; font-size:0.90rem; font-family:inherit; letter-spacing:0; line-height:1.35; -webkit-font-smoothing:antialiased;"
                   onchange="window.AarogyamETailer.handleMainSubjectChange(this.value)">
+                  <option value="id_activation">⚡ ID एक्टिवेशन व 2nd ई-बुक ऑफर (Inactive साथी)</option>
                   <option value="health_wellness">❤️ Health Products</option>
                   <option value="beauty_care">✨ Beauty Products</option>
                   <option value="pashupalan">🐄 Pet-Vet Products</option>
@@ -1247,7 +1271,7 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261228_v848_butter"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261224_v61_no_tds_pct_msg"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261228_v854_ref_active_followup"></script>
   <script src="/js/team-network-engine.js?v=20261224_v54_no_tds_pct_msg"></script>
   <script src="/js/followup-lead-select-bridge.js?v=20261228_v836"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
