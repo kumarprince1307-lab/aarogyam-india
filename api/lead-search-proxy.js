@@ -3,12 +3,12 @@
 // Keys stay locked inside Vercel Environment Variables (GEOAPIFY_API_KEY, DATA_GOV_API_KEY)
 
 const GEOAPIFY_CAT_MAP = {
-  agri: 'commercial.garden,commercial.marketplace',
-  dairy: 'commercial.food_and_drink.dairy,pet.veterinary,commercial.food_and_drink',
-  fishery: 'commercial.food_and_drink.fish_and_seafood,pet.shop,pet.veterinary',
+  agri: 'commercial.garden,commercial.marketplace,commercial.food_and_drink.farm,commercial.food_and_drink.organic',
+  dairy: 'commercial.food_and_drink.cheese_and_dairy,commercial.food_and_drink.farm,pet.veterinary,commercial.food_and_drink',
+  fishery: 'commercial.food_and_drink.seafood,pet.shop,pet.veterinary',
   medical: 'healthcare.pharmacy,healthcare.clinic_or_praxis,healthcare.hospital,healthcare.dentist',
-  health_gym: 'sport.fitness,sport.sports_centre',
-  beauty: 'service.beauty,service.beauty.hairdresser,service.beauty.spa',
+  health_gym: 'sport.fitness,sport.sports_centre,commercial.food_and_drink.health_food',
+  beauty: 'service.beauty,service.beauty.hairdresser,service.beauty.spa,commercial.health_and_beauty.cosmetics',
   network: 'office.company,office.insurance,office.financial,office'
 };
 
