@@ -8,7 +8,7 @@ const GEOAPIFY_CAT_MAP = {
   fishery: 'commercial.food_and_drink.fish_and_seafood,pet.shop,pet.veterinary',
   medical: 'healthcare.pharmacy,healthcare.clinic_or_praxis,healthcare.hospital,healthcare.dentist',
   health_gym: 'sport.fitness,sport.sports_centre',
-  beauty: 'service.beauty,service.hairdresser',
+  beauty: 'service.beauty,service.beauty.hairdresser,service.beauty.spa',
   network: 'office.company,office.insurance,office.financial,office'
 };
 
