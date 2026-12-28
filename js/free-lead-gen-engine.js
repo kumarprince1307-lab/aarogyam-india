@@ -63,34 +63,34 @@
 
   const TOPIC_META = {
     all: {
-      label: '🌟 All',
-      desc: 'नीचे से विषय चुनें और अपना लिंक WhatsApp पर शेयर करें।',
-      thumb: '/images/banners/aarogyam-home-og.jpg',
-      msg: '🌿 किसान, स्वास्थ्य, ब्यूटी व कमाई के नए अवसर — अपनी पसंद चुनकर 30 सेकंड में मुफ़्त सलाह व खाता पाएं:'
+      label: '🌟 All — आपका सवाल, सखी AI का साथ!',
+      desc: 'चमकदार "सखी AI" बैनर के साथ चारों विषयों (कृषि, स्वास्थ्य, ब्यूटी, कमाई) का जिज्ञासा-भरा लिंक शेयर करें।',
+      thumb: '/images/banners/lead-thumb-all.jpg',
+      msg: '🤔 क्या आपने सोचा है — एक ही जगह 24×7 AI सखी से खेती का खर्च 25–40% घटाने, घर बैठे सेहत/स्किन समाधान पाने और ₹0 निवेश में अतिरिक्त आय शुरू करने का तरीका क्या है?\n👇 अभी 30 सेकंड में अपनी पसंद चुनकर सखी AI से सीधा जवाब पाएं:'
     },
     agri: {
       label: '🌾 कृषि व पशुपालन',
-      desc: 'प्रीव्यू व लिंक खोलने पर केवल कृषि-पशुपालन फ़ॉर्म और कृषि थंबनेल दिखेगा।',
-      thumb: '/images/banners/agriculture-hero-banner-1.webp',
-      msg: '🌾 खेती के रोग, बायोफिट जैविक खाद-दवा व गाय-भैंस का दूध-फैट बढ़ाने की मुफ़्त सखी AI सलाह पाएं:'
+      desc: 'कस्टम "कृषि व पशुपालन" बैनर के साथ 25–40% खाद बचत व 7–10 दिन दूध-फैट वाला लिंक शेयर करें।',
+      thumb: '/images/banners/lead-thumb-agri.jpg',
+      msg: '🌾 किसान भाइयों के लिए बड़ा राज़: महंगी खाद से ज़मीन सख्त हो रही है — 1 एकड़ में सिर्फ़ जैविक बायोफिट से पैदावार 15–35% तक कैसे बढ़ रही है और गाय-भैंस का दूध-फैट 7–10 दिन में कैसे सुधारें?\n👇 अपनी फसल/पशु की जानकारी भरें व सखी AI से मुफ़्त चार्ट पाएं:'
     },
     health: {
       label: '🩺 स्वास्थ्य व पोषण',
-      desc: 'प्रीव्यू व लिंक खोलने पर केवल स्वास्थ्य-पोषण फ़ॉर्म और हेल्थ थंबनेल दिखेगा।',
-      thumb: '/images/banners/health-banner.jpeg',
-      msg: '🩺 शुगर, जोड़ों के दर्द, लिवर व रिपोर्ट जांच के लिए 100% मुफ़्त आयुर्वेदिक सलाह व डाइट गाइड पाएं:'
+      desc: 'कस्टम "स्वास्थ्य व पोषण" बैनर के साथ डॉक्टर-सुरक्षित प्राकृतिक पोषण लिंक शेयर करें।',
+      thumb: '/images/banners/lead-thumb-health.jpg',
+      msg: '🩺 क्या थकान, शुगर, जोड़ों का दर्द या गैस-कब्ज़ सिर्फ़ गोलियों से दब रहे हैं? जानिए 25+ जड़ी-बूटियों व 13 विटामिन से शरीर को अंदर से ताकत देने का विज्ञान (बिना डॉक्टर की दवा बंद किए)!\n👇 अपनी समस्या चुनें व सखी AI से मुफ़्त डाइट गाइड पाएं:'
     },
     beauty: {
       label: '✨ ब्यूटी व स्किन केयर',
-      desc: 'प्रीव्यू व लिंक खोलने पर केवल ब्यूटी-हेयर फ़ॉर्म और स्किन केयर थंबनेल दिखेगा।',
-      thumb: '/images/banners/og_image-skine-1-794718-e42c.webp',
-      msg: '✨ चेहरे की चमक, दाग-धब्बे, पिम्पल व हेयर केयर के लिए केमिकल-मुक्त आयुर्वेदिक सलाह पाएं:'
+      desc: 'कस्टम "ब्यूटी व स्किन केयर" बैनर के साथ 21-दिन हर्बल ग्लो लिंक शेयर करें।',
+      thumb: '/images/banners/lead-thumb-beauty.jpg',
+      msg: '✨ केमिकल क्रीम से झाइयां व रूखापन बढ़ रहा है? जानिए 0% पैराबेन व 0% सल्फेट वाले 21-दिन के नेचुरल ग्लो और बाल झड़ने से रोकने का हर्बल रूटीन!\n👇 अपनी त्वचा/बाल चुनकर सखी AI से मुफ़्त समाधान पाएं:'
     },
     network: {
-      label: '💼 नेटवर्क व कमाई',
-      desc: 'प्रीव्यू व लिंक खोलने पर केवल बिज़नेस/ई-टेलर फ़ॉर्म और नेटसर्फ थंबनेल दिखेगा।',
-      thumb: '/images/banners/og_image-netsurf-2026-bright.webp',
-      msg: '💼 बिना लागत ₹0 में मुफ़्त ई-टेलर / नेट्सर्फ बिज़नेस शुरू कर साप्ताहिक आय कैसे कमाएं? अभी जुड़ें:'
+      label: '💼 पार्ट टाइम बिज़नेस व कमाई',
+      desc: 'कस्टम "पार्ट टाइम बिज़नेस" बैनर के साथ ₹0 निवेश ई-टेलर कमाई लिंक शेयर करें।',
+      thumb: '/images/banners/lead-thumb-network.jpg',
+      msg: '💼 बिना दुकान, बिना बड़ा स्टॉक और ₹0 निवेश के सिर्फ़ अपने मोबाइल व AI सखी लिंक से हर महीने घर बैठे अतिरिक्त आय (5%–15% साप्ताहिक + ₹8.19L टीम अवसर) कैसे कमाएं?\n👇 30 सेकंड में अपनी जानकारी भरकर पूरा रोडमैप देखें:'
     }
   };
 
@@ -102,8 +102,10 @@
     leads: [],
     leadPage: 1,
     originFilter: 'all', // 'all' | 'link' | 'search'
-    topicFilter: 'all',  // 'all' | 'agri' | 'health' | 'beauty' | 'network'
+    statusFilter: 'all', // 'all' | 'active' | 'inactive'
+    topicFilter: 'all',  // 'all' | 'agri' | 'health' | 'beauty' | 'network' | 'general'
     followupSearch: '',
+    bulkExtracted: [],
     lastGeo: null
   };
 
@@ -191,7 +193,10 @@
     let u = { osm: 0, maps: 0, geoapify: 0, datagov: 0, mlm: 0 };
     let d = { osm: 0, maps: 0, geoapify: 0, datagov: 0, mlm: 0 };
     try { u = Object.assign(u, JSON.parse(localStorage.getItem(key) || '{}')); } catch (_) { }
-    try { d = Object.assign(d, JSON.parse(localStorage.getItem(devKey) || '{}')); } catch (_) { }
+    // Merge device-wide guest cap ONLY for unauthenticated Guest sessions so an Inactive session never blocks an Active partner
+    if (id.isGuest) {
+      try { d = Object.assign(d, JSON.parse(localStorage.getItem(devKey) || '{}')); } catch (_) { }
+    }
     return {
       key,
       devKey,
@@ -883,22 +888,25 @@
     listEl.innerHTML = slice.map((r, i) => {
       const absIdx = start + i;
       const mapPinUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name + ' ' + r.place)}`;
-      const waMsg = buildProfessionalWelcomeMessage(r.name, r.category, r.place, r.catKey || state.osmCat);
+      const isLl = Boolean(r.isLandline) || !(/^[6-9]\d{9}$/.test(cleanMob10(r.phone)));
+      const waMsg = isLl ? '' : buildProfessionalWelcomeMessage(r.name, r.category, r.place, r.catKey || state.osmCat);
       return `
         <div style="border:1.5px solid #cbd5e1;border-radius:11px;padding:10px 12px;background:#ffffff;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <div style="min-width:200px;flex:1;">
             <div style="font-weight:900;font-size:0.9rem;color:#0f172a;">${absIdx + 1}. ${escHtml(r.name)}</div>
             <div style="font-size:0.78rem;color:#475569;font-weight:700;margin-top:2px;">📍 ${escHtml(r.place)}</div>
-            <div style="font-size:0.78rem;color:#15803d;font-weight:900;margin-top:2px;">
-              📞 ${escHtml(r.phone)}
+            <div style="font-size:0.78rem;color:${isLl ? '#0369a1' : '#15803d'};font-weight:900;margin-top:2px;">
+              ${isLl ? `☎️ ${escHtml(r.phone)} (लैंडलाइन)` : `📱 ${escHtml(r.phone)}`}
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             ${r.savedToDiary ? `<span style="background:#dcfce7;color:#166534;padding:5px 8px;border-radius:8px;font-weight:800;font-size:0.72rem;">✅ जोड़ा गया</span>` : ''}
             <button type="button" onclick="window.FreeLeadGenEngine.saveOsmToDiary(${absIdx})" style="background:#1d4ed8;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-weight:800;font-size:0.76rem;cursor:pointer;">
-              ${r.savedToDiary ? '💬 फिर परिचय भेजें' : '➕ जोड़ें व परिचय भेजें'}
+              ${r.savedToDiary ? (isLl ? '✓ डायरी में जुड़ा' : '💬 फिर परिचय भेजें') : (isLl ? '➕ डायरी में जोड़ें' : '➕ जोड़ें व परिचय भेजें')}
             </button>
-            <a href="https://wa.me/91${r.phone}?text=${encodeURIComponent(waMsg)}" target="_blank" style="background:#15803d;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800;font-size:0.76rem;text-decoration:none;">💬 WhatsApp</a>
+            ${isLl
+              ? `<a href="tel:${escHtml(r.phone)}" style="background:#0284c7;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800;font-size:0.76rem;text-decoration:none;">📞 कॉल</a>`
+              : `<a href="https://wa.me/91${r.phone}?text=${encodeURIComponent(waMsg)}" target="_blank" style="background:#15803d;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800;font-size:0.76rem;text-decoration:none;">💬 WhatsApp</a>`}
             <a href="${mapPinUrl}" target="_blank" rel="noopener" style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;padding:6px 9px;border-radius:8px;font-weight:800;font-size:0.76rem;text-decoration:none;">
               Maps ↗
             </a>
@@ -1020,32 +1028,36 @@
     const addedLocally = saveLocalDiaryEntry(id.mobile, localEntry);
 
     try {
+      const stName = (document.getElementById('flgStateSelect')?.value || '').trim();
+      const surveyRow = {
+        name: item.name || mob10,
+        mobile: mob10,
+        state: stName || item.place || '',
+        district: item.place || '',
+        village: item.place || '',
+        occupation: `🔍 सर्च लीड (${item.category || 'दुकान'})`,
+        selected_categories: [item.catKey || 'search_lead', originSrc],
+        category_answers: {
+          need: formattedNeed,
+          filled_answer: item.need || item.category || item.name,
+          lead_origin: 'search_api',
+          topic: item.catKey || 'agri',
+          source: originSrc,
+          entity_type: 'customer',
+          referred_by: id.shareId,
+          created_by_mobile: id.mobile,
+          distributor_mobile: id.mobile,
+          timestamp: nowIso
+        },
+        created_at: nowIso,
+        updated_at: nowIso
+      };
+      if (id.uuid) surveyRow.profile_id = id.uuid;
       await fetch(`${SUPABASE_URL}/rest/v1/surveys`, {
         method: 'POST',
         headers: Object.assign({}, HDRS, { Prefer: 'return=minimal' }),
-        body: JSON.stringify([{
-          name: item.name,
-          mobile: mob10,
-          district: item.place || '',
-          village: item.place || '',
-          occupation: `🔍 सर्च लीड (${item.category || 'दुकान'})`,
-          selected_categories: [item.catKey || 'search_lead', originSrc],
-          category_answers: {
-            need: formattedNeed,
-            filled_answer: item.need || item.category || item.name,
-            lead_origin: 'search_api',
-            topic: item.catKey || 'agri',
-            source: originSrc,
-            entity_type: 'customer',
-            referred_by: id.shareId,
-            created_by_mobile: id.mobile,
-              distributor_mobile: id.mobile,
-              timestamp: nowIso
-            },
-            created_at: nowIso,
-            updated_at: nowIso
-          }])
-        });
+        body: JSON.stringify([surveyRow])
+      });
     } catch (_) { }
 
     notify(addedLocally ? `✅ "${item.name}" डायरी में जुड़ गए!` : `ℹ️ "${item.name}" पहले से डायरी में हैं।`, 'success');
@@ -1053,19 +1065,38 @@
     return true;
   }
 
+  function formatReadableRegSource(rawSrc) {
+    const s = String(rawSrc || '').trim();
+    const sl = s.toLowerCase();
+    if (!s || sl === 'referral_link' || sl === 'registration') return 'रेफ़रल लिंक';
+    if (sl.includes('सखी') || sl.includes('sakhi')) return 'सखी AI विज़िटर';
+    if (sl.includes('facebook') || sl === 'fb') return 'Facebook';
+    if (sl.includes('instagram') || sl === 'ig') return 'Instagram';
+    if (sl.includes('checkout')) return 'चेकआउट (ई-बुक खरीद)';
+    if (sl.includes('pwa')) return 'PWA मोबाइल ऐप';
+    if (sl.includes('myteam')) return 'MyTeam शेयर';
+    if (sl.includes('free_lead_form')) return '4-बटन लीड फ़ॉर्म';
+    if (sl.includes('tube')) return 'Aarogyam Tube';
+    if (sl.includes('library')) return 'My Library';
+    if (sl.includes('modal') || sl.includes('homepage')) return 'वेबसाइट पॉपअप';
+    if (sl.includes('खरीफ') || sl.includes('खेती') || sl.includes('कॉम्बो') || sl.includes('e-book')) return s;
+    return s;
+  }
+
   function classifyLeadOriginAndTopic(raw) {
     const src = String(raw.source || '').toLowerCase();
     const need = String(raw.need || '').toLowerCase();
-    const isSearch = /osm|maps|search|manual|सर्च/.test(src + ' ' + need);
+    const isSearch = /osm|maps|search|manual|geoapify|datagov|सर्च/.test(src + ' ' + need);
     const origin = isSearch ? 'search' : 'link';
 
     let topic = String(raw.topic || '').toLowerCase();
-    if (!['agri', 'health', 'beauty', 'network'].includes(topic)) {
-      if (/agri|कृषि|फसल|पशु|dairy|डेयरी|farm/.test(src + ' ' + need)) topic = 'agri';
-      else if (/health|स्वास्थ्य|शुगर|लिवर|जोड़|medical/.test(src + ' ' + need)) topic = 'health';
-      else if (/beauty|ब्यूटी|स्किन|बाल|पार्लर|cosmetic/.test(src + ' ' + need)) topic = 'beauty';
-      else if (/network|नेटवर्क|बिज़नेस|ई-टेलर|prospect/.test(src + ' ' + need + ' ' + (raw.type || ''))) topic = 'network';
-      else topic = 'agri';
+    if (!['agri', 'health', 'beauty', 'network', 'general'].includes(topic)) {
+      const comb = src + ' ' + need + ' ' + String(raw.type || '').toLowerCase();
+      if (/agri|krishi|kheti|jaivik|jevik|fertilizer|seed|farm|crop|खरीफ|खेती|कृषि|फसल|पशु|dairy|डेयरी|मछली|fish/.test(comb)) topic = 'agri';
+      else if (/health|helth|स्वास्थ्य|शुगर|लिवर|जोड़|medical|gym|yoga/.test(comb)) topic = 'health';
+      else if (/beauty|skin|ब्यूटी|स्किन|बाल|पार्लर|cosmetic/.test(comb)) topic = 'beauty';
+      else if (/network|direct selling|mlm|pathfinder|नेटवर्क|बिज़नेस|ई-टेलर|prospect/.test(comb)) topic = 'network';
+      else topic = isSearch ? 'agri' : 'general';
     }
     return { origin, topic };
   }
@@ -1074,7 +1105,7 @@
     if (!le || le.is_side_diary) return false;
     const src = String(le.source || '').toLowerCase();
     const orig = String(le.origin || le.lead_origin || '').toLowerCase();
-    if (orig === 'link' || orig === 'search' || orig === 'search_api' || orig === 'lead_form') return true;
+    if (orig === 'link' || orig === 'link_form' || orig === 'search' || orig === 'search_api' || orig === 'lead_form') return true;
     return /osm|maps|search|manual|geoapify|datagov|lead_form|referral_link/.test(src);
   }
 
@@ -1090,7 +1121,7 @@
       return;
     }
 
-    const cacheKey = `FLG_REF_CACHE_V3_${id.mobile}`;
+    const cacheKey = `FLG_REF_CACHE_V4_${id.mobile}`;
     try {
       const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
       if (!force && cached && Array.isArray(cached.rows) && (Date.now() - cached.ts < 5 * 60 * 1000)) {
@@ -1123,20 +1154,23 @@
       const profActiveByMob = new Map();
 
       (Array.isArray(profs) ? profs : []).forEach(p => {
+        if (String(p.registration_source || '').toUpperCase() === 'DELETED_BY_ADMIN') return;
         const m = cleanMob10(p.mobile);
         if (m.length !== 10 || m === id.mobile) return;
         profActiveByMob.set(m, Boolean(p.is_active));
         const src = p.registration_source || 'referral_link';
-        const needTxt = p.interest || p.occupation || 'रेफ़रल लिंक से जुड़ा साथी';
-        const meta = classifyLeadOriginAndTopic({ source: src, need: needTxt, topic: p.interest });
+        const readableSrc = formatReadableRegSource(src);
+        const needTxt = p.interest || p.occupation || `सोर्स: ${readableSrc}`;
+        const meta = classifyLeadOriginAndTopic({ source: src, need: [p.interest, p.occupation, src].filter(Boolean).join(' '), topic: p.interest });
         const item = {
           id: 'ref_' + p.id,
           name: p.full_name || m,
           mobile: m,
           share_id: p.share_id || '',
           memberActive: Boolean(p.is_active),
+          regSource: readableSrc,
           place: [p.district, p.State].filter(Boolean).join(', ') || 'ऑनलाइन रेफ़रल',
-          need: `🔗 रेफ़रल लिंक: ${needTxt}`,
+          need: p.interest ? `${readableSrc}: ${p.interest}` : `सोर्स: ${readableSrc}`,
           filled_answer: needTxt,
           source: src,
           origin: 'link',
@@ -1154,7 +1188,7 @@
         const src = String(ans.source || '').toLowerCase();
         const leadOrig = String(ans.lead_origin || '').toLowerCase();
         const isSearchLead = leadOrig === 'search_api' || /osm_free_api|google_maps_manual|geoapify|datagov/.test(src);
-        const isLinkFormLead = leadOrig === 'lead_form' || src === 'lead_form' || src === 'referral_link';
+        const isLinkFormLead = leadOrig === 'lead_form' || leadOrig === 'link_form' || src.includes('lead_form') || src === 'referral_link';
         if (!isSearchLead && !isLinkFormLead) return;
 
         const rawNeed = ans.need || s.occupation || '';
@@ -1169,10 +1203,11 @@
             mobile: m,
             share_id: (existing && existing.share_id) || '',
             memberActive: isProfAct,
+            regSource: (existing && existing.regSource) || '4-बटन लीड फ़ॉर्म',
             place: [s.district || ans.district, s.state || ans.state].filter(Boolean).join(', ') || (existing && existing.place) || 'ऑनलाइन रेफ़रल',
             need: rawNeed,
             filled_answer: filled,
-            source: src || 'lead_form',
+            source: src || 'free_lead_form',
             origin: 'link',
             topic: meta.topic,
             created_at: s.created_at || (existing && existing.created_at)
@@ -1183,6 +1218,7 @@
             name: s.name || m,
             mobile: m,
             memberActive: false,
+            regSource: 'सर्च API / नक्शा',
             place: [s.district || ans.district, s.state || ans.state].filter(Boolean).join(', ') || 'स्थानीय',
             need: rawNeed,
             filled_answer: filled,
@@ -1266,20 +1302,30 @@
 
     const linkCnt = all.filter(x => x.origin === 'link').length;
     const searchCnt = all.filter(x => x.origin === 'search').length;
+    const activeCnt = all.filter(x => x.origin === 'link' && x.memberActive).length;
+    const inactiveCnt = all.filter(x => x.origin === 'link' && !x.memberActive).length;
     const elAllCnt = document.getElementById('flgRefCountBadge');
+    const elTabCnt = document.getElementById('flgTabFollowupCount');
     const elLnk = document.getElementById('flgCntLink');
     const elSrc = document.getElementById('flgCntSearch');
+    const elAct = document.getElementById('flgCntActive');
+    const elInact = document.getElementById('flgCntInactive');
     if (elAllCnt) elAllCnt.textContent = String(all.length);
+    if (elTabCnt) elTabCnt.textContent = all.length > 0 ? `(${all.length})` : '';
     if (elLnk) elLnk.textContent = String(linkCnt);
     if (elSrc) elSrc.textContent = String(searchCnt);
+    if (elAct) elAct.textContent = String(activeCnt);
+    if (elInact) elInact.textContent = String(inactiveCnt);
 
     const qSearch = String(state.followupSearch || '').trim().toLowerCase();
     const qDigits = qSearch.replace(/\D/g, '');
     const filtered = all.filter(it => {
       if (state.originFilter !== 'all' && it.origin !== state.originFilter) return false;
+      if (state.statusFilter === 'active' && !it.memberActive) return false;
+      if (state.statusFilter === 'inactive' && (it.origin !== 'link' || it.memberActive)) return false;
       if (state.topicFilter !== 'all' && it.topic !== state.topicFilter) return false;
       if (qSearch) {
-        const hay = `${it.name || ''} ${it.mobile || ''} ${it.place || ''} ${it.filled_answer || ''} ${it.need || ''}`.toLowerCase();
+        const hay = `${it.name || ''} ${it.mobile || ''} ${it.place || ''} ${it.filled_answer || ''} ${it.need || ''} ${it.regSource || ''}`.toLowerCase();
         const mobMatch = qDigits && String(it.mobile || '').includes(qDigits);
         if (!hay.includes(qSearch) && !mobMatch) return false;
       }
@@ -1317,7 +1363,8 @@
       agri: { bg: '#dcfce7', color: '#166534', lbl: '🌾 कृषि' },
       health: { bg: '#fee2e2', color: '#991b1b', lbl: '🩺 स्वास्थ्य' },
       beauty: { bg: '#fce7f3', color: '#9d174d', lbl: '✨ ब्यूटी' },
-      network: { bg: '#dbeafe', color: '#1e40af', lbl: '💼 नेटवर्क' }
+      network: { bg: '#dbeafe', color: '#1e40af', lbl: '💼 नेटवर्क' },
+      general: { bg: '#f1f5f9', color: '#334155', lbl: '🌐 ऐप/वेब' }
     };
 
     const start = (state.leadPage - 1) * PAGE_SIZE;
@@ -1327,10 +1374,11 @@
     box.innerHTML = inactiveBannerHtml + slice.map((it, idx) => {
       const m = cleanMob10(it.mobile);
       const dt = String(it.created_at || '').slice(0, 10);
-      const tb = topicBadgeMap[it.topic] || topicBadgeMap.agri;
+      const tb = topicBadgeMap[it.topic] || topicBadgeMap.general;
       const isRef = it.origin !== 'search';
       const blurForViewer = Boolean(!viewerIsActive && isRef);
       const isJoinedActive = Boolean(it.memberActive);
+      const srcPill = it.regSource ? `<span style="background:#f8fafc;color:#334155;border:1px solid #cbd5e1;font-size:0.70rem;padding:2px 6px;border-radius:99px;font-weight:700;">📌 ${escHtml(it.regSource)}</span>` : '';
 
       const originBadge = isRef
         ? `<span style="background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;font-size:0.72rem;padding:2px 7px;border-radius:99px;font-weight:800;">🔗 Share ID से जुड़े</span>`
@@ -1343,7 +1391,7 @@
         : '';
 
       const filledTxt = escHtml(it.filled_answer || it.need || 'विवरण दर्ज नहीं');
-      const actionLabel = isRef ? '💬 फ़ॉलो-अप भेजें' : '✅ बात हुई → फ़ॉलो-अप भेजें';
+      const actionLabel = isRef ? '🎯 फॉलो-अप हब' : '✅ बात हुई → हब';
       const maskedPhone = m ? `${m.slice(0, 2)}•••••${m.slice(-3)}` : 'नंबर दर्ज नहीं';
       const nameHtml = blurForViewer
         ? `<span style="filter:blur(4px);user-select:none;-webkit-user-select:none;pointer-events:none;display:inline-block;">${escHtml(it.name || 'किसान साथी')}</span> <span style="font-size:0.75rem;color:#dc2626;" title="ID एक्टिव कर अनलॉक करें">🔒</span>`
@@ -1353,6 +1401,9 @@
         : (m ? `📱 ${m}` : '📍 नक्शा लीड');
 
       const activateWaMsg = (isRef && !isJoinedActive && m) ? buildMemberActivationMessage(it, id) : '';
+      const quickWaMsg = (!blurForViewer && m)
+        ? `नमस्ते ${it.name || 'साथी'} जी! 🙏\nमैं *${id.name}* (आरोग्यम इंडिया) से संपर्क कर रहा हूँ। क्या आपने हमारी वेबसाइट और आरोग्यम सखी AI सुविधा का लाभ लिया? किसी भी खेती, स्वास्थ्य या बिज़नेस जानकारी के लिए बताएं!`
+        : '';
 
       return `
         <div style="border:1.5px solid #cbd5e1;border-radius:11px;padding:10px 12px;background:#ffffff;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1362,9 +1413,10 @@
               ${originBadge}
               ${memberStatusBadge}
               <span style="background:${tb.bg};color:${tb.color};font-size:0.72rem;padding:2px 7px;border-radius:99px;font-weight:800;">${tb.lbl}</span>
+              ${srcPill}
             </div>
             <div style="font-size:0.8rem;color:#1e293b;font-weight:700;background:#f8fafc;padding:5px 8px;border-radius:6px;border-left:3px solid #0f766e;margin:3px 0;">
-              📝 <strong>भरा हुआ विवरण:</strong> ${filledTxt}
+              📝 <strong>विवरण / रुचि:</strong> ${filledTxt}
             </div>
             <div style="font-size:0.76rem;color:#475569;font-weight:700;">
               ${phoneHtml} • 📍 ${escHtml(it.place || 'क्षेत्र')} ${dt ? `• 📅 ${dt}` : ''}
@@ -1374,8 +1426,9 @@
             ${blurForViewer
               ? `<a href="/ebooks/my-library.html?tab=available#available" style="background:#dc2626;color:#fff;padding:7px 11px;border-radius:8px;font-weight:800;font-size:0.78rem;text-decoration:none;">🔓 अनलॉक करें</a>`
               : `${m ? `<a href="tel:+91${m}" style="background:#1d4ed8;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800;font-size:0.78rem;text-decoration:none;">📞 कॉल</a>` : ''}
+                 ${m ? `<a href="https://wa.me/91${m}?text=${encodeURIComponent(quickWaMsg)}" target="_blank" rel="noopener" style="background:#16a34a;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800;font-size:0.78rem;text-decoration:none;">💬 WhatsApp</a>` : ''}
                  ${(isRef && !isJoinedActive && m) ? `<a href="https://wa.me/91${m}?text=${encodeURIComponent(activateWaMsg)}" target="_blank" rel="noopener" style="background:#d97706;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800;font-size:0.78rem;text-decoration:none;">⚡ ID एक्टिव कराएं</a>` : ''}
-                 ${m ? `<button type="button" onclick="window.FreeLeadGenEngine.redirectToFollowup(${idx})" style="background:#15803d;color:#fff;border:none;padding:7px 11px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">${actionLabel}</button>` : ''}`
+                 ${m ? `<button type="button" onclick="window.FreeLeadGenEngine.redirectToFollowup(${idx})" style="background:#0f766e;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">${actionLabel}</button>` : ''}`
             }
           </div>
         </div>
@@ -1586,11 +1639,103 @@
     return { name: shopName, phone: phone10, need: placeTxt || 'Google Maps लीड' };
   }
 
+  function extractBulkPhonesFromText(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return [];
+    const id = getUserIdentity();
+    const ownMob = id.mobile;
+    const place = getActiveSearchLocationLabel();
+    const lines = text.split(/\r?\n/).map(s => stripGlyphs(s)).filter(Boolean);
+    const results = [];
+    const seen = new Set();
+    let lastHeading = '';
+
+    for (const ln of lines) {
+      if (ownMob && ln.replace(/\D/g, '').includes(ownMob)) continue;
+      if (id.shareId && id.shareId !== 'GUEST' && ln.includes(id.shareId)) continue;
+      const matches = ln.match(/(?:\+91[\s-]?)?0?[6-9]\d{4}[\s-]?\d{5}|\b0?[6-9]\d{9}\b/g) || [];
+      if (matches.length === 0) {
+        if (ln.length >= 3 && !/^(overview|reviews|about|directions|save|share|call|open|closes|https?:)/i.test(ln)) {
+          lastHeading = ln.replace(/[·•|]+/g, ' ').trim().slice(0, 60);
+        }
+        continue;
+      }
+      for (const cand of matches) {
+        const m10 = cleanMob10(cand);
+        if (!/^[6-9]\d{9}$/.test(m10) || m10 === ownMob || seen.has(m10)) continue;
+        seen.add(m10);
+        const strippedName = ln.replace(cand, '').replace(/[·•|,:\-📞📱()]+/g, ' ').trim();
+        const nm = (strippedName.length >= 3 ? strippedName : lastHeading || `वेब लीड ${results.length + 1}`).slice(0, 65);
+        results.push({ name: nm, phone: m10, place });
+      }
+    }
+    return results;
+  }
+
+  function renderBulkExtractedBox(list) {
+    state.bulkExtracted = list;
+    const box = document.getElementById('flgBulkExtractedBox');
+    if (!box) return;
+    if (!Array.isArray(list) || list.length < 2) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <strong style="color:#1e40af;font-size:0.84rem;">⚡ एक साथ ${list.length} वैध मोबाइल नंबर निकले!</strong>
+        <button type="button" onclick="window.FreeLeadGenEngine.saveBulkExtractedToDiary()" class="flg-btn" style="background:#16a34a;color:#ffffff;padding:6px 12px;font-size:0.78rem;">
+          ➕ सभी ${list.length} नंबर सूची व डायरी में जोड़ें
+        </button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:130px;overflow-y:auto;">
+        ${list.map((it, i) => `<span style="background:#ffffff;border:1px solid #93c5fd;border-radius:8px;padding:4px 8px;font-size:0.74rem;font-weight:800;color:#0f172a;">${i + 1}. ${escHtml(it.name)} — <span style="color:#15803d;">${it.phone}</span></span>`).join('')}
+      </div>
+    `;
+  }
+
+  async function saveBulkExtractedToDiary() {
+    const list = Array.isArray(state.bulkExtracted) ? state.bulkExtracted : [];
+    if (!list.length) return 0;
+    const cat = document.getElementById('flgCatSelect')?.value || 'agri';
+    const catLbl = (OSM_CATEGORIES[cat] && OSM_CATEGORIES[cat].label) || 'Web / Maps';
+    let added = 0;
+    const existingPhones = new Set((state.osmResults || []).map(r => cleanMob10(r.phone)));
+    for (const item of list) {
+      await saveContactToDiaryCloudAndLocal({
+        name: item.name, phone: item.phone, place: item.place, need: `Web/Maps: ${item.name}`, catKey: cat, category: catLbl, source: 'google_maps_manual'
+      }, false);
+      if (!existingPhones.has(item.phone)) {
+        existingPhones.add(item.phone);
+        state.osmResults.unshift({
+          id: 'bulk_' + item.phone,
+          name: item.name,
+          place: item.place,
+          phone: item.phone,
+          category: catLbl,
+          catKey: cat,
+          savedToDiary: true
+        });
+      }
+      added++;
+    }
+    renderOsmResults();
+    state.bulkExtracted = [];
+    const box = document.getElementById('flgBulkExtractedBox');
+    if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+    const pasteBox = document.getElementById('flgGmapPasteBox');
+    if (pasteBox) pasteBox.value = '';
+    notify(`✅ एक साथ ${added} मोबाइल नंबर खोज सूची व डायरी में जुड़ गए!`, 'success');
+    return added;
+  }
+
   function applyParsedGmapText(raw) {
     const pasteBox = document.getElementById('flgGmapPasteBox');
     const parsed = parseGmapPastedText(raw);
     if (parsed && parsed.rejectedSelfMsg) {
       if (pasteBox) pasteBox.value = '';
+      renderBulkExtractedBox([]);
       const nElC = document.getElementById('flgManName');
       const mElC = document.getElementById('flgManMobile');
       if (nElC && nElC.value.includes(getUserIdentity().name)) nElC.value = '';
@@ -1598,6 +1743,14 @@
       notify('⚠️ क्लिपबोर्ड में आपका अपना नाम/नंबर कॉपी था — कृपया ऊपर नक्शे या वेब रिजल्ट से दूसरे व्यक्ति/दुकान का नाम व नंबर चुनकर कॉपी करें!', 'error');
       return parsed;
     }
+    const bulkList = extractBulkPhonesFromText(raw);
+    if (bulkList.length >= 2) {
+      renderBulkExtractedBox(bulkList);
+      if (pasteBox && raw) pasteBox.value = String(raw).trim();
+      notify(`⚡ ${bulkList.length} मोबाइल नंबर पहचाने गए — "सभी जोड़ें" दबाकर 1 क्लिक में सेव करें!`, 'success');
+      return { bulkCount: bulkList.length, rows: bulkList, name: bulkList[0].name, phone: bulkList[0].phone };
+    }
+    renderBulkExtractedBox([]);
     if (!parsed || (!parsed.name && !parsed.phone)) {
       notify('⚠️ कृपया नक्शे से दुकान का नाम या मोबाइल नंबर पेस्ट करें।', 'error');
       return null;
@@ -1903,8 +2056,7 @@
       renderOsmResults();
       if (statusEl) statusEl.innerHTML = `✅ <strong>${escHtml(fullLabel)}</strong> से कुल <strong>${phoneRows.length}</strong> किसान / FPO / डेयरी मोबाइल नंबर मिले।`;
     } else if (govRawRows.length > 0) {
-      consumeSearchQuota('datagov');
-      if (statusEl) statusEl.innerHTML = `✅ सरकारी रिकॉर्ड से <strong>${govRawRows.length}</strong> मंडियाँ/FPO नाम मिले — बगल के बटन से Google पर नंबर खोजें।`;
+      if (statusEl) statusEl.innerHTML = `✅ सरकारी रिकॉर्ड से <strong>${govRawRows.length}</strong> मंडियाँ/FPO नाम मिले (इनमें फ़ोन नंबर दर्ज नहीं थे — <strong>आपका कोटा सुरक्षित है</strong>)। बगल के बटन से Google पर नंबर खोजें:`;
       if (listEl) {
         listEl.innerHTML = govRawRows.slice(0, 15).map((r, idx) => `
           <div style="border:1.5px solid #fde68a;border-radius:11px;padding:10px 12px;background:#fffbeb;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -2169,6 +2321,15 @@
       renderFollowupList();
     });
 
+    document.getElementById('flgStatusPills')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-status]');
+      if (!btn) return;
+      state.statusFilter = btn.getAttribute('data-status');
+      state.leadPage = 1;
+      document.querySelectorAll('#flgStatusPills .flg-pill').forEach(b => b.classList.toggle('active', b === btn));
+      renderFollowupList();
+    });
+
     document.getElementById('flgTopicPills')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-topic]');
       if (!btn) return;
@@ -2211,6 +2372,8 @@
     launchMlmSearchDirect,
     launchMlmSearch: launchMlmSearchDirect,
     parseGmapPastedText,
+    extractBulkPhonesFromText,
+    saveBulkExtractedToDiary,
     applyParsedGmapText,
     buildProfessionalWelcomeMessage,
     redirectToFollowup,

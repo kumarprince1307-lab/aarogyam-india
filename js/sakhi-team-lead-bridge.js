@@ -1,12 +1,14 @@
 /**
  * ============================================================================
- * SAKHI AI — STANDALONE TEAM, TARGET & FREE LEAD BRIDGE (v1.0)
- * Purpose: Gives Sakhi AI full live/cached visibility into:
+ * SAKHI AI — STANDALONE TEAM, TARGET & SYMBIOTIC LEAD CONVERSION BRIDGE (v2.0)
+ * Compliance: SAKHI_MANAS.md (Rule 1 & 2 Modular JSON-Driven, Zero-Egress, Add-on Safe)
+ * Purpose:
  *   1. User's 15-Day Cycle Targets, Team 1/2, G1 Members & Pending Amounts
  *   2. Survey Diary & Recent Referral Leads (Zero-Egress local + incremental sync)
- *   3. 4-Button Share Lead Form Links (Agri, Health, Beauty, Network)
- *   4. Free Lead Generation Hub (/pages/myteam-leads.html)
- * Designed as an independent drop-in JS module without bloating aarogyam-sakhi-ai.js.
+ *   3. 4-Button Share Lead Form Links & Free Lead Hub (/pages/myteam-leads.html)
+ *   4. Human-Like Conversational Onboarding & Symbiotic Lead Conversion Flow
+ *      driven dynamically by /data/sakhi-lead-conversion-flow.json, gently
+ *      guiding visitors to verified Introducer WhatsApp/Call conversion.
  * ============================================================================
  */
 (function (window) {
@@ -15,6 +17,9 @@
   const SUPABASE_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_6vM_e1EWiYhKdzDP02pKTg_0wJWoLGU';
   const HDRS = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' };
+
+  let conversionFlowCache = null;
+  let conversionFlowPromise = null;
 
   function cleanMob10(v) {
     const d = String(v || '').replace(/\D/g, '');
@@ -35,6 +40,84 @@
     if (!mob) mob = '7974422572';
     if (!shareId) shareId = (mob === '7974422572') ? 'AI000004' : ('AI' + mob.slice(-6));
     return { mobile: mob, name: name, shareId: shareId.toUpperCase() };
+  }
+
+  function getActiveLeadHandoff() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('SAKHI_LEAD_HANDOFF_V1') || 'null');
+      if (!raw || !raw.visitorName) return null;
+      // Valid for 24 hours of onboarding journey
+      if (raw.ts && (Date.now() - Number(raw.ts) > 24 * 60 * 60 * 1000)) return null;
+      return raw;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function getEffectiveAdvisorContext() {
+    const handoff = getActiveLeadHandoff();
+    const user = getUser();
+    if (handoff) {
+      return {
+        isLeadJourney: true,
+        visitorName: handoff.visitorName || user.name || 'साथी',
+        place: [handoff.district, handoff.state].filter(Boolean).join(', ') || 'आपके क्षेत्र',
+        topic: String(handoff.topic || 'agri').toLowerCase(),
+        need: handoff.need || handoff.topicLabel || 'संपूर्ण मार्गदर्शन',
+        sponsorName: handoff.sponsorName || 'अधिकृत आरोग्यम सलाहकार',
+        sponsorMob: cleanMob10(handoff.sponsorMobile) || '7974422572',
+        sponsorShareId: handoff.sponsorShareId || 'AI000004'
+      };
+    }
+    let cachedAdv = {};
+    try { cachedAdv = JSON.parse(localStorage.getItem('aim_cached_sakhi_advisor') || '{}'); } catch (_) { }
+    const spMob = cleanMob10(cachedAdv.phone || localStorage.getItem('aarogyam_upline_phone') || '7974422572') || '7974422572';
+    return {
+      isLeadJourney: false,
+      visitorName: user.name || 'साथी',
+      place: 'आपके क्षेत्र',
+      topic: 'agri',
+      need: 'संपूर्ण मार्गदर्शन',
+      sponsorName: cachedAdv.name || 'अधिकृत आरोग्यम सलाहकार',
+      sponsorMob: spMob,
+      sponsorShareId: cachedAdv.shareId || 'AI000004'
+    };
+  }
+
+  function fillTemplate(str, ctx) {
+    return String(str || '')
+      .replace(/\{\{visitorName\}\}/g, ctx.visitorName || 'साथी')
+      .replace(/\{\{place\}\}/g, ctx.place || 'आपके क्षेत्र')
+      .replace(/\{\{need\}\}/g, ctx.need || 'संपूर्ण मार्गदर्शन')
+      .replace(/\{\{sponsorName\}\}/g, ctx.sponsorName || 'अधिकृत आरोग्यम सलाहकार')
+      .replace(/\{\{sponsorMob\}\}/g, ctx.sponsorMob || '7974422572')
+      .replace(/\{\{sponsorShareId\}\}/g, ctx.sponsorShareId || 'AI000004');
+  }
+
+  async function loadLeadConversionFlow() {
+    if (conversionFlowCache) return conversionFlowCache;
+    if (conversionFlowPromise) return conversionFlowPromise;
+    conversionFlowPromise = (async () => {
+      try {
+        const res = await fetch('/data/sakhi-lead-conversion-flow.json?v=20261228_v851');
+        if (res && res.ok) {
+          conversionFlowCache = await res.json();
+          return conversionFlowCache;
+        }
+      } catch (_) { }
+      return null;
+    })();
+    return conversionFlowPromise;
+  }
+
+  function buildIntroducerChips(ctx, customInquiry) {
+    const inq = customInquiry ? `\nमेरा सवाल/रुचि: ${customInquiry}` : `\nविषय: ${ctx.need}`;
+    const waText = `नमस्ते ${ctx.sponsorName} जी! 🙏 मैं ${ctx.visitorName} (${ctx.place}) हूँ। मैंने अभी आपके आरोग्यम लिंक (${ctx.topic}) से जुड़कर सखी AI पर पूरी जानकारी देखी है।${inq}\nकृपया मुझे आगे सही उत्पाद/शुरुआत के लिए मार्गदर्शन दें।`;
+    const introWaUrl = `https://wa.me/91${ctx.sponsorMob}?text=${encodeURIComponent(waText)}`;
+    return [
+      { text: `💬 ${ctx.sponsorName} जी (${ctx.sponsorMob}) को WhatsApp करें`, url: introWaUrl, isExternal: true, style: 'background:#25D366;color:#fff;font-weight:900;' },
+      { text: `📞 सीधे कॉल करें (${ctx.sponsorMob})`, url: `tel:+91${ctx.sponsorMob}`, isExternal: true, style: 'background:#0284c7;color:#fff;font-weight:900;' }
+    ];
   }
 
   function getCurrentCycleKey() {
@@ -85,15 +168,32 @@
     } catch (_) { diary = []; }
     let refCache = [];
     try {
-      const rc = JSON.parse(localStorage.getItem(`FLG_REF_CACHE_${user.mobile}`) || 'null');
+      const rc = JSON.parse(localStorage.getItem(`FLG_REF_CACHE_V4_${user.mobile}`) || localStorage.getItem(`FLG_REF_CACHE_${user.mobile}`) || 'null');
       if (rc && Array.isArray(rc.rows)) refCache = rc.rows;
     } catch (_) { }
     return { diary, refCache };
   }
 
+  function matchSymbioticRule(rawText, isLeadCtx) {
+    const q = String(rawText || '').trim();
+    if (!q) return null;
+    if (/^लीड गाइड/i.test(q)) return q;
+    // Allow natural conversion/buyer-intent triggers even outside lead_welcome
+    if (/(?:असली\s*(?:उत्पाद|प्रोडक्ट|सामान).*(?:कहां|कैसे|मंगवा|मिलेगा)|सलाहकार.*नंबर|बात\s*करनी\s*है.*सलाहकार)/i.test(q)) return q;
+    if (!isLeadCtx) return null;
+    if (/(?:एकड़.*खर्च|लागत.*मुनाफा|कितना खर्च|आधा एकड़ डेमो|कितने दिन में असर|दूध.*फैट.*खर्च|डॉक्टर की दवा.*सुरक्षित|साइड इफेक्ट|कितने महीने.*कोर्स|कम बजट|21 दिन.*ग्लो|पार्लर.*सैलून|पहले महीने.*कमाई|टाइम कम|समय कम|बोलना नहीं आता|कैसे ज्वाइन|आईडी कैसे शुरू)/i.test(q)) {
+      return q;
+    }
+    return null;
+  }
+
   function matchesTeamTargetOrLeadQuery(q) {
     const text = String(q || '').toLowerCase();
     if (!text) return null;
+    const isLeadCtx = Boolean(getActiveLeadHandoff());
+    if (matchSymbioticRule(q, isLeadCtx)) {
+      return 'lead_symbiotic';
+    }
     if (/(?:नेटवर्क|network|टीम|team|डाउनलाइन|downline|g1).*(?:टारगेट|target|कितना|बाकी|बचा|स्टेटस|स्थिति|रिपोर्ट|जानकारी|पूरा|अचीव)/i.test(text) ||
       /(?:मेरा|हमारा)\s*(?:टारगेट|target|बिज़नेस|turnover).*(?:कितना|बाकी|बचा|हुआ)/i.test(text) ||
       /(?:किसका|किसके|कौ?न)\s*(?:टारगेट|target).*(?:बाकी|बचा|अधूरा)/i.test(text)) {
@@ -108,10 +208,59 @@
     return null;
   }
 
+  function findBestSymbioticNode(flowData, rawQuery, ctxTopic) {
+    const nodes = (flowData && Array.isArray(flowData.symbiotic_nodes)) ? flowData.symbiotic_nodes : [];
+    const q = String(rawQuery || '').toLowerCase();
+    for (const node of nodes) {
+      const pats = Array.isArray(node.patterns) ? node.patterns : [];
+      for (const p of pats) {
+        try {
+          if (new RegExp(p, 'i').test(q)) return node;
+        } catch (_) {
+          if (q.includes(String(p).toLowerCase())) return node;
+        }
+      }
+    }
+    return nodes.find(n => n.id === 'universal_order_advisor') || nodes.find(n => n.topic === ctxTopic) || nodes[0] || null;
+  }
+
+  async function renderSymbioticNodeResponse(rawQuery) {
+    const ctx = getEffectiveAdvisorContext();
+    const render = window.renderCrispSpecialBox;
+    if (typeof render !== 'function') return false;
+
+    const flowData = await loadLeadConversionFlow();
+    const node = findBestSymbioticNode(flowData, rawQuery, ctx.topic);
+    if (!node) return false;
+
+    const title = fillTemplate(node.title, ctx);
+    const introBtns = buildIntroducerChips(ctx, rawQuery);
+    const nodeChips = (Array.isArray(node.chips) ? node.chips : []).map(c => ({
+      text: fillTemplate(c.text, ctx),
+      query: c.query ? fillTemplate(c.query, ctx) : undefined,
+      url: c.url ? fillTemplate(c.url, ctx) : undefined,
+      isExternal: Boolean(c.isExternal),
+      style: c.style || ''
+    }));
+
+    const advisorFooter = `\n\n👨‍💼 **सीधे ${ctx.sponsorName} जी (${ctx.sponsorMob}) से जुड़ें:**\n` +
+      `👉 *नीचे हरा WhatsApp या नीला Call बटन दबाते ही आपका नाम व सवाल सीधे ${ctx.sponsorName} जी तक पहुँच जाएगा!*`;
+
+    const fullBody = fillTemplate(node.body, ctx) + advisorFooter;
+    const catTag = (node.topic === 'network' || node.topic === 'all') ? 'business' : node.topic;
+    render(title, fullBody, [...introBtns, ...nodeChips], catTag, 'sakhi_symbiotic_' + (node.id || 'node'));
+    return true;
+  }
+
   function buildAndRenderResponse(kind, rawQuery) {
     const user = getUser();
     const render = window.renderCrispSpecialBox;
     if (typeof render !== 'function') return false;
+
+    if (kind === 'lead_symbiotic') {
+      renderSymbioticNodeResponse(rawQuery);
+      return true;
+    }
 
     if (kind === 'lead_hub') {
       const origin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://aarogyamindia.online';
@@ -203,6 +352,71 @@
     return true;
   }
 
+  function installLeadConversionIntroducerBridge() {
+    if (typeof window.renderCrispSpecialBox !== 'function' || window.renderCrispSpecialBox._leadIntroducerWrapped) return;
+    const origRender = window.renderCrispSpecialBox;
+    const wrapped = function (title, body, chips, category, boxId) {
+      const handoff = getActiveLeadHandoff();
+      let nextChips = Array.isArray(chips) ? chips.slice() : [];
+      if (handoff && String(boxId || '').indexOf('sakhi_lead_onboarding_') !== 0 && String(boxId || '').indexOf('sakhi_symbiotic_') !== 0) {
+        const ctx = getEffectiveAdvisorContext();
+        const hasIntroWa = nextChips.some(c => c && c.url && String(c.url).includes(ctx.sponsorMob));
+        if (!hasIntroWa) {
+          const waBtns = buildIntroducerChips(ctx, title);
+          nextChips.push(waBtns[0]);
+        }
+      }
+      return origRender.call(this, title, body, nextChips, category, boxId);
+    };
+    wrapped._leadIntroducerWrapped = true;
+    window.renderCrispSpecialBox = wrapped;
+  }
+
+  async function renderLeadWelcomeCard(handoff, topic) {
+    const ctx = getEffectiveAdvisorContext();
+    const flowData = await loadLeadConversionFlow();
+    const pitch = (flowData && flowData.welcome_pitches && (flowData.welcome_pitches[topic] || flowData.welcome_pitches.agri)) || null;
+
+    let headline = '';
+    let bodyText = '';
+    let pitchChips = [];
+
+    if (pitch) {
+      headline = fillTemplate(pitch.headline, ctx);
+      const greeting = fillTemplate(pitch.human_greeting, ctx);
+      const factsHead = fillTemplate(pitch.facts_title, ctx);
+      const factLines = (Array.isArray(pitch.facts) ? pitch.facts : []).map(f => fillTemplate(f, ctx)).join('\n');
+      const symAsk = fillTemplate(pitch.symbiotic_ask, ctx);
+      bodyText = `${greeting}\n\n${factsHead}\n${factLines}\n\n${symAsk}`;
+      pitchChips = (Array.isArray(pitch.chips) ? pitch.chips : []).map(c => ({
+        text: fillTemplate(c.text, ctx),
+        query: c.query ? fillTemplate(c.query, ctx) : undefined,
+        url: c.url ? fillTemplate(c.url, ctx) : undefined,
+        isExternal: Boolean(c.isExternal),
+        style: c.style || ''
+      }));
+    } else {
+      // Lightweight resilience fallback if offline JSON not yet loaded
+      headline = `🌸 ${ctx.visitorName} जी (${ctx.place}) — आपका स्वागत है!`;
+      bodyText = `नमस्ते **${ctx.visitorName} जी**! 🙏 आप **${ctx.sponsorName} जी (${ctx.sponsorShareId})** के आमंत्रण पर **"${ctx.need}"** के लिए जुड़े हैं। नीचे अपने सलाहकार से सीधे जुड़ें या कोई भी सवाल पूछें!`;
+    }
+
+    const introBtns = buildIntroducerChips(ctx);
+    const fullCardBody = `${bodyText}\n\n` +
+      `👨‍💼 **आपके अधिकृत परिचयकर्ता (Introducer / Product Advisor):**\n` +
+      `• **नाम:** ${ctx.sponsorName} *(ID: ${ctx.sponsorShareId})*\n` +
+      `• **सीधा मोबाइल / WhatsApp:** **${ctx.sponsorMob}**\n` +
+      `👉 *असली उत्पाद, विशेष उपभोक्ता बचत (5+1) या बिज़नेस आईडी शुरू करने हेतु नीचे बटन दबाकर सीधे ${ctx.sponsorName} जी से बात करें!*`;
+
+    window.renderCrispSpecialBox(
+      headline,
+      fullCardBody,
+      [...introBtns, ...pitchChips],
+      topic === 'network' ? 'business' : (topic === 'beauty' ? 'beauty' : topic),
+      'sakhi_lead_onboarding_' + topic
+    );
+  }
+
   function runLeadFormSakhiWelcome() {
     if (window._sakhiLeadWelcomeHandled) return true;
     let params = null;
@@ -210,91 +424,23 @@
     if (!params || params.get('lead_welcome') !== '1') return false;
     if (typeof window.renderCrispSpecialBox !== 'function' || (typeof document !== 'undefined' && !document.getElementById('sakhiMessagesWrap'))) return false;
 
-    let handoff = null;
-    try { handoff = JSON.parse(localStorage.getItem('SAKHI_LEAD_HANDOFF_V1') || 'null'); } catch (_) { }
-    if (!handoff || !handoff.visitorName) return false;
+    const handoff = getActiveLeadHandoff();
+    if (!handoff) return false;
     window._sakhiLeadWelcomeHandled = true;
 
     const topic = String(handoff.topic || params.get('topic') || 'agri').toLowerCase();
-    const vName = handoff.visitorName || 'साथी';
-    const place = [handoff.district, handoff.state].filter(Boolean).join(', ') || 'आपके क्षेत्र';
-    const spName = handoff.sponsorName || 'अधिकृत आरोग्यम सलाहकार';
-    const spMob = cleanMob10(handoff.sponsorMobile) || '7974422572';
-    const spSid = handoff.sponsorShareId || 'AI000004';
-    const needTxt = handoff.need || handoff.topicLabel || 'संपूर्ण मार्गदर्शन';
-
-    const PITCH = {
-      agri: {
-        title: `🌾 ${vName} जी — कृषि व पैदावार क्रांति में आपका स्वागत है!`,
-        body: `राम-राम **${vName} जी** (${place})! 🙏 मुझे खुशी है कि आप **${spName} जी (${spSid})** के लिंक से **"कृषि व पशुपालन"** मार्गदर्शन के लिए जुड़े हैं *(आपकी ज़रूरत: ${needTxt})*।\n\n` +
-          `🌟 **किसान साथियों का पक्का अनुभव (Biofit लाभ):**\n` +
-          `• **अधिक पैदावार, कम लागत:** **बायोफिट स्टिमरिच + बायो-99** (स्प्रे) और **बायोफिट शेत (SHET)** (ज़मीन में 1L/एकड़) से रासायनिक खाद का खर्च 25–40% तक घटता है और फसल में बंपर कल्ले व चमकदार दाने आते हैं।\n` +
-          `• **दुग्ध व्यवसाय में मुनाफ़ा:** **Pet-Vet Advanced (CFC Plus)** से 7–10 दिन में दूध और फैट दोनों बढ़ते हैं।\n` +
-          `• **खास ऑफर:** मात्र **₹99 की 'खेती का डॉक्टर' ई-बुक** लेते ही आपकी ID **Active** हो जाती है (साल भर **200 सवाल + 15 फोटो रोज़ाना** मुफ़्त)!`,
-        chips: [
-          { text: '🧪 मेरे खेत के लिए स्टिमरिच व शेत डोज़ बताओ', query: 'पौधे की ग्रोथ के लिए स्टिमरिच और जमीन के स्वास्थ्य के लिए शेत व बायो 99 कैसे डालें' },
-          { text: '📖 ₹99 में ई-बुक व Active ID लें', url: '/ebooks/checkout.html?product=kheti-dr&amount=99&title=Kheti%20Doctor%20Book', isExternal: true, style: 'background:#16a34a;color:#fff;font-weight:900;' }
-        ]
-      },
-      health: {
-        title: `🩺 ${vName} जी — स्वस्थ जीवन व प्राकृतिक पोषण सलाह में स्वागत है!`,
-        body: `नमस्ते **${vName} जी** (${place})! 🙏 आप **${spName} जी (${spSid})** के आमंत्रण पर **"स्वास्थ्य व पोषण"** सहायता के लिए आए हैं *(आपकी समस्या: ${needTxt})*।\n\n` +
-          `🌟 **आरोग्यम व नेचुरामोर पोषण की खासियत:**\n` +
-          `• **डॉक्टर प्रथम नियम:** चल रही डॉक्टर की दवा बंद किए बिना, **नेचुरामोर न्यूट्रिशनल सप्लीमेंट** (जैसे लाइफ स्टाइल प्लस, जॉइंट केयर, न्यूट्रिलिवर, न्यूट्री हार्ट) शरीर की कमज़ोरी, शुगर, लिवर और जोड़ों के पोषण को अंदर से मजबूत करते हैं।\n` +
-          `• **संपूर्ण उपभोक्ता लाभ:** असली व प्रमाणित उत्पाद पाने पर उपभोक्ता बचत और **5+1 (6ठे महीने मुफ़्त प्रोडक्ट)** स्कीम का लाभ मिलता है।`,
-        chips: [
-          { text: '📋 मेरी समस्या के अनुसार सटीक नेचुरामोर सलाह दें', query: needTxt },
-          { text: '🏥 संपूर्ण हेल्थ कैटलॉग देखें', url: '/categories/health.html', isExternal: true, style: 'background:#dc2626;color:#fff;font-weight:900;' }
-        ]
-      },
-      beauty: {
-        title: `✨ ${vName} जी — हर्बल ब्यूटी व स्किन केयर सलाह में स्वागत है!`,
-        body: `नमस्ते **${vName} जी** (${place})! 🙏 आप **${spName} जी (${spSid})** के लिंक से **"ब्यूटी व पर्सनल केयर"** के लिए जुड़े हैं *(ज़रूरत: ${needTxt})*।\n\n` +
-          `🌟 **Herbs & More क्यों चुनें?**\n` +
-          `• **100% केमिकल-मुक्त व आयुर्वेदिक:** पैराबेन व सल्फेट से मुक्त फेस वॉश, स्पॉट इरेज़र, एंटी-एक्ने जेल व हेयर न्यूट्रिमेंट जो त्वचा व बालों को प्राकृतिक चमक देते हैं।\n` +
-          `• **उपभोक्ता बचत व 6th Month Free:** हर महीने उपयोग पर विशेष बचत व 6ठे महीने मुफ़्त प्रोडक्ट का लाभ।`,
-        chips: [
-          { text: '✨ मेरी त्वचा/बालों के अनुसार प्रोडक्ट चुनें', query: 'चेहरे पर पिम्पल और झाइयां के लिए स्किन केयर प्रोडक्ट बताओ' },
-          { text: '💄 Herbs & More रेंज देखें', url: '/categories/beauty.html', isExternal: true, style: 'background:#db2777;color:#fff;font-weight:900;' }
-        ]
-      },
-      network: {
-        title: `💼 ${vName} जी — आरोग्यम व नेट्सर्फ आत्मनिर्भर बिज़नेस में स्वागत है!`,
-        body: `नमस्ते **${vName} जी** (${place})! 🙏 बहुत बढ़िया निर्णय! आप **${spName} जी (${spSid})** के लिंक से **"बिज़नेस व कमाई अवसर"** के लिए जुड़े हैं *(रुचि: ${needTxt})*।\n\n` +
-          `🚀 **बिना किसी जोखिम के 3 तरीकों से कमाई:**\n` +
-          `1️⃣ **Consumer बचत + 6th Month Free:** शुद्ध उत्पादों पर उपभोक्ता बचत और 5 महीने खरीदारी पर 6ठे महीने मुफ़्त उत्पाद।\n` +
-          `2️⃣ **E-Teller (बिना दुकान, बिना स्टॉक):** ₹0 जॉइनिंग में अपने मोबाइल और सखी लिंक से उत्पाद शेयर कर **5% से 15% साप्ताहिक आय** कमाएं।\n` +
-          `3️⃣ **Team Business + Free Lead Gen टूल:** इस वेबसाइट के **Free Lead Generation व सखी AI** से रोज़ नए ग्राहक जोड़कर बड़ी टीम व पाक्षिक आय बनाएं!`,
-        chips: [
-          { text: '💰 E-Teller व टीम कमाई प्लान विस्तार से समझाओ', query: 'नेटसर्फ बिजनेस प्लान और 8.19 लाख कैपिंग कैसे काम करती है' },
-          { text: '🔎 मेरा Free Lead Generation टूल खोलें', url: '/pages/myteam-leads.html', isExternal: true, style: 'background:#0f766e;color:#fff;font-weight:900;' }
-        ]
-      }
-    };
-
-    const cfg = PITCH[topic] || PITCH.agri;
-    const waIntroText = `नमस्ते ${spName} जी! 🙏 मैं ${vName} (${place}) हूँ। मैंने अभी आपके आरोग्यम लिंक (${topic}) पर जानकारी भरी और सखी AI पर निर्देश देखा। कृपया मुझे आगे उत्पाद/प्लान शुरू करने में मार्गदर्शन दें।`;
-    const introWaUrl = `https://wa.me/91${spMob}?text=${encodeURIComponent(waIntroText)}`;
-
-    const fullCardBody = `${cfg.body}\n\n` +
-      `👨‍💼 **आपके अधिकृत परिचयकर्ता (Introducer / Product Advisor):**\n` +
-      `• **नाम:** ${spName} *(ID: ${spSid})*\n` +
-      `• **सीधा मोबाइल / WhatsApp:** **${spMob}**\n` +
-      `👉 *असली उत्पाद, विशेष उपभोक्ता बचत या बिज़नेस आईडी शुरू करने हेतु नीचे बटन दबाकर सीधे ${spName} जी से जुड़ें!*`;
-
-    const allChips = [
-      { text: `💬 ${spName} जी (${spMob}) को WhatsApp करें`, url: introWaUrl, isExternal: true, style: 'background:#25D366;color:#fff;font-weight:900;' },
-      { text: `📞 सीधे कॉल करें (${spMob})`, url: `tel:+91${spMob}`, isExternal: true, style: 'background:#0284c7;color:#fff;font-weight:900;' },
-      ...cfg.chips
-    ];
-
-    window.renderCrispSpecialBox(cfg.title, fullCardBody, allChips, topic === 'network' ? 'business' : (topic === 'beauty' ? 'beauty' : topic), 'sakhi_lead_onboarding_' + topic);
+    renderLeadWelcomeCard(handoff, topic);
     return true;
   }
 
   function installHook() {
     if (!window.SakhiSmartUpgradeV3 || typeof window.SakhiSmartUpgradeV3.handleQuery !== 'function') return false;
+    installLeadConversionIntroducerBridge();
     runLeadFormSakhiWelcome();
+    // Warm cache silently without blocking render
+    if (getActiveLeadHandoff()) {
+      loadLeadConversionFlow().catch(() => { });
+    }
     if (window.SakhiDesiNLP && typeof window.SakhiDesiNLP.classify === 'function' && !window.SakhiDesiNLP._teamLeadBypassInstalled) {
       const origClassify = window.SakhiDesiNLP.classify.bind(window.SakhiDesiNLP);
       window.SakhiDesiNLP.classify = function (rawQuery) {
@@ -319,7 +465,8 @@
       getUser,
       fetchCachedTeamSnapshot,
       matchesTeamTargetOrLeadQuery,
-      runLeadFormSakhiWelcome
+      runLeadFormSakhiWelcome,
+      renderSymbioticNodeResponse
     };
     return true;
   }

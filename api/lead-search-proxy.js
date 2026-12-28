@@ -3,13 +3,13 @@
 // Keys stay locked inside Vercel Environment Variables (GEOAPIFY_API_KEY, DATA_GOV_API_KEY)
 
 const GEOAPIFY_CAT_MAP = {
-  agri: 'commercial.garden,commercial.marketplace,commercial.supermarket,commercial',
-  dairy: 'commercial.food_and_drink,commercial.supermarket,pet.veterinary',
-  fishery: 'commercial.food_and_drink.fish_and_seafood,pet.veterinary,pet.shop',
+  agri: 'commercial.garden,commercial.marketplace',
+  dairy: 'commercial.food_and_drink.dairy,pet.veterinary,commercial.food_and_drink',
+  fishery: 'commercial.food_and_drink.fish_and_seafood,pet.shop,pet.veterinary',
   medical: 'healthcare.pharmacy,healthcare.clinic_or_praxis,healthcare.hospital,healthcare.dentist',
-  health_gym: 'sport.fitness,healthcare,commercial.health_and_beauty',
-  beauty: 'service.beauty,commercial.health_and_beauty',
-  network: 'office,commercial,service'
+  health_gym: 'sport.fitness,sport.sports_centre',
+  beauty: 'service.beauty,service.hairdresser',
+  network: 'office.company,office.insurance,office.financial,office'
 };
 
 const DATA_GOV_RESOURCES = [
@@ -28,6 +28,24 @@ function cleanMob10(v) {
     if (m.length === 10 && !/^(\d)\1{9}$/.test(m)) return m;
   }
   return '';
+}
+
+function classifyIndianPhone(raw) {
+  const parts = String(raw || '').split(/[;,|/]+/);
+  let fallback = null;
+  for (const p of parts) {
+    const trimmed = p.trim();
+    const d = trimmed.replace(/\D/g, '');
+    const m = d.length >= 10 ? d.slice(-10) : d;
+    if (m.length !== 10 || /^(\d)\1{9}$/.test(m)) continue;
+    const isMobileStart = /^[6-9]\d{9}$/.test(m);
+    const hasStdSep = /^(?:\+91[\s-]?)?0?(?:11|22|33|44|79|80|20|40|141|172|522|612|657|674|712|731|741|744|751|755|761|771|788|7662)[\s-]+\d{6,8}$/.test(trimmed);
+    const startsWithZeroStd = /^0(?:11|22|33|44|731|755|761|751|744|712|522|141|172)\d{7,8}$/.test(d);
+    const isLandline = !isMobileStart || hasStdSep || startsWithZeroStd;
+    if (!isLandline) return { phone: m, isLandline: false };
+    if (!fallback) fallback = { phone: m, isLandline: true };
+  }
+  return fallback || { phone: '', isLandline: false };
 }
 
 async function fetchJsonSafe(url, timeoutMs) {
@@ -77,7 +95,8 @@ async function handleGeoapify(q) {
     if (!name) continue;
     const raw = (p.datasource && p.datasource.raw) || {};
     const rawPhone = (p.contact && p.contact.phone) || raw.phone || raw['contact:phone'] || raw['contact:mobile'] || raw.mobile || '';
-    const ph10 = cleanMob10(rawPhone);
+    const phInfo = classifyIndianPhone(rawPhone);
+    const ph10 = phInfo.phone;
     const place = [p.address_line2, p.city || p.state_district, p.state].filter(Boolean).join(', ') || p.formatted || '';
     if (ph10) {
       if (!seenPhone.has(ph10)) {
@@ -87,6 +106,7 @@ async function handleGeoapify(q) {
           name,
           place,
           phone: ph10,
+          isLandline: phInfo.isLandline,
           category: catKey,
           source: 'geoapify'
         });
@@ -107,7 +127,8 @@ async function handleGeoapify(q) {
       const dp = feat.properties || {};
       const draw = (dp.datasource && dp.datasource.raw) || {};
       const rawPh = (dp.contact && dp.contact.phone) || draw.phone || draw['contact:phone'] || draw['contact:mobile'] || '';
-      const ph10 = cleanMob10(rawPh);
+      const phInfo = classifyIndianPhone(rawPh);
+      const ph10 = phInfo.phone;
       if (ph10 && !seenPhone.has(ph10)) {
         seenPhone.add(ph10);
         rows.push({
@@ -115,12 +136,15 @@ async function handleGeoapify(q) {
           name: dp.name || needDetails[idx].name,
           place: dp.formatted || needDetails[idx].place,
           phone: ph10,
+          isLandline: phInfo.isLandline,
           category: catKey,
           source: 'geoapify'
         });
       }
     });
   }
+
+  rows.sort((a, b) => Number(Boolean(a.isLandline)) - Number(Boolean(b.isLandline)));
 
   return {
     status: 200,

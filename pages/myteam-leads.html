@@ -175,9 +175,10 @@
       flex-wrap: wrap;
     }
     .flg-thumb-box img {
-      width: 112px;
-      height: 68px;
+      width: 144px;
+      height: 81px;
       object-fit: cover;
+      object-position: center top;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       flex-shrink: 0;
@@ -252,7 +253,7 @@
     <div class="flg-main-tabs" id="flgMainTabBar">
       <button type="button" class="flg-tab-btn active" data-maintab="tab_referral">🔗 1. रेफ़रल लीड</button>
       <button type="button" class="flg-tab-btn" data-maintab="tab_search">🔎 2. लीड खोजें</button>
-      <button type="button" class="flg-tab-btn" data-maintab="tab_followup">📋 3. फॉलो-अप सूची</button>
+      <button type="button" class="flg-tab-btn" data-maintab="tab_followup">📋 3. फॉलो-अप <span id="flgTabFollowupCount"></span></button>
     </div>
 
     <!-- TAB 1: Referral Lead Share Link & Preview (DEFAULT ACTIVE) -->
@@ -262,22 +263,22 @@
         <a id="flgFormPreviewBtn" href="/free-lead-form.html" target="_blank" style="font-size:0.82rem;background:#1d4ed8;color:#fff;padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:900;">👁️ फ़ॉर्म प्रीव्यू देखें ↗</a>
       </div>
       <div class="flg-thumb-box" style="border-color:#bfdbfe;">
-        <img id="flgShareThumbImg" src="/images/banners/aarogyam-home-og.jpg" alt="थंबनेल प्रीव्यू">
+        <img id="flgShareThumbImg" src="/images/banners/lead-thumb-all.jpg" alt="थंबनेल प्रीव्यू">
         <div style="flex:1;min-width:190px;">
-          <div id="flgShareThumbTitle" style="font-weight:900;font-size:0.92rem;color:#1e3a8a;">🌟 All</div>
+          <div id="flgShareThumbTitle" style="font-weight:900;font-size:0.92rem;color:#1e3a8a;">🌟 All (सखी AI के साथ सभी 4 विषय)</div>
           <div id="flgShareThumbDesc" style="font-size:0.78rem;color:#334155;font-weight:700;margin-top:2px;">
-            नीचे से विषय चुनें और अपना लिंक WhatsApp पर शेयर करें।
+            नीचे से विषय चुनें और अपना जिज्ञासा-भरा लिंक WhatsApp / Facebook पर शेयर करें।
           </div>
         </div>
       </div>
 
       <div class="flg-grid-3" style="grid-template-columns:1fr;margin-bottom:10px;">
         <select id="flgShareTopicSelect" class="flg-select">
-          <option value="all">🌟 All</option>
+          <option value="all">🌟 All — आपका सवाल, सखी AI का साथ</option>
           <option value="agri">🌾 कृषि व पशुपालन</option>
           <option value="health">🩺 स्वास्थ्य व पोषण</option>
           <option value="beauty">✨ ब्यूटी व स्किन केयर</option>
-          <option value="network">💼 नेटवर्क व कमाई</option>
+          <option value="network">💼 पार्ट टाइम बिज़नेस व कमाई</option>
         </select>
         <input id="flgShareLinkPreview" type="text" readonly class="flg-input" style="background:#f8fafc;color:#1e40af;">
       </div>
@@ -419,8 +420,9 @@
           <textarea id="flgGmapPasteBox" class="flg-input" rows="2" placeholder="Google Maps से दुकान की जानकारी कॉपी कर यहाँ पेस्ट करें (पेस्ट करते ही नीचे फ़ॉर्म अपने आप भर जाएगा)..."></textarea>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center;">
             <button type="button" id="flgParseGmapTextBtn" class="flg-btn" style="background:#0284c7;color:#fff;padding:7px 12px;font-size:0.78rem;">⚡ नाम, नंबर व पता फ़िल्टर करें</button>
-            <span style="font-size:0.72rem;color:#475569;font-weight:700;">ℹ️ नक्शा यहीं देखें, दुकान का विवरण कॉपी करें — नाम, 10-अंकीय नंबर व पता तुरंत नीचे आ जाएगा।</span>
+            <span style="font-size:0.72rem;color:#475569;font-weight:700;">ℹ️ नक्शा या वेब लिस्ट से 1 या अनेक दुकानें/नंबर एक साथ कॉपी कर पेस्ट करें — सभी मोबाइल नंबर तुरंत अलग हो जाएंगे।</span>
           </div>
+          <div id="flgBulkExtractedBox" style="display:none;margin-top:10px;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px;"></div>
         </div>
       </div>
 
@@ -467,8 +469,15 @@
       <!-- Origin Split Filter -->
       <div class="flg-pill-row" id="flgOriginPills">
         <button type="button" class="flg-pill active" data-origin="all">📋 सभी</button>
-        <button type="button" class="flg-pill" data-origin="link">🔗 लिंक से पंजीकृत (<span id="flgCntLink">0</span>)</button>
-        <button type="button" class="flg-pill" data-origin="search">🗺️ Maps / OpenStreetMap (<span id="flgCntSearch">0</span>)</button>
+        <button type="button" class="flg-pill" data-origin="link">🔗 Share ID रेफ़रल (<span id="flgCntLink">0</span>)</button>
+        <button type="button" class="flg-pill" data-origin="search">🗺️ खोजे गए नंबर (<span id="flgCntSearch">0</span>)</button>
+      </div>
+
+      <!-- Active vs Inactive Filter -->
+      <div class="flg-pill-row" id="flgStatusPills">
+        <button type="button" class="flg-pill active" data-status="all">सभी स्थिति</button>
+        <button type="button" class="flg-pill" data-status="active">🟢 Active (<span id="flgCntActive">0</span>)</button>
+        <button type="button" class="flg-pill" data-status="inactive">⚪ Inactive (<span id="flgCntInactive">0</span>)</button>
       </div>
 
       <!-- Topic Category Filter -->
@@ -478,6 +487,7 @@
         <button type="button" class="flg-pill" data-topic="health">🩺 स्वास्थ्य</button>
         <button type="button" class="flg-pill" data-topic="beauty">✨ ब्यूटी</button>
         <button type="button" class="flg-pill" data-topic="network">💼 नेटवर्क</button>
+        <button type="button" class="flg-pill" data-topic="general">🌐 ऐप/वेब</button>
       </div>
 
       <div id="flgReferralList" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -541,7 +551,7 @@
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
   <script src="/js/universal-nav-drawer.js?v=20261228_v848_butter"></script>
   <script src="/js/india-states-districts.js?v=20261228_v833"></script>
-  <script src="/js/free-lead-gen-engine.js?v=20261228_v848_butter"></script>
+  <script src="/js/free-lead-gen-engine.js?v=20261228_v850_auditfix"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
 </body>
 </html>
