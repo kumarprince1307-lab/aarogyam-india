@@ -2006,11 +2006,11 @@
               <i class="fa-solid fa-chevron-down drawer-accordion-arrow"></i>
             </button>
             <div class="drawer-submenu-panel" id="drawer-panel-team">
+              <a href="/pages/myteam-leads.html" class="drawer-sub-link-item ${currentPath.includes('leads') ? 'active-pill' : ''}">
+                <div class="drawer-item-left"><div class="drawer-sub-icon-box" style="background:#ccfbf1;color:#0f766e;"><i class="fa-solid fa-magnifying-glass-location"></i></div><span>Free Lead Generation</span></div>
+              </a>
               <a href="/pages/myteam.html" class="drawer-sub-link-item ${currentPath.endsWith('myteam.html') ? 'active-pill' : ''}">
                 <div class="drawer-item-left"><div class="drawer-sub-icon-box" style="background:#dcfce7;color:#16a34a;"><i class="fa-solid fa-pen-to-square"></i></div><span>Team Entry (सरल किसान व टीम एंट्री)</span></div>
-              </a>
-              <a href="/pages/myteam-bahikhata.html" class="drawer-sub-link-item ${currentPath.includes('bahikhata') ? 'active-pill' : ''}">
-                <div class="drawer-item-left"><div class="drawer-sub-icon-box" style="background:#ffe4e6;color:#e11d48;"><i class="fa-solid fa-book-journal-whills"></i></div><span>आरोग्यम बहीखाता (उधारी व जमा खाता)</span></div>
               </a>
               <a href="/pages/myteam-followup.html" class="drawer-sub-link-item ${currentPath.includes('followup') ? 'active-pill' : ''}">
                 <div class="drawer-item-left"><div class="drawer-sub-icon-box" style="background:#e0f2fe;color:#0284c7;"><i class="fa-brands fa-whatsapp"></i></div><span>1-Tap WhatsApp फॉलो-अप</span></div>
@@ -2019,10 +2019,10 @@
                 <div class="drawer-item-left"><div class="drawer-sub-icon-box" style="background:#fef3c7;color:#d97706;"><i class="fa-solid fa-list-check"></i></div><span>To-Do कार्य-डायरी</span></div>
               </a>
               <a href="/pages/myteam-dairy.html" class="drawer-sub-link-item ${currentPath.includes('dairy') ? 'active-pill' : ''}">
-                <div class="drawer-item-left"><div class="drawer-sub-icon-box" style="background:#f3e8ff;color:#9333ea;"><i class="fa-solid fa-arrows-rotate"></i></div><span>ऑटोशिप व डेली डायरी</span></div>
+                <div class="drawer-item-left"><div class="drawer-sub-icon-box" style="background:#f3e8ff;color:#9333ea;"><i class="fa-solid fa-bullseye"></i></div><span>AC Radar (टारगेट, टीम ट्री व डेली डायरी)</span></div>
               </a>
-              <a href="/pages/myteam-leads.html" class="drawer-sub-link-item ${currentPath.includes('leads') ? 'active-pill' : ''}">
-                <div class="drawer-item-left"><div class="drawer-sub-icon-box" style="background:#ccfbf1;color:#0f766e;"><i class="fa-solid fa-magnifying-glass-location"></i></div><span>Free Lead Generation</span></div>
+              <a href="/pages/myteam-bahikhata.html" class="drawer-sub-link-item ${currentPath.includes('bahikhata') ? 'active-pill' : ''}">
+                <div class="drawer-item-left"><div class="drawer-sub-icon-box" style="background:#ffe4e6;color:#e11d48;"><i class="fa-solid fa-book-journal-whills"></i></div><span>आरोग्यम बहीखाता (उधारी व जमा खाता)</span></div>
               </a>
             </div>
 
@@ -2132,8 +2132,8 @@
           <div class="u-icon-wrap"><i class="fa-solid fa-book-bookmark" style="color:#d97706;"></i></div>
           <span>Library</span>
         </a>
-        <!-- 4. My Team (कार्य डायरी व बहीखाता) -->
-        <a href="/pages/myteam.html" class="u-nav-tab ${currentPath.includes('myteam') || currentPath.includes('smart-etailer') ? 'active' : ''}">
+        <!-- 4. My Team (AC Radar — टारगेट व टीम ट्री डैशबोर्ड) -->
+        <a href="/pages/myteam-dairy.html" class="u-nav-tab ${currentPath.includes('myteam') || currentPath.includes('smart-etailer') ? 'active' : ''}">
           <div class="u-icon-wrap"><i class="fa-solid fa-users-gear" style="color:#e11d48;"></i></div>
           <span style="color:#e11d48;font-weight:900;">My Team</span>
         </a>

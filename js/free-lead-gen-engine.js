@@ -149,11 +149,20 @@
     if (mob === '7974422572' || mob === '7049294111') return true;
     try {
       if (localStorage.getItem('AAROGYAM_SUPERADMIN_HARDWARE') === 'true' || localStorage.getItem('admin_session') === 'true' || localStorage.getItem('aarogyam_admin_logged_in') === 'true') return true;
-      if (localStorage.getItem('aarogyam_user_active') === 'true' || localStorage.getItem('aarogyam_is_subscriber') === 'true') return true;
+      if (localStorage.getItem('aarogyam_user_active') === 'true' || localStorage.getItem('user_is_active') === 'true' || localStorage.getItem('is_active') === 'true' || localStorage.getItem('aarogyam_is_subscriber') === 'true' || localStorage.getItem('user_is_subscriber') === 'true') return true;
       const u = JSON.parse(localStorage.getItem('AI_USER') || '{}');
-      if (u && (u.is_active === true || u.is_subscriber === true || String(u.status || '').toLowerCase() === 'active' || (u.totalPurchases && u.totalPurchases > 0))) return true;
+      if (u && (u.is_active === true || u.is_active === 'true' || u.is_active === 1 || u.is_subscriber === true || u.is_subscriber === 'true' || u.has_active_pass || u.vip_pass || String(u.status || '').toLowerCase() === 'active' || String(u.subscription_status || '').toLowerCase() === 'active' || (u.totalPurchases && u.totalPurchases > 0) || (Number(u.totalPurchasedAmount) > 0))) return true;
       const p = JSON.parse(localStorage.getItem('AI_PROFILE') || '{}');
-      if (p && (p.is_active === true || p.is_subscriber === true || String(p.status || '').toLowerCase() === 'active')) return true;
+      if (p && (p.is_active === true || p.is_active === 'true' || p.is_subscriber === true || String(p.status || '').toLowerCase() === 'active')) return true;
+      const aiPur = JSON.parse(localStorage.getItem('AI_PURCHASES') || '[]');
+      if (Array.isArray(aiPur) && aiPur.length > 0) return true;
+      const pur = JSON.parse(localStorage.getItem('purchases') || '[]');
+      if (Array.isArray(pur) && pur.length > 0) return true;
+      const rawWs = localStorage.getItem('aarogyam_wallet_state');
+      if (rawWs) {
+        const ws = JSON.parse(rawWs);
+        if (ws && (Number(ws.self_spent_total) > 0 || Number(ws.earned_self) > 0 || Number(ws.balance) > 0)) return true;
+      }
     } catch (_) { }
     return Boolean(state.cloudActiveOverride);
   }
@@ -168,6 +177,7 @@
           state.cloudActiveOverride = true;
           try { localStorage.setItem('aarogyam_user_active', 'true'); } catch (_) { }
           renderQuotaUI();
+          renderFollowupList();
         }
       }
     } catch (_) { }
@@ -1009,99 +1019,137 @@
     return { origin, topic };
   }
 
-  // 2. ZERO-EGRESS INCREMENTAL REFERRAL + SURVEY DIARY SYNC
+  function isHubEligibleLocalLead(le) {
+    if (!le || le.is_side_diary) return false;
+    const src = String(le.source || '').toLowerCase();
+    const orig = String(le.origin || le.lead_origin || '').toLowerCase();
+    if (orig === 'link' || orig === 'search' || orig === 'search_api' || orig === 'lead_form') return true;
+    return /osm|maps|search|manual|geoapify|datagov|lead_form|referral_link/.test(src);
+  }
+
+  // 2. ZERO-EGRESS INCREMENTAL REFERRAL + SEARCH LEAD SYNC (Excludes old G1 / Team Entry contacts!)
   async function syncReferralsIncremental(force) {
     const id = getUserIdentity();
-    const cacheKey = `FLG_REF_CACHE_${id.mobile}`;
+    const cacheKey = `FLG_REF_CACHE_V2_${id.mobile}`;
     const statusEl = document.getElementById('flgSyncStatus');
 
     try {
       const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
       if (!force && cached && Array.isArray(cached.rows) && (Date.now() - cached.ts < 5 * 60 * 1000)) {
         state.leads = cached.rows;
-        if (statusEl) statusEl.textContent = `📋 कुल ${cached.rows.length} लीड्स तैयार हैं।`;
+        if (statusEl) statusEl.textContent = `📋 कुल ${cached.rows.length} रेफ़रल व खोज लीड्स तैयार हैं।`;
         renderFollowupList();
         return;
       }
     } catch (_) { }
 
-    if (statusEl) statusEl.textContent = '⏳ लिंक व सर्च लीड्स सिंक हो रही हैं...';
+    if (statusEl) statusEl.textContent = '⏳ Share ID रेफ़रल व खोजे गए नंबर सिंक हो रहे हैं...';
     try {
       const [profRes, survRes] = await Promise.all([
-        fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(referral_code.eq.${encodeURIComponent(id.shareId)},referral_mobile.eq.${encodeURIComponent(id.mobile)})&select=id,full_name,mobile,State,district,share_id,interest,occupation,registration_source,created_at&order=created_at.desc&limit=60`, { headers: HDRS }),
-        fetch(`${SUPABASE_URL}/rest/v1/surveys?or=(category_answers-%3E%3Ecreated_by_mobile.eq.${encodeURIComponent(id.mobile)},category_answers-%3E%3Edistributor_mobile.eq.${encodeURIComponent(id.mobile)})&select=id,name,mobile,state,district,occupation,category_answers,created_at&order=created_at.desc&limit=80`, { headers: HDRS })
+        fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(referral_code.eq.${encodeURIComponent(id.shareId)},referral_mobile.eq.${encodeURIComponent(id.mobile)})&select=id,full_name,mobile,State,district,share_id,interest,occupation,registration_source,is_active,created_at&order=created_at.desc&limit=100`, { headers: HDRS }),
+        fetch(`${SUPABASE_URL}/rest/v1/surveys?or=(category_answers-%3E%3Ecreated_by_mobile.eq.${encodeURIComponent(id.mobile)},category_answers-%3E%3Edistributor_mobile.eq.${encodeURIComponent(id.mobile)})&select=id,name,mobile,state,district,occupation,category_answers,created_at&order=created_at.desc&limit=100`, { headers: HDRS })
       ]);
 
       const profs = profRes.ok ? await profRes.json() : [];
       const survs = survRes.ok ? await survRes.json() : [];
       const byMob = new Map();
-
-      (Array.isArray(survs) ? survs : []).forEach(s => {
-        const m = cleanMob10(s.mobile);
-        if (m.length !== 10 || m === id.mobile) return;
-        const ans = s.category_answers || {};
-        const rawNeed = ans.need || s.occupation || '';
-        const filled = ans.filled_answer || rawNeed;
-        const src = ans.source || 'survey';
-        const meta = classifyLeadOriginAndTopic({ source: src, need: rawNeed, topic: ans.topic, type: ans.entity_type });
-        const item = {
-          id: 'surv_' + s.id,
-          name: s.name || m,
-          mobile: m,
-          place: [s.district || ans.district, s.state || ans.state].filter(Boolean).join(', ') || 'स्थानीय',
-          need: rawNeed,
-          filled_answer: filled,
-          source: src,
-          origin: ans.lead_origin === 'search_api' ? 'search' : meta.origin,
-          topic: meta.topic,
-          created_at: s.created_at
-        };
-        byMob.set(m, item);
-        saveLocalDiaryEntry(id.mobile, Object.assign({ distributor_mobile: id.mobile, referred_by: id.shareId, followup_done: false }, item));
-      });
+      const profActiveByMob = new Map();
 
       (Array.isArray(profs) ? profs : []).forEach(p => {
         const m = cleanMob10(p.mobile);
         if (m.length !== 10 || m === id.mobile) return;
-        if (!byMob.has(m)) {
-          const src = p.registration_source || 'referral_link';
-          const needTxt = p.interest || p.occupation || 'रेफ़रल लिंक से जुड़ा साथी';
-          const meta = classifyLeadOriginAndTopic({ source: src, need: needTxt, topic: p.interest });
-          const item = {
-            id: 'ref_' + p.id,
-            name: p.full_name || m,
+        profActiveByMob.set(m, Boolean(p.is_active));
+        const src = p.registration_source || 'referral_link';
+        const needTxt = p.interest || p.occupation || 'रेफ़रल लिंक से जुड़ा साथी';
+        const meta = classifyLeadOriginAndTopic({ source: src, need: needTxt, topic: p.interest });
+        const item = {
+          id: 'ref_' + p.id,
+          name: p.full_name || m,
+          mobile: m,
+          share_id: p.share_id || '',
+          memberActive: Boolean(p.is_active),
+          place: [p.district, p.State].filter(Boolean).join(', ') || 'ऑनलाइन रेफ़रल',
+          need: `🔗 रेफ़रल लिंक: ${needTxt}`,
+          filled_answer: needTxt,
+          source: src,
+          origin: 'link',
+          topic: meta.topic,
+          created_at: p.created_at
+        };
+        byMob.set(m, item);
+      });
+
+      // Only include SEARCH-found leads & Lead Form joins from surveys (NEVER manual G1 / Team Entry contacts!)
+      (Array.isArray(survs) ? survs : []).forEach(s => {
+        const m = cleanMob10(s.mobile);
+        if (m.length !== 10 || m === id.mobile) return;
+        const ans = s.category_answers || {};
+        const src = String(ans.source || '').toLowerCase();
+        const leadOrig = String(ans.lead_origin || '').toLowerCase();
+        const isSearchLead = leadOrig === 'search_api' || /osm_free_api|google_maps_manual|geoapify|datagov/.test(src);
+        const isLinkFormLead = leadOrig === 'lead_form' || src === 'lead_form' || src === 'referral_link';
+        if (!isSearchLead && !isLinkFormLead) return;
+
+        const rawNeed = ans.need || s.occupation || '';
+        const filled = ans.filled_answer || rawNeed;
+        const meta = classifyLeadOriginAndTopic({ source: src, need: rawNeed, topic: ans.topic, type: ans.entity_type });
+        const isProfAct = profActiveByMob.has(m) ? profActiveByMob.get(m) : false;
+        const existing = byMob.get(m);
+        if (isLinkFormLead) {
+          byMob.set(m, {
+            id: existing ? existing.id : ('surv_' + s.id),
+            name: (existing && existing.name) || s.name || m,
             mobile: m,
-            place: [p.district, p.State].filter(Boolean).join(', ') || 'ऑनलाइन रेफ़रल',
-            need: `🔗 लिंक: ${needTxt}`,
-            filled_answer: needTxt,
-            source: src,
+            share_id: (existing && existing.share_id) || '',
+            memberActive: isProfAct,
+            place: [s.district || ans.district, s.state || ans.state].filter(Boolean).join(', ') || (existing && existing.place) || 'ऑनलाइन रेफ़रल',
+            need: rawNeed,
+            filled_answer: filled,
+            source: src || 'lead_form',
             origin: 'link',
             topic: meta.topic,
-            created_at: p.created_at
-          };
-          byMob.set(m, item);
-          saveLocalDiaryEntry(id.mobile, Object.assign({ distributor_mobile: id.mobile, referred_by: id.shareId, followup_done: false }, item));
+            created_at: s.created_at || (existing && existing.created_at)
+          });
+        } else if (!existing || existing.origin === 'search') {
+          byMob.set(m, {
+            id: 'surv_' + s.id,
+            name: s.name || m,
+            mobile: m,
+            memberActive: false,
+            place: [s.district || ans.district, s.state || ans.state].filter(Boolean).join(', ') || 'स्थानीय',
+            need: rawNeed,
+            filled_answer: filled,
+            source: src || 'search',
+            origin: 'search',
+            topic: meta.topic,
+            created_at: s.created_at
+          });
         }
       });
 
-      // Include any unsynced local-only OSM entries without mobile
+      // Include local-only Search / Lead Form entries (never old G1 manual entries)
       loadLocalDiary(id.mobile).forEach(le => {
-        if (!le || le.is_side_diary) return;
+        if (!isHubEligibleLocalLead(le)) return;
         const m = cleanMob10(le.mobile);
         const key = m.length === 10 ? m : le.id;
         if (key && !byMob.has(key)) {
           const meta = classifyLeadOriginAndTopic(le);
-          byMob.set(key, Object.assign({ origin: meta.origin, topic: meta.topic, filled_answer: le.filled_answer || le.need }, le));
+          byMob.set(key, Object.assign({
+            origin: meta.origin,
+            topic: meta.topic,
+            memberActive: Boolean(le.memberActive),
+            filled_answer: le.filled_answer || le.need
+          }, le));
         }
       });
 
       const merged = Array.from(byMob.values()).sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
       state.leads = merged;
       localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), rows: merged }));
-      if (statusEl) statusEl.textContent = `✅ सिंक पूर्ण: कुल ${merged.length} लीड्स (15-15 के पेज में व्यवस्थित)।`;
+      if (statusEl) statusEl.textContent = `✅ सिंक पूर्ण: कुल ${merged.length} रेफ़रल व खोज लीड्स (15-15 के पेज में व्यवस्थित)।`;
       renderFollowupList();
     } catch (err) {
-      if (statusEl) statusEl.textContent = '💾 लोकल डायरी डेटा दिखाया जा रहा है।';
+      if (statusEl) statusEl.textContent = '💾 लोकल खोज व रेफ़रल डेटा दिखाया जा रहा है।';
       renderFollowupList();
     }
   }
@@ -1128,16 +1176,25 @@
     notify('🗑️ परिणाम सूची से हटा दिया गया।', 'success');
   }
 
+  function buildMemberActivationMessage(it, sponsorId) {
+    const nm = it.name || 'साथी';
+    const refSid = it.share_id ? ` (ID: ${it.share_id})` : '';
+    return `नमस्ते ${nm} जी! 🙏\n\nआपने आरोग्यम इंडिया पर मेरे रेफ़रल लिंक (${sponsorId.shareId}) से अपना खाता${refSid} रजिस्टर किया है, लेकिन आपकी ID अभी *इनएक्टिव (Inactive)* है।\n\n👑 मात्र ₹99 की कोई 1 ई-बुक या प्लान लेकर अपनी ID अभी *लाइफटाइम एक्टिव* करें — जिससे आपके नाम व नंबर से जुड़े रेफ़रल, 10% वॉलेट बचत और सखी AI के सभी प्रीमियम फीचर्स तुरंत अनलॉक हो जाएंगे!\n\n👉 अभी एक्टिव करें: https://aarogyamindia.online/ebooks/my-library.html?tab=available#available`;
+  }
+
   function renderFollowupList() {
     const id = getUserIdentity();
     const box = document.getElementById('flgReferralList');
     const pagerEl = document.getElementById('flgLeadPager');
     if (!box) return;
+    const viewerIsActive = isUserActiveTierSync(id.mobile);
 
-    const allRaw = state.leads.length ? state.leads : loadLocalDiary(id.mobile).map(le => {
-      const meta = classifyLeadOriginAndTopic(le);
-      return Object.assign({ origin: meta.origin, topic: meta.topic, filled_answer: le.filled_answer || le.need }, le);
-    });
+    const allRaw = state.leads.length
+      ? state.leads
+      : loadLocalDiary(id.mobile).filter(isHubEligibleLocalLead).map(le => {
+          const meta = classifyLeadOriginAndTopic(le);
+          return Object.assign({ origin: meta.origin, topic: meta.topic, memberActive: Boolean(le.memberActive), filled_answer: le.filled_answer || le.need }, le);
+        });
     const all = allRaw.filter(Boolean);
 
     const linkCnt = all.filter(x => x.origin === 'link').length;
@@ -1167,8 +1224,24 @@
     if (state.leadPage > totalPages) state.leadPage = totalPages;
     if (state.leadPage < 1) state.leadPage = 1;
 
+    const inactiveBannerHtml = (!viewerIsActive && (linkCnt > 0 || state.originFilter !== 'search')) ? `
+      <div id="flgInactiveLockBanner" style="background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 100%);color:#ffffff;border:1.5px solid #ef4444;border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:0 4px 14px rgba(220,38,38,0.28);">
+        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:210px;">
+          <span style="font-size:1.35rem;">🔒</span>
+          <div>
+            <div style="font-weight:900;font-size:0.88rem;color:#fef08a;">आपकी ID इनएक्टिव (Inactive) है! Share ID से जुड़े लोगों के नाम व नंबर ब्लर (लॉक) हैं</div>
+            <div style="font-size:0.75rem;color:#fecaca;margin-top:2px;">नाम व नंबर अनलॉक करने के लिए कोई भी 1 ई-बुक (₹99) लेकर अपनी ID लाइफटाइम एक्टिव करें या कस्टमर केयर से संपर्क करें।</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <a href="/ebooks/my-library.html?tab=available#available" style="background:#ffffff;color:#991b1b;font-weight:900;font-size:0.76rem;padding:7px 12px;border-radius:20px;text-decoration:none;white-space:nowrap;">👑 ई-बुक लेकर एक्टिव करें →</a>
+          <a href="https://wa.me/917974422572?text=${encodeURIComponent(`नमस्ते सर! मेरी ID (${id.shareId || id.mobile}) अभी इनएक्टिव है, कृपया मेरी ID एक्टिव करने में सहायता करें।`)}" target="_blank" style="background:#16a34a;color:#ffffff;font-weight:900;font-size:0.76rem;padding:7px 12px;border-radius:20px;text-decoration:none;white-space:nowrap;">💬 WhatsApp एक्टिवेशन मदद</a>
+        </div>
+      </div>
+    ` : '';
+
     if (!total) {
-      box.innerHTML = `<div style="text-align:center;padding:18px;color:#64748b;font-weight:700;">इस फ़िल्टर में अभी कोई लीड नहीं है। ऊपर से अपना <strong>लीड फ़ॉर्म लिंक</strong> शेयर करें या <strong>Free API</strong> से खोजें!</div>`;
+      box.innerHTML = inactiveBannerHtml + `<div style="text-align:center;padding:18px;color:#64748b;font-weight:700;">इस फ़िल्टर में अभी कोई लीड नहीं है। ऊपर से अपना <strong>लीड फ़ॉर्म लिंक</strong> शेयर करें या <strong>खोज बटन</strong> से लीड निकालें!</div>`;
       if (pagerEl) pagerEl.style.display = 'none';
       return;
     }
@@ -1184,34 +1257,59 @@
     const slice = filtered.slice(start, start + PAGE_SIZE);
     state.renderedLeadSlice = slice;
 
-    box.innerHTML = slice.map((it, idx) => {
+    box.innerHTML = inactiveBannerHtml + slice.map((it, idx) => {
       const m = cleanMob10(it.mobile);
       const dt = String(it.created_at || '').slice(0, 10);
       const tb = topicBadgeMap[it.topic] || topicBadgeMap.agri;
-      const originBadge = it.origin === 'search'
-        ? `<span style="background:#fff7ed;color:#9a3412;border:1px solid #fdba74;font-size:0.72rem;padding:2px 7px;border-radius:99px;font-weight:800;">🗺️ Maps / API (Cold — बातचीत शेष)</span>`
-        : `<span style="background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;font-size:0.72rem;padding:2px 7px;border-radius:99px;font-weight:800;">🔗 लिंक से पंजीकृत</span>`;
+      const isRef = it.origin !== 'search';
+      const blurForViewer = Boolean(!viewerIsActive && isRef);
+      const isJoinedActive = Boolean(it.memberActive);
+
+      const originBadge = isRef
+        ? `<span style="background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;font-size:0.72rem;padding:2px 7px;border-radius:99px;font-weight:800;">🔗 Share ID से जुड़े</span>`
+        : `<span style="background:#fff7ed;color:#9a3412;border:1px solid #fdba74;font-size:0.72rem;padding:2px 7px;border-radius:99px;font-weight:800;">🗺️ खोज लीड (Maps / API)</span>`;
+
+      const memberStatusBadge = isRef
+        ? (isJoinedActive
+          ? `<span style="background:#dcfce7;color:#15803d;font-size:0.72rem;padding:2px 7px;border-radius:99px;font-weight:800;">🟢 Active</span>`
+          : `<span style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:0.72rem;padding:2px 7px;border-radius:99px;font-weight:800;">⚪ Inactive</span>`)
+        : '';
+
       const filledTxt = escHtml(it.filled_answer || it.need || 'विवरण दर्ज नहीं');
-      const actionLabel = it.origin === 'search' ? '✅ बात हुई → फ़ॉलो-अप भेजें' : '💬 फ़ॉलो-अप भेजें';
+      const actionLabel = isRef ? '💬 फ़ॉलो-अप भेजें' : '✅ बात हुई → फ़ॉलो-अप भेजें';
+      const maskedPhone = m ? `${m.slice(0, 2)}•••••${m.slice(-3)}` : 'नंबर दर्ज नहीं';
+      const nameHtml = blurForViewer
+        ? `<span style="filter:blur(4px);user-select:none;-webkit-user-select:none;pointer-events:none;display:inline-block;">${escHtml(it.name || 'किसान साथी')}</span> <span style="font-size:0.75rem;color:#dc2626;" title="ID एक्टिव कर अनलॉक करें">🔒</span>`
+        : escHtml(it.name || 'नया साथी');
+      const phoneHtml = blurForViewer
+        ? `<span style="filter:blur(4px);user-select:none;-webkit-user-select:none;pointer-events:none;">📞 +91 ${maskedPhone}</span>`
+        : (m ? `📱 ${m}` : '📍 नक्शा लीड');
+
+      const activateWaMsg = (isRef && !isJoinedActive && m) ? buildMemberActivationMessage(it, id) : '';
 
       return `
         <div style="border:1.5px solid #cbd5e1;border-radius:11px;padding:10px 12px;background:#ffffff;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <div style="min-width:210px;flex:1;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
-              <strong style="color:#0f172a;font-size:0.93rem;">${start + idx + 1}. ${escHtml(it.name || 'नया साथी')}</strong>
+              <strong style="color:#0f172a;font-size:0.93rem;">${start + idx + 1}. ${nameHtml}</strong>
               ${originBadge}
+              ${memberStatusBadge}
               <span style="background:${tb.bg};color:${tb.color};font-size:0.72rem;padding:2px 7px;border-radius:99px;font-weight:800;">${tb.lbl}</span>
             </div>
             <div style="font-size:0.8rem;color:#1e293b;font-weight:700;background:#f8fafc;padding:5px 8px;border-radius:6px;border-left:3px solid #0f766e;margin:3px 0;">
               📝 <strong>भरा हुआ विवरण:</strong> ${filledTxt}
             </div>
             <div style="font-size:0.76rem;color:#475569;font-weight:700;">
-              ${m ? `📱 ${m}` : '📍 नक्शा लीड'} • 📍 ${escHtml(it.place || 'क्षेत्र')} ${dt ? `• 📅 ${dt}` : ''}
+              ${phoneHtml} • 📍 ${escHtml(it.place || 'क्षेत्र')} ${dt ? `• 📅 ${dt}` : ''}
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${m ? `<a href="tel:+91${m}" style="background:#1d4ed8;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800;font-size:0.78rem;text-decoration:none;">📞 कॉल</a>` : ''}
-            ${m ? `<button type="button" onclick="window.FreeLeadGenEngine.redirectToFollowup(${idx})" style="background:#15803d;color:#fff;border:none;padding:7px 11px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">${actionLabel}</button>` : ''}
+            ${blurForViewer
+              ? `<a href="/ebooks/my-library.html?tab=available#available" style="background:#dc2626;color:#fff;padding:7px 11px;border-radius:8px;font-weight:800;font-size:0.78rem;text-decoration:none;">🔓 अनलॉक करें</a>`
+              : `${m ? `<a href="tel:+91${m}" style="background:#1d4ed8;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800;font-size:0.78rem;text-decoration:none;">📞 कॉल</a>` : ''}
+                 ${(isRef && !isJoinedActive && m) ? `<a href="https://wa.me/91${m}?text=${encodeURIComponent(activateWaMsg)}" target="_blank" rel="noopener" style="background:#d97706;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800;font-size:0.78rem;text-decoration:none;">⚡ ID एक्टिव कराएं</a>` : ''}
+                 ${m ? `<button type="button" onclick="window.FreeLeadGenEngine.redirectToFollowup(${idx})" style="background:#15803d;color:#fff;border:none;padding:7px 11px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">${actionLabel}</button>` : ''}`
+            }
           </div>
         </div>
       `;

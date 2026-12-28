@@ -677,29 +677,34 @@
         const cycleEndDDMMYY = endParts.length === 3 ? `${endParts[2]}.${endParts[1]}.${endParts[0].slice(-2)}` : '--.--.--';
         const cycleLabelTxt = (activeMeta && activeMeta.label) ? activeMeta.label : '15-दिन साइकिल';
         timerMount.innerHTML = `
-          <div id="nsCycleBannerBox" style="background:#f1f5f9; border:2px solid #cbd5e1; border-radius:12px; padding:12px 14px; color:#0f172a; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <div>
-              <div id="nsCycleNowDate" style="font-size:0.78rem; font-weight:800; color:#475569;">Date : --</div>
-              <div id="nsCycleNowTime" style="font-size:0.92rem; font-weight:900; color:#1e293b;">Time : --:--:--</div>
-              <div id="nsCycleEndsTxt" style="font-size:0.98rem; font-weight:900; color:#0f172a; margin-top:2px;">CYCLE ENDS: ${cycleEndDDMMYY}</div>
-              <div id="nsCycleLabelTxt" style="font-size:0.72rem; font-weight:800; color:#1d4ed8; margin-top:2px;">${cycleLabelTxt}</div>
+          <div id="nsCycleBannerBox" style="background:#f1f5f9; border:1.5px solid #cbd5e1; border-radius:10px; padding:6px 10px; color:#0f172a; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <div style="line-height:1.25;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.70rem; font-weight:800; color:#475569;">
+                <span id="nsCycleNowDate">Date : --</span>
+                <span>•</span>
+                <span id="nsCycleNowTime" style="color:#0f172a; font-weight:900;">Time : --:--:--</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px;">
+                <span id="nsCycleEndsTxt" style="font-size:0.78rem; font-weight:900; color:#0f172a;">CYCLE ENDS: ${cycleEndDDMMYY}</span>
+                <span id="nsCycleLabelTxt" style="font-size:0.68rem; font-weight:800; color:#1d4ed8;">${cycleLabelTxt}</span>
+              </div>
             </div>
-            <div style="display:grid; grid-template-columns:repeat(4, minmax(46px, 1fr)); gap:6px; text-align:center;">
+            <div style="display:grid; grid-template-columns:repeat(4, minmax(36px, 1fr)); gap:4px; text-align:center; margin-left:auto;">
               <div>
-                <div style="font-size:0.65rem; font-weight:900; color:#334155; margin-bottom:3px;">DAYS</div>
-                <div id="nsCycleDaysVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:1.05rem; padding:7px 8px; border-radius:8px; min-width:42px;">${isGraceOverdue ? ('-' + cycDays) : cycDays}</div>
+                <div style="font-size:0.56rem; font-weight:900; color:#334155; margin-bottom:1px;">DAYS</div>
+                <div id="nsCycleDaysVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:0.84rem; padding:3px 5px; border-radius:6px; min-width:34px;">${isGraceOverdue ? ('-' + cycDays) : cycDays}</div>
               </div>
               <div>
-                <div style="font-size:0.65rem; font-weight:900; color:#334155; margin-bottom:3px;">HOURS</div>
-                <div id="nsCycleHoursVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:1.05rem; padding:7px 8px; border-radius:8px; min-width:42px;">${String(cycHours).padStart(2, '0')}</div>
+                <div style="font-size:0.56rem; font-weight:900; color:#334155; margin-bottom:1px;">HOURS</div>
+                <div id="nsCycleHoursVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:0.84rem; padding:3px 5px; border-radius:6px; min-width:34px;">${String(cycHours).padStart(2, '0')}</div>
               </div>
               <div>
-                <div style="font-size:0.65rem; font-weight:900; color:#334155; margin-bottom:3px;">MIN.</div>
-                <div id="nsCycleMinsVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:1.05rem; padding:7px 8px; border-radius:8px; min-width:42px;">${String(cycMins).padStart(2, '0')}</div>
+                <div style="font-size:0.56rem; font-weight:900; color:#334155; margin-bottom:1px;">MIN.</div>
+                <div id="nsCycleMinsVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:0.84rem; padding:3px 5px; border-radius:6px; min-width:34px;">${String(cycMins).padStart(2, '0')}</div>
               </div>
               <div>
-                <div style="font-size:0.65rem; font-weight:900; color:#334155; margin-bottom:3px;">SEC.</div>
-                <div id="nsCycleSecsVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:1.05rem; padding:7px 8px; border-radius:8px; min-width:42px;">${String(cycSecs).padStart(2, '0')}</div>
+                <div style="font-size:0.56rem; font-weight:900; color:#334155; margin-bottom:1px;">SEC.</div>
+                <div id="nsCycleSecsVal" style="background:#3f444d; color:#ffffff; font-weight:900; font-size:0.84rem; padding:3px 5px; border-radius:6px; min-width:34px;">${String(cycSecs).padStart(2, '0')}</div>
               </div>
             </div>
           </div>
@@ -6193,18 +6198,6 @@ ${link}
       const targetKLabel = formatTargetK(masterTarget);
 
       radarContainer.innerHTML = `
-        <!-- Target Period Header -->
-        <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <span style="font-size:0.74rem; color:#475569; font-weight:800; text-transform:uppercase;">📅 लक्ष्य अवधि:</span>
-            <strong style="display:block; font-size:0.92rem; color:#000000; font-weight:900;">${radarTargets.startDate || '01 तारीख'} से ${radarTargets.endDate || 'माह अंत'}</strong>
-          </div>
-          <div style="text-align:right;">
-            <span style="font-size:0.74rem; color:#475569; font-weight:800; text-transform:uppercase;">🎯 Universal Target:</span>
-            <strong style="display:block; font-size:1.15rem; color:#000000; font-weight:900;">₹${masterTarget.toLocaleString('hi-IN')} (${targetKLabel})</strong>
-          </div>
-        </div>
-
         <!-- Dual Gauges Grid: Gauge 1 (Your Target) + Gauge 2 (Team Target: Xk = 0) -->
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap:12px; margin-bottom:14px;">
           <!-- Gauge 1: Your Target (Dark Black Prominent Card Header) -->
@@ -6242,6 +6235,16 @@ ${link}
               </div>
               <div style="margin-top:8px; font-size:0.75rem; font-weight:900; color:${achGapBarColor};">
                 ${achGapText}
+              </div>
+              <div style="margin-top:12px; padding-top:10px; border-top:1.5px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="btnOpenMyAccountModal" onclick="event.stopPropagation(); window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.openMyAccountModal()"
+                  style="background:#047857; color:#ffffff; font-weight:800; font-size:0.80rem; padding:7px 12px; border-radius:8px; border:1.5px solid #064e3b; cursor:pointer; box-shadow:0 2px 6px rgba(4,120,87,0.28); display:inline-flex; align-items:center; gap:5px;">
+                  <span>💼</span> <span>My Account</span>
+                </button>
+                <button type="button" id="btnOpenMonthlyTargetModal" onclick="event.stopPropagation(); window.AarogyamETailer.openRadarTargetModal()"
+                  style="background:#0f172a; color:#ffffff; font-weight:900; font-size:0.80rem; padding:7px 12px; border-radius:8px; border:2px solid #000000; cursor:pointer; box-shadow:0 2px 6px rgba(15,23,42,0.25); display:inline-flex; align-items:center; gap:4px;">
+                  <span>⚙️</span> <span>मासिक लक्ष्य सेट करें</span>
+                </button>
               </div>
             </div>
           </div>
@@ -9846,11 +9849,11 @@ ${link}
     window._currentActiveStepAudio = stepNum;
 
     const stepScripts = {
-      1: "स्टेप एक: मासिक लक्ष्य व तारीख सीमा। सबसे पहले 'मासिक लक्ष्य सेट करें' बटन दबाकर महीने का कुल टर्नओवर लक्ष्य, कॉल्स संख्या और बहीखाता वसूली टारगेट तय करें। यही आपके पूरे महीने का मुख्य दिशा-निर्देश है।",
-      2: "स्टेप दो: स्पीडोमीटर कॉकपिट व 3 परफॉर्मेंस ज़ोन। बीच का स्पीडोमीटर आपकी लाइव प्रगति दिखाता है। शून्य से सौ प्रतिशत तक हरा ज़ोन, एक सौ एक से एक सौ बीस प्रतिशत तक नारंगी सुपर अचीवर ज़ोन और एक सौ बीस प्रतिशत के ऊपर ब्लैक डायमंड क्लब है।",
-      3: "स्टेप तीन: संपर्कों पर टारगेट आवंटन व गैप खत्म करना। यहाँ कुल मास्टर लक्ष्य में से किसानों और टीम साथियों पर चढ़ा हुआ टारगेट दिखता है। जब आप डायरी में साथियों पर व्यक्तिगत लक्ष्य तय करते हैं, तो बाकी आवंटन गैप शून्य हो जाता है।",
-      4: "स्टेप चार: पांच-बिंदु दैनिक व मासिक सब-मीटर। सेल्स, टीम जॉइनिंग, आज की कॉल्स, आज के व्हाट्सएप और बहीखाता वसूली के पांच अलग-अलग मीटर हैं। जैसे ही आप फील्ड में कॉल या मैसेज करते हैं, यह मीटर खुद ब खुद आगे बढ़ते हैं।",
-      5: "स्टेप पांच: ऑटो कंज्यूमर यानी एसी छह-माह मुफ़्त गिफ्ट स्कीम। जो भी किसान या ग्राहक आपसे लगातार पांच महीने तक उत्पाद खरीदता है, उसे छठवें महीने कंपनी की ओर से सौ प्रतिशत मुफ़्त उपहार या दवा का लाभ मिलता है।"
+      1: "स्टेप एक: AC रडार में मासिक व साइकिल टारगेट सेट करना। सबसे पहले 'मासिक लक्ष्य सेट करें' बटन दबाकर तारीख सीमा, मास्टर टर्नओवर लक्ष्य, रिटेल लक्ष्य, G1 व टीम लक्ष्य दर्ज करें। सेव करते ही पूरा डैशबोर्ड और क्लोजिंग टाइमर लाइव अपडेट हो जाता है।",
+      2: "स्टेप दो: स्पीडोमीटर कॉकपिट और टीम प्रोग्रेस। बीच का स्पीडोमीटर आपकी कुल प्राप्ति और टर्नओवर की रफ्तार दिखाता है। शून्य से सौ प्रतिशत तक हरा ज़ोन, एक सौ एक से एक सौ बीस प्रतिशत तक सुपर अचीवर नारंगी ज़ोन और एक सौ बीस प्रतिशत के ऊपर ब्लैक डायमंड क्लब है।",
+      3: "स्टेप तीन: टीम ट्री, टीम एक व टीम दो तथा डायरेक्ट G1 आवंटन। यहाँ आप अपनी पूरी डाउनलाइन का मल्टी-लेवल ट्री देख सकते हैं। हर सदस्य पर टारगेट तय करके उसे फ्रीज या कन्फर्म कर सकते हैं, ताकि ऊपर तक असली टारगेट रोल-अप जुड़ सके।",
+      4: "स्टेप चार: साप्ताहिक स्लैब, कैबिनेट व टर्नओवर रिपोर्ट। AC रडार में आपको अपनी टीम के बैलेंस, पावर कैरी-फॉरवर्ड, डायरेक्ट G1 उपलब्धि और हर सदस्य की रंग-कोड प्रोग्रेस घड़ी तुरंत दिखती है।",
+      5: "स्टेप पांच: My Account, रिटेल ग्राहक व सटीक फॉलो-अप सलाह। ऊपर दिए My Account बटन से अपना पूरा खाता और वॉलेट देखें, और टीम सुझाव सेक्शन से जानें कि किस टीम या किस लीडर पर आज ध्यान देना सबसे ज़्यादा ज़रूरी है।"
     };
 
     const textToSpeak = stepScripts[stepNum] || "आरोग्यम मेरी डायरी में आपका स्वागत है।";
@@ -15579,7 +15582,7 @@ ${link}
       let text = "";
 
       if (p.includes('dairy') || (document.getElementById('diaryGrowthProjectionBox') !== null) || (document.getElementById('acRadarSpeedometerContainer') !== null)) {
-        text = "नमस्ते साथियों! भारत की सबसे एडवांस डायरी का यह विशेष पेज है, जिसमें आप Auto Consumer यानी AC रडार से अपने मासिक व दैनिक लक्ष्य सेट कर सकते हैं। और यहाँ हम आपको बताएंगे कि आपने जिनको कॉल किया, WhatsApp किया या उधारी वसूली की, उसका पूरा हिसाब और स्पीडोमीटर कैसे लाइव काम करता है। ऊपर स्पीडोमीटर आपकी कुल बिक्री और वसूली की लाइव रफ्तार दिखाता है। पाँच सब-मीटर्स आपकी रोज़ाना की कॉल्स और WhatsApp को नापते हैं, और छह महीने ऑटोशिप से हर नियमित किसान को छठवें महीने सौ प्रतिशत मुफ़्त उपहार और दवा का लाभ मिलता है!";
+        text = "नमस्ते साथियों! यह आपका AC रडार — टारगेट और टीम ट्री डैशबोर्ड है। यहाँ ऊपर दिए मासिक लक्ष्य बटन और लाइव क्लोजिंग टाइमर की मदद से आप अपना मास्टर टर्नओवर, रिटेल, G1 और टीम-2 टारगेट सेट कर सकते हैं। बीच का स्पीडोमीटर आपकी कुल लक्ष्य प्राप्ति की लाइव रफ्तार दिखाता है। और नीचे क्लाउड टीम नेटवर्क में आप अपना पूरा मल्टी-लेवल टीम ट्री, टीम 1 व टीम 2 का बैलेंस, डायरेक्ट G1 सदस्यों का टारगेट आवंटन, टर्नओवर रिपोर्ट और स्मार्ट टीम सलाह एक ही जगह देख सकते हैं!";
       } else if (p.includes('bahikhata') || (document.getElementById('kbCustomerList') !== null)) {
         text = "नमस्ते साथियों! आरोग्यम डिजिटल बहीखाता आपका 100% मुफ़्त और सुरक्षित खाता-बुक है। नीचे लाल रंग के '+ ग्राहक जोड़ें' बटन से ग्राहक का नाम व मोबाइल नंबर जोड़ें। ग्राहक के नाम पर क्लिक करके 'आपने दिए' यानी उधार या 'आपको मिले' यानी जमा दर्ज करें। WhatsApp रिमाइंडर बटन से ग्राहक को तुरंत डिजिटल हिसाब और पुष्टि लिंक जाती है, और पासबुक देखें बटन से ग्राहक की पूरी ऑनलाइन पासबुक कभी भी देख सकते हैं!";
       } else if (p.includes('todo') || (document.getElementById('todoKhataMasterBox') !== null)) {

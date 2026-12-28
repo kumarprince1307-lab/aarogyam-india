@@ -204,35 +204,16 @@
   </header>
 
   <!-- 3. MAIN CONTAINER -->
-  <main class="container" style="max-width:700px; margin:0 auto; padding:12px 14px;">
+  <main class="container" style="max-width:700px; margin:0 auto; padding:6px 10px;">
 
     <!-- TAB 5 CORE: DIRECT TEAM & DIARY WORKBENCH -->
     <section id="tab-diary-autoship" class="tab-pane" style="display:block;">
       <!-- 4. MONTHLY RETAIL & SUCCESS GOAL RADAR (GAMIFIED SPEEDOMETER DASHBOARD) -->
       <div class="smart-form-card"
-        style="background:#ffffff; border:2px solid #9333ea; border-radius:14px; padding:16px; margin-bottom:16px; box-shadow:0 4px 16px rgba(147,51,234,0.10);">
-        <div
-          style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px; flex-wrap:wrap; gap:8px;">
-          <div>
-            <h3
-              style="margin:0; font-size:1.15rem; font-weight:900; color:#0f172a; display:flex; align-items:center; gap:6px;">
-              <span>🎯</span> <span>AC Radar - Target Meter</span>
-            </h3>
-          </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <button type="button" id="btnOpenMyAccountModal" onclick="window.AarogyamTeamNetwork && window.AarogyamTeamNetwork.openMyAccountModal()"
-              style="background:#047857; color:#ffffff; font-weight:800; font-size:0.82rem; padding:7px 12px; border-radius:8px; border:1.5px solid #064e3b; cursor:pointer; box-shadow:0 2px 6px rgba(4,120,87,0.28); display:inline-flex; align-items:center; gap:5px;">
-              <span>💼</span> <span>My Account</span>
-            </button>
-            <button type="button" id="btnOpenMonthlyTargetModal" onclick="window.AarogyamETailer.openRadarTargetModal()"
-              style="background:#0f172a; color:#ffffff; font-weight:900; font-size:0.80rem; padding:7px 12px; border-radius:8px; border:2px solid #000000; cursor:pointer; box-shadow:0 2px 6px rgba(15,23,42,0.25); display:inline-flex; align-items:center; gap:4px;">
-              <span>⚙️</span> <span>मासिक लक्ष्य सेट करें</span>
-            </button>
-          </div>
-        </div>
+        style="background:#ffffff; border:2px solid #9333ea; border-radius:14px; padding:10px 12px !important; margin-bottom:12px !important; box-shadow:0 4px 16px rgba(147,51,234,0.10);">
 
-        <!-- Netsurf-Style Live Cycle Countdown Banner (Synced with Admin Closing Dates) -->
-        <div id="acUserNetsurfCycleTimerMount" style="margin-bottom:12px;"></div>
+        <!-- Slim Netsurf-Style Live Cycle Countdown Banner (Synced with Admin Closing Dates) -->
+        <div id="acUserNetsurfCycleTimerMount" style="margin-bottom:8px;"></div>
 
         <div id="acRadarSpeedometerContainer">
           <!-- Dynamically populated via renderGrowthProjection() with Speedometer & Gauges -->
@@ -629,7 +610,21 @@
     <div id="myTeamQuickNavGrid"
       style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:18px;">
 
-      <!-- Card 1: Team Entry (Solid Royal Blue) -->
+      <!-- Card 1: Lead Gen (Teal) -->
+      <a href="/pages/myteam-leads.html" class="myteam-quick-card"
+        style="text-decoration:none; display:flex; flex-direction:column; justify-content:space-between; background:#0f766e; border-radius:12px; padding:16px 14px; box-shadow:0 4px 14px rgba(15,118,110,0.3); border:2px solid #115e59;">
+        <div>
+          <div style="font-size:1.8rem; margin-bottom:4px;">🔎</div>
+          <div style="font-size:1.1rem; font-weight:900; color:#ffffff; line-height:1.2;">Free Lead Generation</div>
+          <div style="font-size:0.82rem; color:#ccfbf1; font-weight:700; margin-top:4px;">फ्री API लीड खोज, 4-बटन शेयर व डायरी सिंक</div>
+        </div>
+        <div
+          style="margin-top:14px; font-size:0.86rem; font-weight:900; color:#0f766e; background:#ffffff; padding:8px 10px; border-radius:8px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
+          लीड हब खोलें →
+        </div>
+      </a>
+
+      <!-- Card 2: Team Entry (Solid Royal Blue) -->
       <a href="/pages/myteam.html" class="myteam-quick-card"
         style="text-decoration:none; display:flex; flex-direction:column; justify-content:space-between; background:#0052cc; border-radius:12px; padding:16px 14px; box-shadow:0 4px 14px rgba(0,82,204,0.3); border:2px solid #003d99;">
         <div>
@@ -641,21 +636,6 @@
         <div
           style="margin-top:14px; font-size:0.86rem; font-weight:900; color:#0052cc; background:#ffffff; padding:8px 10px; border-radius:8px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
           एंट्री खोलें →
-        </div>
-      </a>
-
-      <!-- Card 2: Aarogyam Bahi Khata (Solid Dark Red) -->
-      <a href="/pages/myteam-bahikhata.html" class="myteam-quick-card"
-        style="text-decoration:none; display:flex; flex-direction:column; justify-content:space-between; background:#dc2626; border-radius:12px; padding:16px 14px; box-shadow:0 4px 14px rgba(220,38,38,0.3); border:2px solid #b91c1c;">
-        <div>
-          <div style="font-size:1.8rem; margin-bottom:4px;">📕</div>
-          <div style="font-size:1.1rem; font-weight:900; color:#ffffff; line-height:1.2;">आरोग्यम बहीखाता</div>
-          <div style="font-size:0.82rem; color:#fee2e2; font-weight:700; margin-top:4px;">उधारी-जमा, लेज़र पासबुक व
-            तकादा</div>
-        </div>
-        <div
-          style="margin-top:14px; font-size:0.86rem; font-weight:900; color:#dc2626; background:#ffffff; padding:8px 10px; border-radius:8px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
-          बहीखाता खोलें →
         </div>
       </a>
 
@@ -688,14 +668,13 @@
         </div>
       </a>
 
-      <!-- Card 5: Auto Consumer (AC) & Daily Pocket (Solid Purple) -->
+      <!-- Card 5: AC Radar (Solid Purple) -->
       <a href="/pages/myteam-dairy.html" class="myteam-quick-card"
         style="text-decoration:none; display:flex; flex-direction:column; justify-content:space-between; background:#9333ea; border-radius:12px; padding:16px 14px; box-shadow:0 4px 14px rgba(147,51,234,0.3); border:2px solid #7e22ce;">
         <div>
-          <div style="font-size:1.8rem; margin-bottom:4px;">🎁</div>
-          <div style="font-size:1.1rem; font-weight:900; color:#ffffff; line-height:1.2;">Auto Consumer (AC)</div>
-          <div style="font-size:0.82rem; color:#f3e8ff; font-weight:700; margin-top:4px;">6-माह स्कीम, मुफ़्त गिफ़्ट व
-            फ़ील्ड खर्च</div>
+          <div style="font-size:1.8rem; margin-bottom:4px;">🎯</div>
+          <div style="font-size:1.1rem; font-weight:900; color:#ffffff; line-height:1.2;">AC Radar</div>
+          <div style="font-size:0.82rem; color:#f3e8ff; font-weight:700; margin-top:4px;">टारगेट मीटर, टीम ट्री व डेली डायरी</div>
         </div>
         <div
           style="margin-top:14px; font-size:0.86rem; font-weight:900; color:#9333ea; background:#ffffff; padding:8px 10px; border-radius:8px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
@@ -703,17 +682,18 @@
         </div>
       </a>
 
-      <!-- Card 6: Free Lead Generation (Teal) -->
-      <a href="/pages/myteam-leads.html" class="myteam-quick-card"
-        style="text-decoration:none; display:flex; flex-direction:column; justify-content:space-between; background:#0f766e; border-radius:12px; padding:16px 14px; box-shadow:0 4px 14px rgba(15,118,110,0.3); border:2px solid #115e59;">
+      <!-- Card 6: Aarogyam Bahi Khata (Solid Dark Red) -->
+      <a href="/pages/myteam-bahikhata.html" class="myteam-quick-card"
+        style="text-decoration:none; display:flex; flex-direction:column; justify-content:space-between; background:#dc2626; border-radius:12px; padding:16px 14px; box-shadow:0 4px 14px rgba(220,38,38,0.3); border:2px solid #b91c1c;">
         <div>
-          <div style="font-size:1.8rem; margin-bottom:4px;">🔎</div>
-          <div style="font-size:1.1rem; font-weight:900; color:#ffffff; line-height:1.2;">Free Lead Generation</div>
-          <div style="font-size:0.82rem; color:#ccfbf1; font-weight:700; margin-top:4px;">फ्री API लीड खोज, 4-बटन शेयर व डायरी सिंक</div>
+          <div style="font-size:1.8rem; margin-bottom:4px;">📕</div>
+          <div style="font-size:1.1rem; font-weight:900; color:#ffffff; line-height:1.2;">आरोग्यम बहीखाता</div>
+          <div style="font-size:0.82rem; color:#fee2e2; font-weight:700; margin-top:4px;">उधारी-जमा, लेज़र पासबुक व
+            तकादा</div>
         </div>
         <div
-          style="margin-top:14px; font-size:0.86rem; font-weight:900; color:#0f766e; background:#ffffff; padding:8px 10px; border-radius:8px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
-          लीड हब खोलें →
+          style="margin-top:14px; font-size:0.86rem; font-weight:900; color:#dc2626; background:#ffffff; padding:8px 10px; border-radius:8px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
+          बहीखाता खोलें →
         </div>
       </a>
 
@@ -1062,9 +1042,9 @@
   <script src="/js/supabase.js?v=20261203_v301_prelogout_backup"></script>
   <script src="/session.js?v=20261203_v3"></script>
   <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
-  <script src="/js/universal-nav-drawer.js?v=20261224_v709_no_hdr_btm_sakhi"></script>
-  <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
-  <script src="/js/smart-etailer-engine.js?v=20261224_v61_no_tds_pct_msg"></script>
+  <script src="/js/universal-nav-drawer.js?v=20261228_v846_ac_nav"></script>
+  <script src="/js/audio-greeting-engine.js?v=20261228_v846_ac_audio"></script>
+  <script src="/js/smart-etailer-engine.js?v=20261228_v846_ac_audio"></script>
   <script src="/js/team-network-engine.js?v=20261224_v54_no_tds_pct_msg"></script>
   <script src="/js/myteam-tour.js?v=20261203_v30_full_dairy_tour"></script>
   <script type="module" src="/js/public-pwa.js?v=1.2"></script>
