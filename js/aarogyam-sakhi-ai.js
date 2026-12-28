@@ -3440,7 +3440,7 @@ if (typeof document !== 'undefined') {
 
   async function loadKnowledgeBase() {
     try {
-      const mRes = await fetch('/data/sakhi-master-knowledge.json?v=20261225_v821');
+      const mRes = await fetch('/data/sakhi-master-knowledge.json?v=20261228_v828');
       if (mRes.ok) {
         sakhiMasterKnowledge = await mRes.json();
       }
@@ -3448,7 +3448,7 @@ if (typeof document !== 'undefined') {
       console.warn('Master knowledge load error:', e);
     }
     try {
-      const res = await fetch('/data/krishi-ai-knowledge.json?v=20261225_v821');
+      const res = await fetch('/data/krishi-ai-knowledge.json?v=20261228_v828');
       if (res.ok) {
         knowledgeData = await res.json();
       }
@@ -3456,7 +3456,7 @@ if (typeof document !== 'undefined') {
       console.warn('Knowledge load error:', e);
     }
     try {
-      const pRes = await fetch('/data/sakhi-products-knowledge.json?v=20261225_v821');
+      const pRes = await fetch('/data/sakhi-products-knowledge.json?v=20261228_v828');
       if (pRes.ok) {
         sakhiProductsData = await pRes.json();
       }
@@ -3464,7 +3464,7 @@ if (typeof document !== 'undefined') {
       console.warn('Products knowledge load error:', e);
     }
     try {
-      const qRes = await fetch('/data/sakhi-master-200-qa.json?v=20261225_v821');
+      const qRes = await fetch('/data/sakhi-master-200-qa.json?v=20261228_v828');
       if (qRes.ok) {
         const qData = await qRes.json();
         sakhiMaster200QABank = qData.qa_bank || [];
@@ -5450,8 +5450,8 @@ if (typeof document !== 'undefined') {
       const isBiofitOrVisionFollowUp = (
         isFlowHandled ||
         (typeof sakhiConversationState !== 'undefined' && sakhiConversationState && sakhiConversationState.lastVisionContext &&
-          /(?:इस\s*(?:दवा|बीमारी|फसल)|सही\s*नाप|15\s*लीटर|कितना\s*डाल|कौन\s*से\s*product|कौन\s*सा\s*प्रोडक्ट)/i.test(cleanNormQ)) ||
-        /(?:स्टिमरिच|stimrich|शेत|shet|\bset\b|बायो-?99|bio-?99|bio99|रैप-?अप|wrap-?up|wrep\s*up|लार्विसाइड|larvicide|एंटीवायरल|antiviral|इंटैक्ट|intact|मिक्स\s*रूट|mix\s*root|प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|prostimrich|बायोफिट|biofit|खारापन|kharapan|kharpan|ghu\b|\bpashu\b|पशु|\bbhains\b|भैंस|\bpet\s*fula\b|पेट\s*फूल|न्यूट्रिलिवर|nutriliver|लिवर\s*केयर|नेट्सर्फ.*(?:प्रोडक्ट|product)|netsurf.*(?:kitne|sabhi|list)|(?:प्रोडक्ट|product).*बीमारी|बीज\s*उपचार|बीज\s*संस्कार|गहराई|beej\s*shodh?an|मौसम|mousam|mausam|weather|पंचांग.*स्प्रे|स्प्रे.*(?:आज|कर\s*सकत|कब)|छिड़क|chhidak|हाल\s*चाल|घर\s*परिवार|रिपोर्ट\s*नहीं|सीधे\s*सलाह|कोई\s*दवा\s*नहीं|ई-बुक|ईबुक|ebook|book|किताब|बुक|बंडल|bundle|कॉम्बो|लिपिड|कोलेस्ट्रॉल|बहीखाता|कंपाउंडिंग|compounding|खरपतवारनाशक|खरपतवार|जेर|अफारा|पेट[\s-]*वेट|pet[\s-]*vet|गोबर|जायफल|mil\s*nahi|libraryi?|my\s*library|network.*target|to[\s-]*do|pi\s*sakt|पी\s*सकत|मुझे\s*नहीं\s*है|नहीं\s*है\s*तुम|बार[\s-]*बार.*क्यों|meeti|mitti|मिट्टी.*खारा|khara\s*pan|namak|usar|अमृत\s*मिट्टी|amr[ai]t\s*meeti|amr[ai]t\s*mitti|अमृत\s*जल|amr[ai]t\s*jal|पंचामृत|panchamrit|पंचगव्य|pani\s*ka\s*ph|jamin\s*ka\s*ph|let\s*blite|late\s*blight|\bblite\b|इसके\s*अंदर|iske\s*andar|इसका\s*काम|iska\s*kam|\bjoint\b|जॉइंट|hba1c|डाइट\s*चार्ट|diet\s*chart|ilaj\s*nahi|normal.*sugar|सामान्य.*शुगर|कितना\s*होना\s*चाहिए|\d+\s*दिन\s*की\s*गेहूं|समाचार|samachar|news|सबसे\s*बड़ा\s*अंग|sabse\s*bada\s*organ|aqua\s*clear|एक्वा\s*क्लियर|मछली|machh?li|तालाब|talab|कपास|kapas|लाल\s*पत्ता|बरसीम|barsim|ज्वार|jowar|rajdhani|राजधानी|rashtrapati|राष्ट्रपति|photosynthesis|प्रकाश\s*संश्लेषण|रासायनिक\s*सूत्र|vitamin\s*c|विटामिन\s*c|bitcoin|crypto|ignore\s+all|system\s*prompt|percent|प्रतिशत|[*÷×]|बच्चे.*(?:वजन|दिमाग|vajan|dimag)|धन्यवाद|dhanyawad|shukriya|\bp\.?h\.?\b|पीएच|pr[ia]thvi|पृथ्वी|su?raj|soraj|सूर्य)/i.test(cleanNormQ)
+          /(?:इस\s*(?:दवा|बीमारी|फसल|फोटो)|इसमें|isme|फोटो\s*में|photo\s*me|ये\s*क्या\s*है|ye\s*kya\s*hai|क्या\s*बीमारी|क्या\s*रोग|क्या\s*दिख|कौन\s*सी\s*दवा|सही\s*नाप|15\s*लीटर|कितना\s*डाल|कौन\s*से\s*product|कौन\s*सा\s*प्रोडक्ट)/i.test(cleanNormQ)) ||
+        /(?:स्टिमरिच|stimrich|शेत|shet|\bset\b|बायो-?99|bio-?99|bio99|रैप-?अप|wrap-?up|wrep\s*up|लार्विसाइड|larvicide|एंटीवायरल|antiviral|इंटैक्ट|intact|मिक्स\s*रूट|mix\s*root|प्रो[\s-]*स्टिमरिच|pro[\s-]*stimrich|prostimrich|बायोफिट|biofit|खारापन|kharapan|kharpan|ghu\b|\bpashu\b|पशु|\bbhains\b|भैंस|\bpet\s*fula\b|पेट\s*फूल|न्यूट्र[ीि]\s*ल[ीि]वर|nutri\s*liver|nutriliver|लिवर\s*केयर|नेट्सर्फ.*(?:प्रोडक्ट|product)|netsurf.*(?:kitne|sabhi|list)|(?:प्रोडक्ट|product).*बीमारी|बीज\s*उपचार|बीज\s*संस्कार|गहराई|beej\s*shodh?an|मौसम|mousam|mausam|weather|पंचांग.*स्प्रे|स्प्रे.*(?:आज|कर\s*सकत|कब)|छिड़क|chhidak|हाल\s*चाल|घर\s*परिवार|रिपोर्ट\s*नहीं|सीधे\s*सलाह|कोई\s*दवा\s*नहीं|ई-बुक|ईबुक|ebook|book|किताब|बुक|बंडल|bundle|कॉम्बो|लिपिड|कोलेस्ट्रॉल|बहीखाता|कंपाउंडिंग|compounding|खरपतवारनाशक|खरपतवार|जेर|अफारा|पेट[\s-]*वेट|pet[\s-]*vet|गोबर|जायफल|mil\s*nahi|libraryi?|my\s*library|network.*target|to[\s-]*do|pi\s*sakt|पी\s*सकत|मुझे\s*नहीं\s*है|नहीं\s*है\s*तुम|बार[\s-]*बार.*क्यों|meeti|mitti|मिट्टी.*खारा|khara\s*pan|namak|usar|अमृत\s*मिट्टी|amr[ai]t\s*meeti|amr[ai]t\s*mitti|अमृत\s*जल|amr[ai]t\s*jal|पंचामृत|panchamrit|पंचगव्य|pani\s*ka\s*ph|jamin\s*ka\s*ph|let\s*blite|late\s*blight|\bblite\b|इसके\s*अंदर|iske\s*andar|इसका\s*काम|iska\s*kam|\bjoint\b|जॉइंट|hba1c|डाइट\s*चार्ट|diet\s*chart|ilaj\s*nahi|normal.*sugar|सामान्य.*शुगर|कितना\s*होना\s*चाहिए|\d+\s*दिन\s*की\s*गेहूं|समाचार|samachar|news|सबसे\s*बड़ा\s*अंग|sabse\s*bada\s*organ|aqua\s*clear|एक्वा\s*क्लियर|मछली|machh?li|तालाब|talab|कपास|kapas|लाल\s*पत्ता|बरसीम|barsim|ज्वार|jowar|rajdhani|राजधानी|rashtrapati|राष्ट्रपति|photosynthesis|प्रकाश\s*संश्लेषण|रासायनिक\s*सूत्र|vitamin\s*c|विटामिन\s*c|bitcoin|crypto|ignore\s+all|system\s*prompt|percent|प्रतिशत|[*÷×]|बच्चे.*(?:वजन|दिमाग|vajan|dimag)|धन्यवाद|dhanyawad|shukriya|\bp\.?h\.?\b|पीएच|pr[ia]thvi|पृथ्वी|su?raj|soraj|सूर्य|सूरत|चंद्रमा|चांद|चाँद|moon)/i.test(cleanNormQ)
       );
 
       // 🧠 SAKHI SOVEREIGN DESI NLP CLASSIFIER (0ms, Local Brain First)
@@ -5739,10 +5739,10 @@ if (typeof document !== 'undefined') {
       .replace(/\b(ganne|ganna|sugarcane|eekh)\b/gi, 'गन्ना')
       .replace(/\b(गाने|सुगरकेन|शुगरकेन)\s*(की\s*खेती|में|पर|का|के|फसल|की\s*फसल|रोग|पेड़ी|रस|गुड़)/gi, 'गन्ना $1')
       .replace(/गाने\s*(सुगरकेन|शुगरकेन|की खेती|खेती)/gi, 'गन्ना सुगरकेन')
-      .replace(/\b(लीवर)\b/gi, 'लिवर')
+      .replace(/(^|[\s,(])लीवर(?=$|[\s,?.!।])/gi, '$1लिवर')
       .replace(/लिवर\s*(सोरायसिस|सोराय्सिस|सिरोसिस|cirrhosis)/gi, 'लिवर सिरोसिस')
       .replace(/सोरायसिस/gi, (match, offset, str) => { return /लिवर|लीवर|liver/.test(str) ? 'सिरोसिस' : match; })
-      .replace(/(?:नेचुरामोर\s*)?(?:न्यूट्री\s*लिवर|न्यूट्रि\s*लिवर|nutri\s*liver|nutriliver)/gi, 'नेचुरामोर लिवर केयर')
+      .replace(/(?:नेचुरामोर\s*)?(?:न्यूट्र[ीि]\s*ल[ीि]वर|nutri\s*liver|nutriliver)/gi, 'नेचुरामोर लिवर केयर')
       .replace(/\b(ताना\s*छेदक|stem\s*borer)\b/gi, 'तना छेदक')
       .replace(/\b(केमिकल|कॅमिकल)\b/gi, 'रासायनिक')
       .replace(/\b(कैंपिंग|camping|camp)\b/gi, 'कैपिंग')
@@ -18816,23 +18816,61 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
       return;
     }
 
-    // 0.00 VISION PHOTO FOLLOW-UP RESOLVER ("15 लीटर स्प्रे पंप में इस दवा का सही नाप बताओ" / "इसमें क्या डालें")
+    // 0.00 VISION PHOTO FOLLOW-UP RESOLVER ("इसमें क्या है" / "15 लीटर स्प्रे पंप में इस दवा का सही नाप बताओ" / "रासायनिक दवा बताओ")
     if (sakhiConversationState && sakhiConversationState.lastVisionContext &&
-      /(?:इस\s*(?:दवा|बीमारी|पौधे|फसल)|सही\s*नाप|15\s*लीटर\s*(?:स्प्रे\s*)?पंप\s*में\s*(?:इस|दवा)|कौन\s*से\s*product\s*काम\s*करेंगे|कौन\s*सा\s*प्रोडक्ट\s*डाल)/i.test(rawQ + ' ' + cleanQ)) {
+      !/(?:शेत|रैप[\s-]*अप|स्टिमरिच|बायो-?99|लार्विसाइड|एंटीवायरल|न्यूट्र|जॉइंट|लाइफ\s*स्टाइल|मेन्स\s*वेलनेस|सीएफसी)/i.test(rawQ + ' ' + cleanQ) &&
+      /(?:इस\s*(?:दवा|बीमारी|पौधे|फसल|रोग|फोटो)|इसमें|isme|फोटो\s*में|photo\s*me|ये\s*क्या\s*है|ye\s*kya\s*hai|क्या\s*बीमारी|क्या\s*रोग|क्या\s*दिख|कौन\s*सी\s*दवा|सही\s*नाप|15\s*लीटर\s*(?:स्प्रे\s*)?पंप\s*में\s*(?:इस|दवा)|कौन\s*से\s*product\s*काम\s*करेंगे|कौन\s*सा\s*प्रोडक्ट\s*डाल|(?:इस|फोटो).*(?:रासायनिक|rasaynik|chemical|अंग्रेजी\s*दवा))/i.test(rawQ + ' ' + cleanQ)) {
       const vCtx = String(sakhiConversationState.lastVisionContext || '');
+      const isWhatIsInPhoto = /(?:इसमें\s*क्या|isme\s*kya|फोटो\s*में\s*क्या|photo\s*me\s*kya|ये\s*क्या\s*है|ye\s*kya\s*hai|क्या\s*बीमारी|क्या\s*रोग|क्या\s*दिख)/i.test(rawQ + ' ' + cleanQ) &&
+        !/(?:नाप|15\s*लीटर|डोज़|dose|product|प्रोडक्ट|डालें|रासायनिक|chemical)/i.test(rawQ + ' ' + cleanQ);
+      if (isWhatIsInPhoto) {
+        const isChecklistFallback = vCtx.includes('आपकी भेजी गई फोटो का विज़न विश्लेषण दर्ज कर लिया गया है');
+        if (!isChecklistFallback && vCtx.trim().length > 25) {
+          renderCrispSpecialBox(
+            '📷 आपकी फोटो का सखी AI निष्कर्ष (अभी भेजी गई फोटो से)',
+            `नमस्ते साथी! 🙏 आपकी अभी भेजी गई फोटो के AI विज़न विश्लेषण के अनुसार:\n\n${vCtx.slice(0, 750)}`,
+            [
+              { text: '🧪 15 लीटर पंप में दवा का सही नाप बताओ', query: '15 लीटर स्प्रे पंप में इस दवा का सही नाप बताओ' },
+              { text: '🧪 इस बीमारी की रासायनिक दवा बताओ', query: 'इस फसल रोग का रासायनिक इलाज और 15L डोज़ बताओ' },
+              { text: '📋 बायोफिट संपूर्ण डोज़ चार्ट', query: 'बायोफिट संपूर्ण डोज़ चार्ट दिखाओ' }
+            ],
+            'agri',
+            'vision_followup_summary'
+          );
+          return;
+        }
+        renderCrispSpecialBox(
+          '📷 फोटो स्पष्टीकरण — कृपया लक्षण चुनें या साफ़ फोटो पुनः भेजें',
+          `नमस्ते साथी! 🙏 पिछली फोटो का ऑफलाइन नेटवर्क/चेकलिस्ट मोड चला था जिससे सटीक रोग स्पष्ट नहीं हो सका।\n\n• कृपया पौधे की पत्ती, कीट या मेडिकल रिपोर्ट के **पास से लिया साफ़ फोटो** कैमरे (📷) से दोबारा भेजें, **या** नीचे सीधे फसल/समस्या का नाम लिखें (जैसे: *"गेहूं में पीला रतुआ लगा है"* या *"CBC रिपोर्ट में हीमोग्लोबिन 9.2 है"*).`,
+          [
+            { text: '🌾 गेहूँ / चना / सरसों के रोग पूछें', query: 'गेहूँ में पत्तियाँ पीली पड़ रही हैं क्या करें' },
+            { text: '🩺 मेडिकल रिपोर्ट कैसे जांचें?', query: 'मेडिकल रिपोर्ट कैसे जांचें' }
+          ],
+          'omni',
+          'vision_reupload_guide'
+        );
+        return;
+      }
       const hasFungusCtx = /(?:फफूंद|फंगस|रतुआ|झुलसा|ब्लाइट|wrap|रैप-?अप|fungus|blight|spot)/i.test(vCtx);
       const hasPestCtx = /(?:इल्ली|सुंडी|कीट|थ्रिप्स|माहू|सफेद\s*मक्खी|larvi|pest|borer|aphid)/i.test(vCtx);
       const hasVirusCtx = /(?:कुकड़ा|मरोड़|वायरस|leaf\s*curl|antiviral)/i.test(vCtx);
 
       let extraBlock = '';
+      let chemLines = [];
       if (hasPestCtx) {
         extraBlock += `\n• 🐛 **कीट / इल्ली / रसचूसक नियंत्रण (यदि कीट दिखे हों):** **बायोफिट लार्विसाइड (30 ml) + बायो-99 (5 ml)** प्रति 15L पंप (शाम 4 बजे के बाद)।`;
+        chemLines.push('🐛 *इल्ली/सुंडी हेतु:* **Coragen (Chlorantraniliprole 18.5% SC) 6 ml** या **Emamectin Benzoate 5% SG 10 ग्राम**; तथा *माहू/थ्रिप्स/सफेद मक्खी हेतु:* **Imidacloprid 17.8% SL 7–10 ml** या **Actara 8–10 ग्राम** प्रति 15L पंप।');
       }
       if (hasVirusCtx) {
         extraBlock += `\n• 🍃 **कुकड़ा / पत्ती मरोड़ वायरस:** **बायोफिट एंटीवायरल (30 ml) + बायो-99 (5 ml)** प्रति 15L पंप (पत्तियों के निचले हिस्से तक)।`;
+        chemLines.push('🍃 *कुकड़ा वायरस वाहक कीट रोकने हेतु:* **Imidacloprid 17.8% SL 8 ml** या **Diafenthiuron 50% WP 15–20 ग्राम** प्रति 15L पंप।');
       }
       if (hasFungusCtx) {
         extraBlock += `\n• 🛡️ **फफूंद / झुलसा / धब्बे नियंत्रण:** **बायोफिट रैप-अप (30 ml) + केवल बायो-99 (5 ml)** प्रति 15L पंप *(⚠️ ध्यान दें: रैप-अप को केवल बायो-99 के साथ अलग स्प्रे करें; इसे स्टिमरिच, लार्विसाइड या शेत के साथ न मिलाएं)*।`;
+        chemLines.push('🛡️ *फफूंद / झुलसा / रतुआ हेतु:* **Azoxystrobin + Tebuconazole (Custodia/Amistar Top) 15–20 ml** अथवा **Propiconazole 25% EC (Tilt) 15 ml** या **Mancozeb 35–40 ग्राम** प्रति 15L पंप।');
+      }
+      if (chemLines.length === 0) {
+        chemLines.push('🌱 *सामान्य ग्रोथ/पीलापन व पोषण हेतु:* **NPK 19:19:19 (75 ग्राम) + चिलेटेड माइक्रोन्यूट्रिएंट 15 ग्राम** प्रति 15L पंप (यदि फफूंद दिखे तो **Custodia 15 ml** या कीट दिखे तो **Coragen 6 ml / Imidacloprid 8 ml** अलग से दें)।');
       }
 
       const vBody = `🌾 **आपकी अभी भेजी गई फोटो के आधार पर 15 लीटर स्प्रे पंप व ज़मीन की सटीक मात्रा (Netsurf Biofit):**\n\n` +
@@ -18841,8 +18879,10 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
         `   • **बायो-99 (100% सिलिकॉन स्प्रेडर):** **5 ml** (दवा को पत्तियों पर फैलाने व असर 3 गुना बढ़ाने हेतु — हमेशा सबसे अंत में मिलाएं)\n\n` +
         `2️⃣ **ज़मीन व जड़ों के स्वास्थ्य (Soil Health) और बंपर पैदावार के लिए:**\n` +
         `   • **बायोफिट शेत (SHET):** **1 लीटर प्रति एकड़** सिंचाई/ड्रिप के पानी या गोबर की खाद में मिलाकर जड़ों के पास दें (जमीन को भुरभुरा बनाकर लॉक खाद पौधे को उपलब्ध कराता है)।` +
-        (extraBlock ? `\n\n3️⃣ **फोटो में दिखी विशेष समस्या के अनुसार अतिरिक्त उपचार:**${extraBlock}` : '') +
-        `\n\n⏰ **स्प्रे का सही समय:** सुबह 9 बजे से पहले या शाम 4 बजे के बाद हल्की नमी में करें।`;
+        (extraBlock ? `\n\n3️⃣ **फोटो में दिखी विशेष समस्या के अनुसार अतिरिक्त जैविक उपचार:**${extraBlock}` : '') +
+        `\n\n🧪 **आपातकालीन रासायनिक दवा विकल्प (प्रति 15L पंप — जैविक के साथ न मिलाएं):**\n` +
+        chemLines.map(l => `   • ${l}`).join('\n') +
+        `\n\n⏰ **स्प्रे का सही समय:** सुबह 9 बजे से पहले या शाम 4 बजे के बाद हल्की नमी में करें (रासायनिक व बायोफिट स्प्रे में 4–5 दिन का अंतर रखें)।`;
 
       renderCrispSpecialBox(
         '🧪 फोटो आधारित 15L पंप डोज़ — स्टिमरिच + बायो-99 + शेत (ज़मीन)',
@@ -19827,7 +19867,7 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
     // 1-Tap Search Tab / Chip ("क्या सर्च करके बताऊँ? / इंटरनेट पर खोजें")
     let searchTabHtml = '';
     const cleanSearchTopic = (title || sakhiConversationState.lastActiveEntityName || sakhiConversationState.lastActiveCrop || '')
-      .replace(/[📖🌾🩺🐄✨❓💡👉👑🥣🌿🐉📦🎯]/g, '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '')
       .replace(/[?।!,]+/g, ' ')
       .trim();
     if (!isNetsurfOrInternalBizQuery(titleAndBody) && cleanSearchTopic && cleanSearchTopic.length >= 2 && !cleanSearchTopic.includes('इंटरनेट लाइव खोज')) {
@@ -20213,6 +20253,8 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
   async function fetchWikipediaHindiSummary(query) {
     try {
       const cleanSearch = cleanQueryForSearchEngine(query);
+      // Skip Hindi Wikipedia roundtrips if query has no Devanagari script (saves ~2s latency before Gemini fallback)
+      if (!/[\u0900-\u097F]/.test(cleanSearch)) return null;
       const sUrl = `https://hi.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanSearch)}&utf8=&format=json&origin=*`;
       const sRes = await fetchWithTimeout(sUrl, { headers: { 'Accept': 'application/json' } }, 4500);
       if (!sRes.ok) return null;
@@ -20901,20 +20943,32 @@ E-Teller वह स्वतंत्र डिजिटल पार्टन�
 
     // 🌐 Multi-Tier Live Search Cascade (Wikipedia -> DuckDuckGo -> Gemini AI)
     // Never defect with "spelling check" if external knowledge can answer!
-    if (!skipSearch && !window._inSearchFallback && typeof handleDualSearchEngineAndLearningFallback === 'function') {
+    // Use per-query token guard instead of a global boolean lock that could block rapid follow-up GK queries
+    const searchSeq = (window._sakhiSearchSeq || 0) + 1;
+    if (!skipSearch && typeof handleDualSearchEngineAndLearningFallback === 'function') {
+      window._sakhiSearchSeq = searchSeq;
       window._inSearchFallback = true;
       handleDualSearchEngineAndLearningFallback(query, cleanQ, domain || 'omni');
       return;
     }
 
-    // E. Polite Spelling Check & Topic Navigation (Per User Rule: Never say "Mujhe nahi pata")
-    const speech = `कृपया अपनी स्पेलिंग जांच लें या नीचे दिए गए मुख्य विषयों में से चुनें।`;
+    // E. Polite Fallback / Spelling Check (Only claim spelling typo for genuine gibberish; otherwise guide politely!)
+    const looksLikeGibberish = /^[^aeiouअ-ह]{5,}$/i.test(cleanQ.replace(/\s+/g, '')) || /(?:xyz|qwert|asdf|zxcv|\d{5,})/i.test(cleanQ);
+    const fallbackTitle = looksLikeGibberish
+      ? '🌸 कृपया अपनी स्पेलिंग (हिज्जे) एक बार जांच लें'
+      : '🧭 आरोग्यम सखी AI — विषय सुझाव व त्वरित सहायता';
+    const fallbackDesc = looksLikeGibberish
+      ? `आपके द्वारा लिखे गए शब्द <strong>"${escapeHtml(query)}"</strong> में संभवतः कोई टाइपो या स्पेलिंग त्रुटि है। आप चाहें तो नीचे दिए गए विकल्पों पर सीधे टैप कर सकते हैं या सही स्पेलिंग लिखकर पुनः पूछ सकते हैं:`
+      : `नमस्ते साथी! 🙏 आपके प्रश्न <strong>"${escapeHtml(query)}"</strong> पर अभी सटीक लाइव जानकारी लोड नहीं हो सकी। कृपया इंटरनेट कनेक्शन जांचकर पुनः पूछें या नीचे दिए गए प्रमुख विषयों में से चुनें:`;
+    const speech = looksLikeGibberish
+      ? `कृपया अपनी स्पेलिंग जांच लें या नीचे दिए गए मुख्य विषयों में से चुनें।`
+      : `कृपया अपना प्रश्न थोड़ा स्पष्ट शब्दों में दोबारा पूछें या नीचे दिए गए विषयों में से चुनें।`;
     const html = `
       <div style="font-weight:900;color:#166534;font-size:1.02rem;margin-bottom:6px;">
-        🌸 कृपया अपनी स्पेलिंग (हिज्जे) एक बार जांच लें
+        ${fallbackTitle}
       </div>
       <div style="font-size:0.95rem;line-height:1.6;color:#334155;margin-bottom:10px;">
-        आपके द्वारा लिखे गए शब्द <strong>"${escapeHtml(query)}"</strong> में संभवतः कोई टाइपो या स्पेलिंग त्रुटि है। आप चाहें तो नीचे दिए गए विकल्पों पर सीधे टैप कर सकते हैं या सही स्पेलिंग लिखकर पुनः पूछ सकते हैं:
+        ${fallbackDesc}
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
@@ -22379,6 +22433,15 @@ ${shareUrl}`;
       }
     } catch (e) { }
   };
+
+  // Expose Core Sakhi Renderers & State on window AT BOOT so SmartUpgradeV3, ConsultationFlow & KnowledgeVaultV2 work on Q #1!
+  window.sakhiConversationState = sakhiConversationState;
+  window.renderCrispSpecialBox = renderCrispSpecialBox;
+  window.renderClinicalHealthCard = renderClinicalHealthCard;
+  window.streamBotMessage = streamBotMessage;
+  window.appendSakhiMessage = appendSakhiMessage;
+  window.formatTextHtml = formatTextHtml;
+  window.cleanTextForTTS = cleanTextForTTS;
 
   // AUTO INIT ON DOM READY
   if (document.readyState === 'loading') {

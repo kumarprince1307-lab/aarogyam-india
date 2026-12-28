@@ -125,7 +125,7 @@
 
     // Use active 500 RPD models (Flash Lite) to prevent quota exhaustion
     const primaryModel = 'gemini-3.5-flash-lite';
-    const fallbackModel = 'gemini-3.1-flash-lite';
+    const fallbackModel = 'gemini-2.0-flash-lite';
 
     // Optimized high-density system instruction (~250 tokens vs ~800 tokens previously)
     const systemInstruction = `आप "आरोग्यम सखी AI" (Aarogyam Sakhi AI) हैं — भारत की अग्रणी डिजिटल कृषि, पशुधन व स्वास्थ्य विशेषज्ञ।
@@ -138,6 +138,14 @@
    • कुकड़ा वायरस / पत्ती मरोड़ वायरस: बायोफिट एंटीवायरल (Antiviral 30ml) + बायो-99 (5ml) प्रति 15L पंप।
    • इल्ली / सुंडी / कीट (Pest): बायोफिट लार्विसाइड (30ml) + बायो-99 (5ml) प्रति 15L पंप (या आपातकालीन कोराजन 6ml / एमामेक्टिन 10g/15L)।
    • फफूंद / रतुआ / झुलसा / जड़ गलन (Fungus): बायोफिट रैप-अप (Wrap-Up 30ml) + बायो-99 (5ml) प्रति 15L पंप — सख्त नियम: रैप-अप को केवल बायो-99 के साथ ही डालें, बाकी किसी प्रोडक्ट (स्टिमरिच, लार्विसाइड, शेत आदि) के साथ एक टैंक में न मिलाएँ (स्टिमरिच + बायो-99 का स्प्रे अलग रखें और शेत जमीन में दें)!
+   • 🧪 **रासायनिक उपचार विकल्प (अनिवार्य अलग सेक्शन — जैविक सलाह बिल्कुल न बदलें):** ऊपर दी गई सभी जैविक बायोफिट सलाह के साथ-साथ उत्तर के अंत में एक अलग शीर्षक **"🧪 रासायनिक विकल्प (आपातकालीन / तेज़ नियंत्रण हेतु):"** अवश्य दें और फोटो में पहचानी गई असली समस्या के अनुसार ही उचित प्रमाणित रासायनिक दवा का नाम व 15 लीटर पंप की मात्रा लिखें:
+     - फफूंद / रतुआ / झुलसा / पत्ती धब्बे: Azoxystrobin 11% + Tebuconazole 18.3% SC (जैसे Custodia / Amistar Top @ 15–20ml) या Propiconazole 25% EC (Tilt @ 15ml) या Mancozeb 75% WP (35–40g) प्रति 15L पंप।
+     - जड़ गलन / उकठा (Wilt / Collar Rot): Carbendazim 50% WP (Bavistin @ 30g) या Copper Oxychloride (Blitox @ 40g) प्रति 15L पानी जड़ों के पास ड्रेंचिंग।
+     - रसचूसक कीट (माहू/चेपा/सफेद मक्खी/थ्रिप्स/लीफ कर्ल वाहक): Imidacloprid 17.8% SL (Confidor @ 7–10ml) या Thiamethoxam 25% WG (Actara @ 8–10g) प्रति 15L पंप।
+     - इल्ली / सुंडी / फल-तना छेदक: Chlorantraniliprole 18.5% SC (Coragen @ 6ml) या Emamectin Benzoate 5% SG (10g) प्रति 15L पंप।
+     - लाल मकड़ी / माइट्स: Abamectin 1.9% EC (15ml) या Diafenthiuron 50% WP (15–20g) प्रति 15L पंप।
+     - पोषण कमी / पीलापन / कमज़ोरी: घुलनशील NPK 19:19:19 (75–100g) + चिलेटेड जिंक/माइक्रोन्यूट्रिएंट (15–20g) प्रति 15L पंप।
+     - *(सावधानी नोट: रासायनिक दवा और जैविक बायोफिट उत्पाद को कभी एक टैंक में न मिलाएं — कम से कम 4–5 दिन का अंतर रखें)।*
 3. [मेडिकल रिपोर्ट / ब्लड टेस्ट]: CBC (Hb, WBC, Platelets), शुगर (FBS/PP/HbA1c), लिपिड, LFT, KFT, थायरॉयड (TSH), विटामिन D/B12, USG/CT/IVF रिपोर्ट की सामान्य रेंज सहित सरल हिंदी में व्याख्या करें (मधुमेह में नेचुरामोर लाइफ स्टाइल प्लस, जोड़/दर्द में जॉइंट केयर + पेन क्रीम/जेल व योग्य डॉक्टर परामर्श लिखें)।
 4. [पशुधन / Veterinary]: पशु स्थिति, दूध/फैट वृद्धि व बायोफिट पेट-वेट (Pet-Vet) सलाह दें।
 5. [दवा / खाद बोतल / स्किन केयर]: टेक्निकल/उत्पाद नाम पहचानें व सही डोज़ बताएं (सार्वजनिक स्क्रीन पर कभी "25% छूट" न लिखें, केवल आधिकारिक उपभोक्ता बचत कहें)।
@@ -168,14 +176,45 @@
       }
     };
 
-    const modelsToAttempt = [primaryModel, fallbackModel];
+    const modelsToAttempt = [primaryModel, fallbackModel, 'gemini-flash-latest'];
 
     try {
-      const response = await fetch('/api/sakhi-chat', {
+      let controller = null;
+      let timeoutId = null;
+      if (typeof AbortController !== 'undefined') {
+        controller = new AbortController();
+        timeoutId = setTimeout(() => controller.abort(), 22000);
+      }
+
+      const isLocalBrowserPreview = (
+        typeof window !== 'undefined' && window.location &&
+        /^(?:127\.0\.0\.1|localhost)$/i.test(window.location.hostname || '') &&
+        !/node/i.test((window.navigator && window.navigator.userAgent) || '')
+      );
+      const visionEndpoint = isLocalBrowserPreview
+        ? 'https://aarogyamindia.online/api/sakhi-chat'
+        : '/api/sakhi-chat';
+
+      let response = await fetch(visionEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ payload, models: modelsToAttempt })
+        body: JSON.stringify({ payload, models: modelsToAttempt }),
+        signal: controller ? controller.signal : undefined
       });
+
+      if (!response.ok && !isLocalBrowserPreview && (response.status === 404 || response.status === 405) &&
+        typeof window !== 'undefined' && window.location &&
+        /^(?:127\.0\.0\.1|localhost)$/i.test(window.location.hostname || '') &&
+        !/node/i.test((window.navigator && window.navigator.userAgent) || '')) {
+        response = await fetch('https://aarogyamindia.online/api/sakhi-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payload, models: modelsToAttempt }),
+          signal: controller ? controller.signal : undefined
+        });
+      }
+
+      if (timeoutId) clearTimeout(timeoutId);
 
       if (!response.ok) {
         const errStatus = response.status;
@@ -452,7 +491,8 @@
           fieldCropMsg = `🍃 **सखी AI विज़न — कुकड़ा वायरस / पत्ती मरोड़ समाधान:**\n\n` +
             `• **लक्षण:** पत्तियां मुड़कर कटोरी या कुकड़ा आकार ले रही हैं व बढ़वार रुक गई है।\n` +
             `• **सटीक जैविक उपचार (प्रति 15L पंप):** **बायोफिट एंटीवायरल (Antiviral) 30 ml + बायो-99 (5 ml)** का छिड़काव पत्तियों के नीचे तक करें (7-10 दिन में दोहराएं)।\n` +
-            `• **पौधे की ग्रोथ व ज़मीन के स्वास्थ्य हेतु:** 4-5 दिन बाद **बायोफिट स्टिमरिच 30 ml + बायो-99 5 ml** का स्प्रे करें और जमीन में **बायोफिट शेत (SHET) 1 लीटर/एकड़** सिंचाई/ड्रिप से दें।`;
+            `• **पौधे की ग्रोथ व ज़मीन के स्वास्थ्य हेतु:** 4-5 दिन बाद **बायोफिट स्टिमरिच 30 ml + बायो-99 5 ml** का स्प्रे करें और जमीन में **बायोफिट शेत (SHET) 1 लीटर/एकड़** सिंचाई/ड्रिप से दें।\n` +
+            `• 🧪 **रासायनिक विकल्प (आपातकालीन वाहक कीट नियंत्रण):** सफेद मक्खी व थ्रिप्स रोकने हेतु **Imidacloprid 17.8% SL (Confidor) 7–10 ml** अथवा **Thiamethoxam 25% WG (Actara) 8–10 ग्राम** प्रति 15L पंप *(जैविक दवा के साथ एक टैंक में न मिलाएं)*।`;
           resultChips = [
             { text: '🧮 एकड़ के हिसाब से स्मार्ट एस्टीमेट', query: '1 एकड़ में कुकड़ा वायरस के लिए स्मार्ट एस्टीमेट बताओ' },
             { text: '🌱 ग्रोथ व पीलापन स्प्रे', query: 'ग्रोथ और पीलापन में स्टिमरिच और बायो 99 कैसे डालें' }
@@ -461,14 +501,16 @@
           fieldCropMsg = `🛡️ **सखी AI विज़न — फफूंद / रतुआ / झुलसा उपचार:**\n\n` +
             `• **सटीक जैविक उपचार (प्रति 15L पंप):** **बायोफिट रैप-अप (Wrap-Up) 30 ml + बायो-99 (5 ml)** का छिड़काव (या जड़ में 1L/एकड़ ड्रेंचिंग)।\n` +
             `• ⚠️ **सख्त नियम:** **Wrap-Up को केवल Bio-99 के साथ ही डालें** — इसे स्टिमरिच, लार्विसाइड, शेत या NPK के साथ एक टैंक में न मिलाएं।\n` +
-            `• **पौधे की ग्रोथ व ज़मीन के स्वास्थ्य हेतु:** अलग से 4-5 दिन के अंतर पर **स्टिमरिच 30 ml + बायो-99 5 ml** स्प्रे करें तथा जमीन में **बायोफिट शेत (SHET) 1 लीटर/एकड़** सिंचाई से दें।`;
+            `• **पौधे की ग्रोथ व ज़मीन के स्वास्थ्य हेतु:** अलग से 4-5 दिन के अंतर पर **स्टिमरिच 30 ml + बायो-99 5 ml** स्प्रे करें तथा जमीन में **बायोफिट शेत (SHET) 1 लीटर/एकड़** सिंचाई से दें।\n` +
+            `• 🧪 **रासायनिक विकल्प (आपातकालीन तेज़ नियंत्रण):** **Azoxystrobin + Tebuconazole (Custodia/Amistar Top) 15–20 ml** अथवा **Propiconazole 25% EC (Tilt) 15 ml** या **Mancozeb 75% WP 35–40 ग्राम** प्रति 15L पंप *(रैप-अप या स्टिमरिच के साथ न मिलाएं)*।`;
           resultChips = [
             { text: '🧮 फफूंद उपचार स्मार्ट एस्टीमेट', query: '1 एकड़ में फफूंद के लिए रैप अप का स्मार्ट एस्टीमेट बताओ' }
           ];
         } else if (isFlowerFruit) {
           fieldCropMsg = `🌸 **सखी AI विज़न — फूल व फल बढ़ाने का अचूक उपचार:**\n\n` +
             `• **बायोफिट प्रो स्टिमरिच (Pro Stimrich):** **1.5–2 ml प्रति लीटर पानी** (25–30 ml प्रति 15L पंप + 5 ml बायो-99) या **500 ml – 1 लीटर प्रति एकड़** ड्रिप/सिंचाई से दें।\n` +
-            `• इससे फूल झड़ना रुकता है, परागण बढ़ता है और फलों का आकार व चमक दोगुनी होती है।`;
+            `• इससे फूल झड़ना रुकता है, परागण बढ़ता है और फलों का आकार व चमक दोगुनी होती है।\n` +
+            `• 🧪 **रासायनिक/पोषण विकल्प:** फूल सेटिंग के लिए घुलनशील **NPK 0:52:34 (75 ग्राम) + बोरॉन 20% (15 ग्राम)** प्रति 15L पंप अलग स्प्रे में दे सकते हैं।`;
           resultChips = [
             { text: '🧮 फल-फूल स्मार्ट एस्टीमेट', query: '1 एकड़ में फूल फल बढ़ाने के लिए प्रो स्टिमरिच एस्टीमेट' }
           ];
@@ -476,7 +518,8 @@
           fieldCropMsg = `🌱 **सखी AI विज़न — कमज़ोर ग्रोथ, पीलापन व पैदावार वृद्धि फॉर्मूला:**\n\n` +
             `1. **तत्काल स्प्रे (प्रति 15L पंप):** **बायोफिट स्टीमरिच (Stimrich) 30 ml + बायो-99 (5 ml)** मिलाकर सुबह/शाम छिड़कें — पत्तियों में हरापन और तेज़ फुटाव लौट आएगा।\n` +
             `2. **पैदावार व जड़ शक्ति हेतु जमीन में:** **बायोफिट शेत (SHET) 1 लीटर प्रति एकड़** सिंचाई/ड्रिप या खाद से दें।\n` +
-            `3. **जमीन में NPK व ह्यूमिक:** पोषक उपलब्धता के लिए **बायोफिट NPK (1L/एकड़ या 2.5 सेट/हेक्टेयर)** व सफेद जड़ों के लिए **मिक्स रूट्स (250g/हेक्टेयर)** उपयोग करें।`;
+            `3. **जमीन में NPK व ह्यूमिक:** पोषक उपलब्धता के लिए **बायोफिट NPK (1L/एकड़ या 2.5 सेट/हेक्टेयर)** व सफेद जड़ों के लिए **मिक्स रूट्स (250g/हेक्टेयर)** उपयोग करें।\n` +
+            `4. 🧪 **रासायनिक पोषण विकल्प:** पीलापन व ग्रोथ के लिए घुलनशील **NPK 19:19:19 (75–100 ग्राम) + चिलेटेड जिंक 15 ग्राम** प्रति 15L पंप अलग से स्प्रे करें।`;
           resultChips = [
             { text: '🧮 एकड़ के हिसाब से स्मार्ट एस्टीमेट', query: '2 एकड़ में ग्रोथ और पीलापन व पैदावार के लिए स्मार्ट एस्टीमेट बताओ' },
             { text: '🧪 मिक्स रूट्स (ह्यूमिक) जानकारी', query: 'जमीन में ह्यूमिक के लिए मिक्स रूट्स कैसे डालें' }

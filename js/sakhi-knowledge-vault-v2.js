@@ -551,7 +551,7 @@
         temperature: 0.3,
         topK: 32,
         topP: 0.95,
-        maxOutputTokens: 600
+        maxOutputTokens: 1400
       }
     };
 
@@ -563,15 +563,23 @@
         timeoutId = setTimeout(() => controller.abort(), 15000);
       }
 
-      let res = await fetch('/api/sakhi-chat', {
+      const isLocalBrowserPreview = (
+        typeof window !== 'undefined' && window.location &&
+        /^(?:127\.0\.0\.1|localhost)$/i.test(window.location.hostname || '') &&
+        !/node/i.test((window.navigator && window.navigator.userAgent) || '')
+      );
+      const chatEndpoint = isLocalBrowserPreview
+        ? 'https://aarogyamindia.online/api/sakhi-chat'
+        : '/api/sakhi-chat';
+
+      let res = await fetch(chatEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ payload, models }),
         signal: controller ? controller.signal : undefined
       });
 
-      // Local static dev preview (e.g. VS Code Live Server 127.0.0.1:5502) does not run Vercel /api functions
-      if (!res.ok && (res.status === 404 || res.status === 405) &&
+      if (!res.ok && !isLocalBrowserPreview && (res.status === 404 || res.status === 405) &&
         typeof window !== 'undefined' && window.location &&
         /^(?:127\.0\.0\.1|localhost)$/i.test(window.location.hostname || '') &&
         !/node/i.test((window.navigator && window.navigator.userAgent) || '')) {
@@ -590,8 +598,34 @@
         return null;
       }
 
-      const data = await res.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      let data = await res.json();
+      let candidate = data.candidates?.[0];
+      let text = candidate?.content?.parts?.[0]?.text || '';
+      const looksTruncatedIntro = candidate?.finishReason === 'MAX_TOKENS' ||
+        (text.trim().length < 110 && /(?:नीचे|निम्नलिखित|प्रमुख\s*बिंदु|दिया\s*गया|बताया\s*गया|इस\s*प्रकार\s*है|बहुत\s*ही\s*सुंदर)\s*[:：]?\s*$/i.test(text.trim()));
+
+      if (looksTruncatedIntro) {
+        try {
+          const retryPayload = {
+            ...payload,
+            generationConfig: { ...payload.generationConfig, maxOutputTokens: 2048 }
+          };
+          const retryRes = await fetch(chatEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ payload: retryPayload, models: ['gemini-flash-latest', 'gemini-3.5-flash-lite'] })
+          });
+          if (retryRes.ok) {
+            const retryData = await retryRes.json();
+            const retryText = retryData.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (retryText.trim().length > text.trim().length) {
+              data = retryData;
+              text = retryText;
+            }
+          }
+        } catch (_) { }
+      }
+
       if (text && text.trim()) {
         const tokens = data.usageMetadata?.totalTokenCount || 350;
         recordGeminiTokens(tokens);

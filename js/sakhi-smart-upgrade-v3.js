@@ -55,7 +55,7 @@
     if (cache.loaded) return cache;
     if (cache.loading) return cache.loading;
     cache.loading = (async () => {
-      const v = '?v=20261228_v827';
+      const v = '?v=20261228_v830';
       const [ext, prods, bks, bdl, deh, clin, well, car, cc, pc, hd] = await Promise.all([
         safeJsonFetch('/data/sakhi-2026-extension.json' + v),
         safeJsonFetch('/data/netsurf-products-master.json' + v),
@@ -112,6 +112,7 @@
       [/\bpani\b|\bpaani\b/gi, 'पानी'],
       [/\bbharat\b|\bindia\b/gi, 'भारत'],
       [/\bsu?raj\b|\bsoraj\b|\bsurya\b|\bsun\b/gi, 'सूर्य'],
+      [/\bmoon\b|चंदमा|चांद|चाँद|\bchand\b|\bchandrama\b/gi, 'चंद्रमा'],
       [/\bpr[ia]thvi\b|\bdharti\b|\bearth\b/gi, 'पृथ्वी'],
       [/\bduri\b|\bdoori\b|\bdistance\b/gi, 'दूरी'],
       [/\bpashu\b|\bjanwar\b/gi, 'पशु'],
@@ -133,6 +134,7 @@
       [/\bvajan\b|\bwajan\b/gi, 'वजन'],
       [/\bth[a]?naila\b/gi, 'थनैला'],
       [/\brajdhani\b/gi, 'राजधानी'],
+      [/\brajya\b|\bstates\b/gi, 'राज्य'],
       [/\brashtrapati\b/gi, 'राष्ट्रपति'],
       [/\bprakash\s*sanshl?eshan\b/gi, 'प्रकाश संश्लेषण'],
       [/\bsutra\b/gi, 'सूत्र'],
@@ -140,7 +142,7 @@
       [/\bchh?idak(?:na|ne|av)?\b/gi, 'छिड़काव'],
       [/\bintact\b/gi, 'इंटैक्ट'],
       [/\bbio[\s-]*99\b/gi, 'बायो-99'],
-      [/\bnutriliver\b/gi, 'न्यूट्रिलिवर'],
+      [/\bnutri\s*liver\b|\bnutriliver\b|न्यूट्र[ीि]\s*ल[ीि]वर/gi, 'न्यूट्रिलिवर'],
       [/\bmen'?s?\s*wellness\b/gi, 'मेन्स वेलनेस'],
       [/\bamr[ai]t\s*(?:mitti|meeti)\b/gi, 'अमृत मिट्टी'],
       [/\bamr[ai]t\s*jal\b/gi, 'अमृत जल'],
@@ -987,6 +989,10 @@
       const d = gkKb.capital_india;
       if (d) return renderOut(d.title, d.body, d.followups, 'omni', 'gk_capital_india');
     }
+    if (/(?:भारत|india).*(?:कितने|kitne).*(?:राज्य|स्टेट|state)|(?:राज्य|स्टेट).*भारत/i.test(q)) {
+      const d = gkKb.india_states_uts;
+      if (d) return renderOut(d.title, d.body, d.followups, 'omni', 'gk_india_states_uts');
+    }
     if (/भारत.*राष्ट्रपति|president\s*of\s*india/i.test(q)) {
       const d = gkKb.president_india;
       if (d) return renderOut(d.title, d.body, d.followups, 'omni', 'gk_president_india');
@@ -999,7 +1005,11 @@
       const d = gkKb.water_formula;
       if (d) return renderOut(d.title, d.body, d.followups, 'omni', 'gk_water_formula');
     }
-    if (/(?:पृथ्वी.*सूर्य|सूर्य.*पृथ्वी)/i.test(q) && /(?:दूरी|कितनी|दूर)/i.test(q)) {
+    if (/(?:पृथ्वी.*चंद्रमा|चंद्रमा.*पृथ्वी)/i.test(q) && /(?:दूरी|कितनी|दूर)/i.test(q)) {
+      const d = gkKb.moon_earth_distance;
+      if (d) return renderOut(d.title, d.body, d.followups, 'omni', 'gk_moon_earth_distance');
+    }
+    if (/(?:पृथ्वी.*(?:सूर्य|सूरत)|(?:सूर्य|सूरत).*पृथ्वी)/i.test(q) && /(?:दूरी|कितनी|दूर)/i.test(q)) {
       const d = gkKb.sun_earth_distance;
       if (d) return renderOut(d.title, d.body, d.followups, 'omni', 'gk_sun_earth_distance');
     }
@@ -1354,7 +1364,7 @@
       [/मल्टी\s*विटामिन|multi\s*vitamin/i, 'multi vitamin for men'],
       [/विमेन्?स\s*वेलनेस|वूमेन्?स\s*वेलनेस|महिला\s*वेलनेस|women.?s\s*wellness/i, "women's wellness"],
       [/(?:^|[\s,(])(?:मेन्स\s*वेलनेस|men'?s?\s*wellness)/i, "men's wellness"],
-      [/न्यूट्रिलिवर|nutriliver|लिवर\s*केयर|liver\s*care/i, 'nutriliver'],
+      [/न्यूट्र[ीि]\s*ल[ीि]वर|nutri\s*liver|nutriliver|लिवर\s*केयर|liver\s*care/i, 'nutriliver'],
       [/प्री[\s-]*मील|pre[\s-]*meal/i, 'pre meal'],
       [/स्टिमरिच|स्टीमरिच|stimrich/i, 'stimrich'],
       [/प्रो\s*स्टिमरिच|pro\s*stimrich/i, 'pro stimrich'],
@@ -1395,9 +1405,9 @@
           aliasMatched = true;
         }
       }
-      const asksProductInfo = aliasMatched || /(?:कीमत|rate|price|mrp|डोज|dose|कैसे\s*इस्तेमाल|कैसे\s*लें|कैसे\s*खाएं|जानकारी|फायदे|क्या\s*है|के\s*बारे\s*में)/i.test(q);
+      const asksProductInfo = aliasMatched || /(?:कीमत|rate|price|mrp|डोज|dose|कैसे\s*इस्तेमाल|कैसे\s*लें|कैसे\s*खाएं|जानकारी|फायदे|क्या\s*है|के\s*बारे\s*में|कंटेंट|content|घटक|सामग्री|ingredient|composition|अंदर)/i.test(q);
       if (asksProductInfo) {
-        const cleanedTerms = aliasedQ.replace(/(?:कीमत|रेट|price|mrp|डोज|dose|कैसे|इस्तेमाल|उपयोग|लें|खाएं|बताओ|बताएं|जानकारी|फायदे|क्या|है|का|की|के|में|बारे|और|नेट्सर्फ|प्रोडक्ट|product)/gi, ' ').trim().split(/\s+/).filter(w => w.length >= 2);
+        const cleanedTerms = aliasedQ.replace(/(?:कीमत|रेट|price|mrp|डोज|dose|कैसे|इस्तेमाल|उपयोग|लें|खाएं|बताओ|बताएं|जानकारी|फायदे|क्या|है|का|की|के|में|बारे|और|नेट्सर्फ|प्रोडक्ट|product|कंटेंट|content|घटक|सामग्री|पाए|जाते|हैं|अंदर)/gi, ' ').trim().split(/\s+/).filter(w => w.length >= 2);
         if (cleanedTerms.length > 0) {
           let bestP = null;
           let bestScore = 0;
@@ -1474,7 +1484,7 @@
     const activeProd = typeof window !== 'undefined' && window.sakhiConversationState ? window.sakhiConversationState.lastActiveProduct : null;
     if (!activeProd) return false;
     // Never hijack if the user explicitly named another product in this question!
-    const namesExplicitProduct = /(?:शेत|\bshet\b|रैप[\s-]*अप|स्टिमरिच|बायो-?99|इंटैक्ट|लार्विसाइड|एंटीवायरल|मिक्स\s*रूट|न्यूट्रिलिवर|न्यूट्री\s*हार्ट|जॉइंट\s*केयर|लाइफ\s*स्टाइल|ईज़ी\s*डिटॉक्स|नेचुरामोर|विमेन|मेन्स\s*वेलनेस|किड्स|पेट[\s-]*वेट|सीएफसी|एक्वा\s*क्लियर)/i.test(q);
+    const namesExplicitProduct = /(?:शेत|\bshet\b|रैप[\s-]*अप|स्टिमरिच|बायो-?99|इंटैक्ट|लार्विसाइड|एंटीवायरल|मिक्स\s*रूट|न्यूट्र[ीि]\s*ल[ीि]वर|nutriliver|न्यूट्री\s*हार्ट|जॉइंट\s*केयर|लाइफ\s*स्टाइल|ईज़ी\s*डिटॉक्स|नेचुरामोर|विमेन|मेन्स\s*वेलनेस|किड्स|पेट[\s-]*वेट|सीएफसी|एक्वा\s*क्लियर)/i.test(q);
     if (namesExplicitProduct) return false;
     const isFollowUpAsk = /(?:इसका|इसकी|इसके|इसमें|इस\s*प्रोडक्ट|is\s*product|iska|iski|iske|isme)/i.test(q) &&
       /(?:काम|अंदर|घटक|सामग्री|ingredient|composition|डोज|dose|कैसे|उपयोग|फायदे|क्या\s*है|कीमत|mrp|kam|kaam|andar|kya\s*hai|kaise|fayde)/i.test(q) &&
