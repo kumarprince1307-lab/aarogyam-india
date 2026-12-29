@@ -2856,14 +2856,15 @@ export async function fetchAdminNotifications(params = {}) {
     const readIds = new Set(getReadNotificationIds());
     const lastReadTime = getLastReadTimestamp() ? new Date(getLastReadTimestamp()) : null;
 
-    // 1. Parallel fetch of live events from purchases, checkout_logs, profiles, interested_users, books, landing_pages
-    const [purchasesRes, checkoutLogsRes, profilesRes, leadsRes, booksRes, landingPagesRes] = await Promise.all([
+    // 1. Parallel fetch of live events from purchases, checkout_logs, profiles, interested_users, books, landing_pages, surveys (Free Lead Form)
+    const [purchasesRes, checkoutLogsRes, profilesRes, leadsRes, booksRes, landingPagesRes, leadSurveysRes] = await Promise.all([
       db.from('purchases').select('id, profile_id, book_id, payment_id, amount, order_id, invoice_number, payment_status, purchase_date, created_at').order('purchase_date', { ascending: false }).limit(40),
       db.from('checkout_logs').select('id, profile_id, book_id, status, created_at').order('created_at', { ascending: false }).limit(40),
       db.from('profiles').select('id, full_name, mobile, email, registration_source, created_at').order('created_at', { ascending: false }).limit(40),
       db.from('interested_users').select('id, full_name, mobile, email, interested_book, source, created_at').order('created_at', { ascending: false }).limit(25),
       db.from('books').select('id, title'),
-      db.from('landing_pages').select('id, profile_id, share_id, title, category, status, created_at').order('created_at', { ascending: false }).limit(35)
+      db.from('landing_pages').select('id, profile_id, share_id, title, category, status, created_at').order('created_at', { ascending: false }).limit(35),
+      db.from('surveys').select('id, profile_id, name, mobile, state, district, occupation, selected_categories, category_answers, created_at, updated_at').order('updated_at', { ascending: false }).limit(40)
     ]);
 
     const booksMap = (booksRes.data || []).reduce((acc, b) => { acc[b.id] = b.title; return acc; }, {});
@@ -3095,6 +3096,62 @@ export async function fetchAdminNotifications(params = {}) {
           label: 'Review / Control URL',
           route: 'landing-page-control',
           id: lp.id
+        }
+      });
+    });
+
+    // Adapter F: Free Lead Form Inquiries & Joins (All Links + New vs Already Joined Status)
+    (leadSurveysRes?.data || []).forEach(s => {
+      const ans = (s.category_answers && typeof s.category_answers === 'object') ? s.category_answers : {};
+      const cats = Array.isArray(s.selected_categories) ? s.selected_categories : [];
+      const isLinkLead = ans.lead_origin === 'link_form' || cats.includes('free_lead_form') || String(ans.source || '').startsWith('free_lead_form');
+      if (!isLinkLead) return;
+
+      const stamp = s.updated_at || s.created_at;
+      const uniqueId = `surv_lead:${s.id}:${stamp || ''}`;
+      const dateObj = stamp ? new Date(stamp) : new Date();
+      const visitorName = s.name || 'साथी';
+      const visitorMob = s.mobile || '';
+      const dist = s.district || ans.district || '';
+      const topicLabel = ans.topic_label || s.occupation || 'लीड फ़ॉर्म';
+      const filledQ = ans.filled_answer || ans.need || topicLabel;
+      const spMob = String(ans.sponsor_mobile || ans.distributor_mobile || '').replace(/\D/g, '').slice(-10);
+      const spShare = ans.referred_by || 'AI000004';
+      const spName = ans.sponsor_name || (spMob === '7974422572' ? 'आरोग्यम मुख्य मार्गदर्शन केंद्र' : `सलाहकार (${spShare})`);
+      const isNewMember = ans.is_new_member !== false;
+      const isOwnAdminLink = spMob === '7974422572' || spShare === 'AI000004';
+      const statusBadge = isNewMember ? '🆕 नया यूज़र' : '🔁 पहले से जुड़ा';
+
+      const title = isOwnAdminLink
+        ? `🔔 आपकी लिंक: ${isNewMember ? 'नया यूज़र जुड़ा' : 'पहले से जुड़ा सवाल'} (${topicLabel})`
+        : `📣 ${spName} (${spShare}) की लिंक से ${isNewMember ? 'नया जॉइन' : 'लीड सवाल'}`;
+      const message = isOwnAdminLink
+        ? `आपकी लिंक से ${visitorName} (${visitorMob}${dist ? ', ' + dist : ''}) [${statusBadge}] ने सवाल पूछा: "${filledQ}"`
+        : `${spName} (${spShare}) की लिंक से ${visitorName} (${visitorMob}${dist ? ', ' + dist : ''}) [${statusBadge}] ने ${isNewMember ? 'नया जॉइन किया' : 'पुनः संपर्क कर पूछा'} — सवाल: "${filledQ}"`;
+
+      const isRead = readIds.has(uniqueId) || (lastReadTime && dateObj <= lastReadTime);
+
+      notifications.push({
+        id: uniqueId,
+        type: 'lead',
+        category: 'leads',
+        icon: isOwnAdminLink ? '🔔' : '📣',
+        title,
+        message,
+        userName: visitorName,
+        userId: s.profile_id || '',
+        userMobile: visitorMob,
+        bookName: topicLabel,
+        source: `${spName} (${spShare})`,
+        status: isNewMember ? 'NEW JOIN' : 'EXISTING MEMBER',
+        timestamp: dateObj.toISOString(),
+        dateFormatted: dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+        timeFormatted: dateObj.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }),
+        relativeTime: getRelativeTime(dateObj),
+        isRead: isRead,
+        primaryAction: {
+          label: 'Lead Hub खोलें',
+          route: 'free-lead-hub'
         }
       });
     });

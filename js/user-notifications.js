@@ -349,27 +349,36 @@
                 }
             }
 
-            // --- B. Real Survey Leads from Supabase ---
-            if (db && typeof db.from === 'function' && user.id) {
+            // --- B. Real Survey & Free Lead Form Inquiries from Supabase ---
+            if (db && typeof db.from === 'function' && (targetMobile || targetShareId)) {
                 try {
+                    const conds = [];
+                    if (targetMobile) conds.push(`category_answers->>distributor_mobile.eq.${targetMobile}`);
+                    if (targetShareId) conds.push(`category_answers->>referred_by.eq.${targetShareId}`);
                     const { data: userSurveys } = await db
                         .from('surveys')
-                        .select('id, respondent_name, respondent_mobile, created_at, category')
-                        .eq('created_by', user.id)
-                        .order('created_at', { ascending: false })
-                        .limit(8);
+                        .select('id, name, mobile, district, occupation, category_answers, created_at, updated_at')
+                        .or(conds.join(','))
+                        .order('updated_at', { ascending: false })
+                        .limit(12);
 
                     if (Array.isArray(userSurveys)) {
                         userSurveys.forEach(surv => {
+                            const ans = (surv.category_answers && typeof surv.category_answers === 'object') ? surv.category_answers : {};
+                            const isNewM = ans.is_new_member !== false;
+                            const badge = isNewM ? '🆕 नया यूज़र' : '🔁 पहले से जुड़ा';
+                            const qTxt = ans.filled_answer || ans.need || surv.occupation || 'सवाल पूछा';
+                            const stamp = surv.updated_at || surv.created_at || new Date().toISOString();
+                            const nId = `surv_${surv.id}_${stamp}`;
                             list.push({
-                                id: `surv_${surv.id}`,
+                                id: nId,
                                 category: 'leads',
-                                icon: '📋',
+                                icon: '🔔',
                                 iconClass: 'user-notif-icon-survey',
-                                title: `📝 नया सर्वे प्राप्त: ${surv.respondent_name || 'ग्राहक'}`,
-                                desc: `श्रेणी: ${surv.category || 'सामान्य'} • संपर्क: ${surv.respondent_mobile || 'उपलब्ध'}`,
-                                timestamp: surv.created_at || new Date().toISOString(),
-                                isRead: readStore.includes(`surv_${surv.id}`)
+                                title: `🔔 आपकी लिंक: ${surv.name || 'ग्राहक'} (${badge})`,
+                                desc: `स्थान: ${surv.district || ans.district || 'क्षेत्र'} • सवाल: "${qTxt}"`,
+                                timestamp: stamp,
+                                isRead: readStore.includes(nId)
                             });
                         });
                     }

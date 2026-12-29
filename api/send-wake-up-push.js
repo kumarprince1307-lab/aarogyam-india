@@ -59,10 +59,12 @@ module.exports = async function handler(req, res) {
       toast_id: targetToast.id || null
     });
 
-    // Query subscriber profiles from Supabase
+    // Query subscriber profiles from Supabase (match 10-digit, 91-prefix, and +91-prefix formats cleanly)
     let queryUrl = `${SUPABASE_URL}/rest/v1/profiles?select=id,mobile,push_subscription&notifications_enabled=eq.true&push_subscription=not.is.null&limit=2000`;
-    if (targetMobile) {
-      queryUrl += `&mobile=eq.${targetMobile}`;
+    if (targetMobile && /^\d{10}$/.test(targetMobile)) {
+      queryUrl += `&or=(mobile.eq.${encodeURIComponent(targetMobile)},mobile.eq.${encodeURIComponent('91' + targetMobile)},mobile.eq.${encodeURIComponent('+91' + targetMobile)})`;
+    } else if (targetMobile) {
+      queryUrl += `&mobile=eq.${encodeURIComponent(targetMobile)}`;
     }
 
     const sbRes = await fetch(queryUrl, {

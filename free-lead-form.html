@@ -656,32 +656,26 @@
       }
 
       async function ensureVisitorProfile(name, mob, stateName, distName, topicCfg) {
-        const chk = await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${encodeURIComponent(mob)},mobile.eq.91${encodeURIComponent(mob)})&select=id,full_name,mobile,State,district,interest,occupation,share_id&limit=1`, { headers });
+        const chk = await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${encodeURIComponent(mob)},mobile.eq.91${encodeURIComponent(mob)})&select=id,full_name,mobile,State,district,interest,occupation,share_id,referred_by,referral_code&limit=1`, { headers });
         if (chk.ok) {
           const rows = await chk.json();
           if (Array.isArray(rows) && rows[0] && rows[0].id) {
             const ex = rows[0];
-            const patchBody = {
-              full_name: name || ex.full_name,
-              State: stateName || ex.State,
-              district: distName || ex.district,
-              interest: selectedTopic || ex.interest,
-              occupation: (topicCfg && topicCfg.occupation) || ex.occupation,
-              profile_complete: true
-            };
-            try {
-              const pr = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(ex.id)}`, {
-                method: 'PATCH',
-                headers: Object.assign({}, headers, { Prefer: 'return=representation' }),
-                body: JSON.stringify(patchBody)
-              });
-              if (pr.ok) {
-                const updatedRows = await pr.json().catch(() => null);
-                if (Array.isArray(updatedRows) && updatedRows[0]) {
-                  return { profile: updatedRows[0], isNew: false };
-                }
-              }
-            } catch (_) { }
+            // Existing member: DO NOT re-create profile, referral or overwrite original sponsor/name
+            const patchBody = { profile_complete: true };
+            if (!ex.State && stateName) patchBody.State = stateName;
+            if (!ex.district && distName) patchBody.district = distName;
+            if (!ex.interest && selectedTopic) patchBody.interest = selectedTopic;
+            if (!ex.occupation && topicCfg && topicCfg.occupation) patchBody.occupation = topicCfg.occupation;
+            if (Object.keys(patchBody).length > 1) {
+              try {
+                await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(ex.id)}`, {
+                  method: 'PATCH',
+                  headers: Object.assign({}, headers, { Prefer: 'return=minimal' }),
+                  body: JSON.stringify(patchBody)
+                });
+              } catch (_) { }
+            }
             return { profile: Object.assign({}, ex, patchBody), isNew: false };
           }
         }
@@ -762,46 +756,78 @@
         return { profile: prof, isNew: true };
       }
 
-      async function saveLeadToSponsorDiary(name, mob, stateName, distName, village, topicCfg, needText, visitorProfileId) {
+      async function saveLeadToSponsorDiary(name, mob, stateName, distName, village, topicCfg, needText, visitorProfileId, isNew) {
         const nowIso = new Date().toISOString();
         const fullPlace = [village, distName, stateName].filter(Boolean).join(', ');
         const formattedNeed = `🔗 लिंक [${topicCfg.icon} ${topicCfg.label}]: ${needText}`;
+        const statusTag = isNew ? 'नया यूज़र' : 'पहले से जुड़ा';
 
-        const surveyPayload = {
-          profile_id: visitorProfileId || sponsor.id,
-          name: name,
-          mobile: mob,
+        const categoryAnswersPayload = {
+          need: formattedNeed,
+          filled_answer: needText,
+          lead_origin: 'link_form',
+          is_new_member: Boolean(isNew),
+          member_status_label: statusTag,
+          topic: selectedTopic,
+          topic_label: topicCfg.label,
           state: stateName,
           district: distName,
-          village: village || distName,
-          occupation: `${topicCfg.icon} ${topicCfg.label} (लिंक लीड)`,
-          selected_categories: [selectedTopic, 'free_lead_form'],
-          category_answers: {
-            need: formattedNeed,
-            filled_answer: needText,
-            lead_origin: 'link_form',
-            topic: selectedTopic,
-            topic_label: topicCfg.label,
-            state: stateName,
-            district: distName,
-            source: 'free_lead_form_' + selectedTopic,
-            timestamp: nowIso,
-            entity_type: topicCfg.diaryType,
-            referred_by: sponsor.shareId,
-            created_by_mobile: sponsor.mobile,
-            distributor_mobile: sponsor.mobile
-          },
-          created_at: nowIso,
-          updated_at: nowIso
+          source: 'free_lead_form_' + selectedTopic,
+          timestamp: nowIso,
+          entity_type: topicCfg.diaryType,
+          referred_by: sponsor.shareId,
+          sponsor_name: sponsor.name,
+          sponsor_mobile: sponsor.mobile,
+          created_by_mobile: sponsor.mobile,
+          distributor_mobile: sponsor.mobile
         };
 
-        const tasks = [
-          fetch(`${SUPABASE_URL}/rest/v1/surveys`, {
-            method: 'POST',
-            headers: Object.assign({}, headers, { Prefer: 'return=minimal' }),
-            body: JSON.stringify([surveyPayload])
-          })
-        ];
+        const tasks = [];
+
+        // Deduplicated Surveys upsert (if existing mobile has a survey row, PATCH it instead of inserting duplicate)
+        tasks.push((async () => {
+          try {
+            const sChk = await fetch(`${SUPABASE_URL}/rest/v1/surveys?or=(mobile.eq.${encodeURIComponent(mob)},mobile.eq.91${encodeURIComponent(mob)})&select=id,category_answers,selected_categories&order=updated_at.desc&limit=1`, { headers });
+            const existingRows = sChk.ok ? await sChk.json().catch(() => []) : [];
+            const exSurv = Array.isArray(existingRows) ? existingRows[0] : null;
+            if (exSurv && exSurv.id) {
+              const prevCats = Array.isArray(exSurv.selected_categories) ? exSurv.selected_categories : [];
+              const mergedCats = Array.from(new Set([...prevCats, selectedTopic, 'free_lead_form']));
+              const prevAns = (exSurv.category_answers && typeof exSurv.category_answers === 'object') ? exSurv.category_answers : {};
+              const mergedAns = Object.assign({}, prevAns, categoryAnswersPayload);
+              await fetch(`${SUPABASE_URL}/rest/v1/surveys?id=eq.${encodeURIComponent(exSurv.id)}`, {
+                method: 'PATCH',
+                headers: Object.assign({}, headers, { Prefer: 'return=minimal' }),
+                body: JSON.stringify({
+                  state: stateName || undefined,
+                  district: distName || undefined,
+                  village: village || distName || undefined,
+                  selected_categories: mergedCats,
+                  category_answers: mergedAns,
+                  updated_at: nowIso
+                })
+              });
+            } else {
+              await fetch(`${SUPABASE_URL}/rest/v1/surveys`, {
+                method: 'POST',
+                headers: Object.assign({}, headers, { Prefer: 'return=minimal' }),
+                body: JSON.stringify([{
+                  profile_id: visitorProfileId || sponsor.id,
+                  name: name,
+                  mobile: mob,
+                  state: stateName,
+                  district: distName,
+                  village: village || distName,
+                  occupation: `${topicCfg.icon} ${topicCfg.label} (लिंक लीड)`,
+                  selected_categories: [selectedTopic, 'free_lead_form'],
+                  category_answers: categoryAnswersPayload,
+                  created_at: nowIso,
+                  updated_at: nowIso
+                }])
+              });
+            }
+          } catch (_) { }
+        })());
 
         tasks.push((async () => {
           try {
@@ -925,8 +951,8 @@
 
         try {
           const topicCfg = TOPIC_CFG[selectedTopic];
-          const { profile } = await ensureVisitorProfile(name, mob, stateName, distVal, topicCfg);
-          await saveLeadToSponsorDiary(name, mob, stateName, distVal, village, topicCfg, needText, profile && profile.id);
+          const { profile, isNew } = await ensureVisitorProfile(name, mob, stateName, distVal, topicCfg);
+          await saveLeadToSponsorDiary(name, mob, stateName, distVal, village, topicCfg, needText, profile && profile.id, isNew);
 
           try {
             const finalShareIdForStore = (profile && profile.share_id) || ('AI' + mob.slice(-6));
@@ -1008,23 +1034,64 @@
             }));
           } catch (_) { }
 
-          // Fire Push Notification Alert to Sponsor/Introducer (non-blocking)
+          // Fire 3-Way Push Notification Alerts (Sponsor + Admin 7974422572 + Admin Panel via saved survey)
+          // keepalive: true ensures push completes even if user clicks Sakhi AI immediately before 4s countdown
           try {
             const isLocal = /^(?:127\.0\.0\.1|localhost)$/i.test(window.location.hostname || '');
             const pushUrl = isLocal ? 'https://aarogyamindia.online/api/send-wake-up-push' : '/api/send-wake-up-push';
-            fetch(pushUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                targetMobile: sponsor.mobile,
-                toast: {
-                  id: 'lead_' + Date.now(),
-                  title: `🔔 नया लीड फ़ॉर्म जुड़ा (${topicCfg.icon} ${topicCfg.label})`,
-                  message: `${name} (${distVal}) ने "${needText}" के लिए फ़ॉर्म भरा है — अभी फ़ॉलो-अप करें!`,
-                  action_url: '/pages/myteam-leads.html'
-                }
-              })
-            }).catch(() => { });
+            const ADMIN_MOB = '7974422572';
+            const sponsorMob10 = cleanMob10(sponsor.mobile) || ADMIN_MOB;
+            const statusTxt = isNew ? '🆕 नया यूज़र' : '🔁 पहले से जुड़ा साथी';
+            const tsId = Date.now();
+
+            if (sponsorMob10 === ADMIN_MOB) {
+              // Own Admin link -> single clean notification on 7974422572 (NO duplicate)
+              fetch(pushUrl, {
+                method: 'POST',
+                keepalive: true,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  targetMobile: ADMIN_MOB,
+                  toast: {
+                    id: 'lead_adm_' + tsId,
+                    title: `🔔 आपकी लिंक: ${isNew ? 'नया यूज़र जुड़ा' : 'पहले से जुड़े ने पूछा'} (${topicCfg.icon} ${topicCfg.label})`,
+                    message: `आपकी लिंक से ${name} (${mob}, ${distVal}) [${statusTxt}] ने सवाल पूछा: "${needText}"`,
+                    action_url: '/pages/myteam-leads.html'
+                  }
+                })
+              }).catch(() => { });
+            } else {
+              // Other User's link -> Send Push #1 to Sponsor AND Push #2 to Admin (7974422572)
+              fetch(pushUrl, {
+                method: 'POST',
+                keepalive: true,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  targetMobile: sponsorMob10,
+                  toast: {
+                    id: 'lead_sp_' + tsId,
+                    title: `🔔 आपकी लिंक से ${isNew ? 'नया यूज़र जुड़ा' : 'सवाल पूछा गया'} (${topicCfg.icon} ${topicCfg.label})`,
+                    message: `आपकी लिंक से ${name} (${distVal}) [${statusTxt}] ने सवाल पूछा: "${needText}"`,
+                    action_url: '/pages/myteam-leads.html'
+                  }
+                })
+              }).catch(() => { });
+
+              fetch(pushUrl, {
+                method: 'POST',
+                keepalive: true,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  targetMobile: ADMIN_MOB,
+                  toast: {
+                    id: 'lead_adm_' + tsId,
+                    title: `📣 ${sponsor.name} (${sponsor.shareId}) की लिंक: ${isNew ? 'नया जॉइन' : 'सवाल'}`,
+                    message: `${sponsor.name} (${sponsor.shareId}) की लिंक से ${name} (${mob}, ${distVal}) ने ${isNew ? 'नया जॉइन किया' : 'पहले से जुड़कर पूछा'} — सवाल: "${needText}"`,
+                    action_url: '/admin/index.html#free-lead-hub'
+                  }
+                })
+              }).catch(() => { });
+            }
           } catch (_) { }
 
           const sakhiRedirectUrl = `/aarogyam-sakhi.html?lead_welcome=1&share_id=${encodeURIComponent(sponsor.shareId)}&topic=${encodeURIComponent(selectedTopic)}&vname=${encodeURIComponent(name)}&dist=${encodeURIComponent(distVal)}&need=${encodeURIComponent(needText.slice(0, 100))}&spname=${encodeURIComponent(sponsor.name || '')}&spmob=${encodeURIComponent(sponsor.mobile || '')}&v=20261229_v860`;
