@@ -1510,6 +1510,9 @@ function updateMarketingHubView(container) {
         <button type="button" class="mkt-quick-shortcut-pill" data-target-tab="activity" style="background:${mktState.activeTab === 'activity' ? '#16a34a' : 'rgba(255,255,255,0.06)'}; color:#fff; border:1px solid ${mktState.activeTab === 'activity' ? '#22c55e' : 'rgba(255,255,255,0.15)'}; border-radius:20px; padding:6px 14px; font-size:0.78rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
           <span>📝</span> <span>कार्य डायरी</span>
         </button>
+        <a href="index.html#team-network" style="background:rgba(16,185,129,0.16); color:#6ee7b7; border:1px solid #10b981; border-radius:20px; padding:6px 14px; font-size:0.78rem; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+          <span>🌳</span> <span>टीम व टारगेट रिपोर्ट्स ↗</span>
+        </a>
 
         <!-- Prominent Cloud Data Sync Button with 0-Egress Badge -->
         <button type="button" id="btn-sync-real-data-header" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; padding:7px 14px; border-radius:20px; font-weight:900; font-size:0.78rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(16,185,129,0.35);">

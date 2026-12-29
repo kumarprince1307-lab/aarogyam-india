@@ -1478,10 +1478,16 @@
               p_node_status: 'core',
               p_placed_by_mobile: myMob,
               p_member_profile_id: getUserProfileId() || null,
-              p_member_share_id: getUserShareId() || ''
+              p_member_share_id: getUserShareId() || '',
+              p_network_origin: latestSnapshot?.self_node?.network_origin || 'aarogyam'
             }).catch(() => { });
           }
         } catch (_) { }
+      }
+
+      if (upRes && upRes.network_origin && (latestSnapshot?.self_node?.network_origin || 'aarogyam') !== upRes.network_origin && (upRes.network_origin === 'other_independent' || (latestSnapshot?.self_node?.network_origin || 'aarogyam') === 'other_independent')) {
+        alert('🚨 क्रॉस-टीम अवरोध: अन्य स्वतंत्र (Independent) टीम व Aarogyam मुख्य टीम के सदस्यों को आपस में मिक्स नहीं किया जा सकता।');
+        return;
       }
 
       // 2. Register into universal team_network_nodes via RPC (Strict Binary 2-Slot + Auto-Spillover + G1 Upline Rule)
@@ -1501,7 +1507,8 @@
         p_placed_by_mobile: myMob,
         p_member_profile_id: prof?.id || null,
         p_member_share_id: prof?.share_id || '',
-        p_auto_spillover: true
+        p_auto_spillover: true,
+        p_network_origin: latestSnapshot?.self_node?.network_origin || 'aarogyam'
       });
 
       if (!res || res.ok === false) {
@@ -5640,7 +5647,8 @@
         p_placed_by_mobile: myMob,
         p_member_profile_id: prof?.id || null,
         p_member_share_id: prof?.share_id || '',
-        p_auto_spillover: true
+        p_auto_spillover: true,
+        p_network_origin: latestSnapshot?.self_node?.network_origin || 'aarogyam'
       });
       if (!res || res.ok === false) {
         alert('⚠️ ' + (res?.message || 'जोड़ने में समस्या।'));

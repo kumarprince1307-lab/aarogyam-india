@@ -300,6 +300,7 @@ DECLARE
     v_mid_rec RECORD;
     v_slot_conflict RECORD;
     v_parent_side TEXT;
+    v_parent_origin TEXT := 'aarogyam';
     v_g1_for_mid TEXT;
     v_g1_cid_for_mid TEXT;
     v_mid_exists BOOLEAN := FALSE;
@@ -318,6 +319,7 @@ BEGIN
     IF NOT FOUND THEN
         RETURN jsonb_build_object('ok', false, 'message', 'Parent सदस्य नेटवर्क में नहीं मिला।');
     END IF;
+    v_parent_origin := COALESCE(NULLIF(v_parent_rec.network_origin, ''), 'aarogyam');
 
     SELECT * INTO v_child_rec
     FROM public.team_network_nodes
@@ -369,6 +371,7 @@ BEGIN
         SET
             upline_mobile = v_parent,
             team_side = v_parent_side,
+            network_origin = v_parent_origin,
             company_distributor_id = COALESCE(NULLIF(v_mid_cid, ''), company_distributor_id),
             updated_at = NOW()
         WHERE member_mobile = v_mid_mob;
@@ -391,13 +394,13 @@ BEGIN
             member_mobile, member_name, member_profile_id, member_share_id, company_distributor_id,
             upline_mobile, upline_netsurf_id, team_side, upline_chain,
             gen1_sponsor_mobile, gen1_sponsor_netsurf_id, gen_chain,
-            team_category, is_cabinet, is_generation, node_status, placed_by_mobile
+            team_category, is_cabinet, is_generation, node_status, placed_by_mobile, network_origin
         )
         VALUES (
             v_mid_mob, v_mid_name, p_middle_profile_id, COALESCE(p_middle_share_id, ''), v_mid_cid,
             v_parent, COALESCE(v_parent_rec.company_distributor_id, ''), v_parent_side, '[]'::jsonb,
             v_g1_for_mid, v_g1_cid_for_mid, '[]'::jsonb,
-            'normal', FALSE, TRUE, 'joined', COALESCE(p_actor_mobile, v_parent)
+            'normal', FALSE, TRUE, 'joined', COALESCE(p_actor_mobile, v_parent), v_parent_origin
         );
     END IF;
 
@@ -693,7 +696,9 @@ BEGIN
 
         -- Cascade across Vault, Closings, Khatabook, Surveys & Phonebook safely
         UPDATE public.retail_distributor_vault r_old
-        SET user_mobile = v_new, updated_at = NOW()
+        SET user_mobile = v_new,
+            distributor_name = COALESCE(NULLIF(v_name, ''), r_old.distributor_name),
+            last_synced_at = NOW()
         WHERE r_old.user_mobile = v_old
           AND NOT EXISTS (SELECT 1 FROM public.retail_distributor_vault r_ex WHERE r_ex.user_mobile = v_new);
 

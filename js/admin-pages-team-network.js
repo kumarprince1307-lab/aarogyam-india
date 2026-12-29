@@ -18,6 +18,24 @@ function cleanMob10(v) {
   return d.length >= 10 ? d.slice(-10) : d;
 }
 
+function getDefaultAarogyamRootMob(nodesList) {
+  const list = Array.isArray(nodesList) ? nodesList : [];
+  const mainOnly = list.filter(n => n.network_origin !== 'other_independent');
+  const exactMaster = mainOnly.find(x => cleanMob10(x.member_mobile) === '7974422572');
+  if (exactMaster) return exactMaster.member_mobile;
+  const roots = mainOnly.filter(x => String(x.upline_mobile || '').toUpperCase() === 'ROOT');
+  if (roots.length > 0) {
+    roots.sort((a, b) => mainOnly.filter(c => c.upline_mobile === b.member_mobile).length - mainOnly.filter(c => c.upline_mobile === a.member_mobile).length);
+    return roots[0].member_mobile;
+  }
+  return mainOnly[0]?.member_mobile || '7974422572';
+}
+
+function setAdmModalWidth(px) {
+  const b = document.getElementById('admTnActionModalBody');
+  if (b) b.style.maxWidth = px ? `min(${px}px, 96vw)` : '540px';
+}
+
 function getActiveCycleKey() {
   try {
     const cfg = JSON.parse(localStorage.getItem('AI_ADMIN_SMART_ETAILER_CONFIG') || '{}');
@@ -144,6 +162,10 @@ export async function initTeamNetwork() {
   let cycleKey = getActiveCycleKey();
   let cachedState = null;
   let activeTeamWorkspace = 'aarogyam'; // 'aarogyam' | <independentRootMobile>
+  let activeReportTab = 'targets'; // 'targets' | 'payouts' | 'registrations' | 'closings'
+  let repSearchQ = '';
+  let repRegDays = 'all'; // 'all' | '1' | '7' | '30'
+  let repOriginFilter = 'all'; // 'all' | 'aarogyam' | 'other_independent' | 'neutral_pending' | 'cross_conflict'
   try { cachedState = JSON.parse(localStorage.getItem(ADMIN_TN_CACHE_KEY) || 'null'); } catch (_) { }
 
   content.innerHTML = `
@@ -208,6 +230,21 @@ export async function initTeamNetwork() {
         <div style="margin-top:12px;">
 
         <form id="admTeamNetworkForm">
+          <div style="background:#0f172a;border:1.5px solid #334155;border-radius:10px;padding:10px;margin-bottom:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+            <div>
+              <label style="display:block;font-size:0.76rem;color:#c4b5fd;font-weight:900;margin-bottom:4px;">🌐 टीम / रजिस्ट्रेशन प्रकार (Team Origin) *</label>
+              <select id="admTnOriginMode" style="width:100%;background:#1e293b;border:1.5px solid #8b5cf6;color:#fff;padding:8px 10px;border-radius:8px;font-weight:800;box-sizing:border-box;">
+                <option value="aarogyam">🌟 मुख्य Aarogyam / सक्रिय वर्कस्पेस टीम के नीचे जोड़ें</option>
+                <option value="other_independent">🛡️ नई स्वतंत्र (Other / Independent Team ROOT) बनाएँ</option>
+                <option value="neutral_auto">🆕 Neutral / Pending Upline (Working Leg नीचे जोड़ें)</option>
+              </select>
+            </div>
+            <div id="admTnDeclaredUplineWrap" style="display:none;">
+              <label style="display:block;font-size:0.76rem;color:#fde047;font-weight:800;margin-bottom:4px;">📝 घोषित Upline / टीम विवरण (वैकल्पिक नोट)</label>
+              <input type="text" id="admTnDeclaredUplineInfo" placeholder="अन्य टीम के अपलाइन का नाम / मोबाइल / नोट" style="width:100%;background:#1e293b;border:1px solid #f59e0b;color:#fff;padding:8px 10px;border-radius:8px;box-sizing:border-box;">
+            </div>
+          </div>
+
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:8px;">
             <div>
               <label style="display:block;font-size:0.76rem;color:#38bdf8;font-weight:900;margin-bottom:4px;">📱 मोबाइल नंबर (10 अंक) *</label>
@@ -252,6 +289,7 @@ export async function initTeamNetwork() {
           </div>
 
           <div id="admTnSlotPreview" style="display:none;background:#0f172a;border:1.5px solid #38bdf8;border-radius:8px;padding:8px 10px;font-size:0.76rem;color:#bae6fd;font-weight:800;margin-bottom:10px;"></div>
+          <div id="admTnCrossTeamAlert" style="display:none;background:#450a0a;border:1.5px solid #ef4444;border-radius:8px;padding:8px 10px;font-size:0.76rem;color:#fecaca;font-weight:800;margin-bottom:10px;"></div>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px;">
             <div>
@@ -380,6 +418,23 @@ export async function initTeamNetwork() {
         </div>
       </div>
 
+      <!-- 📊 Comprehensive Admin Reporting Hub (Targets, Achievements, Payouts, New/Cross-Team & Closing Ledger) -->
+      <div class="admin-card" style="background:#111827;border:2px solid #059669;border-radius:14px;padding:16px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;font-size:1.05rem;font-weight:900;color:#4ade80;">📊 नेटवर्क, अचीवमेंट, पेआउट व क्रॉस-टीम रिपोर्टिंग हब</h3>
+            <div style="font-size:0.74rem;color:#cbd5e1;">टारगेट बनाम अचीवमेंट, TDS/Admin कटौती, नए/क्रॉस-टीम रजिस्ट्रेशन ऑडिट व क्लोज़िंग इतिहास एक जगह देखें और 4-शीट Excel डाउनलोड करें।</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="admRepTabBtn" data-reptab="targets" style="background:#2563eb;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:900;font-size:0.76rem;cursor:pointer;">🎯 टारगेट बनाम अचीवमेंट</button>
+            <button type="button" class="admRepTabBtn" data-reptab="payouts" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:7px 12px;border-radius:8px;font-weight:900;font-size:0.76rem;cursor:pointer;">💰 राशि, पेआउट व रीटेल</button>
+            <button type="button" class="admRepTabBtn" data-reptab="registrations" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:7px 12px;border-radius:8px;font-weight:900;font-size:0.76rem;cursor:pointer;">🆕 नई व क्रॉस-टीम ऑडिट</button>
+            <button type="button" class="admRepTabBtn" data-reptab="closings" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:7px 12px;border-radius:8px;font-weight:900;font-size:0.76rem;cursor:pointer;">🏁 क्लोज़िंग इतिहास</button>
+          </div>
+        </div>
+        <div id="admTnReportingMount" style="overflow-x:auto;"></div>
+      </div>
+
       <!-- Universal Network Directory & Freeze/Unfreeze/Reassign Table -->
       <div class="admin-card" style="background:#111827;border:2px solid #334155;border-radius:14px;padding:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
@@ -426,7 +481,7 @@ export async function initTeamNetwork() {
       const [nodesResWithRate, targetsRes, closedRes] = await Promise.all([
         fetch(`${SUPABASE_URL}/rest/v1/team_network_nodes?select=${baseNodeCols},team_rate_pct,network_origin,declared_upline_info&order=created_at.desc&limit=2000`, { headers, cache: 'no-store' }),
         fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?cycle_key=eq.${encodeURIComponent(cycleKey)}&select=member_mobile,cycle_key,self_target,consumer_target,assigned_by_upline_target,downline_target_sum,effective_total_target,team1_target,team2_target,team2_watch_target,watch_total_target,gen1_business_target,gen_team_target,self_achieved,consumer_achieved,team_achieved_sum,team1_achieved,team2_achieved,gen1_business_achieved,gen_team_achieved,power_carry_forward,is_frozen,is_closed,closed_net_payout,closed_matched_amount,closed_remaining_power_cf,closed_at,target_status,confirmed_at&limit=2000`, { headers, cache: 'no-store' }),
-        fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?is_closed=eq.true&select=member_mobile,cycle_key,closed_net_payout&limit=4000`, { headers, cache: 'no-store' }).catch(() => null)
+        fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?is_closed=eq.true&select=member_mobile,cycle_key,closed_net_payout,closed_matched_amount,closed_remaining_power_cf,closed_at&order=closed_at.desc&limit=4000`, { headers, cache: 'no-store' }).catch(() => null)
       ]);
       let nodesRes = nodesResWithRate;
       if (!nodesRes.ok) {
@@ -444,7 +499,7 @@ export async function initTeamNetwork() {
         const cm = cr && cr.member_mobile;
         if (cm) closedByMob[cm] = (closedByMob[cm] || 0) + (Number(cr.closed_net_payout) || 0);
       });
-      cachedState = { fetchedAt: new Date().toISOString(), cycleKey, nodes: Array.isArray(nodes) ? nodes : [], targets: Array.isArray(targets) ? targets : [], closedByMob };
+      cachedState = { fetchedAt: new Date().toISOString(), cycleKey, nodes: Array.isArray(nodes) ? nodes : [], targets: Array.isArray(targets) ? targets : [], closedByMob, closedRows: Array.isArray(closedRows) ? closedRows : [] };
       localStorage.setItem(ADMIN_TN_CACHE_KEY, JSON.stringify(cachedState));
       renderDirectory();
     } catch (err) {
@@ -522,7 +577,7 @@ export async function initTeamNetwork() {
         b.addEventListener('click', () => {
           activeTeamWorkspace = b.getAttribute('data-adm-ws') || 'aarogyam';
           admTreeFocusMob = activeTeamWorkspace === 'aarogyam'
-            ? ((aarogyamNodes.find(x => String(x.upline_mobile || '').toUpperCase() === 'ROOT')?.member_mobile) || '7974422572')
+            ? getDefaultAarogyamRootMob(aarogyamNodes)
             : activeTeamWorkspace;
           renderDirectory();
         });
@@ -547,7 +602,7 @@ export async function initTeamNetwork() {
         });
         document.getElementById('btnAdmBackToMainWs')?.addEventListener('click', () => {
           activeTeamWorkspace = 'aarogyam';
-          admTreeFocusMob = (aarogyamNodes.find(x => String(x.upline_mobile || '').toUpperCase() === 'ROOT')?.member_mobile) || '7974422572';
+          admTreeFocusMob = getDefaultAarogyamRootMob(aarogyamNodes);
           renderDirectory();
         });
       } else {
@@ -580,10 +635,12 @@ export async function initTeamNetwork() {
     }
     const defaultWsFocus = activeIndepRoot
       ? activeIndepRoot.member_mobile
-      : ((wsNodes.find(x => String(x.upline_mobile || '').toUpperCase() === 'ROOT')?.member_mobile) || '7974422572');
+      : getDefaultAarogyamRootMob(wsNodes);
     const focusValidInWs = admTreeFocusMob && wsNodes.some(x => x.member_mobile === admTreeFocusMob);
     renderAdmVisualTree(focusValidInWs ? admTreeFocusMob : defaultWsFocus);
+    syncAdmEntryFormWithWorkspace(activeIndepRoot);
     refreshAdmFormResolvers();
+    renderAdmReportingHub(wsNodes, tMap, nodes);
     // STRICT ISOLATION: Metrics calculated ONLY from active workspace nodes!
     const mainNodes = wsNodes;
     const otherNodes = indepAllNodes;
@@ -772,6 +829,313 @@ export async function initTeamNetwork() {
     });
   }
 
+  function syncAdmEntryFormWithWorkspace(activeIndepRoot) {
+    const modeSel = document.getElementById('admTnOriginMode');
+    const upInp = document.getElementById('admTnUplineQuery');
+    const g1Inp = document.getElementById('admTnIntroducerQuery');
+    const decWrap = document.getElementById('admTnDeclaredUplineWrap');
+    if (!modeSel) return;
+    const mode = modeSel.value || 'aarogyam';
+    if (decWrap) decWrap.style.display = (mode === 'other_independent' || mode === 'neutral_auto') ? 'block' : 'none';
+    const upBlock = upInp?.closest('div');
+    const g1Block = g1Inp?.closest('div');
+    if (mode === 'other_independent') {
+      if (upInp) { upInp.required = false; upInp.disabled = true; upInp.value = 'ROOT'; }
+      if (g1Inp) { g1Inp.required = false; g1Inp.disabled = true; g1Inp.value = 'ROOT'; }
+      if (upBlock) upBlock.style.opacity = '0.55';
+      if (g1Block) g1Block.style.opacity = '0.55';
+    } else {
+      if (upInp) {
+        upInp.disabled = false;
+        upInp.required = true;
+        if (upInp.value === 'ROOT' || (activeIndepRoot && upInp.value === '7974422572')) {
+          upInp.value = activeIndepRoot ? activeIndepRoot.member_mobile : '7974422572';
+        }
+      }
+      if (g1Inp) {
+        g1Inp.disabled = false;
+        g1Inp.required = true;
+        if (g1Inp.value === 'ROOT' || (activeIndepRoot && g1Inp.value === '7974422572')) {
+          g1Inp.value = activeIndepRoot ? activeIndepRoot.member_mobile : '7974422572';
+        }
+      }
+      if (upBlock) upBlock.style.opacity = '1';
+      if (g1Block) g1Block.style.opacity = '1';
+    }
+  }
+
+  function renderAdmReportingHub(wsNodes, tMap, allNodes) {
+    const mount = document.getElementById('admTnReportingMount');
+    if (!mount) return;
+    const listWs = Array.isArray(wsNodes) ? wsNodes : [];
+    const listAll = Array.isArray(allNodes) ? allNodes : [];
+
+    document.querySelectorAll('.admRepTabBtn').forEach(b => {
+      const act = b.getAttribute('data-reptab') === activeReportTab;
+      b.style.background = act ? '#2563eb' : '#1e293b';
+      b.style.color = act ? '#ffffff' : '#cbd5e1';
+      b.style.border = act ? 'none' : '1px solid #334155';
+    });
+
+    const nodeByMob = new Map(listAll.map(n => [cleanMob10(n.member_mobile), n]));
+    const qLow = repSearchQ.trim().toLowerCase();
+    const matchQ = (n) => !qLow || (n.member_name || '').toLowerCase().includes(qLow) || (n.member_mobile || '').includes(qLow) || (n.company_distributor_id || '').toLowerCase().includes(qLow) || (n.declared_upline_info || '').toLowerCase().includes(qLow);
+
+    if (activeReportTab === 'targets') {
+      const rows = listWs.filter(matchQ).map(n => {
+        const t = tMap.get(n.member_mobile) || {};
+        const selfT = Number(t.self_target) || 0;
+        const consT = Number(t.consumer_target) || 0;
+        const propT = Number(t.assigned_by_upline_target) || 0;
+        const watchT = Number(t.watch_total_target) || Number(t.effective_total_target) || 0;
+        const t1T = Number(t.team1_target) || 0;
+        const t2T = Number(t.team2_watch_target) || Number(t.team2_target) || 0;
+        const selfA = Number(t.self_achieved) || 0;
+        const consA = Number(t.consumer_achieved) || 0;
+        const t1A = Number(t.team1_achieved) || 0;
+        const t2A = Number(t.team2_achieved) || 0;
+        const workA = selfA + consA + t2A;
+        const pct = watchT > 0 ? Math.min(100, Math.round((workA / watchT) * 100)) : (workA > 0 ? 100 : 0);
+        const gap = Math.max(0, watchT - workA);
+        return { n, t, selfT, consT, propT, watchT, t1T, t2T, selfA, consA, t1A, t2A, workA, pct, gap };
+      }).sort((a, b) => (b.watchT - a.watchT) || (b.workA - a.workA));
+
+      const totOwnT = rows.reduce((s, r) => s + r.selfT + r.consT, 0);
+      const totOwnA = rows.reduce((s, r) => s + r.selfA + r.consA, 0);
+      const activeArchCnt = rows.filter(r => r.workA > 0 || r.t1A > 0).length;
+      const pendingPropCnt = rows.filter(r => r.propT > r.watchT).length;
+
+      mount.innerHTML = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.74rem;font-weight:800;">
+            <span style="background:#1e293b;padding:5px 9px;border-radius:7px;color:#93c5fd;">🎯 व्यक्तिगत+रीटेल लक्ष्य योग: ₹${totOwnT.toLocaleString('hi-IN')}</span>
+            <span style="background:#1e293b;padding:5px 9px;border-radius:7px;color:#4ade80;">🏆 व्यक्तिगत+रीटेल अचीव: ₹${totOwnA.toLocaleString('hi-IN')}</span>
+            <span style="background:#1e293b;padding:5px 9px;border-radius:7px;color:#fde047;">🔥 सक्रिय अचीवर्स: ${activeArchCnt} / ${rows.length}</span>
+            ${pendingPropCnt > 0 ? `<span style="background:#451a03;padding:5px 9px;border-radius:7px;color:#fb923c;">⏳ प्रस्तावित लंबित: ${pendingPropCnt}</span>` : ''}
+          </div>
+          <input type="text" class="admRepSearchInp" value="${escHtml(repSearchQ)}" placeholder="🔍 नाम / मोबाइल / ID..." style="background:#1e293b;border:1px solid #475569;color:#fff;padding:6px 10px;border-radius:7px;font-size:0.78rem;">
+        </div>
+        <div style="max-height:360px;overflow:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.78rem;color:#f8fafc;">
+            <thead>
+              <tr style="background:#1e293b;color:#94a3b8;text-align:left;position:sticky;top:0;">
+                <th style="padding:8px;">सदस्य / लेग</th>
+                <th style="padding:8px;text-align:right;">Self (T / A)</th>
+                <th style="padding:8px;text-align:right;">Retail (T / A)</th>
+                <th style="padding:8px;text-align:right;">Team 1 Power (T / A)</th>
+                <th style="padding:8px;text-align:right;">Team 2 Work (T / A)</th>
+                <th style="padding:8px;text-align:right;">Watch बनाम अचीव</th>
+                <th style="padding:8px;text-align:center;">% / एक्शन</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.slice(0, 120).map(r => `
+                <tr style="border-bottom:1px solid #334155;">
+                  <td style="padding:7px;"><strong>${escHtml(r.n.member_name)}</strong> <span style="color:#38bdf8;font-size:0.70rem;">(${escHtml(r.n.company_distributor_id || r.n.member_mobile)})</span><div style="font-size:0.68rem;color:#94a3b8;">${r.n.team_side === 'team_2' ? '⚡ T2' : '💪 T1'} • 📱 ${escHtml(r.n.member_mobile)}</div></td>
+                  <td style="padding:7px;text-align:right;">₹${r.selfT.toLocaleString('hi-IN')}<div style="color:#4ade80;font-size:0.70rem;">₹${r.selfA.toLocaleString('hi-IN')}</div></td>
+                  <td style="padding:7px;text-align:right;color:#fde047;">₹${r.consT.toLocaleString('hi-IN')}<div style="color:#86efac;font-size:0.70rem;">₹${r.consA.toLocaleString('hi-IN')}</div></td>
+                  <td style="padding:7px;text-align:right;">₹${r.t1T.toLocaleString('hi-IN')}<div style="color:#93c5fd;font-size:0.70rem;">₹${r.t1A.toLocaleString('hi-IN')}</div></td>
+                  <td style="padding:7px;text-align:right;">₹${r.t2T.toLocaleString('hi-IN')}<div style="color:#4ade80;font-size:0.70rem;">₹${r.t2A.toLocaleString('hi-IN')}</div></td>
+                  <td style="padding:7px;text-align:right;"><strong>🎯 ₹${r.watchT.toLocaleString('hi-IN')}</strong><div style="color:#4ade80;font-size:0.70rem;">🏆 ₹${r.workA.toLocaleString('hi-IN')} (शेष ₹${r.gap.toLocaleString('hi-IN')})</div></td>
+                  <td style="padding:7px;text-align:center;">
+                    <div style="font-weight:900;color:${r.pct >= 100 ? '#4ade80' : r.pct > 0 ? '#fde047' : '#94a3b8'};">${r.pct}%</div>
+                    <button type="button" class="btnAdmRepEdit" data-mob="${escHtml(r.n.member_mobile)}" style="margin-top:3px;background:#2563eb;color:#fff;border:none;padding:3px 7px;border-radius:5px;font-size:0.68rem;font-weight:800;cursor:pointer;">✏️ Edit</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else if (activeReportTab === 'payouts') {
+      const rows = listWs.filter(matchQ).map(n => {
+        const t = tMap.get(n.member_mobile) || {};
+        return { n, t, p: calcAdmCyclePayout(t, n) };
+      }).filter(x => x.p.payout > 0 || x.p.totPwr > 0 || x.p.wrk > 0 || x.p.g1Ach > 0 || x.p.retailAmt > 0 || x.p.prevIncome > 0)
+        .sort((a, b) => (b.p.payout - a.p.payout) || (b.p.wrk - a.p.wrk) || (b.p.totPwr - a.p.totPwr));
+      const sumNet = rows.reduce((s, r) => s + r.p.payout, 0);
+      const sumTds = rows.reduce((s, r) => s + r.p.tdsAmt, 0);
+      const sumAdm = rows.reduce((s, r) => s + r.p.adminChargeAmt, 0);
+      const sumRet = rows.reduce((s, r) => s + r.p.retailIncome, 0);
+
+      mount.innerHTML = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.74rem;font-weight:800;">
+            <span style="background:#14532d;padding:5px 9px;border-radius:7px;color:#4ade80;">💰 शुद्ध पेआउट योग: ₹${sumNet.toLocaleString('hi-IN')}</span>
+            <span style="background:#1e293b;padding:5px 9px;border-radius:7px;color:#fca5a5;">2% TDS: ₹${sumTds.toLocaleString('hi-IN')} • 12% Admin: ₹${sumAdm.toLocaleString('hi-IN')}</span>
+            <span style="background:#422006;padding:5px 9px;border-radius:7px;color:#fde047;">🛍️ अलग साप्ताहिक Retail आय: ₹${sumRet.toLocaleString('hi-IN')}</span>
+          </div>
+          <input type="text" class="admRepSearchInp" value="${escHtml(repSearchQ)}" placeholder="🔍 नाम / मोबाइल / ID..." style="background:#1e293b;border:1px solid #475569;color:#fff;padding:6px 10px;border-radius:7px;font-size:0.78rem;">
+        </div>
+        <div style="max-height:360px;overflow:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.78rem;color:#f8fafc;">
+            <thead>
+              <tr style="background:#1e293b;color:#94a3b8;text-align:left;position:sticky;top:0;">
+                <th style="padding:8px;">सदस्य (% रेट)</th>
+                <th style="padding:8px;text-align:right;">कुल Power (CF+T1)</th>
+                <th style="padding:8px;text-align:right;">Working (T2)</th>
+                <th style="padding:8px;text-align:right;">मैच / शेष CF</th>
+                <th style="padding:8px;text-align:right;">G1 अचीव</th>
+                <th style="padding:8px;text-align:right;">ग्रॉस ➔ शुद्ध पेआउट</th>
+                <th style="padding:8px;text-align:right;">🛍️ Retail (अलग)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr style="border-bottom:1px solid #334155;">
+                  <td style="padding:7px;"><strong>${escHtml(r.n.member_name)}</strong> <span style="color:#c4b5fd;font-size:0.70rem;">(${r.p.teamPct}% ${r.p.rateIsManual ? 'Set' : 'Auto'})</span><div style="font-size:0.68rem;color:#94a3b8;">${escHtml(r.n.company_distributor_id || r.n.member_mobile)} • संचयी: ₹${r.p.totalOfficialIncome.toLocaleString('hi-IN')}</div></td>
+                  <td style="padding:7px;text-align:right;color:#fbbf24;">₹${r.p.totPwr.toLocaleString('hi-IN')}<div style="font-size:0.68rem;color:#94a3b8;">CF ₹${r.p.prevCF.toLocaleString('hi-IN')}</div></td>
+                  <td style="padding:7px;text-align:right;color:#60a5fa;">₹${r.p.wrk.toLocaleString('hi-IN')}</td>
+                  <td style="padding:7px;text-align:right;"><strong>₹${r.p.matched.toLocaleString('hi-IN')}</strong><div style="font-size:0.68rem;color:#fbbf24;">CF शेष: ₹${r.p.remCF.toLocaleString('hi-IN')}</div></td>
+                  <td style="padding:7px;text-align:right;color:#4ade80;">₹${r.p.g1Ach.toLocaleString('hi-IN')}</td>
+                  <td style="padding:7px;text-align:right;"><span style="color:#94a3b8;font-size:0.68rem;">₹${r.p.gross.toLocaleString('hi-IN')} ➔</span> <strong style="color:#4ade80;">₹${r.p.payout.toLocaleString('hi-IN')}</strong></td>
+                  <td style="padding:7px;text-align:right;color:#fde047;">${r.p.retailIncome > 0 ? `₹${r.p.retailIncome.toLocaleString('hi-IN')} (${r.p.retailPct}%)` : '—'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else if (activeReportTab === 'registrations') {
+      const cntAar = listAll.filter(n => !n.network_origin || n.network_origin === 'aarogyam').length;
+      const cntInd = listAll.filter(n => n.network_origin === 'other_independent').length;
+      const cntNeu = listAll.filter(n => n.network_origin === 'neutral_auto').length;
+      const cntPend = listAll.filter(n => n.network_origin === 'pending_upline_match').length;
+      const isCrossMismatch = (n) => {
+        const o = n.network_origin || 'aarogyam';
+        const up = nodeByMob.get(cleanMob10(n.upline_mobile));
+        const g1 = nodeByMob.get(cleanMob10(n.gen1_sponsor_mobile));
+        const upBad = up && (up.network_origin || 'aarogyam') !== o && (o === 'other_independent' || (up.network_origin || 'aarogyam') === 'other_independent');
+        const g1Bad = g1 && (g1.network_origin || 'aarogyam') !== o && (o === 'other_independent' || (g1.network_origin || 'aarogyam') === 'other_independent');
+        return Boolean(upBad || g1Bad);
+      };
+      const conflictCnt = listAll.filter(isCrossMismatch).length;
+      const nowMs = Date.now();
+      const filteredRegs = listAll.filter(n => {
+        const orig = n.network_origin || 'aarogyam';
+        if (repOriginFilter === 'aarogyam' && orig !== 'aarogyam') return false;
+        if (repOriginFilter === 'other_independent' && orig !== 'other_independent') return false;
+        if (repOriginFilter === 'neutral_pending' && orig !== 'neutral_auto' && orig !== 'pending_upline_match') return false;
+        if (repOriginFilter === 'cross_conflict' && !isCrossMismatch(n)) return false;
+        if (repRegDays !== 'all' && n.created_at) {
+          const ageDays = (nowMs - new Date(n.created_at).getTime()) / 86400000;
+          if (ageDays > Number(repRegDays)) return false;
+        }
+        return matchQ(n);
+      });
+
+      mount.innerHTML = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:0.74rem;font-weight:800;">
+            <span style="background:#0c4a6e;padding:5px 9px;border-radius:7px;color:#7dd3fc;">🌟 Aarogyam: ${cntAar}</span>
+            <span style="background:#3b0764;padding:5px 9px;border-radius:7px;color:#d8b4fe;">🛡️ Other Indep: ${cntInd}</span>
+            <span style="background:#1e293b;padding:5px 9px;border-radius:7px;color:#93c5fd;">🆕 Neutral: ${cntNeu} • ⏳ Pending Upline: ${cntPend}</span>
+            <span style="background:${conflictCnt > 0 ? '#7f1d1d' : '#14532d'};padding:5px 9px;border-radius:7px;color:#fff;">${conflictCnt > 0 ? `🚨 Cross-Team Conflict: ${conflictCnt}` : '✅ 0 Cross-Team Mix Conflict'}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <select id="admRepOriginSel" style="background:#1e293b;border:1px solid #475569;color:#fff;padding:5px 8px;border-radius:7px;font-size:0.76rem;">
+              <option value="all" ${repOriginFilter === 'all' ? 'selected' : ''}>सभी Origin (${listAll.length})</option>
+              <option value="aarogyam" ${repOriginFilter === 'aarogyam' ? 'selected' : ''}>🌟 केवल Aarogyam</option>
+              <option value="other_independent" ${repOriginFilter === 'other_independent' ? 'selected' : ''}>🛡️ केवल Other Independent</option>
+              <option value="neutral_pending" ${repOriginFilter === 'neutral_pending' ? 'selected' : ''}>⏳ केवल Neutral / Pending Upline</option>
+              <option value="cross_conflict" ${repOriginFilter === 'cross_conflict' ? 'selected' : ''}>🚨 केवल Cross-Team Conflict (${conflictCnt})</option>
+            </select>
+            <select id="admRepDaysSel" style="background:#1e293b;border:1px solid #475569;color:#fff;padding:5px 8px;border-radius:7px;font-size:0.76rem;">
+              <option value="all" ${repRegDays === 'all' ? 'selected' : ''}>सभी दिनांक</option>
+              <option value="1" ${repRegDays === '1' ? 'selected' : ''}>आज (24h)</option>
+              <option value="7" ${repRegDays === '7' ? 'selected' : ''}>पिछले 7 दिन</option>
+              <option value="30" ${repRegDays === '30' ? 'selected' : ''}>पिछले 30 दिन</option>
+            </select>
+            <input type="text" class="admRepSearchInp" value="${escHtml(repSearchQ)}" placeholder="🔍 नाम / मोबाइल / ID..." style="background:#1e293b;border:1px solid #475569;color:#fff;padding:5px 9px;border-radius:7px;font-size:0.76rem;">
+          </div>
+        </div>
+        <div style="max-height:360px;overflow:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.78rem;color:#f8fafc;">
+            <thead>
+              <tr style="background:#1e293b;color:#94a3b8;text-align:left;position:sticky;top:0;">
+                <th style="padding:8px;">सदस्य व मोबाइल</th>
+                <th style="padding:8px;">Origin / स्थिति</th>
+                <th style="padding:8px;">Upline ➔ G1 Sponsor</th>
+                <th style="padding:8px;">घोषित Upline / पंजीकरण समय</th>
+                <th style="padding:8px;text-align:center;">एक्शन</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredRegs.slice(0, 120).map(n => {
+                const orig = n.network_origin || 'aarogyam';
+                const bad = isCrossMismatch(n);
+                return `
+                  <tr style="border-bottom:1px solid #334155;background:${bad ? 'rgba(127,29,29,0.28)' : 'transparent'};">
+                    <td style="padding:7px;"><strong>${escHtml(n.member_name)}</strong><div style="font-size:0.68rem;color:#38bdf8;">📱 ${escHtml(n.member_mobile)} • 💼 ${escHtml(n.company_distributor_id || '-')}</div></td>
+                    <td style="padding:7px;"><span style="background:${orig === 'other_independent' ? '#581c87' : orig === 'pending_upline_match' ? '#7c2d12' : '#1e3a8a'};color:#fff;padding:2px 7px;border-radius:6px;font-size:0.69rem;font-weight:800;">${escHtml(orig)}</span>${bad ? '<div style="color:#f87171;font-size:0.68rem;font-weight:900;">🚨 Cross-Team Mismatch</div>' : ''}</td>
+                    <td style="padding:7px;font-size:0.72rem;">Up: ${escHtml(n.upline_mobile)} (${n.team_side === 'team_2' ? 'T2' : 'T1'})<div style="color:#4ade80;">G1: ${escHtml(n.gen1_sponsor_mobile)}</div></td>
+                    <td style="padding:7px;font-size:0.70rem;color:#cbd5e1;">${n.declared_upline_info ? `📝 ${escHtml(n.declared_upline_info)}<br>` : ''}${n.created_at ? new Date(n.created_at).toLocaleString('hi-IN') : '—'}</td>
+                    <td style="padding:7px;text-align:center;"><button type="button" class="btnAdmRepEdit" data-mob="${escHtml(n.member_mobile)}" style="background:#2563eb;color:#fff;border:none;padding:4px 8px;border-radius:6px;font-size:0.70rem;font-weight:800;cursor:pointer;">⚙️ हल करें</button></td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else {
+      const cycMap = new Map();
+      (cachedState?.closedRows || []).forEach(cr => {
+        const k = cr.cycle_key || 'Unknown';
+        if (!cycMap.has(k)) cycMap.set(k, { cycle_key: k, members: 0, paidMembers: 0, matched: 0, netPayout: 0, remCf: 0, closedAt: cr.closed_at || '' });
+        const acc = cycMap.get(k);
+        acc.members++;
+        const net = Number(cr.closed_net_payout) || 0;
+        if (net > 0) acc.paidMembers++;
+        acc.matched += Number(cr.closed_matched_amount) || 0;
+        acc.netPayout += net;
+        acc.remCf += Number(cr.closed_remaining_power_cf) || 0;
+      });
+      const cycList = Array.from(cycMap.values()).sort((a, b) => String(b.cycle_key).localeCompare(String(a.cycle_key)));
+      mount.innerHTML = cycList.length === 0
+        ? `<div style="padding:18px;text-align:center;color:#94a3b8;font-size:0.82rem;">अभी तक कोई क्लोज़्ड साइकिल रिकॉर्ड नहीं है।</div>`
+        : `<table style="width:100%;border-collapse:collapse;font-size:0.80rem;color:#f8fafc;">
+            <thead>
+              <tr style="background:#1e293b;color:#94a3b8;text-align:left;">
+                <th style="padding:8px;">साइकिल कोड</th>
+                <th style="padding:8px;text-align:right;">कुल क्लोज़्ड सदस्य (पेड)</th>
+                <th style="padding:8px;text-align:right;">कुल मैचिंग बिज़नेस</th>
+                <th style="padding:8px;text-align:right;">वितरित शुद्ध पेआउट</th>
+                <th style="padding:8px;text-align:right;">कैरी-फॉरवर्ड Power CF</th>
+                <th style="padding:8px;">क्लोज़िंग दिनांक</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${cycList.map(c => `
+                <tr style="border-bottom:1px solid #334155;">
+                  <td style="padding:8px;font-weight:900;color:#fde047;">🏁 ${escHtml(c.cycle_key)}</td>
+                  <td style="padding:8px;text-align:right;">${c.members} <span style="color:#4ade80;">(${c.paidMembers} paid)</span></td>
+                  <td style="padding:8px;text-align:right;">₹${c.matched.toLocaleString('hi-IN')}</td>
+                  <td style="padding:8px;text-align:right;font-weight:900;color:#4ade80;">₹${c.netPayout.toLocaleString('hi-IN')}</td>
+                  <td style="padding:8px;text-align:right;color:#fbbf24;">₹${c.remCf.toLocaleString('hi-IN')}</td>
+                  <td style="padding:8px;color:#cbd5e1;font-size:0.74rem;">${c.closedAt ? new Date(c.closedAt).toLocaleString('hi-IN') : '—'}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+    }
+
+    mount.querySelectorAll('.admRepSearchInp').forEach(inp => {
+      inp.addEventListener('input', (e) => { repSearchQ = e.target.value || ''; renderAdmReportingHub(wsNodes, tMap, allNodes); });
+    });
+    document.getElementById('admRepOriginSel')?.addEventListener('change', (e) => { repOriginFilter = e.target.value || 'all'; renderAdmReportingHub(wsNodes, tMap, allNodes); });
+    document.getElementById('admRepDaysSel')?.addEventListener('change', (e) => { repRegDays = e.target.value || 'all'; renderAdmReportingHub(wsNodes, tMap, allNodes); });
+    mount.querySelectorAll('.btnAdmRepEdit').forEach(b => {
+      b.addEventListener('click', () => {
+        const mob = b.getAttribute('data-mob');
+        const node = (cachedState?.nodes || []).find(x => x.member_mobile === mob);
+        if (node) openAdminEditModal(node, tMap.get(mob) || {});
+      });
+    });
+  }
+
+  document.querySelectorAll('.admRepTabBtn').forEach(b => {
+    b.addEventListener('click', () => {
+      activeReportTab = b.getAttribute('data-reptab') || 'targets';
+      if (cachedState && Array.isArray(cachedState.nodes)) renderDirectory();
+    });
+  });
+
   function formatRestructureSqlError(err) {
     const msg = String(err?.message || err || '');
     if (msg.includes('404') || msg.includes('PGRST202') || msg.includes('Could not find the function')) {
@@ -855,9 +1219,26 @@ export async function initTeamNetwork() {
     if (!modal || !body) return;
     const directChildren = (cachedState?.nodes || []).filter(x => x.upline_mobile === node.member_mobile);
     const isRootNode = String(node.upline_mobile || '').toUpperCase() === 'ROOT';
+    const curOrigin = node.network_origin || 'aarogyam';
+    const pCalc = calcAdmCyclePayout(targetRow, node);
+    const t1T = Number(targetRow.team1_target) || 0;
+    const t1A = Number(targetRow.team1_achieved) || 0;
+    const t2T = Number(targetRow.team2_target) || 0;
+    const t2WT = Number(targetRow.team2_watch_target) || t2T;
+    const t2A = Number(targetRow.team2_achieved) || 0;
+    const g1T = Number(targetRow.gen1_business_target) || 0;
+    const curSavedRate = [3, 4, 5].includes(Number(node.team_rate_pct)) ? String(Number(node.team_rate_pct)) : 'auto';
+    setAdmModalWidth(560);
     body.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;margin-bottom:12px;">
-        <strong style="font-size:1.02rem;">⚙️ Admin Edit: ${escHtml(node.member_name)} (${escHtml(node.member_mobile)})</strong>
+        <div>
+          <strong style="font-size:1.02rem;">⚙️ Admin Edit: ${escHtml(node.member_name)} (${escHtml(node.member_mobile)})</strong>
+          <div style="font-size:0.70rem;color:#93c5fd;margin-top:2px;">
+            टीम स्थिति: <strong>${escHtml(curOrigin)}</strong> • साइकिल: <strong>${escHtml(cachedState?.cycleKey || cycleKey)}</strong>
+            ${targetRow.is_closed ? ` • <span style="color:#4ade80;font-weight:900;">🏁 CLOSED</span>` : ''}
+            ${targetRow.is_frozen ? ` • <span style="color:#f87171;font-weight:900;">🔒 FROZEN</span>` : ''}
+          </div>
+        </div>
         <button type="button" id="btnCloseAdmModal" style="background:#dc2626;color:#fff;border:none;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
       </div>
       <div style="background:#1e293b;padding:12px;border-radius:10px;margin-bottom:12px;border:1.5px solid #0284c7;">
@@ -885,7 +1266,7 @@ export async function initTeamNetwork() {
       </div>
 
       <div style="background:#1e293b;padding:12px;border-radius:10px;margin-bottom:12px;">
-        <div style="font-weight:900;color:#38bdf8;margin-bottom:8px;">1️⃣ प्लेसमेंट व स्पॉन्सर बदलें (Cascade Reassign)</div>
+        <div style="font-weight:900;color:#38bdf8;margin-bottom:8px;">1️⃣ प्लेसमेंट, क्रॉस-टीम Origin व स्पॉन्सर बदलें (Cascade Reassign)</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
           <div>
             <label style="font-size:0.72rem;color:#94a3b8;">नया Upline मोबाइल:</label>
@@ -907,36 +1288,73 @@ export async function initTeamNetwork() {
             <input type="text" id="admEditNetsurfId" value="${escHtml(node.company_distributor_id)}" style="width:100%;background:#0f172a;border:1px solid #475569;color:#fff;padding:7px;border-radius:6px;box-sizing:border-box;">
           </div>
         </div>
+        <div id="admEditCrossTeamWarn" style="display:none;background:#450a0a;border:1px solid #ef4444;border-radius:7px;padding:7px 9px;font-size:0.72rem;color:#fecaca;margin-bottom:8px;"></div>
         <label style="display:flex;align-items:center;gap:7px;font-size:0.76rem;color:#cbd5e1;margin-bottom:9px;cursor:pointer;">
           <input type="checkbox" id="admEditAllowSwap">
           <span>🔄 यदि नई लेग पर पहले से कोई हो तो दोनों को आपस में Swap करें</span>
         </label>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" id="btnSaveAdmReassign" style="flex:1;background:#2563eb;color:#fff;border:none;padding:9px;border-radius:7px;font-weight:900;cursor:pointer;">💾 प्लेसमेंट अपडेट करें</button>
           ${!isRootNode && cleanMob10(node.upline_mobile).length === 10
             ? `<button type="button" id="btnAdmOpenSpliceAbove" style="background:#7c3aed;color:#fff;border:none;padding:9px 11px;border-radius:7px;font-weight:900;cursor:pointer;white-space:nowrap;">🪜 इसके ऊपर बीच में ID जोड़ें</button>`
             : ''}
         </div>
+        ${curOrigin !== 'aarogyam' ? `
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <button type="button" id="btnAdmMarkSubtreeAarogyam" style="flex:1;background:#047857;color:#fff;border:none;padding:7px 10px;border-radius:6px;font-size:0.74rem;font-weight:900;cursor:pointer;">🌟 पूरा Subtree Aarogyam (मुख्य) में मार्क करें</button>
+          </div>
+        ` : ''}
       </div>
 
       <div style="background:#1e293b;padding:12px;border-radius:10px;margin-bottom:12px;">
-        <div style="font-weight:900;color:#4ade80;margin-bottom:8px;">2️⃣ Admin टारगेट, अचीवमेंट व Power Business सेट करें (${escHtml(cachedState?.cycleKey || cycleKey)})</div>
+        <div style="font-weight:900;color:#4ade80;margin-bottom:8px;">2️⃣ पूर्ण टारगेट, अचीवमेंट, Retail व इनकम सेट करें (${escHtml(cachedState?.cycleKey || cycleKey)})</div>
+        <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:0.71rem;color:#cbd5e1;margin-bottom:9px;line-height:1.5;">
+          <div>💪 <strong>Team 1 (Power):</strong> टारगेट ₹${t1T.toLocaleString('hi-IN')} • अचीव ₹${t1A.toLocaleString('hi-IN')} • CF ₹${pCalc.prevCF.toLocaleString('hi-IN')}</div>
+          <div>⚡ <strong>Team 2 (Working):</strong> Real ₹${t2T.toLocaleString('hi-IN')} (Watch ₹${t2WT.toLocaleString('hi-IN')}) • अचीव ₹${t2A.toLocaleString('hi-IN')}</div>
+          <div>🌱 <strong>G1 बिज़नेस:</strong> टारगेट ₹${g1T.toLocaleString('hi-IN')} • अचीव ₹${pCalc.g1Ach.toLocaleString('hi-IN')} • 🤝 मैच: ₹${pCalc.matched.toLocaleString('hi-IN')}</div>
+          <div>💰 <strong>साइकिल पेआउट (${pCalc.teamPct}%):</strong> ग्रॉस ₹${pCalc.gross.toLocaleString('hi-IN')} ➔ शुद्ध <strong>₹${pCalc.payout.toLocaleString('hi-IN')}</strong> ${pCalc.retailIncome > 0 ? `• 🛍️ Retail ${pCalc.retailPct}%: ₹${pCalc.retailIncome.toLocaleString('hi-IN')}` : ''}</div>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
           <div>
             <label style="font-size:0.72rem;color:#94a3b8;">Self टारगेट ₹:</label>
-            <input type="number" id="admEditSelfT" value="${Number(targetRow.self_target) || 0}" style="width:100%;background:#0f172a;border:1px solid #475569;color:#fff;padding:7px;border-radius:6px;box-sizing:border-box;">
+            <input type="number" id="admEditSelfT" min="0" value="${Number(targetRow.self_target) || 0}" style="width:100%;background:#0f172a;border:1px solid #475569;color:#fff;padding:7px;border-radius:6px;box-sizing:border-box;">
           </div>
           <div>
             <label style="font-size:0.72rem;color:#94a3b8;">Self अचीव ₹:</label>
-            <input type="number" id="admEditSelfA" value="${Number(targetRow.self_achieved) || 0}" style="width:100%;background:#0f172a;border:1px solid #475569;color:#fff;padding:7px;border-radius:6px;box-sizing:border-box;">
+            <input type="number" id="admEditSelfA" min="0" value="${Number(targetRow.self_achieved) || 0}" style="width:100%;background:#0f172a;border:1px solid #475569;color:#fff;padding:7px;border-radius:6px;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;color:#fde047;">Consumer / Retail टारगेट ₹:</label>
+            <input type="number" id="admEditConsT" min="0" value="${Number(targetRow.consumer_target) || 0}" style="width:100%;background:#0f172a;border:1px solid #475569;color:#fde047;padding:7px;border-radius:6px;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;color:#86efac;">Consumer / Retail अचीव ₹:</label>
+            <input type="number" id="admEditConsA" min="0" value="${Number(targetRow.consumer_achieved) || 0}" style="width:100%;background:#0f172a;border:1px solid #475569;color:#86efac;padding:7px;border-radius:6px;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;color:#fb923c;">प्रस्तावित टारगेट (Upline Proposed) ₹:</label>
+            <input type="number" id="admEditPropT" min="0" value="${Number(targetRow.assigned_by_upline_target) || 0}" style="width:100%;background:#0f172a;border:1px solid #475569;color:#fb923c;padding:7px;border-radius:6px;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;color:#fbbf24;font-weight:800;">⚡ Power CF राशि ₹:</label>
+            <input type="number" id="admEditPowerCf" min="0" step="500" value="${Number(targetRow.power_carry_forward) || 0}" style="width:100%;background:#0f172a;border:1.5px solid #f59e0b;color:#fde047;font-weight:900;padding:7px;border-radius:6px;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem;color:#c4b5fd;">📊 टीम कमीशन स्लैब %:</label>
+            <select id="admEditTeamRate" style="width:100%;background:#0f172a;border:1px solid #6366f1;color:#fff;padding:7px;border-radius:6px;box-sizing:border-box;">
+              <option value="auto" ${curSavedRate === 'auto' ? 'selected' : ''}>🤖 ऑटो (${pCalc.autoRate}%)</option>
+              <option value="3" ${curSavedRate === '3' ? 'selected' : ''}>3%</option>
+              <option value="4" ${curSavedRate === '4' ? 'selected' : ''}>4%</option>
+              <option value="5" ${curSavedRate === '5' ? 'selected' : ''}>5%</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.72rem;color:#86efac;">💼 पिछली कुल आय ₹:</label>
+            <input type="number" id="admEditPrevIncome" min="0" step="100" value="${Number(node.previous_total_income) || 0}" style="width:100%;background:#0f172a;border:1px solid #10b981;color:#86efac;padding:7px;border-radius:6px;box-sizing:border-box;">
           </div>
         </div>
-        <div style="margin-bottom:8px;">
-          <label style="font-size:0.72rem;color:#fbbf24;font-weight:900;">⚡ Power Team Business / Carry-Forward (₹ — सीधे यूज़र के Team 1 Power व Income में जुड़ेगा):</label>
-          <input type="number" id="admEditPowerCf" min="0" step="500" value="${Number(targetRow.power_carry_forward) || 0}" style="width:100%;background:#0f172a;border:1.5px solid #f59e0b;color:#fde047;font-weight:900;padding:8px;border-radius:6px;box-sizing:border-box;margin-top:3px;">
-        </div>
         <div style="display:flex;gap:8px;">
-          <button type="button" id="btnSaveAdmTarget" style="flex:1;background:#16a34a;color:#fff;border:none;padding:9px;border-radius:7px;font-weight:900;cursor:pointer;">💾 Admin Save</button>
+          <button type="button" id="btnSaveAdmTarget" style="flex:1;background:#16a34a;color:#fff;border:none;padding:9px;border-radius:7px;font-weight:900;cursor:pointer;">💾 Admin Save (Rollup)</button>
           <button type="button" id="btnSaveAdmFreeze" style="flex:1;background:#dc2626;color:#fff;border:none;padding:9px;border-radius:7px;font-weight:900;cursor:pointer;">🔒 Save &amp; Freeze</button>
         </div>
       </div>
@@ -956,6 +1374,149 @@ export async function initTeamNetwork() {
     modal.style.display = 'flex';
     document.getElementById('btnCloseAdmModal')?.addEventListener('click', () => { modal.style.display = 'none'; });
 
+    async function restPatch(tableQuery, payload) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${tableQuery}`, {
+        method: 'PATCH',
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation'
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) {
+        const txt = await r.text().catch(() => '');
+        throw new Error(`${tableQuery}: ${r.status} ${txt}`);
+      }
+      return r.json().catch(() => []);
+    }
+
+    async function restGet(tableQuery) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${tableQuery}`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+      });
+      return r.ok ? r.json().catch(() => []) : [];
+    }
+
+    async function fallbackAdminUpdateMemberIdentity({ oldMob, newMob, newName, newCid, newSid, activeCycle }) {
+      const mobChanged = newMob !== oldMob;
+      if (mobChanged) {
+        const dup = await restGet(`team_network_nodes?member_mobile=eq.${encodeURIComponent(newMob)}&select=id,member_name&limit=1`);
+        if (Array.isArray(dup) && dup.length > 0) {
+          return { ok: false, message: `नया मोबाइल ${newMob} पहले से "${dup[0].member_name || 'अन्य सदस्य'}" के पास जुड़ा है।` };
+        }
+      }
+      if (newCid) {
+        const cidDup = await restGet(`team_network_nodes?company_distributor_id=ilike.${encodeURIComponent(newCid)}&member_mobile=neq.${encodeURIComponent(oldMob)}&select=id,member_mobile&limit=1`);
+        if (Array.isArray(cidDup) && cidDup.length > 0) {
+          return { ok: false, message: `Netsurf ID ${newCid} पहले से किसी अन्य सदस्य (${cidDup[0].member_mobile}) के पास है।` };
+        }
+      }
+
+      const nowIso = new Date().toISOString();
+      // 1. Update profiles safely
+      let targetProfId = node.member_profile_id || null;
+      if (mobChanged) {
+        const dupProf = await restGet(`profiles?mobile=eq.${encodeURIComponent(newMob)}&select=id&limit=1`);
+        if (Array.isArray(dupProf) && dupProf[0]?.id) {
+          targetProfId = dupProf[0].id;
+          await restPatch(`profiles?id=eq.${encodeURIComponent(targetProfId)}`, { full_name: newName }).catch(() => { });
+        } else if (targetProfId) {
+          await restPatch(`profiles?id=eq.${encodeURIComponent(targetProfId)}`, { mobile: newMob, full_name: newName });
+        } else {
+          await restPatch(`profiles?or=(mobile.eq.${encodeURIComponent(oldMob)},mobile.eq.91${encodeURIComponent(oldMob)})`, { mobile: newMob, full_name: newName }).catch(() => { });
+        }
+        await restPatch(`profiles?referral_mobile=eq.${encodeURIComponent(oldMob)}`, { referral_mobile: newMob }).catch(() => { });
+      } else if (targetProfId) {
+        await restPatch(`profiles?id=eq.${encodeURIComponent(targetProfId)}`, { full_name: newName }).catch(() => { });
+      } else {
+        await restPatch(`profiles?or=(mobile.eq.${encodeURIComponent(oldMob)},mobile.eq.91${encodeURIComponent(oldMob)})`, { full_name: newName }).catch(() => { });
+      }
+
+      // 2. Update main node & cascade downline
+      await restPatch(`team_network_nodes?member_mobile=eq.${encodeURIComponent(oldMob)}`, {
+        member_mobile: newMob,
+        member_name: newName,
+        member_profile_id: targetProfId,
+        company_distributor_id: newCid,
+        member_share_id: newSid || (node.member_share_id || ''),
+        updated_at: nowIso
+      });
+
+      const uplinePatch = {
+        upline_share_id: newSid || undefined,
+        upline_netsurf_id: newCid || undefined,
+        updated_at: nowIso
+      };
+      if (mobChanged) uplinePatch.upline_mobile = newMob;
+      Object.keys(uplinePatch).forEach(k => uplinePatch[k] === undefined && delete uplinePatch[k]);
+      await restPatch(`team_network_nodes?upline_mobile=eq.${encodeURIComponent(oldMob)}`, uplinePatch).catch(() => { });
+
+      const g1Patch = { gen1_sponsor_netsurf_id: newCid || undefined, updated_at: nowIso };
+      if (mobChanged) g1Patch.gen1_sponsor_mobile = newMob;
+      Object.keys(g1Patch).forEach(k => g1Patch[k] === undefined && delete g1Patch[k]);
+      await restPatch(`team_network_nodes?gen1_sponsor_mobile=eq.${encodeURIComponent(oldMob)}`, g1Patch).catch(() => { });
+
+      if (mobChanged) {
+        await restPatch(`team_network_nodes?placed_by_mobile=eq.${encodeURIComponent(oldMob)}`, { placed_by_mobile: newMob }).catch(() => { });
+
+        // Cascade targets safely per cycle_key
+        const oldTargets = await restGet(`team_cycle_targets?member_mobile=eq.${encodeURIComponent(oldMob)}&select=id,cycle_key`);
+        const newTargets = await restGet(`team_cycle_targets?member_mobile=eq.${encodeURIComponent(newMob)}&select=id,cycle_key,self_target,consumer_target,self_achieved,consumer_achieved,power_carry_forward`);
+        const newByCyc = new Map((Array.isArray(newTargets) ? newTargets : []).map(r => [r.cycle_key, r]));
+        for (const ot of (Array.isArray(oldTargets) ? oldTargets : [])) {
+          const exNew = newByCyc.get(ot.cycle_key);
+          if (exNew) {
+            const isEmptyGhost = !Number(exNew.self_target) && !Number(exNew.consumer_target) && !Number(exNew.self_achieved) && !Number(exNew.consumer_achieved) && !Number(exNew.power_carry_forward);
+            if (isEmptyGhost) {
+              await fetch(`${SUPABASE_URL}/rest/v1/team_cycle_targets?id=eq.${encodeURIComponent(exNew.id)}`, {
+                method: 'DELETE',
+                headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+              }).catch(() => { });
+              await restPatch(`team_cycle_targets?id=eq.${encodeURIComponent(ot.id)}`, { member_mobile: newMob, updated_at: nowIso }).catch(() => { });
+            }
+          } else {
+            await restPatch(`team_cycle_targets?id=eq.${encodeURIComponent(ot.id)}`, { member_mobile: newMob, updated_at: nowIso }).catch(() => { });
+          }
+        }
+
+        await Promise.allSettled([
+          restPatch(`team_cycle_targets?assigned_by_mobile=eq.${encodeURIComponent(oldMob)}`, { assigned_by_mobile: newMob }),
+          restPatch(`team_cycle_targets?confirmed_by_mobile=eq.${encodeURIComponent(oldMob)}`, { confirmed_by_mobile: newMob }),
+          restPatch(`team_cycle_targets?updated_by_mobile=eq.${encodeURIComponent(oldMob)}`, { updated_by_mobile: newMob }),
+          restPatch(`khatabook_entries?distributor_mobile=eq.${encodeURIComponent(oldMob)}`, { distributor_mobile: newMob }),
+          restPatch(`khatabook_entries?customer_mobile=eq.${encodeURIComponent(oldMob)}`, { customer_mobile: newMob }),
+          restPatch(`surveys?mobile=eq.${encodeURIComponent(oldMob)}`, { mobile: newMob, name: newName }),
+          restPatch(`phonebook?mobile=eq.${encodeURIComponent(oldMob)}`, { mobile: newMob, name: newName })
+        ]);
+
+        const exVault = await restGet(`retail_distributor_vault?user_mobile=eq.${encodeURIComponent(newMob)}&select=id&limit=1`);
+        if (!Array.isArray(exVault) || !exVault.length) {
+          await restPatch(`retail_distributor_vault?user_mobile=eq.${encodeURIComponent(oldMob)}`, {
+            user_mobile: newMob,
+            distributor_name: newName,
+            last_synced_at: nowIso
+          }).catch(() => { });
+        }
+        const exDiary = await restGet(`smart_diary_vault?mobile=eq.${encodeURIComponent(newMob)}&select=mobile&limit=1`);
+        if (!Array.isArray(exDiary) || !exDiary.length) {
+          await restPatch(`smart_diary_vault?mobile=eq.${encodeURIComponent(oldMob)}`, { mobile: newMob, updated_at: nowIso }).catch(() => { });
+        }
+        const oldClos = await restGet(`myteam_cycle_closings?user_mobile=eq.${encodeURIComponent(oldMob)}&select=id,cycle_key`);
+        const newClos = await restGet(`myteam_cycle_closings?user_mobile=eq.${encodeURIComponent(newMob)}&select=cycle_key`);
+        const closSet = new Set((Array.isArray(newClos) ? newClos : []).map(x => x.cycle_key));
+        for (const oc of (Array.isArray(oldClos) ? oldClos : [])) {
+          if (!closSet.has(oc.cycle_key)) {
+            await restPatch(`myteam_cycle_closings?id=eq.${encodeURIComponent(oc.id)}`, { user_mobile: newMob }).catch(() => { });
+          }
+        }
+      }
+
+      await callRpc('fn_admin_rebuild_all_chains', { p_cycle_key: activeCycle }).catch(() => { });
+      return { ok: true, via: 'rest_fallback' };
+    }
+
     document.getElementById('btnSaveAdmIdentity')?.addEventListener('click', async () => {
       const newName = (document.getElementById('admEditIdentityName')?.value || '').trim();
       const newMob = cleanMob10(document.getElementById('admEditIdentityMobile')?.value);
@@ -970,15 +1531,33 @@ export async function initTeamNetwork() {
       const btn = document.getElementById('btnSaveAdmIdentity');
       if (btn) { btn.disabled = true; btn.textContent = '⏳ पूरी टीम में अपडेट हो रहा है...'; }
       try {
-        const res = await callRpc('fn_admin_update_member_identity', {
-          p_old_mobile: node.member_mobile,
-          p_new_mobile: newMob,
-          p_new_name: newName,
-          p_new_company_id: newCid,
-          p_new_share_id: newSid,
-          p_admin_mobile: getAdminActorMobile(),
-          p_cycle_key: cachedState?.cycleKey || cycleKey
-        });
+        const activeCyc = cachedState?.cycleKey || cycleKey;
+        let res = null;
+        try {
+          res = await callRpc('fn_admin_update_member_identity', {
+            p_old_mobile: node.member_mobile,
+            p_new_mobile: newMob,
+            p_new_name: newName,
+            p_new_company_id: newCid,
+            p_new_share_id: newSid,
+            p_admin_mobile: getAdminActorMobile(),
+            p_cycle_key: activeCyc
+          });
+        } catch (rpcErr) {
+          const msg = String(rpcErr?.message || rpcErr || '');
+          if (msg.includes('42703') || msg.includes('retail_distributor_vault') || msg.includes('updated_at')) {
+            res = await fallbackAdminUpdateMemberIdentity({
+              oldMob: node.member_mobile,
+              newMob,
+              newName,
+              newCid,
+              newSid,
+              activeCycle: activeCyc
+            });
+          } else {
+            throw rpcErr;
+          }
+        }
         if (!res || res.ok === false) return alert('⚠️ ' + (res?.message || 'अपडेट में त्रुटि'));
         modal.style.display = 'none';
         alert(`✅ "${newName}" (${newMob} / ${newCid || '—'}) का विवरण और पूरी टीम चेन सफलतापूर्वक अपडेट हो गई!`);
@@ -1071,30 +1650,84 @@ export async function initTeamNetwork() {
     document.getElementById('btnAdmRemoveLeafNode')?.addEventListener('click', () => handleRemoveNode('block'));
     document.getElementById('btnAdmCollapseSingleNode')?.addEventListener('click', () => handleRemoveNode('promote_single'));
 
+    const checkAdmModalCrossTeam = () => {
+      const warnEl = document.getElementById('admEditCrossTeamWarn');
+      if (!warnEl) return;
+      const uVal = cleanMob10(document.getElementById('admEditUplineMob')?.value);
+      const gVal = cleanMob10(document.getElementById('admEditG1Mob')?.value);
+      const uNode = (cachedState?.nodes || []).find(x => cleanMob10(x.member_mobile) === uVal);
+      const gNode = (cachedState?.nodes || []).find(x => cleanMob10(x.member_mobile) === gVal);
+      const uOrig = uNode ? (uNode.network_origin || 'aarogyam') : null;
+      const gOrig = gNode ? (gNode.network_origin || 'aarogyam') : null;
+      if (uOrig && gOrig && uOrig !== gOrig && (uOrig === 'other_independent' || gOrig === 'other_independent')) {
+        warnEl.style.display = 'block';
+        warnEl.innerHTML = `⚠️ <strong>क्रॉस-टीम चेतावनी:</strong> Upline (${escHtml(uOrig)}) और G1 Sponsor (${escHtml(gOrig)}) अलग-अलग टीम से हैं! कृपया एक ही टीम चुनें।`;
+      } else {
+        warnEl.style.display = 'none';
+      }
+    };
+    document.getElementById('admEditUplineMob')?.addEventListener('input', checkAdmModalCrossTeam);
+    document.getElementById('admEditG1Mob')?.addEventListener('input', checkAdmModalCrossTeam);
+
+    document.getElementById('btnAdmMarkSubtreeAarogyam')?.addEventListener('click', async () => {
+      if (!confirm(`क्या आप वाकई "${node.member_name}" व उनकी पूरी डाउनलाइन का Origin 'aarogyam' मार्क करना चाहते हैं?`)) return;
+      const r = await callRpc('fn_admin_sync_subtree_origin', {
+        p_root_mobile: node.member_mobile,
+        p_new_origin: 'aarogyam',
+        p_admin_mobile: getAdminActorMobile()
+      }).catch(e => ({ ok: false, message: e.message }));
+      if (!r || r.ok === false) return alert('⚠️ ' + (r?.message || 'त्रुटि'));
+      modal.style.display = 'none';
+      alert(`✅ कुल ${r.updated_nodes || 1} नोड्स Aarogyam मुख्य टीम में सिंक हो गए!`);
+      await refreshFromCloud();
+    });
+
     const saveAdmTarget = async (freezeFlag) => {
+      const selfTVal = Math.max(0, Number(document.getElementById('admEditSelfT')?.value || 0) || 0);
+      const selfAVal = Math.max(0, Number(document.getElementById('admEditSelfA')?.value || 0) || 0);
+      const consTVal = Math.max(0, Number(document.getElementById('admEditConsT')?.value || 0) || 0);
+      const consAVal = Math.max(0, Number(document.getElementById('admEditConsA')?.value || 0) || 0);
+      const propTVal = Math.max(0, Number(document.getElementById('admEditPropT')?.value || 0) || 0);
       const powerCfVal = Math.max(0, Number(document.getElementById('admEditPowerCf')?.value || 0) || 0);
+      const rateRaw = document.getElementById('admEditTeamRate')?.value || 'auto';
+      const nextRate = [3, 4, 5].includes(Number(rateRaw)) ? Number(rateRaw) : null;
+      const nextPrevInc = Math.max(0, Number(document.getElementById('admEditPrevIncome')?.value || 0) || 0);
+
       const res = await callRpc('fn_upsert_cycle_target_and_rollup', {
         p_cycle_key: cachedState?.cycleKey || cycleKey,
         p_member_mobile: node.member_mobile,
         p_actor_mobile: getAdminActorMobile(),
         p_actor_role: 'admin',
-        p_self_target: Number(document.getElementById('admEditSelfT')?.value || 0) || 0,
-        p_self_achieved: Number(document.getElementById('admEditSelfA')?.value || 0) || 0,
+        p_self_target: selfTVal,
+        p_self_achieved: selfAVal,
+        p_consumer_target: consTVal,
+        p_consumer_achieved: consAVal,
+        p_assigned_by_upline_target: propTVal,
         p_power_carry_forward: powerCfVal,
         p_confirm_freeze: freezeFlag
       });
       if (!res || res.ok === false) return alert('⚠️ ' + (res?.message || 'त्रुटि'));
-      if (String(upVal || '').toUpperCase() !== 'ROOT') {
-        const targetUp = (cachedState.nodes || []).find(x => cleanMob10(x.member_mobile) === cleanMob10(upVal));
-        const nextOrigin = (targetUp && targetUp.network_origin === 'other_independent') ? 'other_independent' : 'aarogyam';
-        await callRpc('fn_admin_sync_subtree_origin', {
-          p_root_mobile: node.member_mobile,
-          p_new_origin: nextOrigin,
-          p_admin_mobile: getAdminActorMobile()
+
+      if (nextRate !== (Number(node.team_rate_pct) || null)) {
+        await callRpc('fn_set_member_team_rate', {
+          p_member_mobile: node.member_mobile,
+          p_actor_mobile: getAdminActorMobile(),
+          p_actor_role: 'admin',
+          p_team_rate_pct: nextRate
         }).catch(() => { });
       }
+      if (nextPrevInc !== (Number(node.previous_total_income) || 0)) {
+        await callRpc('fn_set_member_previous_income', {
+          p_member_mobile: node.member_mobile,
+          p_actor_mobile: getAdminActorMobile(),
+          p_actor_role: 'admin',
+          p_previous_income: nextPrevInc,
+          p_mode: 'set'
+        }).catch(() => { });
+      }
+
       modal.style.display = 'none';
-      alert(freezeFlag ? '🔒 टारगेट व Power Business सेव व फ़्रीज़ हो गया!' : '✅ टारगेट व Power Business अपडेट हो गया!');
+      alert(freezeFlag ? '🔒 टारगेट, अचीवमेंट व Power Business सेव व फ़्रीज़ हो गया!' : '✅ टारगेट, अचीवमेंट व आय विवरण अपडेट हो गया!');
       await refreshFromCloud();
     };
     document.getElementById('btnSaveAdmTarget')?.addEventListener('click', () => saveAdmTarget(false));
@@ -1127,7 +1760,7 @@ export async function initTeamNetwork() {
       mount.innerHTML = `<div style="color:#94a3b8;font-size:0.78rem;padding:10px;background:#1e293b;border-radius:8px;text-align:center;">🔄 डेटा देखने के लिए Refresh Live Network दबाएँ।</div>`;
       return;
     }
-    const target = resolveAdmNodeByQuery(focusMob) || nodes.find(n => String(n.upline_mobile || '').toUpperCase() === 'ROOT') || nodes[0];
+    const target = resolveAdmNodeByQuery(focusMob) || resolveAdmNodeByQuery(getDefaultAarogyamRootMob(nodes)) || nodes[0];
     if (!target) return;
     admTreeFocusMob = target.member_mobile;
     const tMap = new Map();
@@ -1151,14 +1784,15 @@ export async function initTeamNetwork() {
           <div style="font-size:${isMini ? 'clamp(8px,2vw,10px)' : '0.66rem'};color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">जोड़ें</div>
         </div>`;
       }
-      const tr = tMap.get(n.member_mobile) || {};
-      const totT = Number(tr.effective_total_target) || 0;
-      const totA = (Number(tr.self_achieved) || 0) + (Number(tr.consumer_achieved) || 0) + (Number(tr.team_achieved_sum) || 0);
+    const t = tMap.get(n.member_mobile) || {};
+    const totT = Number(t.watch_total_target) || Number(t.effective_total_target) || 0;
+    const totA = (Number(t.self_achieved) || 0) + (Number(t.consumer_achieved) || 0) + (Number(t.team2_achieved) || 0);
+    const t1AchCard = Number(t.team1_achieved) || 0;
       return `<div style="background:#1e293b;border:1.5px solid ${sideKey === 'team_2' ? '#3b82f6' : '#f59e0b'};border-radius:8px;padding:${isMini ? '5px 4px' : '7px 6px'};min-width:0;overflow:hidden;box-sizing:border-box;">
         <div style="font-size:${isMini ? 'clamp(8px,2vw,10px)' : '0.68rem'};font-weight:800;color:${sideKey === 'team_2' ? '#60a5fa' : '#fbbf24'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sideLabel}</div>
         <div style="font-weight:800;color:#fff;font-size:${isMini ? 'clamp(9.5px,2.5vw,11.5px)' : '0.82rem'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(n.member_name)}</div>
         <div style="font-size:${isMini ? 'clamp(8px,2.1vw,10px)' : '0.70rem'};color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isMini ? escHtml(n.company_distributor_id || n.member_mobile) : `💼 ${escHtml(n.company_distributor_id)} • 📱 ${escHtml(n.member_mobile)}`}</div>
-        <div style="font-size:${isMini ? 'clamp(8px,2.1vw,10px)' : '0.68rem'};color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎯₹${totT.toLocaleString('hi-IN')}${isMini ? '' : ` 🏆₹${totA.toLocaleString('hi-IN')}`}</div>
+        <div style="font-size:${isMini ? 'clamp(8px,2.1vw,10px)' : '0.68rem'};color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎯₹${totT.toLocaleString('hi-IN')}${isMini ? '' : ` 🏆W:₹${totA.toLocaleString('hi-IN')}${t1AchCard > 0 ? ` • T1:₹${t1AchCard.toLocaleString('hi-IN')}` : ''}`}</div>
         <div style="display:flex;gap:3px;margin-top:4px;">
           <button type="button" class="admTreeNodeDrill" data-mob="${escHtml(n.member_mobile)}" style="flex:1;min-width:0;background:#0284c7;color:#fff;border:none;padding:3px 4px;border-radius:5px;font-size:${isMini ? 'clamp(8px,2vw,10px)' : '0.68rem'};font-weight:800;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔍${isMini ? '' : ' Tree'}</button>
           <button type="button" class="admTreeNodeEdit" data-mob="${escHtml(n.member_mobile)}" style="background:#2563eb;color:#fff;border:none;padding:3px 6px;border-radius:5px;font-size:${isMini ? 'clamp(8px,2vw,10px)' : '0.68rem'};font-weight:800;cursor:pointer;flex-shrink:0;">⚙️</button>
@@ -1234,6 +1868,7 @@ export async function initTeamNetwork() {
     const body = document.getElementById('admTnActionModalBody');
     const nodes = cachedState?.nodes || [];
     if (!modal || !body || nodes.length === 0) return;
+    setAdmModalWidth(500);
     const focus = resolveAdmNodeByQuery(admTreeFocusMob) || nodes.find(n => String(n.upline_mobile || '').toUpperCase() === 'ROOT') || nodes[0];
     if (!focus) return;
     const chain = [];
@@ -1273,6 +1908,7 @@ export async function initTeamNetwork() {
     const body = document.getElementById('admTnActionModalBody');
     const nodes = cachedState?.nodes || [];
     if (!modal || !body) return;
+    setAdmModalWidth(560);
     const tMap = new Map();
     (cachedState?.targets || []).forEach(t => tMap.set(t.member_mobile, t));
 
@@ -1345,6 +1981,7 @@ export async function initTeamNetwork() {
     const modal = document.getElementById('admTnActionModal');
     const body = document.getElementById('admTnActionModalBody');
     if (!modal || !body) return;
+    setAdmModalWidth(520);
     const nodes = cachedState?.nodes || [];
     const tMap = new Map();
     (cachedState?.targets || []).forEach(t => tMap.set(t.member_mobile, t));
@@ -1409,38 +2046,69 @@ export async function initTeamNetwork() {
   async function resolvePersonAsync(queryStr) {
     const local = resolveAdmNodeByQuery(queryStr);
     if (local) {
-      return { mobile: local.member_mobile, name: local.member_name, cid: local.company_distributor_id || '', share_id: local.member_share_id || '' };
+      return {
+        mobile: local.member_mobile,
+        name: local.member_name,
+        cid: local.company_distributor_id || '',
+        share_id: local.member_share_id || '',
+        network_origin: local.network_origin || 'aarogyam'
+      };
     }
     const q = String(queryStr || '').trim();
     if (q.length < 2) return null;
     try {
       const rows = await callRpc('fn_lookup_member_universal', { p_query: q, p_viewer_mobile: '' });
       if (Array.isArray(rows) && rows[0]) {
-        return { mobile: cleanMob10(rows[0].mobile), name: rows[0].name || rows[0].mobile, cid: rows[0].company_distributor_id || '', share_id: rows[0].share_id || '' };
+        return {
+          mobile: cleanMob10(rows[0].mobile),
+          name: rows[0].name || rows[0].mobile,
+          cid: rows[0].company_distributor_id || '',
+          share_id: rows[0].share_id || '',
+          network_origin: rows[0].network_origin || 'aarogyam'
+        };
       }
     } catch (_) { }
     return null;
   }
 
   async function refreshAdmFormResolvers() {
+    const mode = document.getElementById('admTnOriginMode')?.value || 'aarogyam';
     const upVal = document.getElementById('admTnUplineQuery')?.value || '';
     const g1Val = document.getElementById('admTnIntroducerQuery')?.value || '';
     const side = document.getElementById('admTnTeamSide')?.value || 'team_1';
     const upEl = document.getElementById('admTnUplineResolved');
     const g1El = document.getElementById('admTnIntroducerResolved');
     const prevEl = document.getElementById('admTnSlotPreview');
+    const alertEl = document.getElementById('admTnCrossTeamAlert');
+
+    if (mode === 'other_independent') {
+      if (upEl) upEl.innerHTML = `<span style="color:#c084fc;">🛡️ स्वतंत्र ROOT (किसी Aarogyam Upline से लिंक नहीं होगा)</span>`;
+      if (g1El) g1El.innerHTML = `<span style="color:#c084fc;">🛡️ स्वतंत्र ROOT</span>`;
+      if (prevEl) prevEl.style.display = 'none';
+      if (alertEl) alertEl.style.display = 'none';
+      return;
+    }
 
     const upRes = await resolvePersonAsync(upVal);
     if (upEl) {
       upEl.innerHTML = upRes
-        ? `✅ <strong>${escHtml(upRes.name)}</strong> (${escHtml(upRes.cid || upRes.mobile)})`
+        ? `✅ <strong>${escHtml(upRes.name)}</strong> (${escHtml(upRes.cid || upRes.mobile)} • ${upRes.network_origin === 'other_independent' ? '🛡️ Independent' : '🌟 Aarogyam'})`
         : `<span style="color:#f87171;">⚠️ मान्य Upline मोबाइल या Netsurf ID लिखें</span>`;
     }
     const g1Res = await resolvePersonAsync(g1Val);
     if (g1El) {
       g1El.innerHTML = g1Res
-        ? `✅ <strong>${escHtml(g1Res.name)}</strong> (${escHtml(g1Res.cid || g1Res.mobile)})`
+        ? `✅ <strong>${escHtml(g1Res.name)}</strong> (${escHtml(g1Res.cid || g1Res.mobile)} • ${g1Res.network_origin === 'other_independent' ? '🛡️ Independent' : '🌟 Aarogyam'})`
         : `<span style="color:#f87171;">⚠️ मान्य Introducer मोबाइल या Netsurf ID लिखें</span>`;
+    }
+
+    if (alertEl) {
+      if (upRes && g1Res && upRes.network_origin !== g1Res.network_origin && (upRes.network_origin === 'other_independent' || g1Res.network_origin === 'other_independent')) {
+        alertEl.style.display = 'block';
+        alertEl.innerHTML = `🚨 <strong>क्रॉस-टीम अलर्ट:</strong> Upline (${escHtml(upRes.name)}: ${escHtml(upRes.network_origin)}) और Introducer/G1 (${escHtml(g1Res.name)}: ${escHtml(g1Res.network_origin)}) अलग-अलग टीम के हैं! दोनों को एक ही टीम में चुनें।`;
+      } else {
+        alertEl.style.display = 'none';
+      }
     }
 
     clearTimeout(admSlotTimer);
@@ -1466,6 +2134,7 @@ export async function initTeamNetwork() {
     const modal = document.getElementById('admTnActionModal');
     const body = document.getElementById('admTnActionModalBody');
     if (!modal || !body) return;
+    setAdmModalWidth(520);
     const legLabel = info.teamSide === 'team_2' ? 'Team 2 (Weaker / Working)' : 'Team 1 (Power)';
     const cleanM = cleanMob10(info.memberMobile);
     const cleanC = String(info.memberCid || '').trim().toUpperCase();
@@ -1541,9 +2210,18 @@ export async function initTeamNetwork() {
     if (e.key === 'Enter') { e.preventDefault(); renderAdmVisualTree(e.target.value || ''); }
   });
 
+  document.getElementById('admTnOriginMode')?.addEventListener('change', () => {
+    const allN = cachedState?.nodes || [];
+    const activeIndepRoot = activeTeamWorkspace === 'aarogyam' ? null : (allN.find(r => r.member_mobile === activeTeamWorkspace) || null);
+    syncAdmEntryFormWithWorkspace(activeIndepRoot);
+    refreshAdmFormResolvers();
+  });
+
   // Admin Team Entry Submit
   document.getElementById('admTeamNetworkForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const originMode = document.getElementById('admTnOriginMode')?.value || 'aarogyam';
+    const declaredInfo = (document.getElementById('admTnDeclaredUplineInfo')?.value || '').trim();
     const name = (document.getElementById('admTnMemberName')?.value || '').trim();
     const mobile = cleanMob10(document.getElementById('admTnMemberMobile')?.value || '');
     const memberCid = (document.getElementById('admTnMemberNetsurfId')?.value || '').trim().toUpperCase();
@@ -1557,24 +2235,36 @@ export async function initTeamNetwork() {
     if (!name || mobile.length !== 10 || !memberCid) {
       return alert('कृपया नाम, 10-अंकीय मोबाइल और Netsurf ID भरें।');
     }
-    const upInfo = await resolvePersonAsync(upQuery);
-    if (!upInfo || upInfo.mobile.length !== 10) {
-      return alert('कृपया मान्य Upline मोबाइल या Netsurf ID डालें।');
+
+    const isIndepRoot = (originMode === 'other_independent');
+    let upInfo = null;
+    let g1Info = null;
+    if (!isIndepRoot) {
+      upInfo = await resolvePersonAsync(upQuery);
+      if (!upInfo || upInfo.mobile.length !== 10) {
+        return alert('कृपया मान्य Upline मोबाइल या Netsurf ID डालें।');
+      }
+      g1Info = (await resolvePersonAsync(g1Query)) || upInfo;
+      if (upInfo.network_origin !== g1Info.network_origin && (upInfo.network_origin === 'other_independent' || g1Info.network_origin === 'other_independent')) {
+        return alert(`⚠️ क्रॉस-टीम अवरोध: Upline (${upInfo.network_origin}) और Introducer/G1 (${g1Info.network_origin}) अलग-अलग टीम के हैं! दोनों को एक ही टीम में चुनें।`);
+      }
     }
-    const g1Info = await resolvePersonAsync(g1Query) || upInfo;
+    const finalOrigin = isIndepRoot
+      ? 'other_independent'
+      : (upInfo.network_origin === 'other_independent' ? 'other_independent' : (originMode === 'neutral_auto' ? 'neutral_auto' : 'aarogyam'));
 
     const btn = document.getElementById('btnAdmTnSubmit');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ सेव हो रहा है...'; }
     try {
-      const prof = await ensureAdminProfileForMember({ name, mobile, place, sponsorMobile: g1Info.mobile });
+      const prof = await ensureAdminProfileForMember({ name, mobile, place, sponsorMobile: isIndepRoot ? mobile : g1Info.mobile });
       const res = await callRpc('fn_register_team_node', {
         p_member_mobile: mobile,
         p_member_name: prof?.full_name || name,
-        p_upline_mobile: upInfo.mobile,
+        p_upline_mobile: isIndepRoot ? 'ROOT' : upInfo.mobile,
         p_company_id: memberCid,
-        p_upline_netsurf_id: upInfo.cid || upInfo.mobile,
-        p_gen1_sponsor_mobile: g1Info.mobile,
-        p_gen1_sponsor_netsurf_id: g1Info.cid || g1Info.mobile,
+        p_upline_netsurf_id: isIndepRoot ? 'ROOT' : (upInfo.cid || upInfo.mobile),
+        p_gen1_sponsor_mobile: isIndepRoot ? 'ROOT' : g1Info.mobile,
+        p_gen1_sponsor_netsurf_id: isIndepRoot ? 'ROOT' : (g1Info.cid || g1Info.mobile),
         p_team_side: side,
         p_team_category: cat,
         p_is_cabinet: cat === 'cabinet',
@@ -1583,7 +2273,9 @@ export async function initTeamNetwork() {
         p_placed_by_mobile: getAdminActorMobile(),
         p_member_profile_id: prof?.id || null,
         p_member_share_id: prof?.share_id || '',
-        p_auto_spillover: true
+        p_auto_spillover: !isIndepRoot,
+        p_network_origin: finalOrigin,
+        p_declared_upline_info: declaredInfo
       });
       if (!res || res.ok === false) {
         return alert('⚠️ ' + (res?.message || 'नोड जोड़ने में समस्या।'));
@@ -1598,22 +2290,26 @@ export async function initTeamNetwork() {
         });
       }
       e.target.reset();
-      document.getElementById('admTnUplineQuery').value = upInfo.mobile;
-      document.getElementById('admTnIntroducerQuery').value = g1Info.mobile;
+      if (isIndepRoot) {
+        activeTeamWorkspace = mobile;
+      } else {
+        document.getElementById('admTnUplineQuery').value = upInfo.mobile;
+        document.getElementById('admTnIntroducerQuery').value = g1Info.mobile;
+      }
       const badge = document.getElementById('admTnMobileStatusBadge');
       if (badge) badge.textContent = '';
       await refreshFromCloud();
-      renderAdmVisualTree(res.placed_under_mobile || upInfo.mobile);
+      renderAdmVisualTree(isIndepRoot ? mobile : (res.placed_under_mobile || upInfo.mobile));
       openAdminWelcomeModal({
         memberName: prof?.full_name || name,
         memberMobile: mobile,
         memberCid,
         memberShareId: prof?.share_id || '',
-        shareCode: prof?.share_id || g1Info.share_id || 'AI000004',
-        uplineName: res.placed_under_name || upInfo.name,
-        uplineCid: res.placed_under_cid || upInfo.cid || res.placed_under_mobile || upInfo.mobile,
-        introducerName: g1Info.name,
-        introducerCid: g1Info.cid || g1Info.mobile,
+        shareCode: prof?.share_id || g1Info?.share_id || 'AI000004',
+        uplineName: isIndepRoot ? 'स्वतंत्र ROOT' : (res.placed_under_name || upInfo.name),
+        uplineCid: isIndepRoot ? 'INDEPENDENT' : (res.placed_under_cid || upInfo.cid || res.placed_under_mobile || upInfo.mobile),
+        introducerName: isIndepRoot ? 'स्वयं ROOT' : g1Info.name,
+        introducerCid: isIndepRoot ? 'ROOT' : (g1Info.cid || g1Info.mobile),
         teamSide: side
       });
     } catch (err) {
@@ -1623,7 +2319,7 @@ export async function initTeamNetwork() {
     }
   });
 
-  // Admin Multi-Sheet Excel Export
+  // Admin True 4-Sheet Multi-Sheet Excel Export
   document.getElementById('btnAdmTnExportExcel')?.addEventListener('click', async () => {
     if (!cachedState || !Array.isArray(cachedState.nodes) || cachedState.nodes.length === 0) {
       return alert('कृपया पहले 🔄 Refresh Live Network दबाकर डेटा लोड करें।');
@@ -1641,20 +2337,64 @@ export async function initTeamNetwork() {
         });
       }
       const wb = window.XLSX.utils.book_new();
-      const rows = [['Name', 'Mobile', 'Share ID', 'Netsurf ID', 'Upline Mobile', 'G1 Sponsor', 'Team Leg', 'Category', 'Cabinet', 'Self Target', 'Downline Sum', 'Effective Target', 'Achieved', 'Frozen']];
+      const s1Rows = [['Name', 'Mobile', 'Share ID', 'Netsurf ID', 'Origin', 'Upline Mobile', 'G1 Sponsor', 'Team Leg', 'Category', 'Cabinet', 'Self Target', 'Retail Target', 'Proposed Target', 'Team 1 Target', 'Team 2 Real Target', 'Watch Total Target', 'Self Achieved', 'Retail Achieved', 'Team 1 Achieved', 'Team 2 Achieved', 'Working Achieved', 'Frozen']];
+      const s2Rows = [['Name', 'Mobile', 'Netsurf ID', 'Rate %', 'Power CF (₹)', 'Team 1 Achieved', 'Total Power', 'Team 2 Working', 'Matched Pair', 'Remaining Power CF', 'G1 Business Ach', 'Gross Income', '2% TDS', '12% Admin', 'Net Cycle Payout', 'Weekly Retail Income (Separate)', 'Total Cumulative Income', 'Cycle Status']];
+      const s3Rows = [['Name', 'Mobile', 'Share ID', 'Netsurf ID', 'Team Origin', 'Declared Upline Info', 'Upline Mobile', 'G1 Sponsor', 'Profile Linked', 'Created At']];
+
       cachedState.nodes.forEach(n => {
         const t = tMap.get(n.member_mobile) || {};
-        const totA = (Number(t.self_achieved) || 0) + (Number(t.consumer_achieved) || 0) + (Number(t.team_achieved_sum) || 0);
-        rows.push([
-          n.member_name, n.member_mobile, n.member_share_id, n.company_distributor_id,
-          n.upline_mobile, n.gen1_sponsor_mobile, n.team_side, n.team_category,
+        const p = calcAdmCyclePayout(t, n);
+        const selfA = Number(t.self_achieved) || 0;
+        const consA = Number(t.consumer_achieved) || 0;
+        const t1A = Number(t.team1_achieved) || 0;
+        const t2A = Number(t.team2_achieved) || 0;
+        const workA = selfA + consA + t2A;
+        s1Rows.push([
+          n.member_name, n.member_mobile, n.member_share_id || '', n.company_distributor_id || '',
+          n.network_origin || 'aarogyam', n.upline_mobile, n.gen1_sponsor_mobile, n.team_side, n.team_category,
           n.is_cabinet ? 'YES' : 'NO',
-          Number(t.self_target) || 0, Number(t.downline_target_sum) || 0,
-          Number(t.effective_total_target) || 0, totA, t.is_frozen ? 'FROZEN' : 'OPEN'
+          Number(t.self_target) || 0, Number(t.consumer_target) || 0, Number(t.assigned_by_upline_target) || 0,
+          Number(t.team1_target) || 0, Number(t.team2_target) || 0,
+          Number(t.watch_total_target) || Number(t.effective_total_target) || 0,
+          selfA, consA, t1A, t2A, workA, t.is_frozen ? 'FROZEN' : 'OPEN'
+        ]);
+        s2Rows.push([
+          n.member_name, n.member_mobile, n.company_distributor_id || '',
+          `${p.teamPct}% (${p.rateIsManual ? 'Set' : 'Auto'})`,
+          p.prevCF, p.pwrNew, p.totPwr, p.wrk, p.matched, p.remCF,
+          p.g1Ach, p.gross, p.tdsAmt, p.adminChargeAmt, p.payout,
+          p.retailIncome, p.totalOfficialIncome, p.isClosed ? 'CLOSED' : 'LIVE'
+        ]);
+        s3Rows.push([
+          n.member_name, n.member_mobile, n.member_share_id || '', n.company_distributor_id || '',
+          n.network_origin || 'aarogyam', n.declared_upline_info || '',
+          n.upline_mobile, n.gen1_sponsor_mobile, n.member_share_id ? 'YES' : 'NO',
+          n.created_at ? new Date(n.created_at).toLocaleString('hi-IN') : ''
         ]);
       });
-      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(rows), 'Universal Team Network');
-      window.XLSX.writeFile(wb, `Aarogyam_Admin_Network_${cachedState.cycleKey || cycleKey}.xlsx`);
+
+      const cycAgg = new Map();
+      (cachedState.closedRows || []).forEach(cr => {
+        const k = cr.cycle_key || 'Unknown';
+        if (!cycAgg.has(k)) cycAgg.set(k, { cycle_key: k, members: 0, paidMembers: 0, matched: 0, netPayout: 0, remCf: 0 });
+        const acc = cycAgg.get(k);
+        acc.members++;
+        const net = Number(cr.closed_net_payout) || 0;
+        if (net > 0) acc.paidMembers++;
+        acc.matched += Number(cr.closed_matched_amount) || 0;
+        acc.netPayout += net;
+        acc.remCf += Number(cr.closed_remaining_power_cf) || 0;
+      });
+      const s4Rows = [['Cycle Key', 'Closed Members', 'Paid Members', 'Total Matched', 'Total Net Payout', 'Total Remaining Power CF']];
+      Array.from(cycAgg.values()).sort((a, b) => String(b.cycle_key).localeCompare(String(a.cycle_key))).forEach(c => {
+        s4Rows.push([c.cycle_key, c.members, c.paidMembers, c.matched, c.netPayout, c.remCf]);
+      });
+
+      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(s1Rows), '1_Target_vs_Achievement');
+      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(s2Rows), '2_Amount_Payout_Retail');
+      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(s3Rows), '3_New_CrossTeam_Audit');
+      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(s4Rows), '4_Closed_Cycles_History');
+      window.XLSX.writeFile(wb, `Aarogyam_Admin_Full_Report_${cachedState.cycleKey || cycleKey}.xlsx`);
     } catch (_) {
       alert('Excel लाइब्रेरी लोड नहीं हो सकी। इंटरनेट जांचें।');
     }
@@ -1824,6 +2564,7 @@ export async function initTeamNetwork() {
     const modal = document.getElementById('admTnActionModal');
     const body = document.getElementById('admTnActionModalBody');
     if (!modal || !body || !cachedState) return;
+    setAdmModalWidth(860);
     const nodes = cachedState.nodes || [];
     const tMap = new Map();
     (cachedState.targets || []).forEach(t => tMap.set(t.member_mobile, t));
@@ -2197,7 +2938,7 @@ export async function initTeamNetwork() {
     activeTeamWorkspace = e.target.value || 'aarogyam';
     const allN = cachedState?.nodes || [];
     admTreeFocusMob = activeTeamWorkspace === 'aarogyam'
-      ? ((allN.find(x => String(x.upline_mobile || '').toUpperCase() === 'ROOT' && x.network_origin !== 'other_independent')?.member_mobile) || '7974422572')
+      ? getDefaultAarogyamRootMob(allN)
       : activeTeamWorkspace;
     renderDirectory();
   });
