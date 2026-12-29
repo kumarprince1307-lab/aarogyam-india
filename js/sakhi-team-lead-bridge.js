@@ -20,6 +20,8 @@
 
   let conversionFlowCache = null;
   let conversionFlowPromise = null;
+  let leadWelcomeInFlight = false;
+  let leadWelcomeRendered = false;
 
   function cleanMob10(v) {
     const d = String(v || '').replace(/\D/g, '');
@@ -126,7 +128,7 @@
       try {
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timer = controller ? setTimeout(() => controller.abort(), 2200) : null;
-        const res = await fetch('/data/sakhi-lead-conversion-flow.json?v=20261229_v859', {
+        const res = await fetch('/data/sakhi-lead-conversion-flow.json?v=20261229_v860', {
           signal: controller ? controller.signal : undefined
         });
         if (timer) clearTimeout(timer);
@@ -459,6 +461,14 @@
     const ctx = getEffectiveAdvisorContext();
     let flowData = null;
     try { flowData = await loadLeadConversionFlow(); } catch (_) { }
+
+    const wrap = (typeof document !== 'undefined') ? document.getElementById('sakhiMessagesWrap') : null;
+    if (leadWelcomeRendered || (wrap && wrap.querySelector('.sakhi-msg-row'))) {
+      leadWelcomeInFlight = false;
+      window._sakhiLeadWelcomeInFlight = false;
+      return;
+    }
+
     const pitchKey = resolvePitchKey(topic, handoff);
     const pitches = (flowData && flowData.welcome_pitches) || {};
     const pitch = pitches[pitchKey] || pitches[topic] || pitches.agri || null;
@@ -495,6 +505,9 @@
     const boxCat = (pitchKey === 'network') ? 'business' : (pitchKey === 'dairy' ? 'agri' : pitchKey);
 
     try {
+      leadWelcomeRendered = true;
+      leadWelcomeInFlight = false;
+      window._sakhiLeadWelcomeInFlight = false;
       window.renderCrispSpecialBox(
         headline,
         fullCardBody,
@@ -503,6 +516,9 @@
         'sakhi_lead_onboarding_' + pitchKey
       );
     } catch (e) {
+      leadWelcomeRendered = false;
+      leadWelcomeInFlight = false;
+      window._sakhiLeadWelcomeInFlight = false;
       window._sakhiLeadWelcomeHandled = false;
       console.error('Lead welcome render error:', e);
     }
@@ -513,11 +529,13 @@
     try { params = new URLSearchParams(window.location.search || ''); } catch (_) { }
     if (!params || params.get('lead_welcome') !== '1') return false;
     const wrap = (typeof document !== 'undefined') ? document.getElementById('sakhiMessagesWrap') : null;
-    if (window._sakhiLeadWelcomeHandled && wrap && wrap.querySelector('.sakhi-msg-row')) return true;
+    if (leadWelcomeRendered || leadWelcomeInFlight || (wrap && wrap.querySelector('.sakhi-msg-row'))) return true;
     if (typeof window.renderCrispSpecialBox !== 'function' || !wrap) return false;
 
     const handoff = getActiveLeadHandoff();
     if (!handoff) return false;
+    leadWelcomeInFlight = true;
+    window._sakhiLeadWelcomeInFlight = true;
     window._sakhiLeadWelcomeHandled = true;
 
     const topic = String(handoff.topic || params.get('topic') || 'agri').toLowerCase();

@@ -512,16 +512,23 @@ async function handleInstallClick(e) {
 
 // --- Network Status Sync Banner ---
 function initNetworkStatusListener() {
+  let offlineDebounce = null;
   window.addEventListener('offline', () => {
-    showNetworkBanner(false);
+    clearTimeout(offlineDebounce);
+    offlineDebounce = setTimeout(() => {
+      if (!navigator.onLine) showNetworkBanner(false);
+    }, 1800);
   });
 
   window.addEventListener('online', () => {
+    clearTimeout(offlineDebounce);
     showNetworkBanner(true);
   });
 
   if (!navigator.onLine) {
-    showNetworkBanner(false);
+    offlineDebounce = setTimeout(() => {
+      if (!navigator.onLine) showNetworkBanner(false);
+    }, 1800);
   }
 }
 

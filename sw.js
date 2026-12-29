@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v352.0';
+const STATIC_CACHE = 'aarogyam-public-static-v353.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v294.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v295.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -116,7 +116,7 @@ self.addEventListener('fetch', (event) => {
 
         const networkWithTimeout = async () => {
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timer = controller ? setTimeout(() => controller.abort(), 2500) : null;
+          const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
           try {
             const netRes = await fetch(request, {
               cache: 'no-cache',

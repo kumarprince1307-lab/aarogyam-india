@@ -4732,19 +4732,19 @@ if (typeof document !== 'undefined') {
       // Watchdog: never leave chat blank if lead welcome bridge fails or is unavailable
       setTimeout(() => {
         try {
-          if (wrap && !wrap.querySelector('.sakhi-msg-row')) {
+          if (wrap && !wrap.querySelector('.sakhi-msg-row') && !window._sakhiLeadWelcomeInFlight) {
             if (window.SakhiTeamLeadBridge && typeof window.SakhiTeamLeadBridge.runLeadFormSakhiWelcome === 'function') {
               window.SakhiTeamLeadBridge.runLeadFormSakhiWelcome();
             }
             setTimeout(() => {
-              if (wrap && !wrap.querySelector('.sakhi-msg-row')) {
+              if (wrap && !wrap.querySelector('.sakhi-msg-row') && !window._sakhiLeadWelcomeInFlight) {
                 window._sakhiLeadWelcomeHandled = false;
                 try { renderFinalGreetingDom(true); } catch (_) { }
               }
-            }, 900);
+            }, 1200);
           }
         } catch (_) { }
-      }, 1500);
+      }, 2200);
       return;
     }
 
