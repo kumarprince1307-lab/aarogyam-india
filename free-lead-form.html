@@ -1024,7 +1024,7 @@
             }).catch(() => { });
           } catch (_) { }
 
-          const sakhiRedirectUrl = `/aarogyam-sakhi.html?lead_welcome=1&share_id=${encodeURIComponent(sponsor.shareId)}&topic=${encodeURIComponent(selectedTopic)}`;
+          const sakhiRedirectUrl = `/aarogyam-sakhi.html?lead_welcome=1&share_id=${encodeURIComponent(sponsor.shareId)}&topic=${encodeURIComponent(selectedTopic)}&vname=${encodeURIComponent(name)}&dist=${encodeURIComponent(distVal)}&need=${encodeURIComponent(needText.slice(0, 100))}&spname=${encodeURIComponent(sponsor.name || '')}&spmob=${encodeURIComponent(sponsor.mobile || '')}&v=20261229_v859`;
           document.getElementById('flFormCard').style.display = 'none';
           document.getElementById('flSuccessCard').style.display = 'block';
           document.getElementById('flSuccessSummary').innerHTML =

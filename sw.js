@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v351.0';
+const STATIC_CACHE = 'aarogyam-public-static-v352.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v293.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v294.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -106,23 +106,35 @@ self.addEventListener('fetch', (event) => {
 
   const isLiveEdit = url.searchParams.has('book_updated') || url.searchParams.has('t');
 
-  // Navigation Requests (HTML Pages): Zero-Latency Stale-While-Revalidate (0ms Butter-Smooth Page Jumps)
+  // Navigation Requests (HTML Pages): Network-First with fast 2.5s Cache Fallback
+  // Ensures Facebook In-App Browser & mobile users ALWAYS get fresh deployed HTML immediately on first open
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {
-        if (isLiveEdit) {
-          try {
-            const netRes = await fetch(request, { cache: 'no-cache' });
-            if (netRes && netRes.status === 200) {
-              const clone = netRes.clone();
-              caches.open(PAGES_CACHE).then((c) => c.put(request, clone));
-            }
-            return netRes;
-          } catch (e) { }
-        }
-
         const pagesCache = await caches.open(PAGES_CACHE);
         const staticCache = await caches.open(STATIC_CACHE);
+
+        const networkWithTimeout = async () => {
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = controller ? setTimeout(() => controller.abort(), 2500) : null;
+          try {
+            const netRes = await fetch(request, {
+              cache: 'no-cache',
+              signal: controller ? controller.signal : undefined
+            });
+            if (timer) clearTimeout(timer);
+            if (netRes && netRes.status === 200) {
+              pagesCache.put(request, netRes.clone());
+            }
+            return netRes;
+          } catch (e) {
+            if (timer) clearTimeout(timer);
+            return null;
+          }
+        };
+
+        const netResponse = await networkWithTimeout();
+        if (netResponse) return netResponse;
 
         let cachedPage = await pagesCache.match(request);
         if (!cachedPage) cachedPage = await staticCache.match(request);
@@ -132,24 +144,7 @@ self.addEventListener('fetch', (event) => {
         if (!cachedPage && (url.pathname === '/' || url.pathname === '/index.html')) {
           cachedPage = (await staticCache.match('/index.html')) || (await staticCache.match('/'));
         }
-
-        const bgFetchPromise = fetch(request)
-          .then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
-              const clone = networkResponse.clone();
-              pagesCache.put(request, clone);
-            }
-            return networkResponse;
-          })
-          .catch(() => null);
-
-        if (cachedPage) {
-          event.waitUntil(bgFetchPromise);
-          return cachedPage;
-        }
-
-        const netResponse = await bgFetchPromise;
-        if (netResponse) return netResponse;
+        if (cachedPage) return cachedPage;
 
         const cachedOffline = await staticCache.match(OFFLINE_URL);
         return cachedOffline || new Response('Offline - Aarogyam India', {

@@ -52,7 +52,7 @@
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <link rel="stylesheet" href="/css/aarogyam-sakhi-ai.css?v=20261229_v858_fb_ui">
+  <link rel="stylesheet" href="/css/aarogyam-sakhi-ai.css?v=20261229_v859_fb_fix">
 
   <style>
     /* 🌿 SAKHI AI 70% LEFT DRAWER SIDEBAR (TOP-TO-BOTTOM FIT) */
@@ -137,6 +137,8 @@
       overflow: hidden;
       background: #0f172a;
       font-family: 'Outfit', 'Noto Sans Devanagari', -apple-system, sans-serif;
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
     }
 
     #sakhiFullscreenContainer {
@@ -1014,9 +1016,17 @@
   <script src="/js/wallet-reward-engine.js?v=20261107_v2_passbook_guide"></script>
   <script src="/js/sakhi-desi-nlp.js?v=20261228_v831_vision_chem"></script>
   <script src="/js/sakhi-smart-upgrade-v3.js?v=20261228_v831_vision_chem"></script>
-  <script src="/js/sakhi-team-lead-bridge.js?v=20261229_v858_fb_ui"></script>
+  <script src="/js/sakhi-team-lead-bridge.js?v=20261229_v859_fb_fix"></script>
   <script src="/js/sakhi-consultation-flow.js?v=20261228_v831_vision_chem"></script>
-  <script src="/js/aarogyam-sakhi-ai.js?v=20261229_v858_fb_ui"></script>
+  <script src="/js/aarogyam-sakhi-ai.js?v=20261229_v859_fb_fix"></script>
+  <script>
+    try {
+      if ((window.location.search || '').includes('lead_welcome=1')) {
+        var introEarly = document.getElementById('sakhiAntigravityIntro');
+        if (introEarly && introEarly.parentNode) introEarly.parentNode.removeChild(introEarly);
+      }
+    } catch (_) { }
+  </script>
   <script>
     (function () {
       function lockWindowScroll() {

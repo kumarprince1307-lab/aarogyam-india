@@ -45,13 +45,38 @@
   function getActiveLeadHandoff() {
     try {
       const raw = JSON.parse(localStorage.getItem('SAKHI_LEAD_HANDOFF_V1') || 'null');
-      if (!raw || !raw.visitorName) return null;
-      // Valid for 24 hours of onboarding journey
-      if (raw.ts && (Date.now() - Number(raw.ts) > 24 * 60 * 60 * 1000)) return null;
-      return raw;
-    } catch (_) {
-      return null;
-    }
+      if (raw && raw.visitorName && (!raw.ts || (Date.now() - Number(raw.ts) <= 24 * 60 * 60 * 1000))) {
+        return raw;
+      }
+    } catch (_) { }
+    // Resilient URL-parameter fallback for Facebook/Instagram WebViews if localStorage wasn't preserved
+    try {
+      const p = new URLSearchParams(window.location.search || '');
+      if (p.get('lead_welcome') === '1') {
+        const vname = (p.get('vname') || '').trim();
+        const topic = (p.get('topic') || 'agri').trim().toLowerCase();
+        const dist = (p.get('dist') || '').trim();
+        const need = (p.get('need') || '').trim();
+        const spId = (p.get('share_id') || 'AI000004').trim();
+        const spName = (p.get('spname') || 'आरोग्यम सलाहकार').trim();
+        const spMob = cleanMob10(p.get('spmob') || '') || '7974422572';
+        if (vname || topic) {
+          return {
+            visitorName: vname || 'साथी',
+            district: dist,
+            state: '',
+            topic: topic || 'agri',
+            topicLabel: topic || 'agri',
+            need: need || 'संपूर्ण मार्गदर्शन',
+            sponsorName: spName,
+            sponsorMobile: spMob,
+            sponsorShareId: spId,
+            ts: Date.now()
+          };
+        }
+      }
+    } catch (_) { }
+    return null;
   }
 
   function getEffectiveAdvisorContext() {
@@ -99,7 +124,12 @@
     if (conversionFlowPromise) return conversionFlowPromise;
     conversionFlowPromise = (async () => {
       try {
-        const res = await fetch('/data/sakhi-lead-conversion-flow.json?v=20261228_v851');
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 2200) : null;
+        const res = await fetch('/data/sakhi-lead-conversion-flow.json?v=20261229_v859', {
+          signal: controller ? controller.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
         if (res && res.ok) {
           conversionFlowCache = await res.json();
           return conversionFlowCache;
@@ -427,7 +457,8 @@
 
   async function renderLeadWelcomeCard(handoff, topic) {
     const ctx = getEffectiveAdvisorContext();
-    const flowData = await loadLeadConversionFlow();
+    let flowData = null;
+    try { flowData = await loadLeadConversionFlow(); } catch (_) { }
     const pitchKey = resolvePitchKey(topic, handoff);
     const pitches = (flowData && flowData.welcome_pitches) || {};
     const pitch = pitches[pitchKey] || pitches[topic] || pitches.agri || null;
@@ -455,24 +486,35 @@
       bodyText = `नमस्ते **${ctx.visitorName} जी**! 🙏 आप **${ctx.sponsorName} जी (${ctx.sponsorShareId})** के आमंत्रण से जुड़े हैं। नीचे अपनी ज़रूरत चुनें या सीधे कोई सवाल पूछें — मैं एकदम आसान भाषा में मदद करूँगी!`;
     }
 
+    try {
+      const introEl = typeof document !== 'undefined' ? document.getElementById('sakhiAntigravityIntro') : null;
+      if (introEl) introEl.remove();
+    } catch (_) { }
+
     const fullCardBody = `${bodyText}\n\n🤝 *क्षेत्रीय मार्गदर्शक: ${ctx.sponsorName} (${ctx.sponsorShareId})*`;
     const boxCat = (pitchKey === 'network') ? 'business' : (pitchKey === 'dairy' ? 'agri' : pitchKey);
 
-    window.renderCrispSpecialBox(
-      headline,
-      fullCardBody,
-      pitchChips,
-      boxCat,
-      'sakhi_lead_onboarding_' + pitchKey
-    );
+    try {
+      window.renderCrispSpecialBox(
+        headline,
+        fullCardBody,
+        pitchChips,
+        boxCat,
+        'sakhi_lead_onboarding_' + pitchKey
+      );
+    } catch (e) {
+      window._sakhiLeadWelcomeHandled = false;
+      console.error('Lead welcome render error:', e);
+    }
   }
 
   function runLeadFormSakhiWelcome() {
-    if (window._sakhiLeadWelcomeHandled) return true;
     let params = null;
     try { params = new URLSearchParams(window.location.search || ''); } catch (_) { }
     if (!params || params.get('lead_welcome') !== '1') return false;
-    if (typeof window.renderCrispSpecialBox !== 'function' || (typeof document !== 'undefined' && !document.getElementById('sakhiMessagesWrap'))) return false;
+    const wrap = (typeof document !== 'undefined') ? document.getElementById('sakhiMessagesWrap') : null;
+    if (window._sakhiLeadWelcomeHandled && wrap && wrap.querySelector('.sakhi-msg-row')) return true;
+    if (typeof window.renderCrispSpecialBox !== 'function' || !wrap) return false;
 
     const handoff = getActiveLeadHandoff();
     if (!handoff) return false;
@@ -482,6 +524,15 @@
     renderLeadWelcomeCard(handoff, topic);
     return true;
   }
+
+  // Expose immediately at boot so renderInitialGreeting can call it even before SmartUpgradeV3 finishes
+  window.SakhiTeamLeadBridge = {
+    getUser,
+    fetchCachedTeamSnapshot,
+    matchesTeamTargetOrLeadQuery,
+    runLeadFormSakhiWelcome,
+    renderSymbioticNodeResponse
+  };
 
   function installHook() {
     if (!window.SakhiSmartUpgradeV3 || typeof window.SakhiSmartUpgradeV3.handleQuery !== 'function') return false;

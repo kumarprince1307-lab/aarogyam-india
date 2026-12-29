@@ -4250,6 +4250,10 @@ if (typeof document !== 'undefined') {
 
   function streamBotMessage(htmlContent, speechText, followupChips) {
     removeTypingIndicator();
+    try {
+      const introEl = document.getElementById('sakhiAntigravityIntro');
+      if (introEl) introEl.remove();
+    } catch (_) { }
     const wrap = document.getElementById('sakhiMessagesWrap');
     if (!wrap) return;
     if (window.SakhiDesiNLP && typeof window.SakhiDesiNLP.sanitizePreferredAddress === 'function') {
@@ -4700,7 +4704,9 @@ if (typeof document !== 'undefined') {
       if (window._sakhiLeadWelcomeHandled) return true;
       if (wrap && wrap.querySelector('[data-box-id^="sakhi_lead_onboarding_"]')) return true;
       const qs = String(window.location.search || '');
-      if (qs.includes('lead_welcome=1') && localStorage.getItem('SAKHI_LEAD_HANDOFF_V1')) return true;
+      if (qs.includes('lead_welcome=1')) {
+        if (localStorage.getItem('SAKHI_LEAD_HANDOFF_V1') || qs.includes('topic=') || qs.includes('vname=')) return true;
+      }
     } catch (_) { }
     return false;
   }
@@ -4712,13 +4718,33 @@ if (typeof document !== 'undefined') {
     if (sakhiIntroTimer) { clearTimeout(sakhiIntroTimer); sakhiIntroTimer = null; }
     if (sakhiIntroFlightTimer) { clearTimeout(sakhiIntroFlightTimer); sakhiIntroFlightTimer = null; }
 
-    // 🛡️ CRITICAL FIX: When arriving from Lead Form (?lead_welcome=1), never overwrite chat with Antigravity intro or generic greeting!
+    // 🛡️ CRITICAL FIX: When arriving from Lead Form (?lead_welcome=1), remove stuck intro overlay immediately & render onboarding cleanly!
     if (isLeadWelcomeOnboardingActive(wrap)) {
+      try {
+        const introEl = document.getElementById('sakhiAntigravityIntro');
+        if (introEl) introEl.remove();
+      } catch (_) { }
       renderDefaultSmartPills();
       updateSakhiHeaderUserBadge();
-      if (!wrap.querySelector('[data-box-id^="sakhi_lead_onboarding_"]') && window.SakhiTeamLeadBridge && typeof window.SakhiTeamLeadBridge.runLeadFormSakhiWelcome === 'function') {
+      if (!wrap.querySelector('.sakhi-msg-row') && window.SakhiTeamLeadBridge && typeof window.SakhiTeamLeadBridge.runLeadFormSakhiWelcome === 'function') {
         try { window.SakhiTeamLeadBridge.runLeadFormSakhiWelcome(); } catch (_) { }
       }
+      // Watchdog: never leave chat blank if lead welcome bridge fails or is unavailable
+      setTimeout(() => {
+        try {
+          if (wrap && !wrap.querySelector('.sakhi-msg-row')) {
+            if (window.SakhiTeamLeadBridge && typeof window.SakhiTeamLeadBridge.runLeadFormSakhiWelcome === 'function') {
+              window.SakhiTeamLeadBridge.runLeadFormSakhiWelcome();
+            }
+            setTimeout(() => {
+              if (wrap && !wrap.querySelector('.sakhi-msg-row')) {
+                window._sakhiLeadWelcomeHandled = false;
+                try { renderFinalGreetingDom(true); } catch (_) { }
+              }
+            }, 900);
+          }
+        } catch (_) { }
+      }, 1500);
       return;
     }
 
@@ -4778,8 +4804,8 @@ if (typeof document !== 'undefined') {
       return null;
     }
 
-    function renderFinalGreetingDom() {
-      if (isLeadWelcomeOnboardingActive(wrap)) {
+    function renderFinalGreetingDom(forceSkipLeadGuard) {
+      if (!forceSkipLeadGuard && isLeadWelcomeOnboardingActive(wrap)) {
         updateSakhiHeaderUserBadge();
         return;
       }
