@@ -27,7 +27,22 @@
       background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 45%, #eff6ff 100%);
       color: #0f172a;
       min-height: 100vh;
-      padding: 10px 10px 92px 10px;
+      padding: 10px 10px 32px 10px;
+    }
+    body.fl-submitted { padding-bottom: 92px; }
+    /* Lead Form distraction-free rules: never show left Sakhi floating pill or right sticky dock */
+    #sakhiFloatingPill,
+    .sakhi-floating-pill,
+    #universal-sticky-dock-bar,
+    .universal-sticky-dock-bar {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    /* Show universal bottom navigation ONLY after form submission (Success card) */
+    body:not(.fl-submitted) #universal-mobile-bottom-nav,
+    body:not(.fl-submitted) .universal-mobile-bottom-nav {
+      display: none !important;
     }
     .fl-wrap { max-width: 560px; margin: 0 auto; width: 100%; overflow-wrap: anywhere; }
     .fl-topbar {
@@ -1097,6 +1112,7 @@
           const sakhiRedirectUrl = `/aarogyam-sakhi.html?lead_welcome=1&share_id=${encodeURIComponent(sponsor.shareId)}&topic=${encodeURIComponent(selectedTopic)}&vname=${encodeURIComponent(name)}&dist=${encodeURIComponent(distVal)}&need=${encodeURIComponent(needText.slice(0, 100))}&spname=${encodeURIComponent(sponsor.name || '')}&spmob=${encodeURIComponent(sponsor.mobile || '')}&v=20261229_v860`;
           document.getElementById('flFormCard').style.display = 'none';
           document.getElementById('flSuccessCard').style.display = 'block';
+          document.body.classList.add('fl-submitted');
           document.getElementById('flSuccessSummary').innerHTML =
             `नमस्ते <strong>${name} जी</strong> (${distVal})! आपका विषय <strong>"${topicCfg.icon} ${topicCfg.label}"</strong> (${needText}) सुरक्षित रूप से दर्ज हो गया है।<br/><span style="color:#0f766e;">⏳ सखी AI हेल्प 4 सेकंड में खुल रही है...</span>`;
 
@@ -1376,6 +1392,6 @@
       }
     })();
   </script>
-  <script src="/js/universal-nav-drawer.js?v=20261229_v860"></script>
+  <script src="/js/universal-nav-drawer.js?v=20261229_v861"></script>
 </body>
 </html>

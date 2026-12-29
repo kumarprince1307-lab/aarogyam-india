@@ -1728,6 +1728,7 @@
     const currentSearch = (window.location.search || '').toLowerCase();
     const isInstalled = isPwaInstalled();
     const isBookLanding = isBookLandingPage();
+    const isLeadFormPage = currentPath.includes('free-lead-form');
 
     let drawerUserPhone = '';
     try {
@@ -2081,7 +2082,7 @@
       </div>
 
       <!-- Sticky Floating Actions: Right Docked Bar (Sequence: Sakhi AI -> Gift -> Tube -> Sound -> Share -> Install) -->
-      ${isBookLanding ? '' : `
+      ${(isBookLanding || isLeadFormPage) ? '' : `
       <div class="universal-sticky-dock-bar" id="universal-sticky-dock-bar">
         <!-- 0. Sakhi AI Direct Assistant Button -->
         <a href="/aarogyam-sakhi.html" class="dock-pill-btn dock-sakhi-btn" id="universal-sticky-sakhi-btn" title="सखी AI से पूछें" aria-label="Sakhi AI" style="background:linear-gradient(135deg,#ec4899 0%,#db2777 100%) !important;border:2px solid #ffffff !important;box-shadow:0 4px 14px rgba(236,72,153,0.45) !important;">
@@ -2245,7 +2246,7 @@
     if (document.getElementById('sakhiFloatingPill')) return;
     const path = (window.location.pathname || '').toLowerCase();
 
-    if (path.includes('aarogyam-sakhi.html') || path.includes('tube') || isBookLandingPage()) return;
+    if (path.includes('aarogyam-sakhi.html') || path.includes('tube') || path.includes('free-lead-form') || isBookLandingPage()) return;
 
     let pillLabel = 'सखी AI पूछें';
     if (path.includes('hair') || path.includes('skin') || path.includes('beauty')) {
@@ -2321,7 +2322,7 @@
 
   function ensureAarogyamSakhiLoaded() {
     const path = (window.location.pathname || '').toLowerCase();
-    if (path.includes('aarogyam-sakhi.html') || path.includes('tube') || isBookLandingPage()) return;
+    if (path.includes('aarogyam-sakhi.html') || path.includes('tube') || path.includes('free-lead-form') || isBookLandingPage()) return;
 
     if (!document.querySelector('link[href*="aarogyam-sakhi-ai.css"]')) {
       const link = document.createElement('link');
