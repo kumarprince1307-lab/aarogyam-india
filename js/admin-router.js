@@ -40,7 +40,7 @@ const ROUTES = {
   'landing-page-control': () => import('./admin-pages-landing-page-control.js?v=2.0').then(m => m.initLandingPageControl()),
   'admin-app': () => import('./admin-pages-admin-app.js').then(m => m.initAdminApp()),
   'smart-etailer': () => import('./admin-pages-smart-etailer.js?v=20261203_v43').then(m => m.initSmartEtailerAdmin()),
-  'team-network': () => import('./admin-pages-team-network.js?v=20261229_v20_full_fix').then(m => m.initTeamNetwork()),
+  'team-network': () => import('./admin-pages-team-network.js?v=20261229_v21_keypad_autodetect').then(m => m.initTeamNetwork()),
   'sakhi-ai-hub': () => import('./admin-pages-sakhi-ai-hub.js?v=20261115_v83_user_credit_live').then(m => m.initSakhiAiHub()),
   'ai-brain': () => {
     const content = document.getElementById('page-content');
