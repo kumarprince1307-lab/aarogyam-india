@@ -4695,12 +4695,32 @@ if (typeof document !== 'undefined') {
     `;
   }
 
+  function isLeadWelcomeOnboardingActive(wrap) {
+    try {
+      if (window._sakhiLeadWelcomeHandled) return true;
+      if (wrap && wrap.querySelector('[data-box-id^="sakhi_lead_onboarding_"]')) return true;
+      const qs = String(window.location.search || '');
+      if (qs.includes('lead_welcome=1') && localStorage.getItem('SAKHI_LEAD_HANDOFF_V1')) return true;
+    } catch (_) { }
+    return false;
+  }
+
   function renderInitialGreeting(skipAnimation) {
     const wrap = document.getElementById('sakhiMessagesWrap');
     if (!wrap) return;
 
     if (sakhiIntroTimer) { clearTimeout(sakhiIntroTimer); sakhiIntroTimer = null; }
     if (sakhiIntroFlightTimer) { clearTimeout(sakhiIntroFlightTimer); sakhiIntroFlightTimer = null; }
+
+    // 🛡️ CRITICAL FIX: When arriving from Lead Form (?lead_welcome=1), never overwrite chat with Antigravity intro or generic greeting!
+    if (isLeadWelcomeOnboardingActive(wrap)) {
+      renderDefaultSmartPills();
+      updateSakhiHeaderUserBadge();
+      if (!wrap.querySelector('[data-box-id^="sakhi_lead_onboarding_"]') && window.SakhiTeamLeadBridge && typeof window.SakhiTeamLeadBridge.runLeadFormSakhiWelcome === 'function') {
+        try { window.SakhiTeamLeadBridge.runLeadFormSakhiWelcome(); } catch (_) { }
+      }
+      return;
+    }
 
     const displayName = getDynamicUserGreetingName();
     const persona = loadSakhiUserPersona();
@@ -4759,6 +4779,10 @@ if (typeof document !== 'undefined') {
     }
 
     function renderFinalGreetingDom() {
+      if (isLeadWelcomeOnboardingActive(wrap)) {
+        updateSakhiHeaderUserBadge();
+        return;
+      }
       const pastTopic = getLatestUserPastTopic();
       const pastTopicClean = pastTopic ? pastTopic.replace(/[?।!,]+/g, '').trim() : '';
 
@@ -22141,7 +22165,14 @@ ${shareUrl}`;
       if (!leave) return;
       window.isSakhiVisionAnalyzing = false;
     }
-    if (window.history.length > 1) {
+    const qs = String(window.location.search || '');
+    const ref = String(document.referrer || '').toLowerCase();
+    const cameFromLeadForm = qs.includes('lead_welcome=1') || ref.includes('free-lead-form');
+    if (cameFromLeadForm) {
+      window.location.href = '/index.html';
+      return;
+    }
+    if (window.history.length > 1 && ref.includes(window.location.hostname)) {
       window.history.back();
     } else {
       window.location.href = '/index.html';

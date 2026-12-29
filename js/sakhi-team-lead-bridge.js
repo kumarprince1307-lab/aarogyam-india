@@ -181,7 +181,7 @@
     // Allow natural conversion/buyer-intent triggers even outside lead_welcome
     if (/(?:असली\s*(?:उत्पाद|प्रोडक्ट|सामान).*(?:कहां|कैसे|मंगवा|मिलेगा)|सलाहकार.*नंबर|बात\s*करनी\s*है.*सलाहकार)/i.test(q)) return q;
     if (!isLeadCtx) return null;
-    if (/(?:एकड़.*खर्च|लागत.*मुनाफा|कितना खर्च|आधा एकड़ डेमो|कितने दिन में असर|दूध.*फैट.*खर्च|डॉक्टर की दवा.*सुरक्षित|साइड इफेक्ट|कितने महीने.*कोर्स|कम बजट|21 दिन.*ग्लो|पार्लर.*सैलून|पहले महीने.*कमाई|टाइम कम|समय कम|बोलना नहीं आता|कैसे ज्वाइन|आईडी कैसे शुरू)/i.test(q)) {
+    if (/(?:एकड़.*खर्च|लागत.*मुनाफा|कितना खर्च|आधा एकड़ डेमो|सही स्प्रे क्रम|कितने दिन में असर|1-3 पशु|बड़ा फार्म.*डेयरी|दूध.*फैट.*खर्च|डॉक्टर की दवा.*सुरक्षित|साइड इफेक्ट|कितने महीने.*कोर्स|कम बजट|21 दिन.*ग्लो|पार्लर.*सैलून|पहले महीने.*कमाई|टाइम कम|समय कम|बोलना नहीं आता|कैसे ज्वाइन|आईडी कैसे शुरू)/i.test(q)) {
       return q;
     }
     return null;
@@ -413,10 +413,24 @@
     window.renderCrispSpecialBox = wrapped;
   }
 
+  function resolvePitchKey(topic, handoff) {
+    const t = String(topic || (handoff && handoff.topic) || 'agri').toLowerCase();
+    const needTxt = String((handoff && handoff.need) || '').toLowerCase();
+    if (t === 'agri' && /(?:गाय|भैंस|पशु|दूध|फैट|डेयरी|dairy|milk|fat|cattle|pashu)/i.test(needTxt)) {
+      return 'dairy';
+    }
+    if (t === 'dairy' || t === 'health' || t === 'beauty' || t === 'network' || t === 'all') {
+      return t;
+    }
+    return 'agri';
+  }
+
   async function renderLeadWelcomeCard(handoff, topic) {
     const ctx = getEffectiveAdvisorContext();
     const flowData = await loadLeadConversionFlow();
-    const pitch = (flowData && flowData.welcome_pitches && (flowData.welcome_pitches[topic] || flowData.welcome_pitches.agri)) || null;
+    const pitchKey = resolvePitchKey(topic, handoff);
+    const pitches = (flowData && flowData.welcome_pitches) || {};
+    const pitch = pitches[pitchKey] || pitches[topic] || pitches.agri || null;
 
     let headline = '';
     let bodyText = '';
@@ -437,24 +451,19 @@
         style: c.style || ''
       }));
     } else {
-      // Lightweight resilience fallback if offline JSON not yet loaded
-      headline = `🌸 ${ctx.visitorName} जी (${ctx.place}) — आपका स्वागत है!`;
-      bodyText = `नमस्ते **${ctx.visitorName} जी**! 🙏 आप **${ctx.sponsorName} जी (${ctx.sponsorShareId})** के आमंत्रण पर **"${ctx.need}"** के लिए जुड़े हैं। नीचे अपने सलाहकार से सीधे जुड़ें या कोई भी सवाल पूछें!`;
+      headline = `🌸 ${ctx.visitorName} जी (${ctx.place}) — आइए "${ctx.need}" का सही हल देखते हैं!`;
+      bodyText = `नमस्ते **${ctx.visitorName} जी**! 🙏 आप **${ctx.sponsorName} जी (${ctx.sponsorShareId})** के आमंत्रण से जुड़े हैं। नीचे अपनी ज़रूरत चुनें या सीधे कोई सवाल पूछें — मैं एकदम आसान भाषा में मदद करूँगी!`;
     }
 
-    const introBtns = buildIntroducerChips(ctx);
-    const fullCardBody = `${bodyText}\n\n` +
-      `👨‍💼 **आपके अधिकृत परिचयकर्ता (Introducer / Product Advisor):**\n` +
-      `• **नाम:** ${ctx.sponsorName} *(ID: ${ctx.sponsorShareId})*\n` +
-      `• **सीधा मोबाइल / WhatsApp:** **${ctx.sponsorMob}**\n` +
-      `👉 *असली उत्पाद, विशेष उपभोक्ता बचत (5+1) या बिज़नेस आईडी शुरू करने हेतु नीचे बटन दबाकर सीधे ${ctx.sponsorName} जी से बात करें!*`;
+    const fullCardBody = `${bodyText}\n\n🤝 *क्षेत्रीय मार्गदर्शक: ${ctx.sponsorName} (${ctx.sponsorShareId})*`;
+    const boxCat = (pitchKey === 'network') ? 'business' : (pitchKey === 'dairy' ? 'agri' : pitchKey);
 
     window.renderCrispSpecialBox(
       headline,
       fullCardBody,
-      [...introBtns, ...pitchChips],
-      topic === 'network' ? 'business' : (topic === 'beauty' ? 'beauty' : topic),
-      'sakhi_lead_onboarding_' + topic
+      pitchChips,
+      boxCat,
+      'sakhi_lead_onboarding_' + pitchKey
     );
   }
 

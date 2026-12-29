@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title id="flPageTitle">✨ क्या बदल सकता है आपकी खेती, सेहत और कमाई? — 30 सेकंड में जानें | Aarogyam India</title>
   <meta name="description" content="🌾 खेती खर्च 25–40% कैसे घटाएं? 🩺 सेहत को प्राकृतिक पोषण कैसे दें? 💼 ₹0 में अतिरिक्त आय कैसे शुरू करें? सखी AI से अभी मुफ़्त समाधान पाएं!">
   <meta property="og:type" content="website">
@@ -16,7 +16,9 @@
     * { box-sizing: border-box; }
     html, body {
       overflow-x: hidden;
-      -webkit-text-size-adjust: 100%;
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
+      font-size: 15px;
     }
     body {
       margin: 0;
@@ -24,20 +26,57 @@
       background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 45%, #eff6ff 100%);
       color: #0f172a;
       min-height: 100vh;
-      padding: 14px 12px 48px 12px;
+      padding: 10px 10px 40px 10px;
     }
-    .fl-wrap { max-width: 620px; margin: 0 auto; width: 100%; overflow-wrap: anywhere; }
+    .fl-wrap { max-width: 560px; margin: 0 auto; width: 100%; overflow-wrap: anywhere; }
+    .fl-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .fl-home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .fl-top-ref {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
     .fl-hero {
       background: linear-gradient(135deg, #065f46 0%, #15803d 60%, #16a34a 100%);
       color: #ffffff;
-      border-radius: 18px;
+      border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 10px 28px rgba(21, 128, 61, 0.25);
-      margin-bottom: 14px;
+      box-shadow: 0 8px 22px rgba(21, 128, 61, 0.22);
+      margin-bottom: 12px;
     }
     .fl-hero-thumb-wrap {
       width: 100%;
       aspect-ratio: 16 / 9;
+      max-height: 185px;
       overflow: hidden;
       background: #e2f5ea;
       position: relative;
@@ -53,44 +92,45 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 6px;
-      margin-top: 10px;
+      gap: 5px;
+      margin-top: 8px;
     }
     .fl-fact-pill {
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.35);
       color: #ffffff;
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.72rem;
+      padding: 3px 9px;
+      font-size: 11px;
       font-weight: 800;
+      line-height: 1.3;
     }
-    .fl-hero-body { padding: 14px 16px 16px 16px; text-align: center; }
+    .fl-hero-body { padding: 12px 14px 13px 14px; text-align: center; }
     .fl-ref-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: rgba(255, 255, 255, 0.2);
       border: 1px solid rgba(255, 255, 255, 0.4);
-      padding: 5px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 11.5px;
       font-weight: 800;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .fl-card {
       background: #ffffff;
       border: 1.5px solid #cbd5e1;
       border-radius: 16px;
-      padding: 16px;
+      padding: 14px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .fl-topic-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .fl-topic-btn {
       border: 2px solid #cbd5e1;
@@ -113,9 +153,9 @@
       object-position: center top;
       display: block;
     }
-    .fl-topic-btn .txt { padding: 8px 10px; }
-    .fl-topic-btn .ttl { font-size: 0.9rem; font-weight: 900; color: #0f172a; }
-    .fl-topic-btn .sub { font-size: 0.71rem; font-weight: 700; color: #475569; line-height: 1.3; margin-top: 2px; }
+    .fl-topic-btn .txt { padding: 7px 9px; }
+    .fl-topic-btn .ttl { font-size: 13px; font-weight: 900; color: #0f172a; line-height: 1.25; }
+    .fl-topic-btn .sub { font-size: 11px; font-weight: 700; color: #475569; line-height: 1.3; margin-top: 2px; }
     .fl-topic-btn.active[data-topic="agri"] { background: #dcfce7; border-color: #16a34a; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25); }
     .fl-topic-btn.active[data-topic="health"] { background: #fee2e2; border-color: #dc2626; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22); }
     .fl-topic-btn.active[data-topic="beauty"] { background: #fce7f3; border-color: #db2777; box-shadow: 0 4px 12px rgba(219, 39, 119, 0.22); }
@@ -124,27 +164,29 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 12px;
-      margin-bottom: 12px;
-      border: 2px solid #16a34a;
+      margin-bottom: 10px;
+      border: 1.5px solid #16a34a;
       background: #f0fdf4;
       font-weight: 900;
       color: #14532d;
     }
     .fl-label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 13px;
       font-weight: 800;
       color: #0f172a;
       margin-bottom: 4px;
     }
     .fl-input, .fl-select, .fl-textarea {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 11px;
+      min-height: 43px;
       border-radius: 10px;
       border: 1.5px solid #cbd5e1;
-      font-size: 0.94rem;
+      font-size: 14.5px;
+      line-height: 1.3;
       font-weight: 700;
       color: #0f172a;
       background: #ffffff;
@@ -155,28 +197,34 @@
       border-color: #16a34a;
       box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
     }
-    .fl-field { margin-bottom: 12px; }
+    .fl-field { margin-bottom: 11px; }
     .fl-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (max-width: 480px) { .fl-2col { grid-template-columns: 1fr; } }
     .fl-submit-btn {
       width: 100%;
+      min-height: 44px;
       border: none;
       border-radius: 12px;
-      padding: 14px 16px;
+      padding: 10px 14px;
       background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
       color: #ffffff;
-      font-size: 1rem;
+      font-size: 14.5px;
+      line-height: 1.25;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
       font-family: inherit;
     }
     .fl-submit-btn:disabled { opacity: 0.6; cursor: wait; }
     .fl-status-msg {
       margin-top: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 10px;
-      font-size: 0.85rem;
+      font-size: 13px;
       font-weight: 800;
       display: none;
     }
@@ -187,17 +235,24 @@
       justify-content: center;
       gap: 8px;
       width: 100%;
-      padding: 12px 14px;
+      padding: 10px 12px;
       border-radius: 11px;
       text-decoration: none;
       font-weight: 900;
-      font-size: 0.94rem;
-      margin-top: 10px;
+      font-size: 13.5px;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
   <div class="fl-wrap">
+    <div class="fl-topbar">
+      <a href="/index.html" class="fl-home-link">
+        <i class="fa-solid fa-house"></i>
+        <span>आरोग्यम होम</span>
+      </a>
+      <span class="fl-top-ref">🔒 सुरक्षित व 100% मुफ़्त मार्गदर्शन</span>
+    </div>
     <div class="fl-hero" id="flHeroCard">
       <div class="fl-hero-thumb-wrap">
         <img id="flHeroThumb" src="/images/banners/lead-thumb-all.jpg" alt="आपका सवाल, सखी AI का साथ!" onerror="this.src='/images/banners/lead-thumb-all.jpg'">
@@ -207,10 +262,10 @@
           <span>🤝</span>
           <span id="flReferrerText">आमंत्रण: आरोग्यम इंडिया साथी</span>
         </div>
-        <h1 id="flHeroHeading" style="margin:0 0 6px 0; font-size:1.28rem; font-weight:900; line-height:1.3;">
+        <h1 id="flHeroHeading" style="margin:0 0 5px 0; font-size:17.5px; font-weight:900; line-height:1.3;">
           ✨ क्या बदल सकता है आपकी खेती, सेहत और कमाई — सिर्फ़ 30 सेकंड में जानें!
         </h1>
-        <p id="flHeroSub" style="margin:0; font-size:0.83rem; color:#ecfdf5; font-weight:700; line-height:1.45;">
+        <p id="flHeroSub" style="margin:0; font-size:12.5px; color:#ecfdf5; font-weight:700; line-height:1.45;">
           नीचे 1 विषय चुनें — 24×7 AI सखी से तुरंत वैज्ञानिक समाधान और आपका मुफ़्त खाता अभी चालू हो जाएगा।
         </p>
         <div class="fl-fact-strip" id="flFactStrip">
@@ -366,6 +421,9 @@
       </a>
       <a href="/store.html" class="fl-cta-btn" style="background:#f1f5f9; color:#0f172a; border:1.5px solid #cbd5e1;">
         <span>🛍️ आरोग्यम स्टोर व ई-बुक्स देखें</span>
+      </a>
+      <a href="/index.html" class="fl-cta-btn" style="background:#ffffff; color:#15803d; border:1.5px solid #86efac;">
+        <span>🏠 आरोग्यम होम पेज पर जाएं</span>
       </a>
     </div>
   </div>

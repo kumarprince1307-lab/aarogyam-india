@@ -52,7 +52,7 @@
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <link rel="stylesheet" href="/css/aarogyam-sakhi-ai.css?v=20261123_v704_left_drawer">
+  <link rel="stylesheet" href="/css/aarogyam-sakhi-ai.css?v=20261229_v858_fb_ui">
 
   <style>
     /* 🌿 SAKHI AI 70% LEFT DRAWER SIDEBAR (TOP-TO-BOTTOM FIT) */
@@ -633,11 +633,17 @@
             <button type="button" class="sakhi-plus-menu-close" onclick="window.toggleSakhiPlusMenu(false)" ontouchend="window.toggleSakhiPlusMenu(false); if(event.cancelable) event.preventDefault();" aria-label="बंद करें" style="background:#ffffff;border:none;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:#000000;font-size:1.2rem;font-weight:900;cursor:pointer;">&times;</button>
           </div>
 
-          <!-- Top Action: New Chat (Sharp Black Button, White Text) -->
-          <button type="button" onclick="window.startSakhiNewChat();window.toggleSakhiPlusMenu(false);" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#000000;color:#ffffff;border:1.5px solid #000000;border-radius:12px;padding:12px 14px;font-size:0.95rem;font-weight:900;cursor:pointer;margin-bottom:10px;box-shadow:0 3px 8px rgba(0,0,0,0.15);letter-spacing:0.3px;">
-            <i class="fa-solid fa-plus-circle" style="font-size:1.05rem;"></i>
-            <span>+ नई बातचीत शुरू करें</span>
-          </button>
+          <!-- Top Action: Home & New Chat (Sharp High-Contrast Navigation) -->
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <a href="/index.html" onclick="window.toggleSakhiPlusMenu(false);" style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#15803d;color:#ffffff;border:1.5px solid #14532d;border-radius:12px;padding:11px 12px;font-size:0.88rem;font-weight:900;text-decoration:none;box-shadow:0 3px 8px rgba(21,128,61,0.22);white-space:nowrap;">
+              <i class="fa-solid fa-house" style="font-size:0.95rem;"></i>
+              <span>होम</span>
+            </a>
+            <button type="button" onclick="window.startSakhiNewChat();window.toggleSakhiPlusMenu(false);" style="flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;background:#000000;color:#ffffff;border:1.5px solid #000000;border-radius:12px;padding:11px 12px;font-size:0.88rem;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,0.15);white-space:nowrap;">
+              <i class="fa-solid fa-plus-circle" style="font-size:0.95rem;"></i>
+              <span>+ नई बातचीत</span>
+            </button>
+          </div>
 
           <!-- 2. INSTALL APP PAGE LINK -->
           <a href="/aarogyam-app.html" onclick="window.toggleSakhiPlusMenu(false);" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;border:2px solid #000000;border-radius:12px;padding:10px 14px;text-decoration:none;margin-bottom:12px;color:#000000;">
@@ -756,6 +762,9 @@
               onclick="if(typeof window.handleSakhiBackNavigation==='function'){window.handleSakhiBackNavigation();}else{window.history.length > 1 ? window.history.back() : window.location.href='/index.html';}"
               class="sakhi-back-btn" title="वापस जाएं">
               <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <a href="/index.html" class="sakhi-back-btn sakhi-home-btn" title="आरोग्यम होम पेज" aria-label="होम पेज" style="text-decoration:none;">
+              <i class="fa-solid fa-house"></i>
             </a>
             <div class="sakhi-avatar-frame" id="sakhiAvatarFrame">
               <img src="/images/sakhi/aarogyam-sakhi.webp" alt="Aarogyam Sakhi"
@@ -1005,9 +1014,9 @@
   <script src="/js/wallet-reward-engine.js?v=20261107_v2_passbook_guide"></script>
   <script src="/js/sakhi-desi-nlp.js?v=20261228_v831_vision_chem"></script>
   <script src="/js/sakhi-smart-upgrade-v3.js?v=20261228_v831_vision_chem"></script>
-  <script src="/js/sakhi-team-lead-bridge.js?v=20261228_v853_symbiotic"></script>
+  <script src="/js/sakhi-team-lead-bridge.js?v=20261229_v858_fb_ui"></script>
   <script src="/js/sakhi-consultation-flow.js?v=20261228_v831_vision_chem"></script>
-  <script src="/js/aarogyam-sakhi-ai.js?v=20261228_v831_vision_chem"></script>
+  <script src="/js/aarogyam-sakhi-ai.js?v=20261229_v858_fb_ui"></script>
   <script>
     (function () {
       function lockWindowScroll() {

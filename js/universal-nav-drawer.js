@@ -1041,43 +1041,43 @@
       </div>
 
       <!-- 2-Row Balanced Header Action Matrix (Full Responsive for all browsers) -->
-      <div class="drawer-header-matrix" style="margin-top:14px;display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;">
+      <div class="drawer-header-matrix" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;-webkit-text-size-adjust:100%;text-size-adjust:100%;">
 
-        <!-- Row 1: Share ID & Install App (Clean White Buttons) -->
+        <!-- Row 1: Share ID & Install App (Clean White Buttons, Anti-Overlap Mobile/WebView Safe) -->
         <div style="display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;">
           ${isLogged && shareId ? `
-            <button type="button" onclick="navigator.clipboard?.writeText('${shareId}');if(window.showDrawerToast){window.showDrawerToast('🎯 Share ID Copied: ${shareId}','success');}" style="flex:1;height:38px;background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:800;font-size:0.80rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:all 0.2s;" title="Click to copy Share ID">
-              <span style="font-size:0.9rem;">🎯</span>
-              <span>ID: <strong style="letter-spacing:0.5px;font-family:monospace;color:#0284c7;">${shareId}</strong></span>
+            <button type="button" onclick="navigator.clipboard?.writeText('${shareId}');if(window.showDrawerToast){window.showDrawerToast('🎯 Share ID Copied: ${shareId}','success');}" style="flex:1 1 0;min-width:0;min-height:38px;padding:6px 8px;background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:800;font-size:12.5px;line-height:1.15;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:all 0.2s;" title="Click to copy Share ID">
+              <span style="font-size:13px;line-height:1;flex-shrink:0;">🎯</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ID: <strong style="letter-spacing:0;font-family:monospace;color:#0284c7;font-size:12.5px;">${shareId}</strong></span>
             </button>
           ` : `
-            <div style="flex:1;height:38px;background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:800;font-size:0.80rem;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
-              <span>🌱 Aarogyam Hub</span>
-            </div>
+            <a href="/index.html" onclick="if(window.closeUniversalDrawer)window.closeUniversalDrawer();" style="flex:1 1 0;min-width:0;min-height:38px;padding:6px 8px;background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:800;font-size:12.5px;line-height:1.15;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+              <span style="flex-shrink:0;">🏠</span><span style="overflow:hidden;text-overflow:ellipsis;">Home Hub</span>
+            </a>
           `}
 
-          <button type="button" id="drawer-pwa-install-btn" onclick="window.closeUniversalDrawer();window.triggerPwaInstall();" style="flex:1;height:38px;background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:800;font-size:0.80rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:all 0.2s;" title="Install App">
-            <i class="fa-solid fa-mobile-screen-button" style="color:#2563eb;font-size:0.9rem;"></i>
-            <span>Install App</span>
+          <button type="button" id="drawer-pwa-install-btn" onclick="window.closeUniversalDrawer();window.triggerPwaInstall();" style="flex:1 1 0;min-width:0;min-height:38px;padding:6px 8px;background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:800;font-size:12.5px;line-height:1.15;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:all 0.2s;" title="Install App">
+            <i class="fa-solid fa-mobile-screen-button" style="color:#2563eb;font-size:13px;flex-shrink:0;"></i>
+            <span style="overflow:hidden;text-overflow:ellipsis;">Install App</span>
           </button>
         </div>
 
         <!-- Row 2: Notification (Green ON / Red OFF) & Logout (Red) / Login (Green) -->
         <div style="display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;">
-          <button type="button" id="drawer-notif-control-btn" onclick="window.triggerDrawerNotificationToggle()" style="flex:1;height:38px;background:#16a34a;color:#ffffff;border:1.5px solid #15803d;border-radius:10px;font-weight:800;font-size:0.80rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 1px 3px rgba(0,0,0,0.12) !important;transition:all 0.2s;" title="Push Notifications">
-            <i class="fa-solid fa-bell" style="font-size:0.88rem;"></i>
-            <span id="drawer-notif-btn-label">Notification</span>
-            <span id="drawer-notif-status-badge" style="background:#ffffff;color:#15803d;font-size:0.68rem;font-weight:900;padding:2px 6px;border-radius:8px;">Active</span>
+          <button type="button" id="drawer-notif-control-btn" onclick="window.triggerDrawerNotificationToggle()" style="flex:1 1 0;min-width:0;min-height:38px;padding:6px 8px;background:#16a34a;color:#ffffff;border:1.5px solid #15803d;border-radius:10px;font-weight:800;font-size:12px;line-height:1.15;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.12) !important;transition:all 0.2s;" title="Push Notifications">
+            <i class="fa-solid fa-bell" style="font-size:12px;flex-shrink:0;"></i>
+            <span id="drawer-notif-btn-label" style="overflow:hidden;text-overflow:ellipsis;">Alerts</span>
+            <span id="drawer-notif-status-badge" style="background:#ffffff;color:#15803d;font-size:10px;font-weight:900;padding:2px 5px;border-radius:6px;flex-shrink:0;">ON</span>
           </button>
 
           ${isLogged ? `
-            <button type="button" onclick="window.logoutUniversalUser()" style="flex:1;height:38px;background:#ef4444;color:#ffffff;border:1.5px solid #dc2626;border-radius:10px;font-weight:900;font-size:0.82rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 8px rgba(239,68,68,0.35);transition:all 0.2s;">
-              <i class="fa-solid fa-arrow-right-from-bracket" style="font-size:0.88rem;"></i>
+            <button type="button" onclick="window.logoutUniversalUser()" style="flex:1 1 0;min-width:0;min-height:38px;padding:6px 8px;background:#ef4444;color:#ffffff;border:1.5px solid #dc2626;border-radius:10px;font-weight:900;font-size:12.5px;line-height:1.15;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;box-shadow:0 2px 8px rgba(239,68,68,0.35);transition:all 0.2s;">
+              <i class="fa-solid fa-arrow-right-from-bracket" style="font-size:13px;flex-shrink:0;"></i>
               <span>Logout</span>
             </button>
           ` : `
-            <button type="button" onclick="window.openUniversalLoginHandler()" style="flex:1;height:38px;background:#16a34a;color:#ffffff;border:1.5px solid #15803d;border-radius:10px;font-weight:900;font-size:0.82rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 1px 3px rgba(0,0,0,0.12) !important;">
-              <i class="fa-solid fa-key" style="font-size:0.88rem;"></i>
+            <button type="button" onclick="window.openUniversalLoginHandler()" style="flex:1 1 0;min-width:0;min-height:38px;padding:6px 8px;background:#16a34a;color:#ffffff;border:1.5px solid #15803d;border-radius:10px;font-weight:900;font-size:12.5px;line-height:1.15;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.12) !important;">
+              <i class="fa-solid fa-key" style="font-size:13px;flex-shrink:0;"></i>
               <span>Login</span>
             </button>
           `}
@@ -1303,6 +1303,8 @@
         background: #ffffff !important;
         color: #0f172a !important;
         font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        -webkit-text-size-adjust: 100% !important;
+        text-size-adjust: 100% !important;
         -webkit-font-smoothing: antialiased !important;
         box-shadow: -10px 0 45px rgba(0, 0, 0, 0.28) !important;
         border-left: 1.5px solid #cbd5e1 !important;
