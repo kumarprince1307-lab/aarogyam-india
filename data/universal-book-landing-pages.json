@@ -550,7 +550,7 @@
     },
     {
       "id": "BK006",
-      "updated_at": "2026-11-11T18:31:51.944Z",
+      "updated_at": "2026-12-31T21:45:12.317Z",
       "admin_edited": true,
       "slug": "bk006",
       "book_type": "paid",
@@ -567,13 +567,7 @@
       "isComingSoon": false,
       "store_badge": "best_seller",
       "badge": "best_seller",
-      "publish_targets": [
-        "ebook_store",
-        "category_page",
-        "my_library",
-        "home_page",
-        "download_funnel"
-      ],
+      "publish_targets": [],
       "facebook_pixel_id": "1671873500553134",
       "google_analytics_id": "G-2BWPJVQWPK",
       "facebook_pixel_enabled": true,
@@ -615,6 +609,7 @@
       "og_image_landscape": "/images/banners/farmer-community-banner.jpeg",
       "audio_layer": {
         "enabled": true,
+        "autoplay": true,
         "badge_tag": "🌾 देश की पहली क्रांतिकारी कृषि ऑडियो बुक EBOOK + AUDIO",
         "main_heading": "अब यह सिर्फ ई-बुक नहीं, खेती की समस्याओं की सम्पूर्ण ऑडियो बुक है!",
         "main_subtitle": "⚡ कीट, रोग, पोषण, स्प्रे साइंस व मिट्टी उपचार की पूरी जानकारी — खेत में काम करते समय बस कान में इयरफोन लगाएं और आसानी से सुनें।",
@@ -694,7 +689,7 @@
         "subtitle": "बिना कोडिंग के AI टूल्स से 10 मिनट में प्रोफेशनल वेबसाइट व ई-कॉमर्स स्टोर बनाएं",
         "description": "ChatGPT, Claude, V0, Canva और आधुनिक AI टूल्स की मदद से वेबसाइट डिजाइन, लैंडिंग पेज और डिजिटल बिजनेस शुरू करने की स्टेप-बाय-स्टेप गाइड।",
         "mrp": 1299,
-        "offer_price": 1,
+        "offer_price": 99,
         "offer_badge": "Special 85% Off",
         "rating_score": "4.9",
         "rating_count": "95+ Ratings",
@@ -827,6 +822,70 @@
           "rating": 5,
           "gender": "male",
           "comment": "AI प्रॉम्प्ट्स बहुत शानदार हैं। कोई भी बिना कोडिंग के शानदार वेबसाइट बना सकता है।"
+        }
+      ],
+      "format": "PDF (Digital eBook) & Mobile Reader",
+      "total_images": "",
+      "audio_autoplay": true,
+      "audioAutoPlay": true,
+      "video_autoplay": false,
+      "videoAutoPlay": false,
+      "preview_images": [
+        "/images/books/ai-website-guide-cover.webp"
+      ],
+      "previewImages": [
+        "/images/books/ai-website-guide-cover.webp"
+      ],
+      "reviews": [
+        {
+          "name": "आलोक वर्मा",
+          "location": "भोपाल, मध्य प्रदेश",
+          "rating": 5,
+          "gender": "male",
+          "comment": "मैंने इस गाइड को पढ़कर 2 घंटे में अपनी खुद की ऑनलाइन दुकान की वेबसाइट बना ली। बहुत ही उपयोगी किताब है।"
+        },
+        {
+          "name": "संजय गुप्ता",
+          "location": "इंदौर, मध्य प्रदेश",
+          "rating": 5,
+          "gender": "male",
+          "comment": "AI प्रॉम्प्ट्स बहुत शानदार हैं। कोई भी बिना कोडिंग के शानदार वेबसाइट बना सकता है।"
+        }
+      ],
+      "kpis": [
+        {
+          "icon": "fa-laptop-code",
+          "text": "No Coding Required"
+        },
+        {
+          "icon": "fa-robot",
+          "text": "Top 20+ AI Tools"
+        },
+        {
+          "icon": "fa-cloud-arrow-down",
+          "text": "Ready Templates"
+        },
+        {
+          "icon": "fa-gift",
+          "text": "Free Prompt Library"
+        }
+      ],
+      "features": [
+        {
+          "icon": "fa-laptop-code",
+          "text": "No Coding Required"
+        },
+        {
+          "icon": "fa-robot",
+          "text": "Top 20+ AI Tools"
+        },
+        {
+          "icon": "fa-cloud-arrow-down",
+          "text": "Ready Templates"
+        },
+        {
+          "icon": "fa-gift",
+          "text": "Free Prompt Library"
         }
       ]
     },
