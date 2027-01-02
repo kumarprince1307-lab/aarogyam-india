@@ -35,13 +35,20 @@
     try {
       const u = JSON.parse(localStorage.getItem('AI_USER') || '{}');
       const p = JSON.parse(localStorage.getItem('AI_PROFILE') || '{}');
-      mob = cleanMob10(localStorage.getItem('user_phone') || localStorage.getItem('sakhi_user_phone') || localStorage.getItem('aim_user_mobile') || u.mobile || p.mobile || '');
-      name = u.full_name || p.name || localStorage.getItem('aarogyam_user_name') || 'आरोग्यम साथी';
-      shareId = u.share_id || p.share_id || localStorage.getItem('user_share_id') || '';
+      mob = cleanMob10(localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_phone') || localStorage.getItem('aarogyam_user_phone') || localStorage.getItem('sakhi_user_phone') || u.mobile || p.mobile || '');
+      name = u.full_name || p.name || localStorage.getItem('aarogyam_user_name') || localStorage.getItem('aim_user_name') || 'आरोग्यम साथी';
+      shareId = String(u.share_id || p.share_id || localStorage.getItem('user_share_id') || localStorage.getItem('aarogyam_user_share_id') || '').trim().toUpperCase();
+      if (shareId === 'AI000004' && mob && mob !== '7974422572') shareId = '';
+      if (!shareId && mob.length === 10) {
+        if (window.V1_SESSION && typeof window.V1_SESSION.getUnifiedShareId === 'function') {
+          const v1Sid = String(window.V1_SESSION.getUnifiedShareId() || '').trim().toUpperCase();
+          if (v1Sid && !(v1Sid === 'AI000004' && mob !== '7974422572')) shareId = v1Sid;
+        }
+        if (!shareId) shareId = (mob === '7974422572') ? 'AI000004' : ('AI' + mob.slice(-6));
+      }
     } catch (_) { }
-    if (!mob) mob = '7974422572';
-    if (!shareId) shareId = (mob === '7974422572') ? 'AI000004' : ('AI' + mob.slice(-6));
-    return { mobile: mob, name: name, shareId: shareId.toUpperCase() };
+    const isGuest = !mob || mob.length !== 10;
+    return { mobile: mob, name: name, shareId: isGuest ? 'GUEST' : shareId.toUpperCase(), isGuest };
   }
 
   function getActiveLeadHandoff() {
@@ -295,6 +302,17 @@
     }
 
     if (kind === 'lead_hub') {
+      if (user.isGuest) {
+        render('🔎 Free Lead Generation व अपना रेफ़रल लिंक पाएं',
+          'अपनी व्यक्तिगत **Share ID** से लीड जनरेशन फ़ॉर्म शेयर करने और नई लीड्स अपने नाम के अंतर्गत जोड़ने के लिए पहले लॉगिन/रजिस्टर करें।',
+          [
+            { text: '🔐 अभी लॉगिन करें / My Team खोलें', url: '/pages/myteam-leads.html', isExternal: true, style: 'background:#1d4ed8;color:#fff;font-weight:900;' }
+          ],
+          'business',
+          'sakhi_free_lead_hub_guest'
+        );
+        return true;
+      }
       const origin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://aarogyamindia.online';
       const formUrl = `${origin}/free-lead-form.html?share_id=${encodeURIComponent(user.shareId)}`;
       const { diary, refCache } = getLocalDiaryAndReferrals(user);

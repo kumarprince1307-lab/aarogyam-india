@@ -9,72 +9,79 @@
 (function () {
   const DEFAULT_WHATSAPP_NUMBER = '917974422572';
 
-  // Extract or preserve referrer code from URL or storage
+  // Extract or preserve referrer code from URL or storage (never let GUEST or AI000004 overwrite a genuine referrer)
   function getReferrerId() {
     const params = new URLSearchParams(window.location.search);
-    let ref = params.get('share_id') || params.get('share_token') || params.get('ref') || params.get('r') || params.get('aff');
-    if (ref) {
-      localStorage.setItem('AOI_REFERRER_ID', ref.trim().toUpperCase());
-      return ref.trim().toUpperCase();
+    const raw = (params.get('share_id') || params.get('share_token') || params.get('ref') || params.get('r') || params.get('aff') || '').trim().toUpperCase();
+    if (raw && /^AI[A-Z0-9]{4,10}$/i.test(raw)) {
+      const existing = String(localStorage.getItem('AOI_REFERRER_ID') || '').trim().toUpperCase();
+      if (raw !== 'AI000004' || !existing || existing === 'AI000004' || existing === 'GUEST') {
+        localStorage.setItem('AOI_REFERRER_ID', raw);
+        return raw;
+      }
+      return existing;
     }
-    return localStorage.getItem('AOI_REFERRER_ID') || '';
+    const stored = String(localStorage.getItem('AOI_REFERRER_ID') || '').trim().toUpperCase();
+    return stored === 'GUEST' ? '' : stored;
   }
 
   // Get current user's registered Share ID to act as referrer (ZERO RAW PHONE LEAK)
   function getCurrentUserRefId() {
     let ref = '';
+    let authMob = '';
     // 1. Authenticated user in session or localStorage (Top Priority)
     try {
       const u = (window.V1_SESSION && typeof window.V1_SESSION.getCurrentUser === 'function')
         ? window.V1_SESSION.getCurrentUser()
         : JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || '{}');
       if (u) {
-        if (u.share_id && !/^\d{10}$/.test(u.share_id)) ref = u.share_id;
-        else if (u.mobile) {
-          const cleanM = String(u.mobile).replace(/\D/g, '').slice(-10);
-          if (cleanM === '7974422572') ref = 'AI000004';
-          else if (cleanM.length === 10) ref = 'AI' + cleanM.slice(-6);
+        authMob = String(u.mobile || u.phone || '').replace(/\D/g, '').slice(-10);
+        const uSid = String(u.share_id || '').trim().toUpperCase();
+        if (uSid && !/^\d{10}$/.test(uSid) && !(uSid === 'AI000004' && authMob && authMob !== '7974422572')) {
+          ref = uSid;
+        } else if (authMob === '7974422572') {
+          ref = 'AI000004';
+        } else if (authMob.length === 10) {
+          ref = 'AI' + authMob.slice(-6);
         }
       }
     } catch (e) { }
+    if (!authMob) {
+      authMob = (localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_phone') || localStorage.getItem('aarogyam_user_phone') || '').replace(/\D/g, '').slice(-10);
+    }
 
     // 2. Global unified helper
     if (!ref && typeof window.getAuthoritativeShareId === 'function') {
       try {
         const s = window.getAuthoritativeShareId();
-        if (s && !/^\d{10}$/.test(s)) ref = s;
+        if (s && !/^\d{10}$/.test(s) && !(s.toUpperCase() === 'AI000004' && authMob && authMob !== '7974422572')) ref = s;
       } catch (e) { }
     }
     if (!ref && typeof window.getUnifiedShareId === 'function') {
       try {
         const s = window.getUnifiedShareId();
-        if (s && !/^\d{10}$/.test(s)) ref = s;
+        if (s && !/^\d{10}$/.test(s) && !(s.toUpperCase() === 'AI000004' && authMob && authMob !== '7974422572')) ref = s;
       } catch (e) { }
     }
     if (!ref && typeof window.getUserShareId === 'function') {
       try {
         const s = window.getUserShareId();
-        if (s && !/^\d{10}$/.test(s)) ref = s;
+        if (s && !/^\d{10}$/.test(s) && !(s.toUpperCase() === 'AI000004' && authMob && authMob !== '7974422572')) ref = s;
       } catch (e) { }
     }
 
     // 3. Registered Share ID from localStorage
     if (!ref) {
-      const regShare = localStorage.getItem('aarogyam_user_share_id') || localStorage.getItem('aim_user_share_id') || localStorage.getItem('user_share_id');
-      if (regShare && !/^\d{10}$/.test(regShare)) ref = regShare;
+      const regShare = String(localStorage.getItem('aarogyam_user_share_id') || localStorage.getItem('aim_user_share_id') || localStorage.getItem('user_share_id') || '').trim().toUpperCase();
+      if (regShare && !/^\d{10}$/.test(regShare) && !(regShare === 'AI000004' && authMob && authMob !== '7974422572')) ref = regShare;
     }
 
     // 4. Derive AI-Code from stored mobile (NEVER return raw phone number)
-    if (!ref) {
-      try {
-        const mob = (localStorage.getItem('aarogyam_user_phone') || localStorage.getItem('aim_user_mobile') || '').replace(/\D/g, '').slice(-10);
-        if (mob.length === 10) {
-          ref = 'AI' + mob.slice(-6);
-        }
-      } catch (e) { }
+    if (!ref && authMob.length === 10) {
+      ref = authMob === '7974422572' ? 'AI000004' : ('AI' + authMob.slice(-6));
     }
 
-    if (!ref) {
+    if (!ref && !authMob) {
       const rawRef = getReferrerId();
       if (rawRef && !/^\d{10}$/.test(rawRef)) ref = rawRef;
     }
@@ -383,7 +390,7 @@
   // ------------------------------------------------------------------
   function initReferralVisitorActionInterceptor() {
     const params = new URLSearchParams(window.location.search);
-    const hasRef = params.has('ref') || params.has('r') || params.has('aff') || localStorage.getItem('AOI_REFERRER_ID');
+    const hasRef = params.has('share_id') || params.has('share_token') || params.has('ref') || params.has('r') || params.has('aff') || localStorage.getItem('AOI_REFERRER_ID');
     if (!hasRef) return;
 
     // Check if user is already logged in

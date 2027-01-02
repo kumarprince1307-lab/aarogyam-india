@@ -128,18 +128,21 @@
       if (isValidShareCode(urlRef)) {
         const cleanRef = String(urlRef).trim().toUpperCase();
         try {
-          sessionStorage.setItem('temp_share_id', cleanRef);
-          localStorage.setItem('AI_PENDING_REFERRAL', cleanRef);
-          localStorage.setItem('aim_last_sponsor_id', cleanRef);
-          localStorage.setItem('aim_referral_id', cleanRef);
-          localStorage.setItem('session_referral_code', cleanRef);
+          const existingRef = String(sessionStorage.getItem('temp_share_id') || localStorage.getItem('AI_PENDING_REFERRAL') || localStorage.getItem('aim_referral_id') || '').trim().toUpperCase();
+          if (cleanRef !== 'AI000004' || !existingRef || existingRef === 'AI000004') {
+            sessionStorage.setItem('temp_share_id', cleanRef);
+            localStorage.setItem('AI_PENDING_REFERRAL', cleanRef);
+            localStorage.setItem('aim_last_sponsor_id', cleanRef);
+            localStorage.setItem('aim_referral_id', cleanRef);
+            localStorage.setItem('session_referral_code', cleanRef);
+          }
           const sess = JSON.parse(localStorage.getItem('AI_SESSION') || '{}');
-          if (!sess.referral_share_id || sess.referral_share_id === 'AI000004') {
+          if (!sess.referral_share_id || (sess.referral_share_id === 'AI000004' && cleanRef !== 'AI000004')) {
             sess.referral_share_id = cleanRef;
             localStorage.setItem('AI_SESSION', JSON.stringify(sess));
           }
         } catch (_) {}
-        return cleanRef;
+        return cleanRef !== 'AI000004' ? cleanRef : (String(localStorage.getItem('AI_PENDING_REFERRAL') || cleanRef).trim().toUpperCase());
       }
 
       const tempShare = sessionStorage.getItem('temp_share_id');

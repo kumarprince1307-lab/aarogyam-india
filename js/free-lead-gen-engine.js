@@ -359,46 +359,84 @@
     try {
       const u = JSON.parse(localStorage.getItem('AI_USER') || '{}');
       const p = JSON.parse(localStorage.getItem('AI_PROFILE') || '{}');
+      const uc = JSON.parse(localStorage.getItem('UCAS_USER') || localStorage.getItem('aarogyam_user_profile') || localStorage.getItem('aarogyam_auth_user') || '{}');
       const s = (window.V1_SESSION && typeof window.V1_SESSION.getSession === 'function')
         ? (window.V1_SESSION.getSession() || {})
         : JSON.parse(localStorage.getItem('AI_SESSION') || '{}');
       mob = cleanMob10(
-        localStorage.getItem('user_phone') ||
-        localStorage.getItem('sakhi_user_phone') ||
         localStorage.getItem('aim_user_mobile') ||
+        localStorage.getItem('user_phone') ||
+        localStorage.getItem('aarogyam_user_phone') ||
+        localStorage.getItem('sakhi_user_phone') ||
+        localStorage.getItem('SAKHI_USER_PHONE') ||
         localStorage.getItem('user_mobile') ||
-        u.mobile || p.mobile || s.mobile || s.user_mobile || ''
+        u.mobile || u.phone || p.mobile || p.phone || uc.mobile || uc.phone || s.mobile || s.user_mobile || ''
       );
-      name = u.full_name || p.name || localStorage.getItem('aarogyam_user_name') || 'आरोग्यम साथी';
-      shareId = String(u.share_id || u.referral_code || p.share_id || localStorage.getItem('user_share_id') || '').trim();
-      uuid = String(u.id || u.profile_id || p.id || s.id || localStorage.getItem('user_id') || '').trim();
+      name = u.full_name || u.name || p.name || uc.full_name || uc.name || localStorage.getItem('aarogyam_user_name') || localStorage.getItem('aim_user_name') || 'आरोग्यम साथी';
+      // NEVER use u.referral_code (that is the sponsor's code, not this user's own share_id!)
+      const rawOwnSid = String(
+        u.share_id ||
+        p.share_id ||
+        uc.share_id ||
+        localStorage.getItem('user_share_id') ||
+        localStorage.getItem('aarogyam_user_share_id') ||
+        localStorage.getItem('aim_user_share_id') ||
+        ''
+      ).trim().toUpperCase();
+      if (rawOwnSid && /^AI[A-Z0-9]{4,10}$/i.test(rawOwnSid) && !(rawOwnSid === 'AI000004' && mob && mob !== '7974422572')) {
+        shareId = rawOwnSid;
+      }
+      if (!shareId && mob.length === 10) {
+        if (window.V1_SESSION && typeof window.V1_SESSION.getUnifiedShareId === 'function') {
+          const v1Sid = String(window.V1_SESSION.getUnifiedShareId() || '').trim().toUpperCase();
+          if (v1Sid && !(v1Sid === 'AI000004' && mob !== '7974422572')) shareId = v1Sid;
+        }
+        if (!shareId) {
+          shareId = (mob === '7974422572') ? 'AI000004' : ('AI' + mob.slice(-6));
+        }
+      }
+      uuid = String(u.id || u.profile_id || p.id || uc.id || s.userId || s.id || localStorage.getItem('user_id') || '').trim();
     } catch (_) { }
     if (!mob) shareId = 'GUEST';
-    return { mobile: mob, uuid, isGuest: !mob, name, shareId: shareId ? shareId.toUpperCase() : '' };
+    return { mobile: mob, uuid, isGuest: !mob, name, shareId: shareId ? shareId.toUpperCase() : 'GUEST' };
   }
 
-  async function resolveSelfProfileFromCloud(id) {
-    if (!id || !id.mobile || (id.uuid && id.shareId)) return id;
+  async function resolveSelfProfileFromCloud(id, forceRefresh) {
+    if (!id || !id.mobile) return id;
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id.uuid || '').trim());
+    const needsCloudVerify = forceRefresh || !state.selfCloudResolved || !isUuid || !id.shareId || id.shareId === 'GUEST' || (id.shareId === 'AI000004' && id.mobile !== '7974422572');
+    if (!needsCloudVerify) return id;
     try {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?mobile=eq.${encodeURIComponent(id.mobile)}&select=id,full_name,share_id,is_active&limit=1`, { headers: HDRS });
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${encodeURIComponent(id.mobile)},mobile.eq.91${encodeURIComponent(id.mobile)})&select=id,full_name,share_id,is_active&order=is_active.desc,created_at.desc&limit=1`, { headers: HDRS });
       if (r.ok) {
         const rows = await r.json();
         const me = Array.isArray(rows) ? rows[0] : null;
         if (me) {
+          state.selfCloudResolved = true;
           id.uuid = String(me.id || id.uuid || '').trim();
-          if (me.share_id) id.shareId = String(me.share_id).trim().toUpperCase();
-          if (me.full_name && id.name === 'आरोग्यम साथी') id.name = me.full_name;
+          const cloudSid = String(me.share_id || '').trim().toUpperCase();
+          if (cloudSid && /^AI[A-Z0-9]{4,10}$/i.test(cloudSid) && !(cloudSid === 'AI000004' && id.mobile !== '7974422572')) {
+            id.shareId = cloudSid;
+          } else if (!id.shareId || id.shareId === 'GUEST' || (id.shareId === 'AI000004' && id.mobile !== '7974422572')) {
+            id.shareId = (id.mobile === '7974422572') ? 'AI000004' : ('AI' + id.mobile.slice(-6));
+          }
+          if (me.full_name && (!id.name || id.name === 'आरोग्यम साथी')) id.name = me.full_name;
           if (me.is_active === true) {
             state.cloudActiveOverride = true;
             try { localStorage.setItem('aarogyam_user_active', 'true'); } catch (_) { }
           }
           try {
-            if (id.shareId) localStorage.setItem('user_share_id', id.shareId);
+            if (id.shareId && id.shareId !== 'GUEST') {
+              localStorage.setItem('user_share_id', id.shareId);
+              localStorage.setItem('aarogyam_user_share_id', id.shareId);
+              localStorage.setItem('aim_user_share_id', id.shareId);
+            }
             if (id.uuid) localStorage.setItem('user_id', id.uuid);
             const curU = JSON.parse(localStorage.getItem('AI_USER') || '{}');
             if (curU && typeof curU === 'object') {
-              if (id.uuid && !curU.id) curU.id = id.uuid;
-              if (id.shareId && !curU.share_id) curU.share_id = id.shareId;
+              if (id.uuid) curU.id = id.uuid;
+              if (id.shareId && id.shareId !== 'GUEST') curU.share_id = id.shareId;
+              if (me.full_name && !curU.full_name) curU.full_name = me.full_name;
               localStorage.setItem('AI_USER', JSON.stringify(curU));
             }
           } catch (_) { }
@@ -1512,9 +1550,14 @@
     const sel = document.getElementById('flgShareTopicSelect');
     const topic = (sel && sel.value) || 'all';
     const origin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://aarogyamindia.online';
-    const url = `${origin}/free-lead-form.html?share_id=${encodeURIComponent(id.shareId)}&topic=${encodeURIComponent(topic)}`;
+    const hasOwnShare = !id.isGuest && id.shareId && id.shareId !== 'GUEST';
+    const url = hasOwnShare
+      ? `${origin}/free-lead-form.html?share_id=${encodeURIComponent(id.shareId)}&topic=${encodeURIComponent(topic)}`
+      : '';
     const meta = TOPIC_META[topic] || TOPIC_META.all;
-    const waText = `${meta.msg}\n👉 ${url}\n\n👤 सलाहकार: ${id.name} (${id.shareId})`;
+    const waText = hasOwnShare
+      ? `${meta.msg}\n👉 ${url}\n\n👤 सलाहकार: ${id.name} (${id.shareId})`
+      : '🔐 अपना व्यक्तिगत रेफ़रल लीड लिंक पाने के लिए कृपया पहले लॉगिन करें।';
 
     const previewEl = document.getElementById('flgShareLinkPreview');
     const waBtn = document.getElementById('flgShareWaBtn');
@@ -1525,12 +1568,14 @@
     const thumbTitle = document.getElementById('flgShareThumbTitle');
     const thumbDesc = document.getElementById('flgShareThumbDesc');
 
-    const liveShareUrl = `https://aarogyamindia.online/free-lead-form.html?share_id=${encodeURIComponent(id.shareId)}&topic=${encodeURIComponent(topic)}`;
-    if (previewEl) previewEl.value = url;
+    const liveShareUrl = hasOwnShare
+      ? `https://aarogyamindia.online/free-lead-form.html?share_id=${encodeURIComponent(id.shareId)}&topic=${encodeURIComponent(topic)}`
+      : '';
+    if (previewEl) previewEl.value = hasOwnShare ? url : '🔐 कृपया पहले लॉगिन करें (No-Profile No-Share नियम)';
     if (msgEl) msgEl.textContent = waText;
-    if (waBtn) waBtn.href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
-    if (fbBtn) fbBtn.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(liveShareUrl)}&quote=${encodeURIComponent(waText)}`;
-    if (formPrevBtn) formPrevBtn.href = `/free-lead-form.html?share_id=${encodeURIComponent(id.shareId)}&topic=${encodeURIComponent(topic)}`;
+    if (waBtn) waBtn.href = hasOwnShare ? `https://wa.me/?text=${encodeURIComponent(waText)}` : '#';
+    if (fbBtn) fbBtn.href = hasOwnShare ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(liveShareUrl)}&quote=${encodeURIComponent(waText)}` : '#';
+    if (formPrevBtn) formPrevBtn.href = hasOwnShare ? `/free-lead-form.html?share_id=${encodeURIComponent(id.shareId)}&topic=${encodeURIComponent(topic)}` : '#';
     if (thumbImg) thumbImg.src = meta.thumb;
     if (thumbTitle) thumbTitle.textContent = meta.label;
     if (thumbDesc) thumbDesc.textContent = meta.desc;
@@ -2192,8 +2237,13 @@
     notify('✅ खोज सूची साफ़ हो गई!', 'success');
   }
 
-  function openLogin() {
-    if (typeof window.openGuestAuthModal === 'function') {
+  function openLogin(onSuccess) {
+    if (typeof window.openGuestLoginModal === 'function') {
+      window.openGuestLoginModal(() => {
+        refreshSessionUI();
+        if (typeof onSuccess === 'function') onSuccess();
+      }, { force: true, source: 'FreeLeadGenHub' });
+    } else if (typeof window.openGuestAuthModal === 'function') {
       window.openGuestAuthModal();
     } else if (typeof window.openRegistrationModal === 'function') {
       window.openRegistrationModal();
@@ -2202,7 +2252,7 @@
     }
   }
 
-  function init() {
+  function refreshSessionUI() {
     const id = getUserIdentity();
     const sessionBar = document.getElementById('flgSessionBar');
     const userBadge = document.getElementById('flgUserIdentity');
@@ -2218,6 +2268,19 @@
     if (loginBtn) {
       loginBtn.style.display = id.isGuest ? 'inline-flex' : 'none';
     }
+    renderShareTools();
+    renderQuotaUI();
+    if (!id.isGuest && id.mobile) {
+      resolveSelfProfileFromCloud(id).then(() => {
+        refreshCloudActiveStatus(id.mobile);
+      });
+      syncReferralsIncremental(false);
+    }
+  }
+
+  function init() {
+    const id = getUserIdentity();
+    refreshSessionUI();
 
     // Restore user's previously chosen State / District / Category (never reset to Indore!)
     let savedFilters = {};
@@ -2335,7 +2398,21 @@
     });
 
     document.getElementById('flgShareTopicSelect')?.addEventListener('change', renderShareTools);
-    document.getElementById('flgCopyShareBtn')?.addEventListener('click', () => {
+    const guardGuestShareClick = (e) => {
+      const cur = getUserIdentity();
+      if (cur.isGuest || !cur.shareId || cur.shareId === 'GUEST') {
+        e.preventDefault();
+        notify('🔐 अपना रेफ़रल लिंक शेयर करने के लिए कृपया पहले लॉगिन करें।', 'error');
+        openLogin();
+        return false;
+      }
+      return true;
+    };
+    document.getElementById('flgShareWaBtn')?.addEventListener('click', guardGuestShareClick);
+    document.getElementById('flgShareFbBtn')?.addEventListener('click', guardGuestShareClick);
+    document.getElementById('flgFormPreviewBtn')?.addEventListener('click', guardGuestShareClick);
+    document.getElementById('flgCopyShareBtn')?.addEventListener('click', (e) => {
+      if (!guardGuestShareClick(e)) return;
       const val = document.getElementById('flgShareLinkPreview')?.value || '';
       copyTextSafe(val, '✅ लिंक कॉपी हो गया!');
     });
@@ -2382,8 +2459,14 @@
         switchMainTab(savedTab);
       }
     } catch (_) { }
-    refreshCloudActiveStatus(id.mobile);
-    syncReferralsIncremental(false);
+    window.addEventListener('ai:user-logged-in', () => {
+      state.selfCloudResolved = false;
+      refreshSessionUI();
+    });
+    window.addEventListener('ai-team-security-unlocked', () => {
+      state.selfCloudResolved = false;
+      refreshSessionUI();
+    });
   }
 
   window.FreeLeadGenEngine = {

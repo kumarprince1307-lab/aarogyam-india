@@ -19,20 +19,26 @@
     try {
       savedUser = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || localStorage.getItem('UCAS_USER') || '{}');
     } catch (e) { }
-    if (savedUser.share_id && /^AI[A-Z0-9]{4,10}$/i.test(String(savedUser.share_id).trim())) return String(savedUser.share_id).trim().toUpperCase();
+    const cleanMob = (savedUser.mobile || localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_phone') || localStorage.getItem('aarogyam_user_phone') || localStorage.getItem('user_mobile') || '').replace(/\D/g, '').slice(-10);
+    if (cleanMob === '7974422572') return 'AI000004';
 
-    // Check specific storage keys
-    const regShare = localStorage.getItem('user_share_id') || localStorage.getItem('aim_user_share_id') || localStorage.getItem('aarogyam_user_share_id');
-    if (regShare && /^AI[A-Z0-9]{4,10}$/i.test(String(regShare).trim())) return String(regShare).trim().toUpperCase();
+    const userSid = String(savedUser.share_id || '').trim().toUpperCase();
+    if (userSid && /^AI[A-Z0-9]{4,10}$/i.test(userSid) && !(userSid === 'AI000004' && cleanMob && cleanMob !== '7974422572')) {
+      return userSid;
+    }
+
+    // Check specific storage keys (never leak Admin AI000004 for a non-admin logged-in user)
+    const regShare = String(localStorage.getItem('user_share_id') || localStorage.getItem('aim_user_share_id') || localStorage.getItem('aarogyam_user_share_id') || '').trim().toUpperCase();
+    if (regShare && /^AI[A-Z0-9]{4,10}$/i.test(regShare) && !(regShare === 'AI000004' && cleanMob && cleanMob !== '7974422572')) {
+      return regShare;
+    }
 
     // Derive AI-code from stored mobile (Strict: Never raw 10 digits)
-    const cleanMob = (savedUser.mobile || localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_mobile') || '').replace(/\D/g, '').slice(-10);
-    if (cleanMob === '7974422572') return 'AI000004';
     if (cleanMob.length === 10) {
       return 'AI' + cleanMob.slice(-6);
     }
 
-    // Check URL parameters & referrer caches
+    // Check URL parameters & referrer caches ONLY for unauthenticated guests
     try {
       const params = new URLSearchParams(window.location.search);
       const urlRef = params.get('share_id') || params.get('ref');

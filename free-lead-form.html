@@ -547,11 +547,42 @@
       };
 
       const params = new URLSearchParams(window.location.search);
-      const urlShare = (params.get('share_id') || params.get('share_token') || params.get('ref') || localStorage.getItem('AOI_REFERRER_ID') || 'AI000004').trim().toUpperCase();
+      function isValidIncomingRef(val) {
+        const s = String(val || '').trim().toUpperCase();
+        if (!s || s === 'GUEST' || s === 'NULL' || s === 'UNDEFINED') return false;
+        return /^AI[A-Z0-9]{4,10}$/i.test(s) || /^[6-9]\d{9}$/.test(s.replace(/\D/g, '').slice(-10));
+      }
+      function pickIncomingRef() {
+        const fromUrl = params.get('share_id') || params.get('share_token') || params.get('ref') || params.get('sponsor');
+        if (isValidIncomingRef(fromUrl)) return String(fromUrl).trim().toUpperCase();
+        let sessRef = '';
+        try {
+          const aiSess = JSON.parse(localStorage.getItem('AI_SESSION') || '{}');
+          sessRef = aiSess.referral_share_id || '';
+        } catch (_) { }
+        const candidates = [
+          sessionStorage.getItem('temp_share_id'),
+          sessRef,
+          localStorage.getItem('AI_PENDING_REFERRAL'),
+          localStorage.getItem('aim_last_sponsor_id'),
+          localStorage.getItem('AOI_REFERRER_ID')
+        ];
+        let fallbackAdmin = '';
+        for (const c of candidates) {
+          if (isValidIncomingRef(c)) {
+            const up = String(c).trim().toUpperCase();
+            if (up !== 'AI000004') return up;
+            if (!fallbackAdmin) fallbackAdmin = up;
+          }
+        }
+        return fallbackAdmin || 'AI000004';
+      }
+      const urlShare = pickIncomingRef();
       const rawTopicParam = (params.get('topic') || 'all').toLowerCase().trim();
       const isSingleLocked = Boolean(TOPIC_CFG[rawTopicParam]);
       let selectedTopic = isSingleLocked ? rawTopicParam : 'agri';
       let sponsor = Object.assign({}, DEFAULT_SPONSOR);
+      let sponsorReadyPromise = null;
 
       const headers = {
         apikey: SUPABASE_KEY,
@@ -634,30 +665,39 @@
 
       async function resolveSponsor() {
         const rawRef = urlShare;
-        if (!rawRef || rawRef === 'AI000004') {
+        if (!rawRef || rawRef === 'AI000004' || rawRef === 'GUEST') {
           document.getElementById('flReferrerText').textContent = `आमंत्रण: ${sponsor.name} (${sponsor.shareId})`;
-          return;
+          return sponsor;
         }
         try {
           const mobRef = cleanMob10(rawRef);
           const qUrl = /^[6-9]\d{9}$/.test(mobRef)
-            ? `${SUPABASE_URL}/rest/v1/profiles?mobile=eq.${encodeURIComponent(mobRef)}&select=id,full_name,mobile,share_id&limit=1`
-            : `${SUPABASE_URL}/rest/v1/profiles?share_id=ilike.${encodeURIComponent(rawRef)}&select=id,full_name,mobile,share_id&limit=1`;
+            ? `${SUPABASE_URL}/rest/v1/profiles?mobile=eq.${encodeURIComponent(mobRef)}&select=id,full_name,mobile,share_id&order=is_active.desc,created_at.asc&limit=1`
+            : `${SUPABASE_URL}/rest/v1/profiles?share_id=ilike.${encodeURIComponent(rawRef)}&select=id,full_name,mobile,share_id&order=is_active.desc,created_at.asc&limit=1`;
           const r = await fetch(qUrl, { headers });
           if (r.ok) {
             const rows = await r.json();
-            if (Array.isArray(rows) && rows[0]) {
+            if (Array.isArray(rows) && rows[0] && rows[0].id) {
               sponsor = {
                 id: rows[0].id || DEFAULT_SPONSOR.id,
                 name: rows[0].full_name || 'आरोग्यम सलाहकार',
                 mobile: cleanMob10(rows[0].mobile) || DEFAULT_SPONSOR.mobile,
-                shareId: rows[0].share_id || rawRef
+                shareId: (rows[0].share_id || rawRef).toUpperCase()
               };
             }
           }
         } catch (_) { }
         document.getElementById('flReferrerText').textContent = `आमंत्रण: ${sponsor.name} (${sponsor.shareId})`;
-        try { localStorage.setItem('AOI_REFERRER_ID', sponsor.shareId); } catch (_) { }
+        if (sponsor.shareId && sponsor.shareId !== 'GUEST') {
+          try {
+            localStorage.setItem('AOI_REFERRER_ID', sponsor.shareId);
+            if (sponsor.shareId !== 'AI000004') {
+              localStorage.setItem('AI_PENDING_REFERRAL', sponsor.shareId);
+              sessionStorage.setItem('temp_share_id', sponsor.shareId);
+            }
+          } catch (_) { }
+        }
+        return sponsor;
       }
 
       function showStatus(msg, isErr) {
@@ -671,7 +711,7 @@
       }
 
       async function ensureVisitorProfile(name, mob, stateName, distName, topicCfg) {
-        const chk = await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${encodeURIComponent(mob)},mobile.eq.91${encodeURIComponent(mob)})&select=id,full_name,mobile,State,district,interest,occupation,share_id,referred_by,referral_code&limit=1`, { headers });
+        const chk = await fetch(`${SUPABASE_URL}/rest/v1/profiles?or=(mobile.eq.${encodeURIComponent(mob)},mobile.eq.91${encodeURIComponent(mob)})&select=id,full_name,mobile,State,district,interest,occupation,share_id,referred_by,referral_code&order=is_active.desc,created_at.asc&limit=1`, { headers });
         if (chk.ok) {
           const rows = await chk.json();
           if (Array.isArray(rows) && rows[0] && rows[0].id) {
@@ -694,17 +734,21 @@
             return { profile: Object.assign({}, ex, patchBody), isNew: false };
           }
         }
-        const genShareId = 'AI' + mob.slice(-6);
-        let finalShareId = genShareId;
-        try {
-          const sChk = await fetch(`${SUPABASE_URL}/rest/v1/profiles?share_id=eq.${encodeURIComponent(genShareId)}&select=id&limit=1`, { headers });
-          if (sChk.ok) {
-            const sRows = await sChk.json();
-            if (Array.isArray(sRows) && sRows.length > 0) {
+        const genShareId = (mob === '7974422572') ? 'AI000004' : ('AI' + mob.slice(-6));
+        let finalShareId = (genShareId === 'AI000004' && mob !== '7974422572')
+          ? ('AI' + Math.floor(100000 + Math.random() * 900000))
+          : genShareId;
+        if (finalShareId !== 'AI000004') {
+          try {
+            for (let attempt = 0; attempt < 5; attempt++) {
+              const sChk = await fetch(`${SUPABASE_URL}/rest/v1/profiles?share_id=ilike.${encodeURIComponent(finalShareId)}&select=id&limit=1`, { headers });
+              if (!sChk.ok) break;
+              const sRows = await sChk.json();
+              if (!Array.isArray(sRows) || sRows.length === 0) break;
               finalShareId = 'AI' + Math.floor(100000 + Math.random() * 900000);
             }
-          }
-        } catch (_) { }
+          } catch (_) { }
+        }
 
         let clientDevToken = '';
         try {
@@ -965,25 +1009,35 @@
         btn.textContent = '⏳ आपका खाता व विवरण सेव हो रहा है...';
 
         try {
+          if (sponsorReadyPromise) await sponsorReadyPromise;
           const topicCfg = TOPIC_CFG[selectedTopic];
           const { profile, isNew } = await ensureVisitorProfile(name, mob, stateName, distVal, topicCfg);
           await saveLeadToSponsorDiary(name, mob, stateName, distVal, village, topicCfg, needText, profile && profile.id, isNew);
 
+          const rawProfileSid = String((profile && profile.share_id) || '').trim().toUpperCase();
+          const finalShareIdForStore = (rawProfileSid && !(rawProfileSid === 'AI000004' && mob !== '7974422572'))
+            ? rawProfileSid
+            : (mob === '7974422572' ? 'AI000004' : ('AI' + mob.slice(-6)));
           try {
-            const finalShareIdForStore = (profile && profile.share_id) || ('AI' + mob.slice(-6));
             if (profile) {
-              localStorage.setItem('AI_USER', JSON.stringify(Object.assign({}, profile, {
-                full_name: profile.full_name || name,
+              const officialVisitorName = profile.full_name || name;
+              const fullUserObj = Object.assign({}, profile, {
+                name: officialVisitorName,
+                full_name: officialVisitorName,
                 mobile: mob,
+                phone: mob,
                 State: stateName,
                 district: distVal,
                 village: village,
                 interest: selectedTopic,
                 occupation: topicCfg.occupation,
                 share_id: finalShareIdForStore
-              })));
+              });
+              localStorage.setItem('AI_USER', JSON.stringify(fullUserObj));
               localStorage.setItem('AI_PROFILE', JSON.stringify({
-                name: profile.full_name || name,
+                id: profile.id,
+                name: officialVisitorName,
+                full_name: officialVisitorName,
                 mobile: mob,
                 location: `${distVal}, ${stateName}`,
                 district: distVal,
@@ -993,14 +1047,32 @@
                 occupation: topicCfg.occupation,
                 share_id: finalShareIdForStore
               }));
+              localStorage.setItem('UCAS_USER', JSON.stringify(fullUserObj));
               localStorage.setItem('user_phone', mob);
               localStorage.setItem('sakhi_user_phone', mob);
               localStorage.setItem('SAKHI_USER_PHONE', mob);
               localStorage.setItem('aarogyam_user_phone', mob);
               localStorage.setItem('aim_user_mobile', mob);
               localStorage.setItem('user_share_id', finalShareIdForStore);
-              localStorage.setItem('aarogyam_user_name', name);
+              localStorage.setItem('aarogyam_user_share_id', finalShareIdForStore);
+              localStorage.setItem('aim_user_share_id', finalShareIdForStore);
+              localStorage.setItem('aarogyam_user_name', officialVisitorName);
+              localStorage.setItem('aim_user_name', officialVisitorName);
+              localStorage.setItem('user_name', officialVisitorName);
               localStorage.setItem('aarogyam_logged_in', 'true');
+              localStorage.setItem('aarogyam_user_registered', 'true');
+              let curSess = {};
+              try { curSess = JSON.parse(localStorage.getItem('AI_SESSION') || '{}'); } catch (_) { }
+              localStorage.setItem('AI_SESSION', JSON.stringify(Object.assign({}, curSess, {
+                userId: profile.id,
+                user_id: profile.id,
+                name: officialVisitorName,
+                mobile: mob,
+                share_id: finalShareIdForStore,
+                active: true,
+                loginTime: new Date().toISOString(),
+                referral_share_id: profile.referral_code || sponsor.shareId
+              })));
               try {
                 const dTok = localStorage.getItem('AI_DEVICE_TOKEN');
                 if (dTok) {
@@ -1023,16 +1095,19 @@
               share_id: finalShareIdForStore,
               updatedAt: Date.now()
             }));
-            const advisorPayload = {
-              name: sponsor.name,
-              phone: sponsor.mobile,
-              shareId: sponsor.shareId,
-              isPersonalized: true
-            };
-            localStorage.setItem('aim_upline_for_user_' + mob, JSON.stringify(advisorPayload));
-            localStorage.setItem('aim_cached_sakhi_advisor', JSON.stringify(advisorPayload));
-            localStorage.setItem('aarogyam_upline_phone', sponsor.mobile);
-            localStorage.setItem('AOI_REFERRER_ID', sponsor.shareId);
+            // MANAS No-Overwrite: Only bind sponsor into local upline/referrer caches if NEW user or no existing sponsor
+            if (isNew || !profile || !profile.referral_code) {
+              const advisorPayload = {
+                name: sponsor.name,
+                phone: sponsor.mobile,
+                shareId: sponsor.shareId,
+                isPersonalized: true
+              };
+              localStorage.setItem('aim_upline_for_user_' + mob, JSON.stringify(advisorPayload));
+              localStorage.setItem('aim_cached_sakhi_advisor', JSON.stringify(advisorPayload));
+              localStorage.setItem('aarogyam_upline_phone', sponsor.mobile);
+              localStorage.setItem('AOI_REFERRER_ID', sponsor.shareId);
+            }
             localStorage.setItem('SAKHI_LEAD_HANDOFF_V1', JSON.stringify({
               visitorName: name,
               visitorMobile: mob,
@@ -1119,7 +1194,9 @@
           document.getElementById('flSakhiCta').href = sakhiRedirectUrl;
           const waHelpText = `नमस्ते! 🙏 मैंने आरोग्यम इंडिया के "${topicCfg.label}" फ़ॉर्म से सहायता माँगी है।\nनाम: ${name}\nजिला/राज्य: ${distVal}, ${stateName}\nविषय: ${needText}`;
           document.getElementById('flWhatsAppCta').href = `https://wa.me/91${sponsor.mobile}?text=${encodeURIComponent(waHelpText)}`;
-          const sharePageUrl = `https://aarogyamindia.online/free-lead-form.html?share_id=${encodeURIComponent(sponsor.shareId)}&topic=${encodeURIComponent(selectedTopic)}`;
+          // MANAS Rule: After joining/submitting, when visitor B shares with others, B's OWN share_id goes!
+          const ownShareIdForNextShare = finalShareIdForStore || sponsor.shareId || 'AI000004';
+          const sharePageUrl = `https://aarogyamindia.online/free-lead-form.html?share_id=${encodeURIComponent(ownShareIdForNextShare)}&topic=${encodeURIComponent(selectedTopic)}`;
           const waShareEl = document.getElementById('flWhatsAppShareCta');
           if (waShareEl) {
             const shareText = `🌸 *${topicCfg.heroTitle}*\nकृषि, स्वास्थ्य, ब्यूटी व आय पर 24×7 मुफ़्त सखी AI सलाह अभी पाएं 👇\n${sharePageUrl}`;
@@ -1159,10 +1236,21 @@
       });
 
       setTopic(selectedTopic);
-      resolveSponsor().then(() => {
+      sponsorReadyPromise = resolveSponsor();
+      sponsorReadyPromise.then(() => {
         const fbTop = document.getElementById('flFormFacebookShareBtn');
         if (fbTop) {
-          const liveUrl = `https://aarogyamindia.online/free-lead-form.html?share_id=${encodeURIComponent(sponsor.shareId || urlShare || 'AI000004')}&topic=${encodeURIComponent(selectedTopic)}`;
+          let loggedOwnSid = '';
+          try {
+            const u = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || '{}');
+            const m = cleanMob10(u.mobile || localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_phone') || '');
+            const s = String(u.share_id || localStorage.getItem('user_share_id') || '').trim().toUpperCase();
+            if (m.length === 10 && s && /^AI[A-Z0-9]{4,10}$/i.test(s) && !(s === 'AI000004' && m !== '7974422572')) {
+              loggedOwnSid = s;
+            }
+          } catch (_) { }
+          const shareIdForBtn = loggedOwnSid || sponsor.shareId || urlShare || 'AI000004';
+          const liveUrl = `https://aarogyamindia.online/free-lead-form.html?share_id=${encodeURIComponent(shareIdForBtn)}&topic=${encodeURIComponent(selectedTopic)}`;
           fbTop.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(liveUrl)}`;
         }
       });
@@ -1392,6 +1480,6 @@
       }
     })();
   </script>
-  <script src="/js/universal-nav-drawer.js?v=20261229_v861"></script>
+  <script src="/js/universal-nav-drawer.js?v=20270103_v862_manas_share"></script>
 </body>
 </html>

@@ -520,11 +520,13 @@
     if (!id) {
       try {
         const u = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || localStorage.getItem('currentUser') || '{}');
-        if (u.share_id) id = u.share_id;
-        else if (u.referral_code) id = u.referral_code;
-        else if (u.mobile) {
-          const m = String(u.mobile).replace(/\D/g, '').slice(-6);
-          if (m.length === 6) id = 'AI' + m;
+        const cleanM = String(u.mobile || '').replace(/\D/g, '').slice(-10);
+        if (u.share_id && !(String(u.share_id).toUpperCase() === 'AI000004' && cleanM && cleanM !== '7974422572')) {
+          id = u.share_id;
+        } else if (cleanM === '7974422572') {
+          id = 'AI000004';
+        } else if (cleanM.length === 10) {
+          id = 'AI' + cleanM.slice(-6);
         }
       } catch(e) {}
     }

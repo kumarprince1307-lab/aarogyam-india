@@ -283,13 +283,15 @@
             // ✅ EGRESS FIX: Skip ALL Supabase queries for guests (no login = 0 DB egress)
             const isLoggedIn = Boolean(user.id || user.mobile);
             const db = isLoggedIn ? this.getDb() : null;
-            const shareId = user.share_id || user.referral_code || '';
+            const cleanUserMob = user.mobile ? String(user.mobile).replace(/\D/g, '').slice(-10) : '';
+            const rawShareId = String(user.share_id || localStorage.getItem('user_share_id') || '').trim().toUpperCase();
+            const shareId = (rawShareId && !(rawShareId === 'AI000004' && cleanUserMob && cleanUserMob !== '7974422572')) ? rawShareId : '';
 
             // --- A. Real Referral Signups from Supabase ---
             const isUuid = (val) => Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val).trim()));
             const targetUuid = (user.id && isUuid(user.id)) ? user.id : null;
-            const targetMobile = user.mobile ? String(user.mobile).replace(/\D/g, '').slice(-10) : null;
-            const targetShareId = user.share_id || user.referral_code || null;
+            const targetMobile = cleanUserMob || null;
+            const targetShareId = shareId || null;
 
             if (db && typeof db.from === 'function' && (targetUuid || targetMobile || targetShareId)) {
                 try {

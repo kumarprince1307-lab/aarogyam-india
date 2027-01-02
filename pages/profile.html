@@ -553,13 +553,13 @@
   <!-- JavaScript Modules -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase.js"></script>
-  <script src="/session.js"></script>
+  <script src="/session.js?v=20270103_v862_manas_share"></script>
   <script src="/js/book-marketing-card.js?v=20261104_v46_live"></script>
-  <script src="/js/universal-nav-drawer.js?v=20261228_v848_butter"></script>
+  <script src="/js/universal-nav-drawer.js?v=20270103_v862_manas_share"></script>
   <script src="/js/recent-purchase-toast.js"></script>
-  <script src="/js/global-guest-modal.js?v=1.2"></script>
+  <script src="/js/global-guest-modal.js?v=20270103_v862_manas_share"></script>
   <script src="/js/wallet-reward-engine.js?v=20261107_v2_passbook_guide"></script>
-  <script src="/js/aarogyam-promotion-gateway.js?v=20261108_v21_pure_share_once" defer></script>
+  <script src="/js/aarogyam-promotion-gateway.js?v=20270103_v862_manas_share" defer></script>
   <script type="module" src="/js/public-pwa.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -644,11 +644,25 @@
       }
     });
 
-    // 1-Click WhatsApp Referral Share Link
+    // 1-Click WhatsApp Referral Share Link (MANAS Pure Share ID + Guest Login Gate)
     window.shareProfileReferralLink = function () {
+      const isLogged = (typeof window.isUserLoggedIn === 'function')
+        ? window.isUserLoggedIn()
+        : ((window.V1_SESSION && typeof window.V1_SESSION.isLoggedIn === 'function') ? window.V1_SESSION.isLoggedIn() : false);
+      if (!isLogged && typeof window.openGuestLoginModal === 'function') {
+        window.openGuestLoginModal(() => window.shareProfileReferralLink(), { force: false, source: 'ProfileShareGate' });
+        return;
+      }
       const user = (window.AarogyamWallet && window.AarogyamWallet.getCurrentUser()) || {};
-      const sid = user.share_id || user.mobile || 'AI000004';
-      const shareUrl = `https://aarogyamindia.online/?ref=${encodeURIComponent(sid)}`;
+      const mob = String(user.mobile || localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_phone') || '').replace(/\D/g, '').slice(-10);
+      let sid = (window.V1_SESSION && typeof window.V1_SESSION.getUnifiedShareId === 'function')
+        ? window.V1_SESSION.getUnifiedShareId()
+        : (typeof window.getUserShareId === 'function' ? window.getUserShareId() : (user.share_id || ''));
+      sid = String(sid || '').trim().toUpperCase();
+      if (!sid || (sid === 'AI000004' && mob && mob !== '7974422572')) {
+        sid = mob === '7974422572' ? 'AI000004' : (mob.length === 10 ? ('AI' + mob.slice(-6)) : 'AI000004');
+      }
+      const shareUrl = `https://aarogyamindia.online/?share_id=${encodeURIComponent(sid)}`;
       const msg = `🌾 *नमस्ते किसान भाई!* 🙏\n\nआरोग्यम इंडिया पर खेती की सभी टॉप ई-बुक्स, फसल डॉक्टर AI और खाद-दवा गाइड उपलब्ध हैं।\n\n👉 *नीचे दिए गए विशेष लिंक से जुड़ें और 20% तक की छूट पाएं:*\n${shareUrl}\n\nधन्यवाद!\n_आरोग्यम इंडिया_`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
@@ -657,9 +671,10 @@
     (async function loadLiveProfileKpis() {
       try {
         const u = JSON.parse(localStorage.getItem('AI_USER') || '{}');
-        const sid = String(u.share_id || u.referral_code || '').trim().toUpperCase();
-        const uid = String(u.id || u.profile_id || '').trim();
         const mob = String(u.mobile || '').replace(/\D/g, '').slice(-10);
+        let sid = String(u.share_id || localStorage.getItem('user_share_id') || '').trim().toUpperCase();
+        if (sid === 'AI000004' && mob && mob !== '7974422572') sid = '';
+        const uid = String(u.id || u.profile_id || '').trim();
         if (!sid && !uid && !mob) return;
 
         const SB_URL = 'https://qjhjrzsnrtahmhswxyvb.supabase.co';

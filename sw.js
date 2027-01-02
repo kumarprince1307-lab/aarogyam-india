@@ -9,9 +9,9 @@
    - Strict isolation for Admin Panel (/admin/*)
 */
 
-const STATIC_CACHE = 'aarogyam-public-static-v355.0';
+const STATIC_CACHE = 'aarogyam-public-static-v356.0';
 const AUTO_UPDATE_BROADCAST = true;
-const PAGES_CACHE = 'aarogyam-public-pages-v297.0';
+const PAGES_CACHE = 'aarogyam-public-pages-v298.0';
 const MEDIA_CACHE = 'aarogyam-public-media-v5.0';
 const OFFLINE_URL = '/offline.html';
 
@@ -26,7 +26,7 @@ const PRECACHE_SHELL = [
   '/pages/myteam-leads.html',
   '/css/universal-nav-drawer.css',
   '/js/public-pwa.js',
-  '/js/universal-nav-drawer.js?v=20261228_v848_butter',
+  '/js/universal-nav-drawer.js?v=20270103_v862_manas_share',
   '/images/logo/logo.png',
   '/images/logo/fevicon.png',
   '/images/icons/pwa-icon-192x192.png',

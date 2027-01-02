@@ -3117,19 +3117,25 @@ if (typeof document !== 'undefined') {
         const sid = window.V1_SESSION.getUserShareId();
         if (sid && sid !== 'AI000004') return sid;
       }
-      const direct = localStorage.getItem('aarogyam_user_share_id') ||
-        localStorage.getItem('aim_user_share_id') ||
-        localStorage.getItem('user_share_id') || '';
-      if (direct && /^AI\d{4,8}$/i.test(direct)) {
-        if (direct.toUpperCase() === 'AI422572') return 'AI000004';
-        return direct;
-      }
-
       const mob = (localStorage.getItem('aarogyam_user_phone') ||
         localStorage.getItem('aim_user_mobile') ||
         localStorage.getItem('user_phone') || '').replace(/\D/g, '').slice(-10);
       if (mob === '7974422572' || mob.endsWith('7974422572')) return 'AI000004';
-      if (mob.length === 10) { const u = JSON.parse(localStorage.getItem('AI_USER') || '{}'); return (u.share_id && !/^\d{10}$/.test(u.share_id)) ? u.share_id : 'AI000004'; }
+
+      const direct = String(localStorage.getItem('aarogyam_user_share_id') ||
+        localStorage.getItem('aim_user_share_id') ||
+        localStorage.getItem('user_share_id') || '').trim().toUpperCase();
+      if (direct && /^AI[A-Z0-9]{4,10}$/i.test(direct) && !(direct === 'AI000004' && mob && mob !== '7974422572')) {
+        if (direct === 'AI422572') return 'AI000004';
+        return direct;
+      }
+
+      if (mob.length === 10) {
+        const u = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || '{}');
+        const uSid = String(u.share_id || '').trim().toUpperCase();
+        if (uSid && /^AI[A-Z0-9]{4,10}$/i.test(uSid) && uSid !== 'AI000004') return uSid;
+        return 'AI' + mob.slice(-6);
+      }
 
       if (window.V1_SESSION && typeof window.V1_SESSION.getUserShareId === 'function') {
         const v1Sid = window.V1_SESSION.getUserShareId();

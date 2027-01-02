@@ -38,16 +38,27 @@ class UniversalShareEngine {
         });
     }
 
-    // Get the share_id.
-    // If a user is logged in, use their share_id.
-    // If no user is logged in (guest), use the universal guest share_id 'AI000004'.
+    // Get the current user's own share_id (Single Source of Truth, never sponsor's referral_code)
     getShareId() {
-        const userString = localStorage.getItem('AI_USER');
-        if (userString) {
-            const user = JSON.parse(userString);
-            return user.share_id || 'AI000004'; // Fallback for logged-in user without share_id
-        }
-        return 'AI000004'; // Fallback for guests
+        try {
+            if (window.V1_SESSION && typeof window.V1_SESSION.getUnifiedShareId === 'function') {
+                const sid = window.V1_SESSION.getUnifiedShareId();
+                if (sid && /^AI[A-Z0-9]{4,10}$/i.test(sid)) return sid.toUpperCase();
+            }
+            if (typeof window.getUserShareId === 'function') {
+                const sid = window.getUserShareId();
+                if (sid && /^AI[A-Z0-9]{4,10}$/i.test(sid)) return sid.toUpperCase();
+            }
+            const u = JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || localStorage.getItem('UCAS_USER') || '{}');
+            const mob = String(u.mobile || u.phone || localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_phone') || localStorage.getItem('aarogyam_user_phone') || '').replace(/\D/g, '').slice(-10);
+            if (mob === '7974422572') return 'AI000004';
+            const rawSid = String(u.share_id || localStorage.getItem('user_share_id') || localStorage.getItem('aarogyam_user_share_id') || localStorage.getItem('aim_user_share_id') || '').trim().toUpperCase();
+            if (rawSid && /^AI[A-Z0-9]{4,10}$/i.test(rawSid) && !(rawSid === 'AI000004' && mob && mob !== '7974422572')) {
+                return rawSid;
+            }
+            if (mob.length === 10) return 'AI' + mob.slice(-6);
+        } catch (_) {}
+        return 'AI000004';
     }
 
     // Main handler for all share button clicks
@@ -65,6 +76,19 @@ class UniversalShareEngine {
                 event.preventDefault();
             }
         }
+
+        // 🔒 MANAS No-Profile No-Share Gate: Guests must login/register before sharing
+        const isLogged = (typeof window.isUserLoggedIn === 'function')
+            ? window.isUserLoggedIn()
+            : ((window.V1_SESSION && typeof window.V1_SESSION.isLoggedIn === 'function') ? window.V1_SESSION.isLoggedIn() : false);
+        if (!isLogged && typeof window.openGuestLoginModal === 'function') {
+            window.openGuestLoginModal(() => {
+                this.share_id = this.getShareId();
+                this.handleShareClick(null, button);
+            }, { force: false, source: 'UniversalShareGate' });
+            return;
+        }
+        this.share_id = this.getShareId();
         
         // --- RAPID CLICK & GLOBAL SHARING PREVENTION ---
         if (button.dataset.isProcessing === 'true' || UniversalShareEngine.isSharing) {
@@ -123,12 +147,24 @@ class UniversalShareEngine {
     // Handle incoming visitors via shared link (Click & Visit)
     handleIncomingAttribution() {
         const urlParams = new URLSearchParams(window.location.search);
-        const incomingShareId = (urlParams.get('share_id') || urlParams.get('ref') || urlParams.get('share_token') || '').trim();
+        const incomingShareId = (urlParams.get('share_id') || urlParams.get('ref') || urlParams.get('share_token') || '').trim().toUpperCase();
 
-        if (incomingShareId) {
-            // Save incoming share_id to localStorage so registration can use it later
-            localStorage.setItem('AOI_REFERRER_ID', incomingShareId);
-            localStorage.setItem('AI_PENDING_REFERRAL', incomingShareId);
+        if (incomingShareId && /^AI[A-Z0-9]{4,10}$/i.test(incomingShareId)) {
+            const existingRef = String(localStorage.getItem('AOI_REFERRER_ID') || localStorage.getItem('AI_PENDING_REFERRAL') || '').trim().toUpperCase();
+            if (incomingShareId !== 'AI000004' || !existingRef || existingRef === 'AI000004') {
+                localStorage.setItem('AOI_REFERRER_ID', incomingShareId);
+                localStorage.setItem('AI_PENDING_REFERRAL', incomingShareId);
+                localStorage.setItem('aim_referral_id', incomingShareId);
+                localStorage.setItem('session_referral_code', incomingShareId);
+                try {
+                    sessionStorage.setItem('temp_share_id', incomingShareId);
+                    const sess = JSON.parse(localStorage.getItem('AI_SESSION') || '{}');
+                    if (!sess.referral_share_id || (sess.referral_share_id === 'AI000004' && incomingShareId !== 'AI000004')) {
+                        sess.referral_share_id = incomingShareId;
+                        localStorage.setItem('AI_SESSION', JSON.stringify(sess));
+                    }
+                } catch (_) {}
+            }
 
             const curPath = (window.location.pathname || '/').toLowerCase();
             const sessKey = `AI_CLICK_LOGGED_${incomingShareId.toUpperCase()}_${curPath}`;

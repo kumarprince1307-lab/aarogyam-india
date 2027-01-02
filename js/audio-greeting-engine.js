@@ -846,42 +846,53 @@ if (typeof window !== 'undefined') {
     return null;
   }
 
-  // Helper to resolve best referral / share ID
+  // Helper to resolve best referral / share ID (NEVER use sponsor's referral_code as own Share ID)
   function getBestReferralCode() {
     let ref = '';
-    // 1. Authenticated master user
-    try {
-      const u = (window.V1_SESSION && typeof window.V1_SESSION.getCurrentUser === 'function')
-        ? window.V1_SESSION.getCurrentUser()
-        : JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || '{}');
-      if (u && (u.share_id || u.referral_code || u.mobile)) {
-        ref = u.share_id || u.referral_code || u.mobile || '';
-      }
-    } catch (e) {}
-
-    // 2. Global unified share ID
-    if (!ref && typeof window.getUnifiedShareId === 'function') {
+    // 1. Global unified share ID (Single Source of Truth)
+    if (typeof window.getUnifiedShareId === 'function') {
       try {
         const s = window.getUnifiedShareId();
-        if (s && s !== 'AI000004') ref = s;
+        if (s && /^AI[A-Z0-9]{4,10}$/i.test(s)) ref = s;
       } catch (e) {}
     }
     if (!ref && typeof window.getUserShareId === 'function') {
       try {
         const s = window.getUserShareId();
-        if (s && s !== 'AI000004') ref = s;
+        if (s && /^AI[A-Z0-9]{4,10}$/i.test(s)) ref = s;
+      } catch (e) {}
+    }
+
+    // 2. Authenticated user own share_id / mobile (NEVER u.referral_code)
+    if (!ref) {
+      try {
+        const u = (window.V1_SESSION && typeof window.V1_SESSION.getCurrentUser === 'function')
+          ? window.V1_SESSION.getCurrentUser()
+          : JSON.parse(localStorage.getItem('AI_USER') || localStorage.getItem('AI_PROFILE') || '{}');
+        const cleanM = String((u && u.mobile) || '').replace(/\D/g, '').slice(-10);
+        if (u && u.share_id && !(String(u.share_id).toUpperCase() === 'AI000004' && cleanM && cleanM !== '7974422572')) {
+          ref = u.share_id;
+        } else if (cleanM === '7974422572') {
+          ref = 'AI000004';
+        } else if (cleanM.length === 10) {
+          ref = 'AI' + cleanM.slice(-6);
+        }
       } catch (e) {}
     }
 
     // 3. Authenticated mobile
     if (!ref) {
-      const mob = (localStorage.getItem('aim_user_mobile') || '').replace(/\D/g, '').slice(-10);
-      if (mob.length === 10) ref = mob;
+      const mob = (localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_phone') || '').replace(/\D/g, '').slice(-10);
+      if (mob === '7974422572') ref = 'AI000004';
+      else if (mob.length === 10) ref = 'AI' + mob.slice(-6);
     }
 
     // 4. Guest lead phone (only if no authenticated user)
     if (!ref) {
-      try { ref = localStorage.getItem('aarogyam_user_phone') || ''; } catch (e) {}
+      try {
+        const gp = (localStorage.getItem('aarogyam_user_phone') || '').replace(/\D/g, '').slice(-10);
+        if (gp.length === 10) ref = gp === '7974422572' ? 'AI000004' : ('AI' + gp.slice(-6));
+      } catch (e) {}
     }
     if (!ref) {
       try {

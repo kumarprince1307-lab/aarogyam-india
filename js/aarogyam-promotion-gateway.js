@@ -340,7 +340,22 @@
                     shareId = localStorage.getItem('user_share_id') || localStorage.getItem('aim_user_share_id') || localStorage.getItem('aarogyam_user_share_id') || null;
                 }
                 if (!mobile) {
-                    mobile = localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_mobile') || '';
+                    mobile = localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_phone') || localStorage.getItem('aarogyam_user_phone') || localStorage.getItem('user_mobile') || '';
+                }
+                const cleanMob = String(mobile || '').replace(/\D/g, '').slice(-10);
+                if (cleanMob === '7974422572') {
+                    shareId = 'AI000004';
+                } else {
+                    if (shareId && String(shareId).trim().toUpperCase() === 'AI000004' && cleanMob.length === 10) {
+                        shareId = null;
+                    }
+                    if (!shareId && window.V1_SESSION && typeof window.V1_SESSION.getUnifiedShareId === 'function' && isRegistered) {
+                        const v1Sid = String(window.V1_SESSION.getUnifiedShareId() || '').trim().toUpperCase();
+                        if (v1Sid && !(v1Sid === 'AI000004' && cleanMob !== '7974422572')) shareId = v1Sid;
+                    }
+                    if (!shareId && cleanMob.length === 10) {
+                        shareId = 'AI' + cleanMob.slice(-6);
+                    }
                 }
                 const savedName = localStorage.getItem('user_name') || localStorage.getItem('aim_user_name');
                 if (savedName && savedName.trim()) {
@@ -839,11 +854,14 @@ _(नोट: यह 5 पॉइंट्स उपहार केवल नए 
             // Check if user came from a personal WhatsApp share link (?from=...&ref=...)
             const urlParams = new URLSearchParams(window.location.search);
             const fromSender = urlParams.get('from');
-            const urlRef = urlParams.get('ref') || urlParams.get('share_id');
-            if (urlRef) {
+            const urlRef = (urlParams.get('share_id') || urlParams.get('ref') || '').trim().toUpperCase();
+            if (urlRef && /^AI[A-Z0-9]{4,10}$/i.test(urlRef)) {
                 try {
-                    localStorage.setItem('AOI_REFERRER_ID', urlRef.trim());
-                    localStorage.setItem('user_referral_code', urlRef.trim());
+                    const prevRef = String(localStorage.getItem('AOI_REFERRER_ID') || '').trim().toUpperCase();
+                    if (urlRef !== 'AI000004' || !prevRef || prevRef === 'AI000004' || prevRef === 'GUEST') {
+                        localStorage.setItem('AOI_REFERRER_ID', urlRef);
+                        localStorage.setItem('user_referral_code', urlRef);
+                    }
                 } catch (e) { }
             }
 

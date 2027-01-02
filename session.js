@@ -78,21 +78,26 @@
             // 2. अगर URL में share_id है, तो उसे वैलिडेट करके प्रोसेस करें
             if (isValidShareId(shareId)) {
                 const cleanShare = String(shareId).trim().toUpperCase();
-                if (!session.referral_share_id) {
+                if (!session.referral_share_id || (session.referral_share_id === 'AI000004' && cleanShare !== 'AI000004')) {
                     session.referral_share_id = cleanShare;
                     console.log(`Referral session started. share_id "${cleanShare}" captured in AI_SESSION.`);
                 } else {
                     console.log(`Referral session already exists in AI_SESSION: ${session.referral_share_id}. First click rule applied.`);
                 }
-                sessionStorage.setItem('temp_share_id', cleanShare);
-                try {
-                    localStorage.setItem('AI_PENDING_REFERRAL', cleanShare);
-                    localStorage.setItem('aim_last_sponsor_id', cleanShare);
-                } catch(_) {}
+                if (cleanShare !== 'AI000004' || !sessionStorage.getItem('temp_share_id')) {
+                    sessionStorage.setItem('temp_share_id', cleanShare);
+                }
+                if (cleanShare !== 'AI000004') {
+                    try {
+                        localStorage.setItem('AI_PENDING_REFERRAL', cleanShare);
+                        localStorage.setItem('aim_last_sponsor_id', cleanShare);
+                        localStorage.setItem('AOI_REFERRER_ID', cleanShare);
+                    } catch(_) {}
+                }
             } 
-            else if (!session.referral_share_id) {
+            else if (!session.referral_share_id || session.referral_share_id === 'AI000004') {
                 const backupShareId = sessionStorage.getItem('temp_share_id') || localStorage.getItem('AI_PENDING_REFERRAL') || localStorage.getItem('aim_last_sponsor_id');
-                if (isValidShareId(backupShareId)) {
+                if (isValidShareId(backupShareId) && (!session.referral_share_id || String(backupShareId).trim().toUpperCase() !== 'AI000004')) {
                     session.referral_share_id = String(backupShareId).trim().toUpperCase();
                     console.log(`Recovered referral share_id "${session.referral_share_id}" from storage backup.`);
                 }
@@ -133,13 +138,15 @@
                     return parsed;
                 }
             }
-            const directMobile = (localStorage.getItem('aim_user_mobile') || '').replace(/\D/g, '').slice(-10);
+            const directMobile = (localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_phone') || localStorage.getItem('aarogyam_user_phone') || localStorage.getItem('SAKHI_USER_PHONE') || localStorage.getItem('user_mobile') || '').replace(/\D/g, '').slice(-10);
             if (directMobile && directMobile.length === 10) {
+                const storedSid = String(localStorage.getItem('user_share_id') || localStorage.getItem('aarogyam_user_share_id') || localStorage.getItem('aim_user_share_id') || '').trim().toUpperCase();
+                const isValidSid = /^AI[A-Z0-9]{4,10}$/i.test(storedSid) && !(storedSid === 'AI000004' && directMobile !== '7974422572');
                 return {
                     id: 'UID_' + directMobile,
                     mobile: directMobile,
-                    full_name: localStorage.getItem('aim_user_name') || localStorage.getItem('user_name') || 'Valued Member',
-                    share_id: 'AI' + directMobile.slice(-6)
+                    full_name: localStorage.getItem('aim_user_name') || localStorage.getItem('user_name') || localStorage.getItem('aarogyam_user_name') || 'Valued Member',
+                    share_id: isValidSid ? storedSid : (directMobile === '7974422572' ? 'AI000004' : ('AI' + directMobile.slice(-6)))
                 };
             }
             return null;
@@ -170,14 +177,23 @@
     function getUnifiedShareId() {
         const user = getCurrentUser();
         if (user) {
-            if (user.share_id && /^AI[A-Z0-9]{4,10}$/i.test(String(user.share_id).trim())) return String(user.share_id).trim().toUpperCase();
-            const cleanMob = (user.mobile || '').replace(/\D/g, '').slice(-10);
+            const cleanMob = (user.mobile || localStorage.getItem('aim_user_mobile') || localStorage.getItem('user_phone') || localStorage.getItem('aarogyam_user_phone') || '').replace(/\D/g, '').slice(-10);
             if (cleanMob === '7974422572') return 'AI000004';
+            const candidate = String(user.share_id || '').trim().toUpperCase();
+            if (candidate && /^AI[A-Z0-9]{4,10}$/i.test(candidate) && !(candidate === 'AI000004' && cleanMob && cleanMob !== '7974422572')) {
+                return candidate;
+            }
+            const storedSid = String(localStorage.getItem('user_share_id') || localStorage.getItem('aarogyam_user_share_id') || localStorage.getItem('aim_user_share_id') || '').trim().toUpperCase();
+            if (storedSid && /^AI[A-Z0-9]{4,10}$/i.test(storedSid) && !(storedSid === 'AI000004' && cleanMob && cleanMob !== '7974422572')) {
+                return storedSid;
+            }
             if (cleanMob.length === 10) {
                 const derivedId = 'AI' + cleanMob.slice(-6);
                 try {
-                    user.share_id = derivedId;
-                    localStorage.setItem(USER_KEY, JSON.stringify(user));
+                    if (!user.share_id || (user.share_id === 'AI000004' && cleanMob !== '7974422572')) {
+                        user.share_id = derivedId;
+                        localStorage.setItem(USER_KEY, JSON.stringify(user));
+                    }
                 } catch(e) {}
                 return derivedId;
             }
@@ -237,10 +253,18 @@
                     }
                 } catch(err) {}
 
-                // 5. Ensure unified share_id
-                if (user && !user.share_id) {
-                    user.share_id = 'AI' + masterMobile.slice(-6);
-                    try { localStorage.setItem(USER_KEY, JSON.stringify(user)); } catch(e) {}
+                // 5. Ensure unified share_id (never leak Admin AI000004 to non-admin users)
+                if (user) {
+                    const curSid = String(user.share_id || '').trim().toUpperCase();
+                    if (!curSid || (curSid === 'AI000004' && masterMobile !== '7974422572')) {
+                        const storedOwn = String(localStorage.getItem('user_share_id') || localStorage.getItem('aarogyam_user_share_id') || '').trim().toUpperCase();
+                        const validOwn = /^AI[A-Z0-9]{4,10}$/i.test(storedOwn) && !(storedOwn === 'AI000004' && masterMobile !== '7974422572');
+                        user.share_id = masterMobile === '7974422572' ? 'AI000004' : (validOwn ? storedOwn : ('AI' + masterMobile.slice(-6)));
+                        try { localStorage.setItem(USER_KEY, JSON.stringify(user)); } catch(e) {}
+                    }
+                    if (user.share_id) {
+                        localStorage.setItem('user_share_id', String(user.share_id).trim().toUpperCase());
+                    }
                 }
 
                 // 6. Proactively clean legacy unkeyed stale sponsor keys so active user resolves their own upline

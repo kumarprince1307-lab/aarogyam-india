@@ -1095,7 +1095,12 @@
 ✦ ऑटोशिप 6-महीने स्कीम
 
 100% मुफ़्त व सुरक्षित डिजिटल सिस्टम!`;
-      const shareUrl = window.location.origin + '/pages/myteam.html';
+      if (typeof window.openUniversalShareModal === 'function') {
+        window.openUniversalShareModal(shareTitle, shareText, window.location.origin + '/pages/myteam.html');
+        return;
+      }
+      const sid = (typeof window.getUserShareId === 'function') ? window.getUserShareId() : '';
+      const shareUrl = window.location.origin + '/pages/myteam.html' + (sid ? `?share_id=${encodeURIComponent(sid)}` : '');
 
       if (navigator.share) {
         navigator.share({
@@ -1114,9 +1119,9 @@
   <!-- Core Backend & Frontend Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase.js?v=20261203_v301_prelogout_backup"></script>
-  <script src="/session.js?v=20261203_v3"></script>
-  <script src="/js/global-guest-modal.js?v=20261122_v38_live"></script>
-  <script src="/js/universal-nav-drawer.js?v=20261228_v848_butter"></script>
+  <script src="/session.js?v=20270103_v862_manas_share"></script>
+  <script src="/js/global-guest-modal.js?v=20270103_v862_manas_share"></script>
+  <script src="/js/universal-nav-drawer.js?v=20270103_v862_manas_share"></script>
   <script src="/js/audio-greeting-engine.js?v=20261121_myteam_v2"></script>
   <script src="/js/smart-etailer-engine.js?v=20261228_v855_single_audience"></script>
   <script src="/js/team-network-engine.js?v=20261229_v55_cross_team_fix"></script>
